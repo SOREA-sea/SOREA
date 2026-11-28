@@ -47,6 +47,14 @@ export default function MenstrualFlux({
     setIsGlobalValidated(false);
   };
 
+  // « Ok » / Entrée dans « Plus de précisions » : la précision est retenue pour le flux
+  const [precisionOk, setPrecisionOk] = React.useState<boolean>(false);
+  const confirmerPrecision = () => {
+    if (onCustomChange) onCustomChange(tempCustom);
+    if (customValue === undefined) setInternalCustom(tempCustom);
+    setPrecisionOk(true);
+  };
+
   const handleCustomChange = (val: string) => {
     setTempCustom(val);
     setIsGlobalValidated(false);
@@ -103,7 +111,11 @@ export default function MenstrualFlux({
       </div>
 
       {/* Champ de précision "Plus de précisions..." */}
-      <div className={`w-full p-4 rounded-2xl border ${isGlobalValidated ? 'border-[#E256B3]' : 'border-gray-300'} bg-white shadow-sm mb-2 flex items-center gap-3`}>
+      {/* « Ok » (ou Entrée) confirme la précision : le contour passe en rose (#E256B3) jusqu'à la prochaine modification */}
+      <div
+        className="w-full p-4 rounded-2xl border bg-white shadow-sm mb-2 flex items-center gap-3 transition-colors"
+        style={{ borderColor: precisionOk || isGlobalValidated ? '#E256B3' : '#D1D5DB' }}
+      >
         <input
           type="text"
           placeholder="Plus de précisions..."
@@ -111,9 +123,26 @@ export default function MenstrualFlux({
           onChange={(e) => {
             handleCustomChange(e.target.value);
             setIsGlobalValidated(false);
+            setPrecisionOk(false);
           }}
-          className="w-full text-sm outline-none text-gray-800 placeholder-gray-400 bg-transparent"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              confirmerPrecision();
+            }
+          }}
+          className="flex-1 text-sm outline-none text-gray-800 placeholder-gray-400 bg-transparent"
         />
+        <button
+          type="button"
+          disabled={precisionOk}
+          onClick={confirmerPrecision}
+          className={`px-4 py-2 text-xs font-bold rounded-xl transition-all ${
+            precisionOk ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+          }`}
+        >
+          Ok
+        </button>
       </div>
 
       {/* Bouton Valider global tout en bas pour envoyer vers le Résultat */}

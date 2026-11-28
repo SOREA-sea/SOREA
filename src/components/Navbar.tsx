@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CLE_NOTIF_ESPACE, EVENEMENT_NOTIF_SUIVI, effacerNotif, lireNotif } from "@/lib/notificationSuivi";
 
 const NAV_LINKS = [
   //{ label: "Shopping", href: "/shop" },
@@ -21,6 +22,19 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
   const [sessionChecked, setSessionChecked] = useState(isLoggedIn);
 
   const [hasNotification, setHasNotification] = useState(false);
+
+  // Badge turquoise de « Mon espace » (synthèse du calendrier enregistrée)
+  const [notifEspace, setNotifEspace] = useState(false);
+  useEffect(() => {
+    const maj = () => setNotifEspace(lireNotif(CLE_NOTIF_ESPACE));
+    maj();
+    window.addEventListener(EVENEMENT_NOTIF_SUIVI, maj);
+    window.addEventListener('storage', maj);
+    return () => {
+      window.removeEventListener(EVENEMENT_NOTIF_SUIVI, maj);
+      window.removeEventListener('storage', maj);
+    };
+  }, []);
   useEffect(() => {
     // Vérifier l'état initial au chargement
     if (typeof window !== 'undefined') {
@@ -118,8 +132,23 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
 
           </nav>
 
-          <Link href={ctaHref} className="sorea-cta-btn">
-            {sessionChecked || isAuthenticated ? ctaLabel : "Se connecter"}
+          <Link
+            href={ctaHref}
+            className="sorea-cta-btn relative"
+            onClick={() => {
+              if (isAuthenticated && notifEspace) {
+                setNotifEspace(false);
+                effacerNotif(CLE_NOTIF_ESPACE);
+              }
+            }}
+          >
+            <span className="relative">
+              {sessionChecked || isAuthenticated ? ctaLabel : "Se connecter"}
+              {/* Badge : synthèse du calendrier enregistrée (« Enregistrer les symptômes ») */}
+              {isAuthenticated && notifEspace && (
+                <span className="absolute -top-1.5 -right-3 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+              )}
+            </span>
           </Link>
         </div>
       </header>

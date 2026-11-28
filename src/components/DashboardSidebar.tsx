@@ -3,7 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { CLE_NOTIF_SUIVI, EVENEMENT_NOTIF_SUIVI, effacerNotif, lireNotif } from "@/lib/notificationSuivi";
+import { Settings } from "lucide-react";
 
 interface DashboardSidebarProps {
   user: {
@@ -178,6 +180,22 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
   const displayName = user.pseudo || user.firstName;
   const avatarSeed = useMemo(() => user.email || user.firstName, [user.email, user.firstName]);
 
+  // Badge turquoise de « Suivi » (synthèse du calendrier enregistrée) : disparaît à l'ouverture de « Suivi »
+  const [notifSuivi, setNotifSuivi] = useState(false);
+  useEffect(() => {
+    const maj = () => setNotifSuivi(lireNotif(CLE_NOTIF_SUIVI));
+    maj();
+    window.addEventListener(EVENEMENT_NOTIF_SUIVI, maj);
+    window.addEventListener("storage", maj);
+    return () => {
+      window.removeEventListener(EVENEMENT_NOTIF_SUIVI, maj);
+      window.removeEventListener("storage", maj);
+    };
+  }, []);
+  useEffect(() => {
+    if (pathname.startsWith("/dashboard/suivi") && lireNotif(CLE_NOTIF_SUIVI)) effacerNotif(CLE_NOTIF_SUIVI);
+  }, [pathname]);
+
   const handleLogout = async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -217,7 +235,14 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
         <span className={isActive ? (isAdminItem ? "text-red-600" : "text-purple-600") : "text-foreground/50"}>
           {item.icon}
         </span>
-        <span className="flex-1">{item.label}</span>
+        <span className="flex-1">
+          <span className="relative">
+            {item.label}
+            {item.href === "/dashboard/suivi" && notifSuivi && (
+              <span className="absolute -top-1 -right-3 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+            )}
+          </span>
+        </span>
         {count !== undefined && count > 0 && (
           <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
             isActive
@@ -256,12 +281,11 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
           <button
             onClick={() => router.push("/dashboard/profile?tab=photo")}
             className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center text-purple-600 hover:bg-purple-50 transition-all"
-            title="Modifier la photo de profil"
-            aria-label="Modifier la photo de profil"
+            title="Paramètres de mon compte"
+            aria-label="Paramètres de mon compte"
           >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a4 4 0 01-1.414.828l-3 1 1-3a4 4 0 01.828-1.414z" />
-            </svg>
+            {/* Roue dentée : ouvre les paramètres du compte (/dashboard/profile) */}
+            <Settings className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 

@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 // - RubriqueMesDonnees     : consentement (donner / retirer), effacer ses données de suivi, supprimer son compte.
 
 const champ =
-  "w-full p-4 rounded-full border border-white/80 bg-white/75 outline-none focus:ring-2 focus:ring-purple-300 transition-all";
+  "w-full p-4 rounded-full border border-purple-200 bg-white outline-none focus:ring-2 focus:ring-purple-300 transition-all";
 
 const dateLongue = (iso: string) =>
   new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -263,7 +263,7 @@ function CarteExport() {
 }
 
 function CarteEffacerSuivi() {
-  const [cycle, setCycle] = useState(true);
+  const [cycle, setCycle] = useState(false);
   const [carnet, setCarnet] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [enCours, setEnCours] = useState(false);
@@ -315,13 +315,15 @@ function CarteEffacerSuivi() {
         <label className="flex items-start gap-3 text-sm cursor-pointer">
           <input type="checkbox" className="mt-1" checked={cycle} onChange={(e) => setCycle(e.target.checked)} />
           <span>
-            <strong>Mon cycle</strong> : situation, règles, jours du calendrier (retards, notes), synthèses et symptômes.
+            <strong>Mon cycle</strong> : tout ce que tu as saisi dans le calendrier (situation, règles, retards et notes des jours)
+            et tes synthèses (flux, humeur, symptômes, ressenti sur ta période).
           </span>
         </label>
         <label className="flex items-start gap-3 text-sm cursor-pointer">
           <input type="checkbox" className="mt-1" checked={carnet} onChange={(e) => setCarnet(e.target.checked)} />
           <span>
-            <strong>Mon carnet</strong> : humeurs, ressentis, journal, notes, habitudes, défis et loisirs.
+            <strong>Mon carnet</strong> : tout ce que tu as saisi dans le carnet (humeur du jour, « Comment te sens-tu ? »,
+            journal, bloc-notes, habitudes, défis et loisirs).
           </span>
         </label>
       </fieldset>
@@ -337,10 +339,16 @@ function CarteEffacerSuivi() {
       <button
         type="submit"
         disabled={enCours || (!cycle && !carnet) || confirmation.trim() !== "SUPPRIMER"}
-        className="px-6 py-3 bg-red-50 text-red-600 rounded-full text-sm font-bold hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer"
+        className="px-6 py-3 bg-red-50 text-red-600 rounded-full text-sm font-bold hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
       >
         {enCours ? "Effacement…" : "Effacer définitivement"}
       </button>
+      {/* Bouton grisé : on dit ce qui manque */}
+      {!enCours && (!cycle && !carnet ? (
+        <p className="text-xs text-foreground/60">Coche au moins une case pour activer le bouton.</p>
+      ) : confirmation.trim() !== "SUPPRIMER" && (
+        <p className="text-xs text-foreground/60">Tape SUPPRIMER en majuscules pour activer le bouton.</p>
+      ))}
     </form>
   );
 }
@@ -351,6 +359,23 @@ function CarteSupprimerCompte() {
   const [confirmation, setConfirmation] = useState("");
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Abonnement en cours, lu à l'ouverture du formulaire : il sera résilié avec le compte
+  const [abonnement, setAbonnement] = useState<{ formule: string | null; prochaineEcheance: string | null } | null>(null);
+
+  const ouvrir = async () => {
+    setOuvert(true);
+    try {
+      const res = await fetch("/api/billing/statut");
+      if (!res.ok) return;
+      const data = await res.json();
+      // Mêmes statuts que la route de suppression : tout abonnement non résilié est arrêté
+      if (["active", "trialing", "past_due", "unpaid", "incomplete"].includes(data.statut)) {
+        setAbonnement({ formule: data.formule, prochaineEcheance: data.prochaineEcheance });
+      }
+    } catch {
+      // Sans réponse, l'avertissement général de la carte reste affiché
+    }
+  };
 
   const supprimer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -385,13 +410,28 @@ function CarteSupprimerCompte() {
       {!ouvert ? (
         <button
           type="button"
-          onClick={() => setOuvert(true)}
+          onClick={ouvrir}
           className="px-6 py-3 bg-red-50 text-red-600 rounded-full text-sm font-bold hover:bg-red-100 transition-all cursor-pointer"
         >
           Supprimer mon compte
         </button>
       ) : (
         <form onSubmit={supprimer} className="space-y-4">
+          {abonnement && (
+            <div role="alert" className="p-4 rounded-2xl text-sm border space-y-1" style={{ background: "#FFF4E0", color: "#8A4B00", borderColor: "#F4C98A" }}>
+              <p className="font-bold">
+                Ton abonnement{abonnement.formule ? ` ${abonnement.formule}` : ""} sera résilié immédiatement.
+              </p>
+              <p>
+                Les prélèvements s&apos;arrêtent dès la suppression
+                {abonnement.prochaineEcheance
+                  ? ` : il n'y aura pas d'échéance le ${new Date(abonnement.prochaineEcheance).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}`
+                  : ""}
+                . La période déjà payée n&apos;est pas remboursée et tu perds l&apos;accès tout de suite.
+                Tes factures restent disponibles auprès de Stripe.
+              </p>
+            </div>
+          )}
           {erreur && <div role="alert" className="p-4 rounded-2xl text-sm font-medium bg-red-50/80 text-red-600 border border-red-200">{erreur}</div>}
           <div className="space-y-1.5">
             <label htmlFor="suppression-mdp" className="text-sm font-medium ml-1">Ton mot de passe</label>
@@ -409,7 +449,7 @@ function CarteSupprimerCompte() {
             <button
               type="submit"
               disabled={enCours || !motDePasse || confirmation.trim() !== "SUPPRIMER"}
-              className="px-6 py-3 bg-red-600 text-white rounded-full text-sm font-bold hover:bg-red-700 transition-all disabled:opacity-50 cursor-pointer"
+              className="px-6 py-3 bg-red-600 text-white rounded-full text-sm font-bold hover:bg-red-700 transition-all disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
               {enCours ? "Suppression…" : "Supprimer définitivement mon compte"}
             </button>
@@ -426,6 +466,12 @@ function CarteSupprimerCompte() {
               Annuler
             </button>
           </div>
+          {/* Bouton grisé : on dit ce qui manque */}
+          {!enCours && (!motDePasse || confirmation.trim() !== "SUPPRIMER") && (
+            <p className="text-xs text-foreground/60">
+              {!motDePasse ? "Saisis ton mot de passe" : "Tape SUPPRIMER en majuscules"} pour activer le bouton.
+            </p>
+          )}
         </form>
       )}
     </div>

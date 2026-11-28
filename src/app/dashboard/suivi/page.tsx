@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { PorteConsentementSante } from "@/components/MesDonnees";
 import { Download } from "lucide-react";
 import { lireModeDiscret } from "@/lib/modeDiscret";
+import VisionneuseDocuments, { type DocumentA4 } from "@/components/VisionneuseDocuments";
 import {
   getCyclePositionForDay,
   localDay,
@@ -141,6 +142,8 @@ function SuiviContenu() {
   const aujourdhui = localDay(new Date());
   const [periodeDu, setPeriodeDu] = useState(debutMois(aujourdhui));
   const [periodeAu, setPeriodeAu] = useState(finMois(aujourdhui));
+  // Visionneuse des documents (id du document affiché, null = fermée)
+  const [docAffiche, setDocAffiche] = useState<string | null>(null);
 
   // Profil menstruel (durées, historique des règles, situation) et retards signalés, lus en base.
   // Relus au retour sur l'onglet : la situation ou un retard a pu changer dans le calendrier.
@@ -451,14 +454,12 @@ function SuiviContenu() {
   const basculerCycle = (key: string) =>
     setCyclesOuverts((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
 
-  // ── Documents PDF (impression A4) ─────────────────────────────────────────
+  // ── Documents PDF (A4) ─────────────────────────────────────────────────────
+  // Affichés d'abord dans la visionneuse (VisionneuseDocuments), téléchargés ou imprimés depuis elle.
   // Le nom du fichier (titre du document) ne contient jamais le nom de l'utilisatrice
-  const ouvrirDocument = (nomFichier: string, sousTitre: string, corps: string) => {
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
+  const construireDocument = (id: string, theme: string, nomFichier: string, sousTitre: string, corps: string): DocumentA4 => {
     const maintenant = new Date();
-
-    printWindow.document.write(`
+    const html = `
       <!DOCTYPE html>
       <html lang="fr">
       <head>
@@ -467,6 +468,8 @@ function SuiviContenu() {
         <style>
           @page { size: A4 portrait; margin: 20mm; }
           body { font-family: Arial, sans-serif; color: #212121; margin: 0; padding: 0; background-color: #ffffff; font-size: 12px; }
+          /* À l'écran (visionneuse) : marges d'une feuille A4, comme à l'impression */
+          @media screen { body { padding: 20mm; } }
           .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #8B47FF; padding-bottom: 15px; margin-bottom: 20px; }
           .logo { font-size: 24px; font-weight: bold; color: #8B47FF; }
           .subtitle { font-size: 14px; color: #7F6674; }
@@ -502,13 +505,10 @@ function SuiviContenu() {
         ${nomComplet ? `<div class="patient">${esc(nomComplet)}</div>` : ""}
         ${corps}
         <div class="avertissement">${esc(AVERTISSEMENT)}</div>
-        <script>
-          window.onload = function() { window.print(); };
-        </script>
       </body>
       </html>
-    `);
-    printWindow.document.close();
+    `;
+    return { id, theme, nomFichier, html };
   };
 
   // Tableau jour par jour
@@ -562,7 +562,7 @@ function SuiviContenu() {
     </div>`;
   };
 
-  const telechargerCycle = (cycle: Cycle) => {
+  const docCycle = (cycle: Cycle): DocumentA4 => {
     const corps = `
       <div class="periode">${esc(titreCycle(cycle))} — ${esc(detailCycle(cycle))}</div>
       ${retardDuCycle(cycle) ? `<div class="periode">${esc(texteRetard(retardDuCycle(cycle)!, cycle.enCours))}</div>` : ""}
@@ -570,7 +570,9 @@ function SuiviContenu() {
       <div class="section-title">Détail jour par jour</div>
       ${tableauJours(cycle.jours)}
     `;
-    ouvrirDocument(
+    return construireDocument(
+      `cycle-${cycle.key}`,
+      `Synthèse : ${titreCycle(cycle)}`,
       modeSansCycle ? `SOREA_Synthese_${cycle.start}` : `SOREA_Synthese_cycle_${cycle.start}`,
       modeSansCycle ? "Synthèse du suivi" : "Synthèse de cycle",
       corps
@@ -578,7 +580,7 @@ function SuiviContenu() {
   };
 
   // Rapport médecin hors cycle (grossesse, ménopause, post-partum) : les 3, 6 ou 12 derniers mois
-  const telechargerRapportSansCycle = () => {
+  const docRapportSansCycle = (): DocumentA4 => {
     const debut = decalerMois(debutMois(aujourdhui), -(nbCyclesRapport - 1));
     const joursRapport = jours.filter((j) => j.day >= debut && j.day <= aujourdhui);
 
@@ -623,24 +625,27 @@ function SuiviContenu() {
       }
       ${blocFrequences(joursRapport)}
     `;
-    ouvrirDocument(`SOREA_Rapport_medecin_${aujourdhui}`, "Rapport de suivi pour le médecin", corps);
+    return construireDocument("rapport", "Rapport pour le médecin", `SOREA_Rapport_medecin_${aujourdhui}`, "Rapport de suivi pour le médecin", corps);
   };
 
-  const telechargerPeriode = (liste: JourSynthese[]) => {
+  const docPeriode = (liste: JourSynthese[]): DocumentA4 => {
     const corps = `
       <div class="periode">Du ${formatJour(periodeDu)} au ${formatJour(periodeAu)} · ${liste.length} synthèse${liste.length > 1 ? "s" : ""}</div>
       ${blocFrequences(liste)}
       <div class="section-title">Détail jour par jour</div>
       ${tableauJours(liste)}
     `;
-    ouvrirDocument(`SOREA_Synthese_${periodeDu}_${periodeAu}`, `Synthèse du ${titreSuivi(situation.type).replace("Suivi", "suivi")}`, corps);
+    return construireDocument(
+      "periode",
+      `Synthèse du ${formatJourCourt(periodeDu)} au ${formatJour(periodeAu)}`,
+      `SOREA_Synthese_${periodeDu}_${periodeAu}`,
+      `Synthèse du ${titreSuivi(situation.type).replace("Suivi", "suivi")}`,
+      corps
+    );
   };
 
-  const telechargerRapportMedecin = () => {
-    if (modeSansCycle) {
-      telechargerRapportSansCycle();
-      return;
-    }
+  const docRapportMedecin = (): DocumentA4 => {
+    if (modeSansCycle) return docRapportSansCycle();
     const cyclesReels = cycles.filter((c) => !c.avantSuivi);
     const termines = cyclesReels.filter((c) => !c.enCours);
     const retenus = termines.slice(-nbCyclesRapport);
@@ -697,8 +702,21 @@ function SuiviContenu() {
       }
       ${blocFrequences(joursRapport)}
     `;
-    ouvrirDocument(`SOREA_Rapport_medecin_${aujourdhui}`, "Rapport de suivi menstruel pour le médecin", corps);
+    return construireDocument("rapport", "Rapport pour le médecin", `SOREA_Rapport_medecin_${aujourdhui}`, "Rapport de suivi menstruel pour le médecin", corps);
   };
+
+  // Période choisie dans l'onglet « Par date »
+  const periodeValide = periodeDu <= periodeAu;
+  const joursPeriode = periodeValide ? jours.filter((j) => j.day >= periodeDu && j.day <= periodeAu) : [];
+
+  // Documents parcourus avec les flèches de la visionneuse, dans l'ordre de la page :
+  // rapport, puis les synthèses de l'onglet affiché (cycles de la liste, ou période choisie)
+  const documentsDisponibles = (): DocumentA4[] => [
+    docRapportMedecin(),
+    ...(activeTab === "Liste" ? cyclesAffiches.map(docCycle) : periodeValide ? [docPeriode(joursPeriode)] : []),
+  ];
+  const documents = docAffiche ? documentsDisponibles() : [];
+  const indexAffiche = documents.findIndex((d) => d.id === docAffiche);
 
   // ── Affichage ──────────────────────────────────────────────────────────────
   const carteJour = (j: JourSynthese) => {
@@ -833,7 +851,7 @@ function SuiviContenu() {
                 : "Durées de vos cycles et de vos règles, écarts et symptômes fréquents sur vos derniers cycles."}
             </p>
           </div>
-          {boutonTelecharger(telechargerRapportMedecin, "Télécharger le rapport (PDF A4)")}
+          {boutonTelecharger(() => setDocAffiche("rapport"), "Voir et télécharger le rapport (PDF A4)")}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center bg-white border border-[#8B47FF] rounded-full p-1 shadow-xs">
@@ -895,8 +913,8 @@ function SuiviContenu() {
                     </div>
                     <div className="flex flex-col items-end gap-2 shrink-0">
                       {boutonTelecharger(
-                        () => telechargerCycle(cycle),
-                        modeSansCycle ? "Télécharger la synthèse (PDF A4)" : "Télécharger la synthèse du cycle (PDF A4)"
+                        () => setDocAffiche(`cycle-${cycle.key}`),
+                        modeSansCycle ? "Voir et télécharger la synthèse (PDF A4)" : "Voir et télécharger la synthèse du cycle (PDF A4)"
                       )}
                       <span className="text-xs text-gray-500">
                         {cycle.jours.length} synthèse{cycle.jours.length > 1 ? "s" : ""}
@@ -953,8 +971,6 @@ function SuiviContenu() {
       ) : (
         (() => {
           // Onglet « Par date » : une période du … au … (les flèches avancent ou reculent d'un mois)
-          const periodeValide = periodeDu <= periodeAu;
-          const joursPeriode = periodeValide ? jours.filter((j) => j.day >= periodeDu && j.day <= periodeAu) : [];
           const moisComplet = periodeDu === debutMois(periodeDu) && periodeAu === finMois(periodeDu);
           const titrePeriode = moisComplet
             ? majuscule(enDate(periodeDu).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }))
@@ -1027,7 +1043,7 @@ function SuiviContenu() {
                     <span className="text-xs text-gray-500">
                       {joursPeriode.length} synthèse{joursPeriode.length > 1 ? "s" : ""}
                     </span>
-                    {boutonTelecharger(() => telechargerPeriode(joursPeriode), "Télécharger la période (PDF A4)")}
+                    {periodeValide && boutonTelecharger(() => setDocAffiche("periode"), "Voir et télécharger la période (PDF A4)")}
                   </div>
                 </div>
                 {!periodeValide && (
@@ -1045,6 +1061,15 @@ function SuiviContenu() {
             </div>
           );
         })()
+      )}
+
+      {indexAffiche >= 0 && (
+        <VisionneuseDocuments
+          documents={documents}
+          index={indexAffiche}
+          onChangerIndex={(i) => setDocAffiche(documents[i].id)}
+          onFermer={() => setDocAffiche(null)}
+        />
       )}
     </div>
   );

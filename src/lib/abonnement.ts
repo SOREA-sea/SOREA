@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
+import { abonnementBloque, type ZoneAbonnement } from "@/lib/regleAbonnement";
 
 type Resultat =
   | { erreur: NextResponse; user?: undefined }
@@ -19,18 +20,14 @@ async function chercherUtilisateur() {
   return session.user;
 }
 
-// À appeler en début de route : refuse l'accès si l'essai est fini et qu'il n'y a pas d'abonnement
-export async function exigerAbonnement(): Promise<Resultat> {
+// À appeler en début de route : refuse l'accès si l'abonnement est requis pour ce rôle et cette zone
+// (voir la règle dans regleAbonnement.ts)
+export async function exigerAbonnement(zone: ZoneAbonnement = "jeux"): Promise<Resultat> {
   const user = await chercherUtilisateur();
   if (!user) {
     return { erreur: NextResponse.json({ error: "Non connecté" }, { status: 401 }) };
   }
-  const essaiTermine =
-    !!user.trialEndsAt &&
-    user.trialEndsAt <= new Date() &&
-    user.subscriptionStatus !== "trialing" &&
-    user.subscriptionStatus !== "active";
-  if (essaiTermine) {
+  if (abonnementBloque(user, zone)) {
     return {
       erreur: NextResponse.json({ error: "Abonnement requis", code: "ABONNEMENT_REQUIS" }, { status: 402 }),
     };
@@ -38,15 +35,11 @@ export async function exigerAbonnement(): Promise<Resultat> {
   return { user };
 }
 
-// À appeler dans un layout.tsx : renvoie vers /dashboard (où la frame bloque) si l'essai est fini.
+// À appeler dans un layout.tsx : renvoie vers /dashboard/dossierperso, où la frame d'abonnement s'ouvre,
+// si l'abonnement est requis pour ce rôle et cette zone.
 // Les visiteurs non connectés ne sont pas concernés (la page gère elle-même sa connexion).
-export async function exigerAbonnementPage() {
+export async function exigerAbonnementPage(zone: ZoneAbonnement) {
   const user = await chercherUtilisateur();
   if (!user) return;
-  const essaiTermine =
-    !!user.trialEndsAt &&
-    user.trialEndsAt <= new Date() &&
-    user.subscriptionStatus !== "trialing" &&
-    user.subscriptionStatus !== "active";
-  if (essaiTermine) redirect("/dashboard/dossierperso");
+  if (abonnementBloque(user, zone)) redirect("/dashboard/dossierperso?abonnement=requis");
 }

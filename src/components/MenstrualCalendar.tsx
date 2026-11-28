@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { signalerSyntheseEnregistree } from "@/lib/notificationSuivi";
 import { Settings, ChevronLeft, ChevronRight, X, Trash2 } from "lucide-react";
 import MenstrualFlux from "./MenstrualFlux";
 import { getCyclePositionForDay, phaseForCycleDay, localDay, dayDiff, clampCycleLength, type PeriodEntry } from "@/lib/cycleCalc";
@@ -109,6 +110,8 @@ export default function MenstrualCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [symptomLog, setSymptomLog] = useState<SymptomLog>({ flow: null, mood: null, physicalSymptoms: null });
   const [isSavingSymptom, setIsSavingSymptom] = useState(false);
+  // Synthèse du jour telle qu'enregistrée en base (comparée au bouton « Enregistrer les symptômes »)
+  const [logEnregistre, setLogEnregistre] = useState<SymptomLog>({ flow: null, mood: null, physicalSymptoms: null, note: null });
 
   const [symptomTab, setSymptomTab] = useState<'humeur' | 'symptome' | 'rectifier' | 'flux' | 'resultat'>('humeur');
   const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
@@ -259,11 +262,51 @@ export default function MenstrualCalendar() {
     rapport: !!projetByDay[jour]?.rapport,
   });
 
-  const jourModifie = (jour: string) => {
+  const reglagesDuJourModifies = (jour: string) => {
     const a = parametresDuJour(jour);
     const b = joursEnregistres[jour] ?? { absent: false, note: "", test: false, rapport: false };
     return a.absent !== b.absent || a.note.trim() !== b.note.trim() || a.test !== b.test || a.rapport !== b.rapport;
   };
+
+  // Choix de l'onglet Paramètre qui ne s'appliquent qu'au clic sur « Valider » :
+  // - action sur les règles du jour (un seul choix à la fois ; un 2e clic l'annule) ;
+  // - retard signalé après coup (posé ou retiré à la date prévue des règles) ;
+  // - allaitement (post-partum).
+  type ActionRegles = 'debut' | 'continuent' | 'finies' | 'revenues';
+  const [actionEnAttente, setActionEnAttente] = useState<{ jour: string; action: ActionRegles } | null>(null);
+  const [retardEnAttente, setRetardEnAttente] = useState<string | null>(null); // date prévue des règles
+  const [allaitementEnAttente, setAllaitementEnAttente] = useState<'oui' | 'non' | null>(null);
+  const basculerActionRegles = (jour: string, action: ActionRegles) => {
+    setActionEnAttente((prev) => (prev?.jour === jour && prev.action === action ? null : { jour, action }));
+    setStatutValider(null);
+  };
+  const actionChoisie = (jour: string, action: ActionRegles) =>
+    actionEnAttente?.jour === jour && actionEnAttente.action === action;
+
+  // Fenêtre du jour fermée (ou autre jour ouvert) sans « Valider » : les choix non validés sont abandonnés
+  useEffect(() => {
+    setActionEnAttente(null);
+    setRetardEnAttente(null);
+    setAllaitementEnAttente(null);
+    setStatutValider(null);
+    setRectifierByDay(() => {
+      const r: Record<string, { absent: boolean; note: string }> = {};
+      for (const [j, p] of Object.entries(joursEnregistres)) r[j] = { absent: p.absent, note: p.note };
+      return r;
+    });
+    setProjetByDay(() => {
+      const r: Record<string, { test: boolean; rapport: boolean }> = {};
+      for (const [j, p] of Object.entries(joursEnregistres)) r[j] = { test: p.test, rapport: p.rapport };
+      return r;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDate]);
+
+  const jourModifie = (jour: string) =>
+    reglagesDuJourModifies(jour) ||
+    actionEnAttente?.jour === jour ||
+    retardEnAttente !== null ||
+    allaitementEnAttente !== null;
 
   const envoyerJour = async (jour: string, p: ParametresJour): Promise<JourServeur> => {
     const res = await fetch("/api/cycle-days", {
@@ -275,37 +318,57 @@ export default function MenstrualCalendar() {
     return (await res.json()).day;
   };
 
+  // « Valider » : enregistre tous les choix de l'onglet Paramètre pour ce jour.
+  // Ce qui a réussi est retiré de l'attente ; en cas d'échec, le reste peut être revalidé.
   const enregistrerParametresJour = async (jour: string) => {
     setStatutValider({ jour, etat: 'enCours' });
+    let ok = true;
     try {
-      const d = await envoyerJour(jour, parametresDuJour(jour));
-      setJoursEnregistres((prev) => ({
-        ...prev,
-        [jour]: { absent: d.late, note: d.note, test: d.ovulationTest, rapport: d.intercourse },
-      }));
-      setStatutValider({ jour, etat: 'ok' });
+      if (reglagesDuJourModifies(jour)) {
+        const d = await envoyerJour(jour, parametresDuJour(jour));
+        setJoursEnregistres((prev) => ({
+          ...prev,
+          [jour]: { absent: d.late, note: d.note, test: d.ovulationTest, rapport: d.intercourse },
+        }));
+      }
+      if (retardEnAttente) {
+        if (await basculerRetardApresCoup(retardEnAttente)) setRetardEnAttente(null);
+        else ok = false;
+      }
+      if (allaitementEnAttente) {
+        setAllaitement(allaitementEnAttente);
+        setAllaitementEnAttente(null);
+      }
+      if (ok && actionEnAttente?.jour === jour) {
+        const { action } = actionEnAttente;
+        const reussi =
+          action === 'debut' ? await startNewCycle(jour)
+          : action === 'continuent' ? await updatePeriod('continues', jour)
+          : action === 'finies' ? await updatePeriod('ended', jour)
+          : await reglesRevenues(jour); // ferme la fenêtre : retour au cycle habituel
+        if (reussi) setActionEnAttente(null);
+        else ok = false;
+      }
     } catch (e) {
       console.error(e);
-      setStatutValider({ jour, etat: 'erreur' });
+      ok = false;
     }
+    setStatutValider({ jour, etat: ok ? 'ok' : 'erreur' });
   };
 
-  // « Mes règles sont en retard » cliqué après le jour prévu : le retard est posé (ou retiré) sur la date prévue
-  // et enregistré tout de suite, sans toucher aux autres réglages de ce jour-là
-  const [statutRetardApresCoup, setStatutRetardApresCoup] = useState<'enCours' | 'erreur' | null>(null);
-  const basculerRetardApresCoup = async (jourPrevu: string) => {
-    const nouveau = !rectifierByDay[jourPrevu]?.absent;
+  // « Mes règles sont en retard » choisi après le jour prévu : au clic sur « Valider », le retard est posé
+  // (ou retiré) sur la date prévue, sans toucher aux autres réglages de ce jour-là
+  const basculerRetardApresCoup = async (jourPrevu: string): Promise<boolean> => {
     const base = joursEnregistres[jourPrevu] ?? { absent: false, note: "", test: false, rapport: false };
-    setStatutRetardApresCoup('enCours');
     try {
-      const d = await envoyerJour(jourPrevu, { ...base, absent: nouveau });
+      const d = await envoyerJour(jourPrevu, { ...base, absent: !base.absent });
       const enregistre = { absent: d.late, note: d.note, test: d.ovulationTest, rapport: d.intercourse };
       setJoursEnregistres((prev) => ({ ...prev, [jourPrevu]: enregistre }));
       majParametreJour(jourPrevu, { absent: d.late });
-      setStatutRetardApresCoup(null);
+      return true;
     } catch (e) {
       console.error(e);
-      setStatutRetardApresCoup('erreur');
+      return false;
     }
   };
   const formatJourFr = (jour: string) =>
@@ -391,7 +454,10 @@ export default function MenstrualCalendar() {
             type="text"
             placeholder="Plus de précisions..."
             value={rectifierByDay[jour]?.note ?? ""}
-            onChange={(e) => majParametreJour(jour, { note: e.target.value })}
+            onChange={(e) => {
+              majParametreJour(jour, { note: e.target.value });
+              setStatutValider(null);
+            }}
             className="w-full text-sm outline-none text-gray-800 placeholder-gray-400 bg-transparent"
           />
         </div>
@@ -527,14 +593,14 @@ export default function MenstrualCalendar() {
   };
 
   // « Mes règles sont revenues » : le jour choisi devient le début des règles, retour au suivi de cycle habituel
-  const reglesRevenues = async (jour: string) => {
+  const reglesRevenues = async (jour: string): Promise<boolean> => {
     try {
       const res = await fetch("/api/menstrual-profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isActive: true, lastPeriodStartDate: jour }),
       });
-      if (!res.ok) return;
+      if (!res.ok) return false;
       const data = await res.json();
       setProfile(data.profile);
       setCycleInfo(data.cycleInfo);
@@ -548,8 +614,10 @@ export default function MenstrualCalendar() {
       setDateAccouchement("");
       setSelectedDate(null);
       setCurrentMonth(new Date());
+      return true;
     } catch (e) {
       console.error(e);
+      return false;
     }
   };
 
@@ -748,7 +816,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
 
   // Boutons « Mes règles continuent » / « Mes règles sont finies » : enregistrent la durée réelle des règles
   // jour : le jour sélectionné dans le calendrier (aujourd'hui, ou un jour passé pour corriger après coup)
-  const updatePeriod = async (action: "continues" | "ended", jour: string) => {
+  const updatePeriod = async (action: "continues" | "ended", jour: string): Promise<boolean> => {
     try {
       const res = await fetch("/api/menstrual-profile", {
         method: "PUT",
@@ -758,21 +826,23 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       const data = await res.json();
       if (!res.ok) {
         if (data?.error) alert(data.error);
-        return;
+        return false;
       }
       setProfile(data.profile);
       setCycleInfo(data.cycleInfo);
       setHistory(data.history ?? []);
       setDerniereRegleConnue(data.lastKnownPeriodStart ?? "");
       setPeriodLengthForm(data.profile.periodLength);
+      return true;
     } catch (e) {
       console.error(e);
+      return false;
     }
   };
 
   // Bouton « Mes règles ont commencé aujourd'hui / ce jour-là » : enregistre le jour sélectionné dans le calendrier
   // (aujourd'hui, ou un jour passé noté après coup) comme début du nouveau cycle
-  const startNewCycle = async (jour: string) => {
+  const startNewCycle = async (jour: string): Promise<boolean> => {
     try {
       const res = await fetch("/api/menstrual-profile", {
         method: "PUT",
@@ -782,7 +852,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
           lastPeriodStartDate: jour,
         }),
       });
-      if (!res.ok) return;
+      if (!res.ok) return false;
 
       const data = await res.json();
       setProfile(data.profile);
@@ -792,8 +862,10 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       setLastPeriodStartForm(jour);
       setCycleLengthForm(data.profile.cycleLength);
       setPeriodLengthForm(data.profile.periodLength);
+      return true;
     } catch (e) {
       console.error(e);
+      return false;
     }
   };
 
@@ -838,6 +910,12 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
           physicalSymptoms: data.log.physicalSymptoms,
         });
         setResultatSummary(data.log.note ?? "");
+        setLogEnregistre({
+          flow: data.log.flow ?? null,
+          mood: data.log.mood ?? null,
+          physicalSymptoms: data.log.physicalSymptoms ?? null,
+          note: data.log.note ?? null,
+        });
         // Initialisation des états multiples si enregistrés
         const moods = data.log.mood ? data.log.mood.split(', ') : [];
         const physicals = data.log.physicalSymptoms ? data.log.physicalSymptoms.split(', ') : [];
@@ -850,6 +928,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       } else {
         setConfirmedFlux(null);
         setSymptomLog({ flow: null, mood: null, physicalSymptoms: null });
+        setLogEnregistre({ flow: null, mood: null, physicalSymptoms: null, note: null });
         setResultatSummary("");
         setSelectedMoods([]);
         setTempSelectedMoods([]);
@@ -861,20 +940,49 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     }
   };
 
+  // Humeurs et symptômes personnalisés : enregistrés sur le compte (/api/symptoms/personnalisations),
+  // ils restent après un rafraîchissement, une déconnexion ou sur un autre appareil
+  useEffect(() => {
+    let actif = true;
+    fetch("/api/symptoms/personnalisations")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!actif || !data) return;
+        setCustomMoodsList(data.humeurs ?? []);
+        setCustomPhysicalsList(data.symptomes ?? []);
+      })
+      .catch((e) => console.error(e));
+    return () => {
+      actif = false;
+    };
+  }, []);
+
+  const enregistrerPersonnalisations = (listes: { humeurs?: string[]; symptomes?: string[] }) => {
+    fetch("/api/symptoms/personnalisations", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(listes),
+    }).catch((e) => console.error(e));
+  };
+
   const handleAddCustomMood = () => {
     const trimmed = customMood.trim();
     if (!trimmed) return;
     const word = trimmed.split(/\s+/)[0]; 
     if (word && !customMoodsList.includes(word)) {
-      setCustomMoodsList(prev => [...prev, word]);
+      const nouvelle = [...customMoodsList, word];
+      setCustomMoodsList(nouvelle);
+      enregistrerPersonnalisations({ humeurs: nouvelle });
       setIsMoodValidated(false);
     }
     setCustomMood("");
   };
 
   const handleRemoveCustomMood = (moodToRemove: string) => {
-    // Supprimer de la liste personnalisée
-    setCustomMoodsList(prev => prev.filter(m => m !== moodToRemove));
+    // Supprimer de la liste personnalisée (et du compte)
+    const restante = customMoodsList.filter(m => m !== moodToRemove);
+    setCustomMoodsList(restante);
+    enregistrerPersonnalisations({ humeurs: restante });
     // S'assurer de la désélectionner si elle était cochée
     setTempSelectedMoods(prev => prev.filter(m => m !== moodToRemove));
     setSelectedMoods(prev => prev.filter(m => m !== moodToRemove));
@@ -885,14 +993,18 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     const trimmed = customPhysical.trim();
     if (!trimmed) return;
     if (!customPhysicalsList.includes(trimmed)) {
-      setCustomPhysicalsList(prev => [...prev, trimmed]);
+      const nouvelle = [...customPhysicalsList, trimmed];
+      setCustomPhysicalsList(nouvelle);
+      enregistrerPersonnalisations({ symptomes: nouvelle });
       setIsPhysicalValidated(false);
     }
     setCustomPhysical("");
   };
 
   const handleRemoveCustomPhysical = (physicalToRemove: string) => {
-    setCustomPhysicalsList(prev => prev.filter(p => p !== physicalToRemove));
+    const restante = customPhysicalsList.filter(p => p !== physicalToRemove);
+    setCustomPhysicalsList(restante);
+    enregistrerPersonnalisations({ symptomes: restante });
     setTempSelectedPhysicalSymptoms(prev => prev.filter(p => p !== physicalToRemove));
     setSelectedPhysicalSymptoms(prev => prev.filter(p => p !== physicalToRemove));
     setIsPhysicalValidated(false);
@@ -1154,14 +1266,14 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   };
 
   // valeurs : à passer quand on vient d'appeler setSymptomLog (l'état React n'est pas encore à jour à ce moment-là)
-  const saveSymptom = async (valeurs?: SymptomLog) => {
-    if (!selectedDate) return;
+  const saveSymptom = async (valeurs?: SymptomLog): Promise<boolean> => {
+    if (!selectedDate) return false;
     const aEnregistrer = valeurs ?? symptomLog;
     setIsSavingSymptom(true);
     try {
       const localDate = new Date(selectedDate.getTime() - selectedDate.getTimezoneOffset() * 60000);
       const dateStr = localDate.toISOString().split("T")[0];
-      await fetch("/api/symptoms", {
+      const res = await fetch("/api/symptoms", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1173,11 +1285,31 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
           note: aEnregistrer.note,
         }),
       });
+      return res.ok;
     } catch (e) {
       console.error(e);
+      return false;
     } finally {
       setIsSavingSymptom(false);
     }
+  };
+
+  // Synthèse que « Enregistrer les symptômes » enverrait, et si elle diffère de celle déjà enregistrée
+  const syntheseAEnregistrer = (): SymptomLog => {
+    const finalMood = [...selectedMoods, customMood].filter(Boolean).join(', ');
+    const finalPhysical = [...selectedPhysicalSymptoms, customPhysical].filter(Boolean).join(', ');
+    return {
+      flow: confirmedFlux,
+      mood: finalMood || null,
+      physicalSymptoms: finalPhysical || null,
+      note: resultatSummary.trim() || null,
+    };
+  };
+  const syntheseModifiee = () => {
+    const a = syntheseAEnregistrer();
+    const b = logEnregistre;
+    return (a.flow ?? null) !== (b.flow ?? null) || a.mood !== (b.mood ?? null) ||
+      a.physicalSymptoms !== (b.physicalSymptoms ?? null) || a.note !== (b.note ?? null);
   };
 
     const getPhaseForDate = (date: Date) => {
@@ -2226,8 +2358,9 @@ return (
           }
           return null;
         })();
+        // Après coup : état enregistré à la date prévue, inversé si un changement attend « Valider »
         const retardActif = retardApresCoup
-          ? !!rectifierByDay[jourPrevuRegles!]?.absent
+          ? !!joursEnregistres[jourPrevuRegles!]?.absent !== (retardEnAttente === jourPrevuRegles)
           : !!rectifierByDay[jourSelection]?.absent;
 
         return (
@@ -2505,73 +2638,70 @@ return (
 
                 return (
                   <div className="space-y-4">
-                    {rows.map((rowCats, rowIndex) => {
-                      const openCatInRow = rowCats.find(c => c.category === openCategory);
-                      return (
-                        <div key={rowIndex} className="space-y-3">
-                          {/* Ligne de 3 boutons */}
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            {rowCats.map((cat) => {
-                              const isOpen = openCategory === cat.category;
-                              return (
-                                <button
-                                  key={cat.category}
-                                  type="button"
-                                  onClick={() => setOpenCategory(isOpen ? null : cat.category)}
-                                  className={`p-4 text-center text-xs font-semibold transition-all cursor-pointer flex flex-col items-center justify-between min-h-[75px] bg-white ${
-                                    isOpen 
-                                      ? 'border-2 border-b-0 border-[#8B47FF] rounded-t-2xl rounded-b-none bg-[#F4EBFF] text-[#8B47FF]' 
-                                      : 'border border-gray-300 rounded-2xl text-gray-800 hover:border-[#8B47FF]'
-                                  }`}
+                    {rows.map((rowCats, rowIndex) => (
+                      // Chaque menu s'ouvre sous son bouton, dans la même colonne : il a exactement sa largeur.
+                      // items-start : les autres boutons de la ligne gardent leur hauteur.
+                      <div key={rowIndex} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+                        {rowCats.map((cat) => {
+                          const isOpen = openCategory === cat.category;
+                          return (
+                            <div key={cat.category} className="flex flex-col">
+                              <button
+                                type="button"
+                                onClick={() => setOpenCategory(isOpen ? null : cat.category)}
+                                className={`w-full p-4 text-center text-xs font-semibold transition-all cursor-pointer flex flex-col items-center justify-between min-h-[75px] bg-white ${
+                                  isOpen
+                                    ? 'border-2 border-b-0 border-[#8B47FF] rounded-t-2xl rounded-b-none bg-[#F4EBFF] text-[#8B47FF]'
+                                    : 'border border-gray-300 rounded-2xl text-gray-800 hover:border-[#8B47FF]'
+                                }`}
+                              >
+                                <span className="leading-tight">{cat.category}</span>
+                                <svg
+                                  className={`w-4 h-4 text-gray-500 mt-2 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  viewBox="0 0 24 24"
                                 >
-                                  <span className="leading-tight">{cat.category}</span>
-                                  <svg 
-                                    className={`w-4 h-4 text-gray-500 mt-2 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} 
-                                    fill="none" 
-                                    stroke="currentColor" 
-                                    strokeWidth="2" 
-                                    viewBox="0 0 24 24"
-                                  >
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                                  </svg>
-                                </button>
-                              );
-                            })}
-                          </div>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                              </button>
 
-                          {/* Panneau déroulant avec lignes empilées (style de l'image de référence) */}
-                          {openCatInRow && (
-                            <div className="border-2 border-t-0 border-[#8B47FF] rounded-b-2xl bg-white max-h-[220px] overflow-y-auto custom-scrollbar -mt-3 shadow-sm animate-in fade-in duration-200">
-                              {openCatInRow.items.map((item, idx) => {
-                                const isSelected = tempSelectedPhysicalSymptoms.includes(item);
-                                return (
-                                  <button
-                                    key={item}
-                                    type="button"
-                                    onClick={() => {
-                                      setTempSelectedPhysicalSymptoms(prev =>
-                                        isSelected ? prev.filter(i => i !== item) : [...prev, item]
-                                      );
-                                      setIsPhysicalValidated(false);
-                                    }}
-                                    className={`w-full py-3 px-5 text-left text-xs font-medium transition-all cursor-pointer flex items-center justify-between ${
-                                      idx !== openCatInRow.items.length - 1 ? 'border-b border-gray-200' : ''
-                                    } ${
-                                      isSelected 
-                                        ? 'bg-[#8B47FF] text-white font-semibold' 
-                                        : 'bg-white text-gray-800 hover:bg-purple-50'
-                                    }`}
-                                  >
-                                    <span>{item}</span>
-                                    {isSelected && <span className="text-white text-xs font-bold">✓</span>}
-                                  </button>
-                                );
-                              })}
+                              {/* Menu déroulant, de la largeur du bouton */}
+                              {isOpen && (
+                                <div className="w-full border-2 border-t-0 border-[#8B47FF] rounded-b-2xl bg-white max-h-[220px] overflow-y-auto custom-scrollbar shadow-sm animate-in fade-in duration-200">
+                                  {cat.items.map((item, idx) => {
+                                    const isSelected = tempSelectedPhysicalSymptoms.includes(item);
+                                    return (
+                                      <button
+                                        key={item}
+                                        type="button"
+                                        onClick={() => {
+                                          setTempSelectedPhysicalSymptoms(prev =>
+                                            isSelected ? prev.filter(i => i !== item) : [...prev, item]
+                                          );
+                                          setIsPhysicalValidated(false);
+                                        }}
+                                        className={`w-full py-3 px-4 text-left text-xs font-medium transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                                          idx !== cat.items.length - 1 ? 'border-b border-gray-200' : ''
+                                        } ${
+                                          isSelected
+                                            ? 'bg-[#8B47FF] text-white font-semibold'
+                                            : 'bg-white text-gray-800 hover:bg-purple-50'
+                                        }`}
+                                      >
+                                        <span>{item}</span>
+                                        {isSelected && <span className="text-white text-xs font-bold">✓</span>}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                          );
+                        })}
+                      </div>
+                    ))}
 
                     {/* Bloc des symptômes personnalisés ajoutés avec croix de suppression au survol */}
                     {customPhysicalsList.length > 0 && (
@@ -2744,10 +2874,12 @@ return (
                     <button
                       type="button"
                       disabled={isFutureDate}
-                      onClick={() => reglesRevenues(localDay(selectedDate))}
+                      onClick={() => basculerActionRegles(jourSelection, 'revenues')}
                       className={`p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm ${
                         isFutureDate
                           ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
+                          : actionChoisie(jourSelection, 'revenues')
+                          ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
                           : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
                       }`}
                     >
@@ -2756,8 +2888,13 @@ return (
                   </div>
                   <button
                     type="button"
-                    onClick={() => setAllaitement(allaitement === 'oui' ? 'non' : 'oui')}
-                    className="p-4 rounded-2xl border border-gray-300 bg-white hover:border-[#8B47FF] text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
+                    onClick={() => {
+                      setAllaitementEnAttente(allaitementEnAttente ? null : allaitement === 'oui' ? 'non' : 'oui');
+                      setStatutValider(null);
+                    }}
+                    className={`p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm ${
+                      allaitementEnAttente ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer' : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
+                    }`}
                   >
                     {allaitement === 'oui' ? "Je n'allaite plus" : "J'allaite"}
                   </button>
@@ -2793,9 +2930,11 @@ return (
                     className={`p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm ${
                       !canDebuterRegles
                         ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
+                        : actionChoisie(jourSelection, 'debut')
+                        ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
                         : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
                     }`}
-                    onClick={() => startNewCycle(jourSelection)}
+                    onClick={() => basculerActionRegles(jourSelection, 'debut')}
                   >
                     {jourSelection === localDay(new Date()) ? 'Mes règles ont commencé aujourd’hui' : 'Mes règles ont commencé ce jour-là'}
                   </button>
@@ -2816,19 +2955,17 @@ return (
                   <button
                     type="button"
                     aria-describedby={prochainesRegles ? "infobulle-regles-prevues" : undefined}
-                    disabled={!canSignalerRetard || statutRetardApresCoup === 'enCours'}
-                    onClick={() =>
-                      retardApresCoup
-                        ? basculerRetardApresCoup(jourPrevuRegles!)
-                        : majParametreJour(jourSelection, {
-                            absent: !rectifierByDay[jourSelection]?.absent,
-                          })
-                    }
+                    disabled={!canSignalerRetard}
+                    onClick={() => {
+                      if (retardApresCoup) setRetardEnAttente(retardEnAttente ? null : jourPrevuRegles);
+                      else majParametreJour(jourSelection, { absent: !rectifierByDay[jourSelection]?.absent });
+                      setStatutValider(null);
+                    }}
                     className={`w-full p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm ${
                       !canSignalerRetard
                         ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                         : retardActif
-                        ? 'border-[#8B47FF] bg-[#C4B5FD]/40 text-purple-950 cursor-pointer'
+                        ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
                         : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
                     }`}
                   >
@@ -2839,10 +2976,12 @@ return (
                   <button
                     type="button"
                     disabled={!canUpdatePeriod}
-                    onClick={() => updatePeriod("continues", jourSelection)}
+                    onClick={() => basculerActionRegles(jourSelection, 'continuent')}
                     className={`p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm ${
                       !canUpdatePeriod
                         ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
+                        : actionChoisie(jourSelection, 'continuent')
+                        ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
                         : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
                     }`}
                   >
@@ -2852,10 +2991,12 @@ return (
                   <button
                     type="button"
                     disabled={!canEndPeriod}
-                    onClick={() => updatePeriod("ended", jourSelection)}
+                    onClick={() => basculerActionRegles(jourSelection, 'finies')}
                     className={`p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm ${
                       !canEndPeriod
                         ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
+                        : actionChoisie(jourSelection, 'finies')
+                        ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
                         : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
                     }`}
                   >
@@ -2876,11 +3017,13 @@ return (
                   {/* Retard signalé après coup : enregistré directement à la date prévue des règles */}
                   {retardApresCoup && (
                     <p className="sm:col-span-2 text-xs text-[#7F6674] text-center">
-                      {statutRetardApresCoup === 'erreur'
-                        ? "L'enregistrement du retard a échoué, réessaie."
+                      {retardEnAttente
+                        ? retardActif
+                          ? `Le retard sera enregistré au ${formatJourFr(jourPrevuRegles!)}, date prévue de tes règles, quand tu cliqueras sur « Valider ».`
+                          : `Le retard du ${formatJourFr(jourPrevuRegles!)} sera retiré quand tu cliqueras sur « Valider ».`
                         : retardActif
-                        ? `Retard enregistré depuis le ${formatJourFr(jourPrevuRegles!)}, date prévue de tes règles. Clique de nouveau pour le retirer.`
-                        : `Tes règles étaient prévues le ${formatJourFr(jourPrevuRegles!)}. Le retard sera enregistré à cette date, sans passer par « Valider ».`}
+                        ? `Retard enregistré depuis le ${formatJourFr(jourPrevuRegles!)}, date prévue de tes règles. Clique de nouveau puis sur « Valider » pour le retirer.`
+                        : `Tes règles étaient prévues le ${formatJourFr(jourPrevuRegles!)} : le retard sera enregistré à cette date après « Valider ».`}
                     </p>
                   )}
                   {situation === 'projet' && (
@@ -2889,13 +3032,13 @@ return (
                         type="button"
                         disabled={isFutureDate}
                         onClick={() =>
-                          majProjetJour(localDay(selectedDate), { test: !projetByDay[localDay(selectedDate)]?.test })
+                          { majProjetJour(localDay(selectedDate), { test: !projetByDay[localDay(selectedDate)]?.test }); setStatutValider(null); }
                         }
                         className={`p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm ${
                           isFutureDate
                             ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                             : projetByDay[localDay(selectedDate)]?.test
-                            ? 'border-[#8B47FF] bg-[#C4B5FD]/40 text-purple-950 cursor-pointer'
+                            ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
                             : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
                         }`}
                       >
@@ -2905,13 +3048,13 @@ return (
                         type="button"
                         disabled={isFutureDate}
                         onClick={() =>
-                          majProjetJour(localDay(selectedDate), { rapport: !projetByDay[localDay(selectedDate)]?.rapport })
+                          { majProjetJour(localDay(selectedDate), { rapport: !projetByDay[localDay(selectedDate)]?.rapport }); setStatutValider(null); }
                         }
                         className={`p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm ${
                           isFutureDate
                             ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                             : projetByDay[localDay(selectedDate)]?.rapport
-                            ? 'border-[#8B47FF] bg-[#C4B5FD]/40 text-purple-950 cursor-pointer'
+                            ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
                             : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
                         }`}
                       >
@@ -3121,27 +3264,30 @@ return (
                       </div>
                     </div>
 
+                    {/* Désactivé tant que rien n'a changé par rapport à la synthèse déjà enregistrée pour ce jour */}
                     <button
                       onClick={async () => {
-                        const finalMood = [...selectedMoods, customMood].filter(Boolean).join(', ');
-                        const finalPhysical = [...selectedPhysicalSymptoms, customPhysical].filter(Boolean).join(', ');
                         // Flux : celui validé dans l'onglet Flux (affiché dans Résultat), sinon aucun
-                        const nouveauLog = {
-                          flow: confirmedFlux,
-                          mood: finalMood || null,
-                          physicalSymptoms: finalPhysical || null,
-                          note: resultatSummary.trim() || null,
-                        };
+                        const nouveauLog = syntheseAEnregistrer();
 
                         setSymptomLog(nouveauLog);
-                        await saveSymptom(nouveauLog);
+                        const ok = await saveSymptom(nouveauLog);
                         setSelectedDate(null);
 
+                        if (ok) {
+                          setLogEnregistre(nouveauLog);
+                          // Badge turquoise sur « Mon espace » puis sur « Suivi » de la barre latérale
+                          signalerSyntheseEnregistree();
+                        }
                         // Prévient la page /dashboard/suivi, qui relit les synthèses en base
                         window.dispatchEvent(new Event('sorea_summary_update'));
                       }}
-                      disabled={isSavingSymptom}
-                      className="w-full py-4 bg-[#8B47FF] text-white rounded-2xl font-bold shadow-lg hover:bg-[#7535e6] transition-all cursor-pointer text-base"
+                      disabled={isSavingSymptom || !syntheseModifiee()}
+                      className={`w-full py-4 rounded-2xl font-bold shadow-lg transition-all text-base ${
+                        isSavingSymptom || !syntheseModifiee()
+                          ? 'bg-[#C4B5FD] text-white cursor-not-allowed'
+                          : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+                      }`}
                     >
                       {isSavingSymptom ? 'Enregistrement...' : 'Enregistrer les symptômes'}
                     </button>

@@ -13,7 +13,9 @@ export async function effacerDonneesSuivi(userId: number, { cycle, carnet }: { c
       prisma.menstrualProfile.deleteMany({ where: { userId } }),
       prisma.periodHistory.deleteMany({ where: { userId } }),
       prisma.cycleDay.deleteMany({ where: { userId } }),
-      prisma.symptomLog.deleteMany({ where: { userId } })
+      prisma.symptomLog.deleteMany({ where: { userId } }),
+      // Humeurs et symptômes personnalisés (« Autre... » du calendrier)
+      prisma.user.update({ where: { id: userId }, data: { customMoods: null, customPhysicalSymptoms: null } })
     );
   }
   if (carnet) {

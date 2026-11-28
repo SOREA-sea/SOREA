@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import FrameAbonnement from "@/components/FrameAbonnement";
+import { abonnementBloque } from "@/lib/regleAbonnement";
 
 // Pages réservées aux abonnés (hors /dashboard, déjà protégé par son propre layout).
 // Une adresse protège aussi tout ce qui est en dessous : "/wheel" protège "/wheel/bien-etre".
@@ -34,13 +35,9 @@ export default function GardeAbonnementGlobal() {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (annule) return;
-        const u = data?.user;
-        const fini =
-          !!u?.trialEndsAt &&
-          new Date(u.trialEndsAt) <= new Date() &&
-          u.subscriptionStatus !== "trialing" &&
-          u.subscriptionStatus !== "active";
-        setEssaiTermine(fini);
+        // Le calendrier (/suivi) et les jeux n'ont pas la même règle pour les coachs (regleAbonnement.ts)
+        const zone = pathname === "/suivi" || pathname.startsWith("/suivi/") ? "suivi" : "jeux";
+        setEssaiTermine(abonnementBloque(data?.user, zone));
       })
       .catch(() => {});
     return () => {

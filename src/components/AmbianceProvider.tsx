@@ -4,15 +4,17 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { usePathname } from "next/navigation";
 
 // Les fichiers sont dans public/sons/ : « id » = nom du fichier sans « .mp3 »
+// Ordre de la maquette : la grille de /dashboard/ambiance se remplit ligne par ligne (2 colonnes),
+// donc les sons alternent colonne gauche / colonne droite.
 export const SONS = [
-  { id: "Droplet", titre: "Gouttes de pluie" },
   { id: "Rain", titre: "Douce averse" },
   { id: "Fireplace", titre: "Feu de cheminée" },
-  { id: "CalmZenMusic", titre: "Le calme" },
-  { id: "Birdsong", titre: "Chants d'oiseaux" },
-  { id: "VacuumCleaner", titre: "Aspirateur" },
+  { id: "Droplet", titre: "Gouttes de pluie" },
   { id: "ShimmeringGlitter", titre: "Paillettes scintillantes" },
+  { id: "Birdsong", titre: "Chants d'oiseaux" },
   { id: "KalimbaLullaby", titre: "Berceuse kalimba" },
+  { id: "CalmZenMusic", titre: "Le calme" },
+  { id: "VacuumCleaner", titre: "Aspirateur" },
   { id: "Space", titre: "Voie lactée" },
   { id: "432Hz", titre: "Fréquence 432 Hertz" },
 ];

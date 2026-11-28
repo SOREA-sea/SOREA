@@ -340,6 +340,13 @@ export async function PUT(request: Request) {
     const accouchement = jourVersDate(body.deliveryDate);
     if (accouchement !== undefined) data.deliveryDate = accouchement;
     if (typeof body.breastfeeding === "boolean") data.breastfeeding = body.breastfeeding;
+    // Retour en « Réglée » : les dates de grossesse et d'accouchement ne servent plus, elles sont effacées
+    // (RGPD : ne garder que les données de santé utiles)
+    if (data.situation === "reglee") {
+      data.pregnancyStartDate = null;
+      data.deliveryDate = null;
+      data.breastfeeding = false;
+    }
     // Mode discret (flocon), propre au compte
     if (typeof body.discreetMode === "boolean") data.discreetMode = body.discreetMode;
 

@@ -1,10 +1,12 @@
 import { cookies } from "next/headers";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import DashboardSidebar from "@/components/DashboardSidebar";
 import GardeAbonnement from "@/components/GardeAbonnement";
+import { abonnementBloque } from "@/lib/regleAbonnement";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
@@ -37,12 +39,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const favoritesCount = favoriteProducts + favoriteCoaches + favoriteSessions;
 
-  // Essai de 7 jours terminé et pas d'abonnement en cours : la frame d'abonnement bloque l'écran
-  const essaiTermine =
-    !!user.trialEndsAt &&
-    user.trialEndsAt <= new Date() &&
-    user.subscriptionStatus !== "trialing" &&
-    user.subscriptionStatus !== "active";
+  // Essai de 7 jours terminé et pas d'abonnement en cours : la frame d'abonnement bloque l'écran.
+  // Admin, ambassadrice et coach n'y sont pas soumis pour leur espace (règle dans regleAbonnement.ts).
+  const essaiTermine = abonnementBloque(user, "espace");
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-pastel-1 to-pastel-2 text-foreground font-sans">
@@ -67,7 +66,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </main>
       </div>
       <Footer />
-      <GardeAbonnement essaiTermine={essaiTermine} />
+      {/* Suspense : GardeAbonnement lit l'adresse (?abonnement=requis) */}
+      <Suspense fallback={null}>
+        <GardeAbonnement essaiTermine={essaiTermine} />
+      </Suspense>
     </div>
   );
 }

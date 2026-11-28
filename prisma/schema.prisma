@@ -81,6 +81,9 @@ model User {
   hobbyCategories  HobbyCategory[]
   challengesSeeded Boolean @default(false)
   hobbiesSeeded    Boolean @default(false)
+  // Humeurs et symptômes physiques ajoutés par l'utilisatrice dans « Autre... » du calendrier (tableaux JSON)
+  customMoods            String?
+  customPhysicalSymptoms String?
 
   symptomLogs      SymptomLog[]
   periodHistories  PeriodHistory[]
