@@ -383,6 +383,14 @@ function SuiviContenu() {
 
   const cycles = modeSansCycle ? construireGroupesSansCycle() : construireCycles();
 
+  // Nom affiché de l'onglet « Liste », selon le regroupement qu'il montre :
+  // par cycle (réglée), par trimestre (enceinte avec date des dernières règles), sinon par mois
+  const nomOngletListe = !modeSansCycle
+    ? "Par cycle"
+    : situation.type === "enceinte" && situation.ddr
+      ? "Par trimestre"
+      : "Par mois";
+
   const cycleDuJour = (day: string) =>
     cycles.find((c) => !c.avantSuivi && day >= c.start && (c.end === null || day <= c.end));
 
@@ -817,7 +825,7 @@ function SuiviContenu() {
                     {isActive && (
                       <span className="absolute inset-0 bg-[#E3D5FF] rounded-full blur-[2px] opacity-90 -z-0 transition-all duration-300" />
                     )}
-                    <span className="relative z-10">{tab}</span>
+                    <span className="relative z-10">{tab === "Liste" ? nomOngletListe : tab}</span>
                   </button>
                 );
               })}

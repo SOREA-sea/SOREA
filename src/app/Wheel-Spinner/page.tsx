@@ -8,6 +8,117 @@ import DailyEncouragement from "@/components/DailyEncouragement";
 import { getFavoriWheel, WheelCategory } from "@/lib/favorites-store";
 import AuthRequiredModal from "@/components/AuthRequiredModal";
 
+// ── Décor de la carte Bien-être ─────────────────────────────────────────────
+// Decor_WS_BienEtre.svg (663 × 558, paysage) recomposé autour de la roue :
+// - ses deux grands cercles (rose pâle et lavande) sont redessinés ici avec leurs couleurs d'origine,
+//   le lavande centré derrière la roue ;
+// - le pot de lavande + bougie et la serviette + bougie sont pris dans Decor_WS_BienEtre_objets.svg
+//   (même fichier sans les deux cercles), découpés à leurs contours et posés de part et d'autre du pied de la roue.
+// Tout est placé en proportion de l'image de la roue (WS_Bien-être1.svg, 358 × 482 : roue centrée en (179, 179),
+// pied de la roue posé sur y = 430) : le décor suit la roue quelle que soit la largeur de la carte.
+const DECOR_OBJETS = "/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_BienEtre_objets.svg";
+const DECOR_LARGEUR = 663;
+const DECOR_HAUTEUR = 558;
+const ROUE_LARGEUR = 358;
+const ROUE_HAUTEUR = 482;
+const ROUE_SOL = 430; // bas du pied de la roue
+const ECHELLE_OBJETS = 0.835; // taille des objets du décor, en unités de l'image de la roue
+
+// Position (x, y, largeur, hauteur) en unités de l'image de la roue → pourcentages
+const placer = (x: number, y: number, l: number, h: number): React.CSSProperties => ({
+  position: "absolute",
+  left: `${(x / ROUE_LARGEUR) * 100}%`,
+  top: `${(y / ROUE_HAUTEUR) * 100}%`,
+  width: `${(l / ROUE_LARGEUR) * 100}%`,
+  height: `${(h / ROUE_HAUTEUR) * 100}%`,
+});
+
+// Un objet du décor : zone (sx, sy, sw, sh) du SVG d'origine, posée en x (unités de la roue), le bas sur le sol de la roue
+function MorceauDecor({ sx, sy, sw, sh, x }: { sx: number; sy: number; sw: number; sh: number; x: number }) {
+  const l = sw * ECHELLE_OBJETS;
+  const h = sh * ECHELLE_OBJETS;
+  return (
+    <div style={{ ...placer(x, ROUE_SOL - h, l, h), overflow: "hidden" }}>
+      <img
+        src={DECOR_OBJETS}
+        alt=""
+        style={{
+          position: "absolute",
+          left: `${(-sx / sw) * 100}%`,
+          top: `${(-sy / sh) * 100}%`,
+          width: `${(DECOR_LARGEUR / sw) * 100}%`,
+          height: `${(DECOR_HAUTEUR / sh) * 100}%`,
+          maxWidth: "none",
+        }}
+      />
+    </div>
+  );
+}
+
+// Posé dans le cadre de l'image de la roue, derrière elle
+function DecorBienEtre() {
+  return (
+    <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+      {/* Cercle rose pâle (en haut à gauche) puis cercle lavande derrière la roue (ronds : hauteur = largeur) */}
+      {/* Placés d'après la maquette : rose pâle en haut à gauche de la roue, lavande décalé à droite (derrière la serviette) */}
+      <div style={{ ...placer(-118, -111, 334, 334), aspectRatio: "1", height: "auto", borderRadius: "50%", backgroundColor: "#FBE1F1", opacity: 0.6 }} />
+      <div style={{ ...placer(105, -59, 447, 447), aspectRatio: "1", height: "auto", borderRadius: "50%", backgroundColor: "#EEE8FB" }} />
+      {/* Pot de lavande + bougie, à gauche du pied de la roue */}
+      <MorceauDecor sx={82} sy={392} sw={117} sh={145} x={-12} />
+      {/* Serviette roulée + bougie + feuilles, à droite du pied de la roue */}
+      <MorceauDecor sx={386} sy={433} sw={133} sh={99} x={272} />
+    </div>
+  );
+}
+
+// ── Décor de la carte Nutrition ─────────────────────────────────────────────
+// Même principe que Bien-être (placé en proportion de l'image de la roue, objets posés sur le sol du pied) :
+// - deux cercles doux aux tons de la roue Nutrition, aux mêmes places que ceux de Bien-être ;
+// - à gauche : pomme, myrtilles et feuilles (Decor_WS_Nutrition_gauche.svg, 65 × 46) ;
+// - à droite : jus en bocal, paille, orange et feuillage (Decor_WS_Nutrition_droite.svg, 120 × 120).
+// l × h = taille réelle du SVG (si on le réexporte à une autre taille, mettre à jour ces deux nombres),
+// echelle = grossissement dans la carte, en unités de l'image de la roue.
+
+// Un objet entier du décor (image l × h), posé en x (unités de la roue), le bas sur le sol de la roue
+function ObjetDecor({ src, l, h, x, echelle }: { src: string; l: number; h: number; x: number; echelle: number }) {
+  const largeur = l * echelle;
+  const hauteur = h * echelle;
+  return <img src={src} alt="" style={{ ...placer(x, ROUE_SOL - hauteur, largeur, hauteur), maxWidth: "none" }} />;
+}
+
+function DecorNutrition() {
+  return (
+    <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+      {/* Cercle pêche très pâle (en haut à gauche) puis cercle rose pâle décalé à droite (ronds : hauteur = largeur) */}
+      <div style={{ ...placer(-118, -111, 334, 334), aspectRatio: "1", height: "auto", borderRadius: "50%", backgroundColor: "#FFF1E8", opacity: 0.7 }} />
+      <div style={{ ...placer(105, -59, 447, 447), aspectRatio: "1", height: "auto", borderRadius: "50%", backgroundColor: "#FBE6F2" }} />
+      {/* Pomme et myrtilles, à gauche du pied de la roue */}
+      <ObjetDecor src="/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_Nutrition_gauche.svg" l={65} h={46} x={-5} echelle={1.5} />
+      {/* Jus en bocal, orange et feuillage, à droite du pied de la roue */}
+      <ObjetDecor src="/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_Nutrition_droite.svg" l={120} h={120} x={266} echelle={1.05} />
+    </div>
+  );
+}
+
+// ── Décor de la carte Sport ─────────────────────────────────────────────────
+// Même principe que Nutrition (ObjetDecor : taille réelle du SVG l × h, grossissement echelle) :
+// - deux cercles doux aux tons turquoise de la roue Sport, aux mêmes places que ceux des autres cartes ;
+// - à gauche : gourde, grandes feuilles et petit haltère (Decor_WS_Sport_gauche.svg, 110 × 110) ;
+// - à droite : paire de baskets et eucalyptus (Decor_WS_Sport_droite.svg, 131 × 70).
+function DecorSport() {
+  return (
+    <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+      {/* Cercle turquoise très pâle (en haut à gauche) puis petit cercle turquoise pâle en bas à droite, derrière les baskets (ronds : hauteur = largeur) */}
+      <div style={{ ...placer(-118, -111, 334, 334), aspectRatio: "1", height: "auto", borderRadius: "50%", backgroundColor: "#EAF8F7", opacity: 0.8 }} />
+      <div style={{ ...placer(150, 160, 280, 280), aspectRatio: "1", height: "auto", borderRadius: "50%", backgroundColor: "#EEFAF9" }} />
+      {/* Gourde, feuilles et haltère, à gauche du pied de la roue */}
+      <ObjetDecor src="/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_Sport_gauche.svg" l={110} h={110} x={-17} echelle={1} />
+      {/* Baskets et eucalyptus, à droite du pied de la roue */}
+      <ObjetDecor src="/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_Sport_droite.svg" l={131} h={70} x={264} echelle={1.08} />
+    </div>
+  );
+}
+
 export default function RouteDesDefis() {
   const [showInstructions, setShowInstructions] = useState(true);
   const [survol, setSurvol] = useState<'nutrition' | 'bienetre' | 'sport' | null>(null);
@@ -166,7 +277,7 @@ export default function RouteDesDefis() {
                   }}
                   onMouseEnter={() => setSurvol('nutrition')}
                   onMouseLeave={() => setSurvol(null)}
-                  className={`relative flex flex-col items-center justify-center p-8 w-[300px] h-[260px] transition-all duration-300 overflow-hidden group ${
+                  className={`relative flex flex-col items-center justify-center p-8 w-[300px] transition-all duration-300 overflow-hidden group ${
                     isNutritionLocked ? "cursor-default" : "cursor-pointer"
                   }`}
                   style={{ isolation: 'isolate' }}
@@ -195,8 +306,13 @@ export default function RouteDesDefis() {
                       className="absolute top-4 right-4 w-6 h-6 object-contain" 
                     />
                   )}
-                  <h2 className="relative z-10 text-3xl font-bold text-center text-[#5A37AC] pb-5">Nutrition</h2>
-                  <img src={themeNutrition === 'pop' ? "/image_Design-SOREA/image_Wheel-Spinner/WS_Nutrition2.svg" : "/image_Design-SOREA/image_Wheel-Spinner/WS_Nutrition1.svg"} alt="Wheel-Spinner Nutrition" className="relative z-10 mb-4 transition-all duration-300" />
+                  {/* Titre au-dessus du décor (dont les cercles remontent derrière lui) */}
+                  <h2 className="relative text-3xl font-bold text-center text-[#5A37AC] pb-5" style={{ zIndex: 20 }}>Nutrition</h2>
+                  {/* Roue et son décor (au-dessus du fond coloré du survol, derrière la roue) */}
+                  <div className="relative z-10 mb-4">
+                    <DecorNutrition />
+                    <img src={themeNutrition === 'pop' ? "/image_Design-SOREA/image_Wheel-Spinner/WS_Nutrition2.svg" : "/image_Design-SOREA/image_Wheel-Spinner/WS_Nutrition1.svg"} alt="Wheel-Spinner Nutrition" className="relative transition-all duration-300" />
+                  </div>
                   <span className="relative z-10 text-sm text-gray-500 text-center">Défis sains et gourmands</span>
                 </Link>
 
@@ -206,7 +322,7 @@ export default function RouteDesDefis() {
                   onClick={protegerClic}
                   onMouseEnter={() => setSurvol('bienetre')}
                   onMouseLeave={() => setSurvol(null)}
-                  className="relative flex flex-col items-center justify-center p-8 w-[300px] h-[260px] cursor-pointer transition-all duration-300 overflow-hidden group"
+                  className="relative flex flex-col items-center justify-center p-8 w-[300px] cursor-pointer transition-all duration-300 overflow-hidden group"
                   style={{ isolation: 'isolate' }}
                 >
                   {/* Fond coloré visible uniquement au survol */}
@@ -225,11 +341,16 @@ export default function RouteDesDefis() {
                       className="absolute top-4 right-4 w-6 h-6 object-contain" 
                     />
                   )}
-                  <h2 className="relative z-10 text-3xl font-bold text-center text-[#5A37AC] pb-5">Bien-être</h2>
-                  <img src={themeBienEtre === 'pop' ? "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être2.svg" : "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être1.svg"} 
-                    alt="Wheel-Spinner Bien-être" 
-                    className="relative z-10 mb-4 transition-all duration-300" 
-                  />
+                  {/* Titre au-dessus du décor (dont les cercles remontent derrière lui) */}
+                  <h2 className="relative text-3xl font-bold text-center text-[#5A37AC] pb-5" style={{ zIndex: 20 }}>Bien-être</h2>
+                  {/* Roue et son décor (au-dessus du fond coloré du survol, derrière la roue) */}
+                  <div className="relative z-10 mb-4">
+                    <DecorBienEtre />
+                    <img src={themeBienEtre === 'pop' ? "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être2.svg" : "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être1.svg"} 
+                      alt="Wheel-Spinner Bien-être" 
+                      className="relative transition-all duration-300" 
+                    />
+                  </div>
                   <span className="relative z-10 text-sm text-gray-500 text-center">Recentrage et positivité</span>
                 </Link>
 
@@ -245,7 +366,7 @@ export default function RouteDesDefis() {
                   }}
                   onMouseEnter={() => setSurvol('sport')}
                   onMouseLeave={() => setSurvol(null)}
-                  className={`relative flex flex-col items-center justify-center p-8 w-[300px] h-[260px] transition-all duration-300 overflow-hidden group ${
+                  className={`relative flex flex-col items-center justify-center p-8 w-[300px] transition-all duration-300 overflow-hidden group ${
                     isSportLocked ? "cursor-default" : "cursor-pointer"
                   }`}
                   style={{ isolation: 'isolate' }}
@@ -274,8 +395,13 @@ export default function RouteDesDefis() {
                       className="absolute top-4 right-4 w-6 h-6 object-contain" 
                     />
                   )}
-                  <h2 className="relative z-10 text-3xl font-bold text-center text-[#5A37AC] pb-5">Sport</h2>
-                  <img src={themeSport === 'pop' ? "/image_Design-SOREA/image_Wheel-Spinner/WS_Sport2.svg" : "/image_Design-SOREA/image_Wheel-Spinner/WS_Sport1.svg"} alt="Wheel-Spinner Sport" className="relative z-10 mb-4 transition-all duration-300" />
+                  {/* Titre au-dessus du décor (dont les cercles remontent derrière lui) */}
+                  <h2 className="relative text-3xl font-bold text-center text-[#5A37AC] pb-5" style={{ zIndex: 20 }}>Sport</h2>
+                  {/* Roue et son décor (au-dessus du fond coloré du survol, derrière la roue) */}
+                  <div className="relative z-10 mb-4">
+                    <DecorSport />
+                    <img src={themeSport === 'pop' ? "/image_Design-SOREA/image_Wheel-Spinner/WS_Sport2.svg" : "/image_Design-SOREA/image_Wheel-Spinner/WS_Sport1.svg"} alt="Wheel-Spinner Sport" className="relative transition-all duration-300" />
+                  </div>
                   <span className="relative z-10 text-sm text-gray-500 text-center">Bouge et dépense-toi</span>
                 </Link>
 
