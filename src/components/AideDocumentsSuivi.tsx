@@ -97,7 +97,7 @@ export default function AideDocumentsSuivi({
         <h2 id="aide-documents-titre" className="text-2xl font-bold text-[#8B47FF] text-center">
           Le montrer à qui ?
         </h2>
-        <p className="text-sm text-gray-500 text-center mt-1">
+        <p className="text-sm font-semibold text-center mt-1" style={{ color: "#E53935" }}>
           Clique sur un destinataire pour retrouver le document à télécharger.
         </p>
 

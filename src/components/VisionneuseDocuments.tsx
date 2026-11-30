@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, Download, Printer, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Loader2, Printer, X } from "lucide-react";
 
 // Document A4 prêt à afficher : html complet (page autonome, styles compris)
 export type DocumentA4 = {
@@ -72,8 +72,8 @@ export default function VisionneuseDocuments({
     if (corps) setHauteur(Math.max(HAUTEUR_A4, corps.scrollHeight));
   };
 
-  // « Télécharger » / « Imprimer » : fenêtre d'impression du navigateur (« Enregistrer au format PDF »).
-  // Le titre de la page est changé le temps de l'impression : c'est lui qui donne le nom du fichier PDF.
+  // « Imprimer » : fenêtre d'impression du navigateur.
+  // Le titre de la page est changé le temps de l'impression : c'est lui qui donne le nom du fichier.
   const imprimer = () => {
     const fenetre = cadreRef.current?.contentWindow;
     if (!fenetre) return;
@@ -88,6 +88,36 @@ export default function VisionneuseDocuments({
     fenetre.print();
     // Navigateurs sans « afterprint » sur la page parente
     setTimeout(retablir, 60000);
+  };
+
+  // « Télécharger » : le PDF A4 est fabriqué dans le navigateur (html2pdf.js) et enregistré directement
+  // dans le dossier de téléchargements, sous le nom du document. En cas d'échec : fenêtre d'impression.
+  const [telechargement, setTelechargement] = useState(false);
+  const telecharger = async () => {
+    const feuille = cadreRef.current?.contentDocument?.querySelector<HTMLElement>(".feuille");
+    if (!feuille || telechargement) {
+      if (!feuille) imprimer();
+      return;
+    }
+    setTelechargement(true);
+    try {
+      const html2pdf = (await import("html2pdf.js")).default;
+      const options = {
+        margin: [8, 0, 10, 0] as [number, number, number, number],
+        filename: `${doc.nomFichier}.pdf`,
+        image: { type: "jpeg" as const, quality: 0.96 },
+        html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: LARGEUR_A4 },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" as const },
+        // Pas de coupure au milieu d'une ligne de tableau, d'un chiffre clé ou d'un bloc
+        pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".tuile", ".etape", ".colonne", ".section", ".cadre-frise"] },
+      };
+      await html2pdf().set(options).from(feuille).save();
+    } catch (e) {
+      console.error(e);
+      imprimer();
+    } finally {
+      setTelechargement(false);
+    }
   };
 
   if (!doc) return null;
@@ -139,7 +169,11 @@ export default function VisionneuseDocuments({
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {boutonBarre(imprimer, "Télécharger en PDF", <Download className="w-5 h-5" />)}
+          {boutonBarre(
+            telecharger,
+            telechargement ? "Téléchargement en cours…" : "Télécharger en PDF",
+            telechargement ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />
+          )}
           {boutonBarre(imprimer, "Imprimer", <Printer className="w-5 h-5" />)}
           <span className="w-px h-6 bg-white/25 mx-1" />
           {boutonBarre(onFermer, "Fermer", <X className="w-6 h-6" />)}

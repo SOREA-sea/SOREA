@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PorteConsentementSante } from "@/components/MesDonnees";
-import { Download } from "lucide-react";
+import { Download, Stethoscope } from "lucide-react";
 import { lireModeDiscret } from "@/lib/modeDiscret";
 import VisionneuseDocuments, { type DocumentA4 } from "@/components/VisionneuseDocuments";
 import AideDocumentsSuivi, { type DestinataireDocument } from "@/components/AideDocumentsSuivi";
@@ -502,6 +502,23 @@ function SuiviContenu() {
     return `${cycle.dureeCycle} jours${regles}`;
   };
 
+  // Jauge du cycle en cours (null pour les autres cycles et hors suivi des règles)
+  const jaugeCycle = (cycle: Cycle) => {
+    if (!cycle.enCours || cycle.avantSuivi || cycle.detail || modeSansCycle) return null;
+    const duree = profile?.cycleLength || 28;
+    const jour = dayDiff(cycle.start, aujourdhui) + 1;
+    return {
+      jour,
+      duree,
+      fin: addDays(cycle.start, duree - 1),
+      pourcentage: Math.min(100, Math.max(0, (jour / duree) * 100)),
+      depasse: jour > duree,
+      regles: cycle.dureeRegles
+        ? `Règles : ${cycle.dureeRegles} jour${cycle.dureeRegles > 1 ? "s" : ""}${cycle.reglesEstimees ? " (estimé)" : ""}`
+        : null,
+    };
+  };
+
   // Ordre d'affichage : le libellé dit ce qui est affiché en premier
   const trierJours = (liste: JourSynthese[]) =>
     [...liste].sort((a, b) => (sortOrder === "Plus récents" ? b.day.localeCompare(a.day) : a.day.localeCompare(b.day)));
@@ -511,10 +528,19 @@ function SuiviContenu() {
     setCyclesOuverts((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
 
   // ── Documents PDF (A4) ─────────────────────────────────────────────────────
-  // Affichés d'abord dans la visionneuse (VisionneuseDocuments), téléchargés ou imprimés depuis elle.
-  // Le nom du fichier (titre du document) ne contient jamais le nom de l'utilisatrice
-  const construireDocument = (id: string, theme: string, nomFichier: string, sousTitre: string, corps: string): DocumentA4 => {
+  // Affichés d'abord dans la visionneuse (VisionneuseDocuments), téléchargés en PDF ou imprimés depuis elle.
+  // Le nom du fichier (titre du document) ne contient jamais le nom de l'utilisatrice.
+  // Mise en page commune : en-tête centré, bandeau d'identité, chiffres clés, titres de partie centrés (#7F4DC5).
+  const construireDocument = (
+    id: string,
+    theme: string,
+    nomFichier: string,
+    titreDoc: string,
+    contexte: string,
+    corps: string
+  ): DocumentA4 => {
     const maintenant = new Date();
+    const genere = `Généré le ${maintenant.toLocaleDateString("fr-FR")} à ${maintenant.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
     const html = `
       <!DOCTYPE html>
       <html lang="fr">
@@ -522,52 +548,228 @@ function SuiviContenu() {
         <meta charset="UTF-8">
         <title>${esc(nomFichier)}</title>
         <style>
-          @page { size: A4 portrait; margin: 20mm; }
-          body { font-family: Arial, sans-serif; color: #212121; margin: 0; padding: 0; background-color: #ffffff; font-size: 12px; }
-          /* À l'écran (visionneuse) : marges d'une feuille A4, comme à l'impression */
-          @media screen { body { padding: 20mm; } }
-          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #8B47FF; padding-bottom: 15px; margin-bottom: 20px; }
-          .logo { font-size: 24px; font-weight: bold; color: #8B47FF; }
-          .subtitle { font-size: 14px; color: #7F6674; }
-          .date-info { text-align: right; font-size: 12px; color: #B9ADB4; }
-          .patient { font-size: 15px; font-weight: bold; color: #212121; margin-bottom: 4px; }
-          .periode { font-size: 13px; color: #7F6674; margin-bottom: 20px; }
-          .content-box { border: 1px solid #E2DBEF; border-radius: 12px; padding: 16px 20px; background-color: #FAF8FC; margin-bottom: 20px; }
-          .section-title { font-size: 15px; font-weight: bold; color: #8B47FF; margin: 0 0 10px 0; }
-          .stats { display: flex; flex-wrap: wrap; gap: 24px; }
-          .stat-valeur { font-size: 20px; font-weight: bold; color: #E256B3; }
-          .stat-label { font-size: 11px; color: #7F6674; }
+          @page { size: A4 portrait; margin: 12mm 0; }
+          * { box-sizing: border-box; }
+          html, body { margin: 0; padding: 0; background: #ffffff; }
+          body { font-family: Arial, Helvetica, sans-serif; color: #212121; font-size: 11.5px; line-height: 1.45; }
+          /* Feuille A4 : 210 mm de large (794 px à l'écran), marges de 16 mm sur les côtés */
+          .feuille { width: 794px; margin: 0 auto; padding: 14mm 16mm 12mm; }
+          @media print { .feuille { width: auto; padding: 0 16mm; } }
+
+          .entete { text-align: center; padding-bottom: 10px; border-bottom: 2px solid #E3D5FF; }
+          .logo { font-size: 26px; font-weight: bold; color: #8B47FF; letter-spacing: 2px; }
+          .titre-doc { font-size: 16px; font-weight: bold; color: #7F4DC5; margin-top: 2px; }
+          .identite { display: flex; justify-content: space-between; gap: 12px; background: #FAF8FC; border-radius: 0 0 10px 10px; padding: 7px 12px; font-size: 10.5px; color: #7F6674; margin-bottom: 16px; }
+          .identite b { color: #212121; }
+
+          .tuiles { display: flex; gap: 10px; }
+          .tuile { flex: 1; background: #FAF8FC; border: 1px solid #E2DBEF; border-radius: 12px; padding: 10px 6px; text-align: center; }
+          .tuile b { display: block; font-size: 19px; color: #7F4DC5; line-height: 1.2; }
+          .tuile b.petit { font-size: 14px; padding: 3px 0; }
+          .tuile span { display: block; font-size: 10px; color: #7F6674; margin-top: 2px; }
+          .tuile small { display: block; font-size: 9.5px; color: #B9ADB4; }
+          .ligne-info { text-align: center; font-size: 10.5px; color: #7F6674; margin-top: 8px; }
+          .alerte { background: #FCEFF7; color: #B03A8A; border-radius: 10px; padding: 7px 12px; text-align: center; font-size: 11px; margin-top: 10px; }
+          .vide { color: #B9ADB4; font-style: italic; text-align: center; }
+
+          .section { background: #F4EBFF; border-radius: 8px; padding: 7px; text-align: center; color: #7F4DC5; font-weight: bold; font-size: 13px; margin: 20px 0 10px; }
+
+          /* Historique : pastilles reliées par un trait, 4 par ligne au plus */
+          .historique { display: flex; flex-wrap: wrap; row-gap: 14px; }
+          .etape { position: relative; text-align: center; padding: 0 4px; }
+          .etape:before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: #E3D5FF; }
+          .etape.premiere:before { left: 50%; }
+          .etape.derniere:before { right: 50%; }
+          .pastille { position: relative; display: inline-block; border: 1px solid #CDB6FF; background: #F4EBFF; color: #5B2DB0; border-radius: 99px; padding: 3px 10px; font-weight: bold; font-size: 10.5px; }
+          .pastille.active { background: #8B47FF; border-color: #8B47FF; color: #ffffff; }
+          .etape .info { margin-top: 5px; font-size: 10.5px; color: #212121; }
+          .etape .info div { color: #7F6674; }
+          .etape .info .retard { color: #E256B3; font-weight: bold; }
+
+          /* Frise des phases (seule jauge des documents) */
+          .frise { position: relative; display: flex; height: 16px; border-radius: 99px; overflow: hidden; }
+          .frise div { height: 16px; }
+          .legende-frise { display: flex; font-size: 9.5px; color: #7F6674; margin-top: 4px; text-align: center; }
+          .repere { position: absolute; top: -4px; width: 3px; height: 24px; background: #5B2DB0; border-radius: 2px; }
+          .cadre-frise { position: relative; padding-top: 4px; }
+
+          /* Ce qui revient le plus souvent : trois colonnes d'étiquettes */
+          .colonnes { display: flex; gap: 10px; }
+          .colonne { flex: 1; border: 1px solid #EEE6FA; border-radius: 12px; padding: 9px 8px; text-align: center; }
+          .colonne h4 { margin: 0 0 7px; font-size: 11px; color: #7F4DC5; }
+          .puce { display: inline-block; border-radius: 99px; padding: 2px 9px; margin: 2px; font-size: 10.5px; }
+          .puce b { font-weight: bold; }
+
+          .type-symptome { background: #EFE8FF; color: #5B2DB0; }
+          .type-humeur { background: #FCE3F1; color: #8A2D6B; }
+          .type-flux { background: #FFE3E3; color: #9A2B2B; }
+          .tag { display: inline-block; border-radius: 99px; padding: 1px 8px; font-size: 10px; }
+
           table { width: 100%; border-collapse: collapse; }
-          th { text-align: left; font-size: 11px; color: #7F4DC5; border-bottom: 1px solid #E2DBEF; padding: 6px 4px; }
-          td { font-size: 11px; border-bottom: 1px solid #F0EBF7; padding: 6px 4px; vertical-align: top; }
-          tr { page-break-inside: avoid; }
-          ul { margin: 0; padding-left: 18px; }
-          li { margin-bottom: 3px; }
-          .vide { color: #B9ADB4; font-style: italic; }
-          .avertissement { font-size: 10px; color: #7F6674; font-style: italic; text-align: center; border-top: 1px solid #E2DBEF; padding-top: 10px; margin-top: 24px; }
+          th { background: #FAF8FC; color: #7F4DC5; text-align: left; font-size: 10.5px; padding: 6px; border: 1px solid #E2DBEF; }
+          td { font-size: 10.5px; padding: 6px; border: 1px solid #EEE6FA; vertical-align: top; }
+          tr { page-break-inside: avoid; break-inside: avoid; }
+          .c { text-align: center; }
+          .sous { display: block; color: #7F6674; font-size: 9.5px; }
+          .ressenti { font-style: italic; color: #4A4458; white-space: pre-line; }
+
+          .pied { text-align: center; font-size: 9.5px; color: #7F6674; font-style: italic; border-top: 1px solid #EEE6FA; padding-top: 8px; margin-top: 22px; }
         </style>
       </head>
       <body>
-        <div class="header">
-          <div>
+        <div class="feuille">
+          <div class="entete">
             <div class="logo">SOREA</div>
-            <div class="subtitle">${esc(sousTitre)}</div>
+            <div class="titre-doc">${esc(titreDoc)}</div>
           </div>
-          <div class="date-info">
-            <strong>Généré le :</strong><br/>
-            ${maintenant.toLocaleDateString("fr-FR")} à ${maintenant.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+          <div class="identite">
+            <span>${nomComplet ? `<b>${esc(nomComplet)}</b>` : ""}</span>
+            <span>${esc(contexte)}</span>
+            <span>${esc(genere)}</span>
           </div>
+          ${corps}
+          <div class="pied">${esc(AVERTISSEMENT)}</div>
         </div>
-        ${nomComplet ? `<div class="patient">${esc(nomComplet)}</div>` : ""}
-        ${corps}
-        <div class="avertissement">${esc(AVERTISSEMENT)}</div>
       </body>
       </html>
     `;
     return { id, theme, nomFichier, html };
   };
 
-  // Tableau jour par jour
+  // ── Briques communes des documents ─────────────────────────────────────────
+  type Tuile = { valeur: string; label: string; detail?: string; petit?: boolean };
+  const blocTuiles = (tuiles: Tuile[]) =>
+    `<div class="tuiles">${tuiles
+      .map(
+        (t) => `<div class="tuile">
+          <b${t.petit ? ' class="petit"' : ""}>${esc(t.valeur)}</b>
+          <span>${esc(t.label)}</span>
+          ${t.detail ? `<small>${esc(t.detail)}</small>` : ""}
+        </div>`
+      )
+      .join("")}</div>`;
+
+  const section = (titre: string) => `<div class="section">${esc(titre)}</div>`;
+
+  // Historique en pastilles reliées (cycles ou mois), 4 par ligne au plus
+  const blocHistorique = (etapes: { pastille: string; active?: boolean; lignes: string[] }[]) => {
+    const parLigne = Math.min(4, Math.max(1, etapes.length));
+    return `<div class="historique">${etapes
+      .map((e, i) => {
+        const classes = [
+          "etape",
+          i % parLigne === 0 ? "premiere" : "",
+          i % parLigne === parLigne - 1 || i === etapes.length - 1 ? "derniere" : "",
+        ].join(" ");
+        return `<div class="${classes}" style="width: ${100 / parLigne}%;">
+          <span class="pastille${e.active ? " active" : ""}">${esc(e.pastille)}</span>
+          <div class="info">${e.lignes.join("")}</div>
+        </div>`;
+      })
+      .join("")}</div>`;
+  };
+
+  const nomPhaseCourt = (day: string) => phaseDuJour(day).name.replace("Phase ", "");
+
+  // Couleur d'une phase dans la frise (même ordre que les saisons du calendrier)
+  const couleurPhase = (nom: string) =>
+    /Menstruelle|Hiver/.test(nom) ? "#F4A3CF" : /Folliculaire|Printemps/.test(nom) ? "#B9E3C6" : /Ovulatoire|Été/.test(nom) ? "#FFD98A" : "#F2C9A0";
+
+  // Frise des phases d'un cycle (seule jauge des documents) + repère du jour actuel pour le cycle en cours
+  const blocFrise = (cycle: Cycle) => {
+    const duree = cycle.enCours
+      ? Math.max(profile?.cycleLength || 28, dayDiff(cycle.start, aujourdhui) + 1)
+      : cycle.dureeCycle ?? 0;
+    if (duree <= 0) return "";
+    const segments: { nom: string; jours: number }[] = [];
+    for (let i = 0; i < duree; i++) {
+      const nom = nomPhaseCourt(addDays(cycle.start, i));
+      const dernier = segments[segments.length - 1];
+      if (dernier && dernier.nom === nom) dernier.jours++;
+      else segments.push({ nom, jours: 1 });
+    }
+    const repere = cycle.enCours
+      ? `<div class="repere" style="left: calc(${((dayDiff(cycle.start, aujourdhui) + 0.5) / duree) * 100}% - 1px);"></div>`
+      : "";
+    return `
+      <div class="cadre-frise">
+        <div class="frise">${segments
+          .map((s) => `<div style="width: ${(s.jours / duree) * 100}%; background: ${couleurPhase(s.nom)};"></div>`)
+          .join("")}</div>
+        ${repere}
+      </div>
+      <div class="legende-frise">${segments
+        .map(
+          (s) =>
+            `<div style="width: ${(s.jours / duree) * 100}%;">${s.jours / duree >= 0.08 ? `${esc(s.nom)}<br>${s.jours} j` : ""}</div>`
+        )
+        .join("")}</div>
+      ${cycle.enCours ? `<div class="ligne-info">Le trait violet marque aujourd’hui (jour ${dayDiff(cycle.start, aujourdhui) + 1}).</div>` : ""}
+    `;
+  };
+
+  // Ce qui revient le plus souvent : étiquettes « valeur · n j » (symptômes, humeur, flux)
+  const blocFrequences = (liste: JourSynthese[]) => {
+    const colonne = (titre: string, classe: string, valeurs: [string, number][]) =>
+      `<div class="colonne">
+        <h4>${titre}</h4>
+        ${
+          valeurs.length
+            ? valeurs
+                .slice(0, 12)
+                .map(([v, n]) => `<span class="puce ${classe}">${esc(v)} <b>· ${n} j</b></span>`)
+                .join("")
+            : `<div class="vide">Rien de renseigné</div>`
+        }
+      </div>`;
+    return `<div class="colonnes">
+      ${colonne("Symptômes physiques", "type-symptome", compter(liste, "physicalSymptoms"))}
+      ${colonne("Humeur", "type-humeur", compter(liste, "mood"))}
+      ${colonne("Flux", "type-flux", compter(liste, "flow"))}
+    </div>`;
+  };
+
+  // Rapport médecin : un tableau qui réunit symptômes, humeurs et flux (nombre de jours, phase où ils reviennent)
+  const tableauElements = (liste: JourSynthese[], avecPhase: boolean) => {
+    const lignes = (
+      [
+        ["physicalSymptoms", "Symptôme", "type-symptome"],
+        ["mood", "Humeur", "type-humeur"],
+        ["flow", "Flux", "type-flux"],
+      ] as const
+    )
+      .flatMap(([champ, type, classe]) => compter(liste, champ).map(([valeur, n]) => ({ valeur, n, type, classe, champ })))
+      .sort((a, b) => b.n - a.n);
+    if (lignes.length === 0) return `<p class="vide">Aucun symptôme, humeur ni flux renseigné.</p>`;
+    const phasesPrincipales = (champ: "mood" | "physicalSymptoms" | "flow", valeur: string) => {
+      const totaux = new Map<string, number>();
+      liste
+        .filter((j) => listeValeurs(j[champ]).includes(valeur))
+        .forEach((j) => {
+          const nom = nomPhaseCourt(j.day);
+          totaux.set(nom, (totaux.get(nom) ?? 0) + 1);
+        });
+      const max = Math.max(...totaux.values());
+      return [...totaux.entries()].filter(([, n]) => n === max).map(([nom]) => nom).join(", ");
+    };
+    return `<table>
+      <thead><tr>
+        <th>Élément</th><th>Type</th><th class="c">Jours</th>${avecPhase ? "<th>Phase où il revient le plus</th>" : ""}
+      </tr></thead>
+      <tbody>${lignes
+        .map(
+          (l) => `<tr>
+            <td>${esc(l.valeur)}</td>
+            <td><span class="tag ${l.classe}">${l.type}</span></td>
+            <td class="c">${l.n}</td>
+            ${avecPhase ? `<td>${esc(phasesPrincipales(l.champ, l.valeur))}</td>` : ""}
+          </tr>`
+        )
+        .join("")}</tbody>
+    </table>`;
+  };
+
+  // Tableau jour par jour (synthèses de cycle et de période)
   const tableauJours = (liste: JourSynthese[]) => {
     if (liste.length === 0) return `<p class="vide">Aucune synthèse enregistrée sur cette période.</p>`;
     const lignes = [...liste]
@@ -576,189 +778,258 @@ function SuiviContenu() {
         const numero = jourDuCycle(j.day);
         const reperes = modeSansCycle
           ? `<td>${esc(repereJour(j.day) ?? "–")}</td>`
-          : `<td>${numero ?? "–"}</td><td>${esc(phaseDuJour(j.day).name)}</td>`;
+          : `<td>${esc(phaseDuJour(j.day).name)}</td>`;
         return `<tr>
-          <td>${formatJour(j.day)}</td>
+          <td>${formatJour(j.day)}${!modeSansCycle && numero !== null ? `<span class="sous">Jour ${numero}</span>` : ""}</td>
           ${reperes}
           <td>${esc(j.flow || "–")}</td>
           <td>${esc(j.mood || "–")}</td>
           <td>${esc(j.physicalSymptoms || "–")}</td>
-          <td>${esc(j.note || "–")}</td>
+          <td class="ressenti">${esc(j.note || "–")}</td>
         </tr>`;
       })
       .join("");
-    const enTetesReperes = modeSansCycle ? "<th>Repère</th>" : "<th>Jour du cycle</th><th>Phase</th>";
     return `<table>
-      <thead><tr><th>Date</th>${enTetesReperes}<th>Flux</th><th>Humeur</th><th>Symptômes physiques</th><th>Ressenti</th></tr></thead>
+      <thead><tr>
+        <th style="width: 72px;">Date</th><th style="width: 84px;">${modeSansCycle ? "Repère" : "Phase"}</th>
+        <th>Flux</th><th>Humeur</th><th>Symptômes physiques</th><th>Ressenti</th>
+      </tr></thead>
       <tbody>${lignes}</tbody>
     </table>`;
   };
 
-  // Valeurs les plus fréquentes (symptômes, humeurs, flux)
-  const blocFrequences = (liste: JourSynthese[]) => {
-    const rubrique = (titre: string, valeurs: [string, number][]) =>
-      `<div style="flex: 1; min-width: 150px;">
-        <div style="font-weight: bold; color: #7F4DC5; margin-bottom: 6px;">${titre}</div>
-        ${
-          valeurs.length
-            ? `<ul>${valeurs
-                .slice(0, 8)
-                .map(([v, n]) => `<li>${esc(v)} : ${n} jour${n > 1 ? "s" : ""}</li>`)
-                .join("")}</ul>`
-            : `<span class="vide">Rien de renseigné</span>`
-        }
-      </div>`;
-    return `<div class="content-box">
-      <div class="section-title">Ce qui revient le plus souvent</div>
-      <div class="stats" style="align-items: flex-start;">
-        ${rubrique("Symptômes physiques", compter(liste, "physicalSymptoms"))}
-        ${rubrique("Humeur", compter(liste, "mood"))}
-        ${rubrique("Flux", compter(liste, "flow"))}
-      </div>
-    </div>`;
-  };
+  const rappelRessentis = (liste: JourSynthese[]) =>
+    liste.some((j) => j.note)
+      ? `<div class="alerte">Ce document contient des ressentis personnels : relis-les avant de le partager.</div>`
+      : "";
 
+  const texteRegles = (c: Cycle) =>
+    c.dureeRegles ? `${c.dureeRegles} j${c.reglesEstimees ? " (estimé)" : ""}` : "–";
+
+  // ── Synthèse d'un cycle (ou d'un groupe hors cycle : trimestre, mois…) ──────
   const docCycle = (cycle: Cycle): DocumentA4 => {
+    const jauge = jaugeCycle(cycle);
+    const groupeLibre = !!cycle.titre || cycle.avantSuivi;
+    const retard = retardDuCycle(cycle);
+
+    let tuiles: Tuile[];
+    if (jauge) {
+      tuiles = [
+        { valeur: `Jour ${jauge.jour}`, label: `sur ~${jauge.duree} jours` },
+        { valeur: texteRegles(cycle), label: "Durée des règles" },
+        { valeur: `~${formatJourCourt(jauge.fin)}`, label: "Fin prévue" },
+        { valeur: String(cycle.jours.length), label: "Jours renseignés" },
+      ];
+    } else if (groupeLibre || !cycle.end) {
+      tuiles = [
+        { valeur: formatJour(cycle.start), label: "Début", petit: true },
+        { valeur: cycle.end ? formatJour(cycle.end) : "–", label: "Fin", petit: true },
+        { valeur: cycle.end ? `${dayDiff(cycle.start, cycle.end) + 1} j` : "–", label: "Durée" },
+        { valeur: String(cycle.jours.length), label: "Jours renseignés" },
+      ];
+    } else {
+      tuiles = [
+        { valeur: `${cycle.dureeCycle} j`, label: "Durée du cycle" },
+        { valeur: texteRegles(cycle), label: "Durée des règles" },
+        { valeur: `${formatJourCourt(cycle.start)} → ${formatJourCourt(cycle.end)}`, label: "Dates", petit: true },
+        { valeur: String(cycle.jours.length), label: "Jours renseignés" },
+      ];
+    }
+
+    const avecFrise = !modeSansCycle && !groupeLibre;
     const corps = `
-      <div class="periode">${esc(titreCycle(cycle))} — ${esc(detailCycle(cycle))}</div>
-      ${retardDuCycle(cycle) ? `<div class="periode">${esc(texteRetard(retardDuCycle(cycle)!, cycle.enCours))}</div>` : ""}
+      ${blocTuiles(tuiles)}
+      ${groupeLibre || !jauge ? `<div class="ligne-info">${esc(detailCycle(cycle))}</div>` : ""}
+      ${retard ? `<div class="alerte">${esc(texteRetard(retard, cycle.enCours))}</div>` : ""}
+      ${avecFrise ? `${section(cycle.enCours ? "Où en est le cycle" : "Les phases du cycle")}${blocFrise(cycle)}` : ""}
+      ${section("Ce qui revient le plus souvent")}
       ${blocFrequences(cycle.jours)}
-      <div class="section-title">Détail jour par jour</div>
+      ${section("Jour par jour")}
       ${tableauJours(cycle.jours)}
+      ${rappelRessentis(cycle.jours)}
     `;
+    const contexte = cycle.enCours ? `Cycle en cours, depuis le ${formatJour(cycle.start)}` : titreCycle(cycle);
     return construireDocument(
       `cycle-${cycle.key}`,
       `Synthèse : ${titreCycle(cycle)}`,
       modeSansCycle ? `SOREA_Synthese_${cycle.start}` : `SOREA_Synthese_cycle_${cycle.start}`,
       modeSansCycle ? "Synthèse du suivi" : "Synthèse de cycle",
+      contexte,
       corps
     );
   };
 
-  // Rapport médecin hors cycle (grossesse, ménopause, post-partum) : les 3, 6 ou 12 derniers mois
+  // ── Rapport médecin hors cycle (grossesse, ménopause, post-partum) : les 3, 6 ou 12 derniers mois ──
   const docRapportSansCycle = (): DocumentA4 => {
     const debut = decalerMois(debutMois(aujourdhui), -(nbCyclesRapport - 1));
     const joursRapport = jours.filter((j) => j.day >= debut && j.day <= aujourdhui);
+    const nbSyntheses: Tuile = { valeur: String(joursRapport.length), label: "Jours renseignés" };
 
-    const lignesSituation: string[] = [];
+    let tuiles: Tuile[];
     if (situation.type === "enceinte") {
-      lignesSituation.push("Situation : enceinte");
-      if (situation.ddr) {
-        const ecart = dayDiff(situation.ddr, aujourdhui);
-        lignesSituation.push(`Date des dernières règles (DDR) : ${formatJour(situation.ddr)}`);
-        lignesSituation.push(`Terme prévu : ${formatJour(addDays(situation.ddr, 280))}`);
-        if (ecart >= 0 && ecart <= 294) lignesSituation.push(`Aujourd’hui : ${Math.floor(ecart / 7)} SA`);
-      }
+      const ecart = situation.ddr ? dayDiff(situation.ddr, aujourdhui) : -1;
+      tuiles = situation.ddr
+        ? [
+            { valeur: ecart >= 0 && ecart <= 294 ? `${Math.floor(ecart / 7)} SA` : "–", label: "Aujourd’hui" },
+            { valeur: formatJour(situation.ddr), label: "Dernières règles (DDR)", petit: true },
+            { valeur: formatJour(addDays(situation.ddr, 280)), label: "Terme prévu", petit: true },
+            nbSyntheses,
+          ]
+        : [{ valeur: "Enceinte", label: "Situation", petit: true }, nbSyntheses];
     } else if (situation.type === "postpartum") {
-      lignesSituation.push("Situation : post-partum");
-      if (situation.accouchement) lignesSituation.push(`Date de l’accouchement : ${formatJour(situation.accouchement)}`);
-      lignesSituation.push(`Allaitement : ${situation.allaitement ? "oui" : "non"}`);
+      const semaines = situation.accouchement ? Math.floor(dayDiff(situation.accouchement, aujourdhui) / 7) : null;
+      tuiles = [
+        { valeur: situation.accouchement ? formatJour(situation.accouchement) : "–", label: "Accouchement", petit: true },
+        { valeur: semaines !== null && semaines >= 0 ? `${semaines} sem.` : "–", label: "Depuis l’accouchement" },
+        { valeur: situation.allaitement ? "Oui" : "Non", label: "Allaitement" },
+        nbSyntheses,
+      ];
     } else {
-      lignesSituation.push("Situation : ménopausée");
+      tuiles = [
+        { valeur: "Ménopausée", label: "Situation", petit: true },
+        { valeur: `${nbCyclesRapport} mois`, label: "Période couverte" },
+        nbSyntheses,
+      ];
     }
 
-    const lignesMois = groupesParMois(joursRapport)
-      .map((g) => {
-        const principaux = compter(g.jours, "physicalSymptoms").slice(0, 3).map(([v]) => esc(v)).join(", ");
-        return `<tr><td>${esc(g.titre)}</td><td>${g.jours.length}</td><td>${principaux || "–"}</td></tr>`;
-      })
-      .join("");
-
+    const mois = groupesParMois(joursRapport);
     const corps = `
-      <div class="periode">Du ${formatJour(debut)} au ${formatJour(aujourdhui)} · ${joursRapport.length} synthèse${joursRapport.length > 1 ? "s" : ""}</div>
-      <div class="content-box">
-        <div class="section-title">Situation</div>
-        <ul>${lignesSituation.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
-      </div>
-      <div class="section-title">Mois par mois</div>
+      ${blocTuiles(tuiles)}
+      <div class="ligne-info">Du ${formatJour(debut)} au ${formatJour(aujourdhui)}</div>
+      ${section("Mois par mois")}
       ${
-        lignesMois
-          ? `<table style="margin-bottom: 20px;">
-              <thead><tr><th>Mois</th><th>Jours renseignés</th><th>Symptômes physiques les plus fréquents</th></tr></thead>
-              <tbody>${lignesMois}</tbody>
-            </table>`
+        mois.length
+          ? blocHistorique(
+              mois.map((g) => {
+                const principaux = compter(g.jours, "physicalSymptoms").slice(0, 3).map(([v]) => esc(v)).join(", ");
+                return {
+                  pastille: g.titre ?? "",
+                  active: g.start === debutMois(aujourdhui),
+                  lignes: [`<b>${nbJoursTexte(g.jours.length)} renseigné${g.jours.length > 1 ? "s" : ""}</b>`, `<div>${principaux || "–"}</div>`],
+                };
+              })
+            )
           : `<p class="vide">Aucune synthèse enregistrée sur cette période.</p>`
       }
-      ${blocFrequences(joursRapport)}
+      ${section("Symptômes, humeurs et flux enregistrés")}
+      ${tableauElements(joursRapport, false)}
     `;
-    return construireDocument("rapport", "Rapport pour le médecin", `SOREA_Rapport_medecin_${aujourdhui}`, "Rapport de suivi pour le médecin", corps);
+    return construireDocument(
+      "rapport",
+      "Rapport pour le médecin",
+      `SOREA_Rapport_medecin_${aujourdhui}`,
+      "Rapport de suivi pour le médecin",
+      `Sur les ${nbCyclesRapport} derniers mois`,
+      corps
+    );
   };
 
+  // ── Synthèse de la période choisie dans l'onglet « Par date » ───────────────
   const docPeriode = (liste: JourSynthese[]): DocumentA4 => {
+    const duree = dayDiff(periodeDu, periodeAu) + 1;
+    const cyclesConcernes = cycles.filter(
+      (c) => !c.avantSuivi && c.start <= periodeAu && (c.end === null || c.end >= periodeDu)
+    );
+    const debutsRegles = cyclesConcernes.map((c) => c.start).filter((d) => d >= periodeDu && d <= periodeAu);
+    const tuiles: Tuile[] = modeSansCycle
+      ? [
+          { valeur: `${duree} j`, label: "Durée de la période" },
+          { valeur: String(liste.length), label: "Jours renseignés" },
+          { valeur: titreSuivi(situation.type).replace("Suivi ", ""), label: "Situation", petit: true },
+        ]
+      : [
+          { valeur: `${duree} j`, label: "Durée de la période" },
+          { valeur: String(liste.length), label: "Jours renseignés" },
+          {
+            valeur: debutsRegles.length === 0 ? "–" : debutsRegles.length <= 2 ? debutsRegles.map(formatJourCourt).join(", ") : String(debutsRegles.length),
+            label: debutsRegles.length > 2 ? "Débuts de règles" : "Règles commencées",
+            petit: debutsRegles.length > 0 && debutsRegles.length <= 2,
+          },
+          { valeur: String(cyclesConcernes.length), label: `Cycle${cyclesConcernes.length > 1 ? "s" : ""} concerné${cyclesConcernes.length > 1 ? "s" : ""}` },
+        ];
     const corps = `
-      <div class="periode">Du ${formatJour(periodeDu)} au ${formatJour(periodeAu)} · ${liste.length} synthèse${liste.length > 1 ? "s" : ""}</div>
+      ${blocTuiles(tuiles)}
+      ${section("Ce qui revient le plus souvent")}
       ${blocFrequences(liste)}
-      <div class="section-title">Détail jour par jour</div>
+      ${section("Jour par jour")}
       ${tableauJours(liste)}
+      ${rappelRessentis(liste)}
     `;
     return construireDocument(
       "periode",
       `Synthèse du ${formatJourCourt(periodeDu)} au ${formatJour(periodeAu)}`,
       `SOREA_Synthese_${periodeDu}_${periodeAu}`,
-      `Synthèse du ${titreSuivi(situation.type).replace("Suivi", "suivi")}`,
+      "Synthèse de période",
+      `Du ${formatJour(periodeDu)} au ${formatJour(periodeAu)}`,
       corps
     );
   };
 
+  // ── Rapport médecin (suivi des règles) : les 3, 6 ou 12 derniers cycles terminés + le cycle en cours ──
   const docRapportMedecin = (): DocumentA4 => {
     if (modeSansCycle) return docRapportSansCycle();
     const cyclesReels = cycles.filter((c) => !c.avantSuivi);
     const termines = cyclesReels.filter((c) => !c.enCours);
     const retenus = termines.slice(-nbCyclesRapport);
     const enCours = cyclesReels.find((c) => c.enCours);
+    const affiches = [...retenus, ...(enCours ? [enCours] : [])];
 
     const durees = retenus.map((c) => c.dureeCycle!).filter((n) => n > 0);
     const regles = retenus.map((c) => c.dureeRegles!).filter((n) => n > 0);
     const reglesReelles = retenus.filter((c) => !c.reglesEstimees).length;
-    const joursRapport = [...retenus, ...(enCours ? [enCours] : [])].flatMap((c) => c.jours);
+    const joursRapport = affiches.flatMap((c) => c.jours);
+    const dernieres = cyclesReels[cyclesReels.length - 1];
 
-    const stat = (valeur: string, label: string) =>
-      `<div><div class="stat-valeur">${valeur}</div><div class="stat-label">${label}</div></div>`;
+    const tuiles: Tuile[] = [
+      {
+        valeur: durees.length ? `${moyenne(durees)} j` : "–",
+        label: "Durée moyenne du cycle",
+        detail: durees.length ? `de ${Math.min(...durees)} à ${Math.max(...durees)} j` : undefined,
+      },
+      { valeur: durees.length ? `${Math.max(...durees) - Math.min(...durees)} j` : "–", label: "Écart entre les cycles" },
+      {
+        valeur: regles.length ? `${moyenne(regles)} j` : "–",
+        label: "Durée moyenne des règles",
+        detail: regles.length && reglesReelles < retenus.length ? "en partie estimée" : undefined,
+      },
+      { valeur: dernieres ? formatJour(dernieres.start) : "–", label: "Dernières règles", petit: true },
+    ];
 
-    const resume = retenus.length
-      ? `<div class="content-box">
-          <div class="section-title">En résumé</div>
-          <div class="stats">
-            ${stat(`${moyenne(durees)} j`, "Durée moyenne du cycle")}
-            ${stat(`${Math.min(...durees)} – ${Math.max(...durees)} j`, "Cycle le plus court – le plus long")}
-            ${stat(`${Math.max(...durees) - Math.min(...durees)} j`, "Écart entre les cycles")}
-            ${stat(`${moyenne(regles)} j`, `Durée moyenne des règles${reglesReelles < retenus.length ? " (en partie estimée)" : ""}`)}
-          </div>
-        </div>`
-      : `<div class="content-box"><p class="vide">Pas encore de cycle terminé enregistré : les moyennes apparaîtront après les prochaines règles.</p></div>`;
-
-    const lignesCycles = [...retenus, ...(enCours ? [enCours] : [])]
-      .map(
-        (c) => `<tr>
-          <td>${formatJour(c.start)}</td>
-          <td>${c.enCours ? "en cours" : formatJour(c.end!)}</td>
-          <td>${c.enCours ? `${dayDiff(c.start, aujourdhui) + 1} j (en cours)` : `${c.dureeCycle} j`}</td>
-          <td>${c.dureeRegles ? `${c.dureeRegles} j${c.reglesEstimees ? " (estimé)" : ""}` : "–"}</td>
-          <td>${c.jours.length}</td>
-          <td>${retardDuCycle(c) ? `${retardDuCycle(c)!.jours} j${c.enCours ? " (en cours)" : ""}` : "–"}</td>
-        </tr>`
-      )
-      .join("");
+    const historique = affiches.map((c) => {
+      const retard = retardDuCycle(c);
+      return {
+        pastille: c.enCours ? `depuis le ${formatJourCourt(c.start)}` : `${formatJourCourt(c.start)} → ${formatJourCourt(c.end!)}`,
+        active: c.enCours,
+        lignes: [
+          c.enCours
+            ? `<b>en cours</b> · jour ${dayDiff(c.start, aujourdhui) + 1}`
+            : `<b>${c.dureeCycle} j</b>`,
+          `<div>règles ${esc(texteRegles(c))}</div>`,
+          retard ? `<div class="retard">retard ${retard.jours} j${c.enCours ? " (en cours)" : ""}</div>` : "",
+          `<div>${nbJoursTexte(c.jours.length)} renseigné${c.jours.length > 1 ? "s" : ""}</div>`,
+        ],
+      };
+    });
 
     const corps = `
-      <div class="periode">
-        ${retenus.length} cycle${retenus.length > 1 ? "s" : ""} terminé${retenus.length > 1 ? "s" : ""}
-        ${retenus.length < nbCyclesRapport ? ` (sur les ${nbCyclesRapport} demandés : historique plus court)` : ""}
-        ${enCours ? " + le cycle en cours" : ""}
+      ${blocTuiles(tuiles)}
+      <div class="ligne-info">
+        ${retenus.length} cycle${retenus.length > 1 ? "s" : ""} terminé${retenus.length > 1 ? "s" : ""}${retenus.length < nbCyclesRapport ? ` (sur les ${nbCyclesRapport} demandés : historique plus court)` : ""}${enCours ? " + le cycle en cours" : ""}
       </div>
-      ${resume}
-      <div class="section-title">Cycles</div>
-      ${
-        lignesCycles
-          ? `<table style="margin-bottom: 20px;">
-              <thead><tr><th>Début des règles</th><th>Fin du cycle</th><th>Durée du cycle</th><th>Durée des règles</th><th>Jours renseignés</th><th>Retard des règles</th></tr></thead>
-              <tbody>${lignesCycles}</tbody>
-            </table>`
-          : `<p class="vide">Aucun cycle enregistré.</p>`
-      }
-      ${blocFrequences(joursRapport)}
+      ${retenus.length === 0 ? `<div class="alerte">Pas encore de cycle terminé enregistré : les moyennes apparaîtront après les prochaines règles.</div>` : ""}
+      ${section("Historique des cycles")}
+      ${historique.length ? blocHistorique(historique) : `<p class="vide">Aucun cycle enregistré.</p>`}
+      ${section("Symptômes, humeurs et flux enregistrés")}
+      ${tableauElements(joursRapport, true)}
     `;
-    return construireDocument("rapport", "Rapport pour le médecin", `SOREA_Rapport_medecin_${aujourdhui}`, "Rapport de suivi menstruel pour le médecin", corps);
+    return construireDocument(
+      "rapport",
+      "Rapport pour le médecin",
+      `SOREA_Rapport_medecin_${aujourdhui}`,
+      "Rapport de suivi menstruel pour le médecin",
+      `Sur les ${nbCyclesRapport} derniers cycles`,
+      corps
+    );
   };
 
   // Période choisie dans l'onglet « Par date »
@@ -775,13 +1046,18 @@ function SuiviContenu() {
   const indexAffiche = documents.findIndex((d) => d.id === docAffiche);
 
   // ── Affichage ──────────────────────────────────────────────────────────────
-  const carteJour = (j: JourSynthese) => {
+  // Un jour = une ligne de liste (séparée de la précédente par un trait fin), plus de carte dans la carte
+  const carteJour = (j: JourSynthese, index: number) => {
     // Hors cycle (grossesse, ménopause, post-partum) : pas de phase menstruelle
     const phase = modeSansCycle ? null : phaseDuJour(j.day);
     const repere = repereJour(j.day);
     const vide = !j.flow && !j.mood && !j.physicalSymptoms && !j.note;
     return (
-      <div key={j.id} className="rounded-2xl border border-[#E2DBEF] bg-[#FAF8FC] p-4 flex flex-col gap-3 min-w-0 break-words">
+      <div
+        key={j.id}
+        className="py-4 flex flex-col gap-2 min-w-0 break-words"
+        style={index > 0 ? { borderTop: "1px solid #EEE6FA" } : undefined}
+      >
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-sm font-bold text-gray-900">{formatJourLong(j.day)}</p>
@@ -844,113 +1120,92 @@ function SuiviContenu() {
   return (
     <div className="space-y-6 pt-20 px-4 max-w-2xl mx-auto pb-12">
       <style>{STYLE_CONTOUR_AIDE}</style>
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
+      {/* En-tête : titre + aide, puis une seule rangée (onglets + tri) */}
+      <header className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
           <h1 className="text-3xl font-black section-title">{titreSuivi(situation.type)}</h1>
-          <p className="text-foreground/60 mt-2">
-            {situation.type === "enceinte" && situation.ddr
-              ? "Retrouvez l’historique de vos synthèses, trimestre par trimestre."
-              : modeSansCycle
-              ? "Retrouvez l’historique de vos synthèses, mois par mois."
-              : "Retrouvez l’historique de vos synthèses, cycle par cycle."}
-          </p>
+          {/* Aide « Le montrer à qui ? » */}
+          <button
+            type="button"
+            onClick={() => setAideOuverte(true)}
+            className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity"
+            title="À qui s'adressent chacun de ces 3 synthèses ?"
+            aria-label="Aide"
+          >
+            <img src="/image_icone/Help.svg" alt="" className="w-6 h-6 object-contain" />
+          </button>
         </div>
 
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center bg-white border border-[#8B47FF] rounded-full p-1.5 shadow-xs">
-              {(["Liste", "Par date"] as const).map((tab) => {
-                const isActive = activeTab === tab;
-                return (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`relative px-8 py-2.5 rounded-full text-base font-medium whitespace-nowrap transition-all duration-300 cursor-pointer ${
-                      isActive
-                        ? "text-gray-900 font-semibold"
-                        : "text-gray-700 hover:text-purple-600"
-                    }`}
-                  >
-                    {isActive && (
-                      <span className="absolute inset-0 bg-[#E3D5FF] rounded-full blur-[2px] opacity-90 -z-0 transition-all duration-300" />
-                    )}
-                    <span className="relative z-10">{tab === "Liste" ? nomOngletListe : tab}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setSortOrder(prev => prev === "Plus récents" ? "Plus anciens" : "Plus récents")}
-              className="w-12 h-12 bg-white border border-[#8B47FF] rounded-full hover:bg-[#F4EBFF] transition-all shadow-xs cursor-pointer flex items-center justify-center shrink-0"
-              title="Changer le sens de tri"
-            >
-              <img
-                src="/image_icone/Filter.svg"
-                alt="Filtrer"
-                className="w-7 h-7 object-contain"
-              />
-            </button>
-
-            {/* Aide « Le montrer à qui ? » : juste à droite du filtre de tri */}
-            <button
-              type="button"
-              onClick={() => setAideOuverte(true)}
-              className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity"
-              title="Aide"
-              aria-label="Aide"
-            >
-              <img src="/image_icone/Help.svg" alt="" className="w-6 h-6 object-contain" />
-            </button>
-          </div>
-          <span className="text-sm font-medium text-gray-700 pr-2">{sortOrder} d&apos;abord</span>
-        </div>
-      </header>
-
-      {/* Rapport pour le médecin : synthèse des derniers cycles */}
-      <div
-        id="carte-document-rapport"
-        className={`w-full bg-[#FAF8FC] rounded-xl border border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4${contourCible("rapport")}`}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h3 className="text-xl font-bold text-[#8B47FF]">Rapport pour le médecin</h3>
-            <p className="text-sm text-gray-700">
-              {modeSansCycle
-                ? "Votre situation, vos synthèses mois par mois et les symptômes fréquents sur vos derniers mois."
-                : "Durées de vos cycles et de vos règles, écarts et symptômes fréquents sur vos derniers cycles."}
-            </p>
-          </div>
-          {boutonTelecharger(() => setDocAffiche("rapport"), "Voir et télécharger le rapport (PDF A4)")}
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center bg-white border border-[#8B47FF] rounded-full p-1 shadow-xs">
-            {([3, 6, 12] as const).map((nb) => {
-              const isActive = nbCyclesRapport === nb;
+        <div className="flex items-center gap-3">
+          <div className="flex items-center bg-white border border-[#8B47FF] rounded-full p-1.5 shadow-xs" style={{ flex: 1 }}>
+            {(["Liste", "Par date"] as const).map((tab) => {
+              const isActive = activeTab === tab;
               return (
                 <button
-                  key={nb}
-                  type="button"
-                  onClick={() => setNbCyclesRapport(nb)}
-                  className={`relative px-5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 cursor-pointer ${
-                    isActive ? "text-gray-900 font-semibold" : "text-gray-700 hover:text-purple-600"
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  style={{ flex: 1 }}
+                  className={`relative py-2.5 rounded-full text-base font-medium whitespace-nowrap transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? "text-gray-900 font-semibold"
+                      : "text-gray-700 hover:text-purple-600"
                   }`}
                 >
                   {isActive && (
                     <span className="absolute inset-0 bg-[#E3D5FF] rounded-full blur-[2px] opacity-90 -z-0 transition-all duration-300" />
                   )}
-                  <span className="relative z-10">{nb} {modeSansCycle ? "mois" : "cycles"}</span>
+                  <span className="relative z-10">{tab === "Liste" ? nomOngletListe : tab}</span>
                 </button>
               );
             })}
           </div>
-          <span className="text-xs text-gray-500">
+
+          {/* Tri : le sens actuel s'affiche au survol */}
+          <button
+            type="button"
+            onClick={() => setSortOrder(prev => prev === "Plus récents" ? "Plus anciens" : "Plus récents")}
+            className="w-12 h-12 bg-white border border-[#8B47FF] rounded-full hover:bg-[#F4EBFF] transition-all shadow-xs cursor-pointer flex items-center justify-center shrink-0"
+            title={`${sortOrder} d'abord (cliquer pour inverser)`}
+            aria-label={`Tri : ${sortOrder} d'abord`}
+          >
+            <img
+              src="/image_icone/Filter.svg"
+              alt=""
+              className="w-7 h-7 object-contain"
+            />
+          </button>
+        </div>
+      </header>
+
+      {/* Rapport pour le médecin : une seule ligne (nombre de cycles + téléchargement) */}
+      <div
+        id="carte-document-rapport"
+        className={`w-full bg-white rounded-xl border border-[#8B47FF] shadow-sm flex items-center gap-3${contourCible("rapport")}`}
+        style={{ padding: "10px 12px 10px 18px" }}
+      >
+        <Stethoscope className="w-6 h-6 text-[#8B47FF] shrink-0" aria-hidden="true" />
+        <div className="min-w-0" style={{ flex: 1 }}>
+          <h3 className="text-lg font-bold text-[#8B47FF]">Rapport pour le médecin</h3>
+          <p className="text-xs text-gray-500">
             {modeSansCycle
               ? `${jours.length} synthèse${jours.length > 1 ? "s" : ""} enregistrée${jours.length > 1 ? "s" : ""}`
               : `${nbCyclesTermines} cycle${nbCyclesTermines > 1 ? "s" : ""} terminé${nbCyclesTermines > 1 ? "s" : ""} enregistré${nbCyclesTermines > 1 ? "s" : ""}`}
-          </span>
+          </p>
         </div>
+        <select
+          value={nbCyclesRapport}
+          onChange={(e) => setNbCyclesRapport(Number(e.target.value) as 3 | 6 | 12)}
+          className="rounded-full border border-[#8B47FF] bg-[#F4EBFF] text-sm font-semibold text-gray-900 outline-none cursor-pointer shrink-0"
+          style={{ padding: "6px 10px" }}
+          aria-label={modeSansCycle ? "Nombre de mois du rapport" : "Nombre de cycles du rapport"}
+        >
+          {([3, 6, 12] as const).map((nb) => (
+            <option key={nb} value={nb}>
+              {nb} {modeSansCycle ? "mois" : "cycles"}
+            </option>
+          ))}
+        </select>
+        {boutonTelecharger(() => setDocAffiche("rapport"), "Voir et télécharger le rapport (PDF A4)")}
       </div>
 
       {chargement ? (
@@ -980,23 +1235,52 @@ function SuiviContenu() {
                   className={`w-full bg-white rounded-xl border-2 border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4 transition-all animate-in fade-in duration-300${indexCycle === 0 ? contourCible("cycle") : ""}`}
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <h3 className="text-xl font-bold text-[#8B47FF]">{titreCycle(cycle)}</h3>
-                      <p className="text-sm font-semibold text-gray-800">{detailCycle(cycle)}</p>
-                      {retardDuCycle(cycle) && (
-                        <p className="text-sm font-semibold text-[#E256B3]">{texteRetard(retardDuCycle(cycle)!, cycle.enCours)}</p>
-                      )}
+                      {!jaugeCycle(cycle) && <p className="text-sm font-semibold text-gray-800">{detailCycle(cycle)}</p>}
                     </div>
-                    <div className="flex flex-col items-end gap-2 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="text-xs text-gray-500">
+                        {cycle.jours.length} synthèse{cycle.jours.length > 1 ? "s" : ""}
+                      </span>
                       {boutonTelecharger(
                         () => setDocAffiche(`cycle-${cycle.key}`),
                         modeSansCycle ? "Voir et télécharger la synthèse (PDF A4)" : "Voir et télécharger la synthèse du cycle (PDF A4)"
                       )}
-                      <span className="text-xs text-gray-500">
-                        {cycle.jours.length} synthèse{cycle.jours.length > 1 ? "s" : ""}
-                      </span>
                     </div>
                   </div>
+
+                  {/* Cycle en cours : jauge indicative (jour actuel sur la durée habituelle du cycle) */}
+                  {jaugeCycle(cycle) && (() => {
+                    const j = jaugeCycle(cycle)!;
+                    return (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-800">
+                          <span>Depuis le {formatJour(cycle.start)} · jour {j.jour}</span>
+                          <span className="text-gray-500 shrink-0">fin prévue vers le {formatJourCourt(j.fin)}</span>
+                        </div>
+                        <div
+                          className="w-full rounded-full overflow-hidden"
+                          style={{ height: 8, backgroundColor: "#EEE6FA" }}
+                          role="progressbar"
+                          aria-valuemin={1}
+                          aria-valuemax={j.duree}
+                          aria-valuenow={j.jour}
+                          aria-label={`Jour ${j.jour} sur environ ${j.duree}`}
+                        >
+                          <div
+                            className="h-full rounded-full transition-all"
+                            style={{ width: `${j.pourcentage}%`, backgroundColor: j.depasse ? "#E256B3" : "#C0ACFF" }}
+                          />
+                        </div>
+                        {j.regles && <p className="text-xs text-gray-500">{j.regles}</p>}
+                      </div>
+                    );
+                  })()}
+
+                  {retardDuCycle(cycle) && (
+                    <p className="text-sm font-semibold text-[#E256B3]">{texteRetard(retardDuCycle(cycle)!, cycle.enCours)}</p>
+                  )}
 
                   <div className="flex items-center justify-between gap-3">
                     {phaseDebut ? (
@@ -1034,7 +1318,7 @@ function SuiviContenu() {
                   )}
 
                   {ouvert && (
-                    <div className="flex flex-col gap-3 pt-3 border-t border-gray-100">
+                    <div className="flex flex-col border-t border-gray-100">
                       {trierJours(cycle.jours).map(carteJour)}
                     </div>
                   )}
@@ -1059,14 +1343,16 @@ function SuiviContenu() {
 
           return (
             <div className="space-y-6">
-              <div className="flex items-center justify-between pt-2">
-                <h2 className="text-2xl font-bold text-[#8B47FF]">{titrePeriode}</h2>
-
-                <div className="flex items-center gap-4">
+              {/* Un seul bloc : mois (flèches), choix libre de la période, puis les jours */}
+              <div
+                id="carte-document-periode"
+                className={`w-full bg-white rounded-xl border-2 border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4${contourCible("periode")}`}
+              >
+                <div className="flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => changerMois(-1)}
-                    className="p-1 transition-all cursor-pointer hover:scale-110"
+                    className="p-1 transition-all cursor-pointer hover:scale-110 shrink-0"
                     title="Mois précédent"
                   >
                     <img
@@ -1076,11 +1362,11 @@ function SuiviContenu() {
                       className="w-6 h-6 object-contain"
                     />
                   </button>
-
+                  <h2 className="text-2xl font-bold text-[#8B47FF] text-center">{titrePeriode}</h2>
                   <button
                     type="button"
                     onClick={() => changerMois(1)}
-                    className="p-1 transition-all cursor-pointer hover:scale-110"
+                    className="p-1 transition-all cursor-pointer hover:scale-110 shrink-0"
                     title="Mois suivant"
                   >
                     <img
@@ -1090,14 +1376,8 @@ function SuiviContenu() {
                     />
                   </button>
                 </div>
-              </div>
 
-              {/* Choix libre de la période */}
-              <div
-                id="carte-document-periode"
-                className={`w-full bg-white rounded-xl border-2 border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4${contourCible("periode")}`}
-              >
-                <div className="flex flex-wrap items-end gap-4">
+                <div className="flex flex-wrap items-end gap-4 rounded-xl bg-[#FAF8FC]" style={{ padding: "12px 14px" }}>
                   <label className="flex flex-col gap-1 text-sm font-bold text-[#7F6674]">
                     Du
                     <input
@@ -1128,13 +1408,13 @@ function SuiviContenu() {
                 {!periodeValide && (
                   <p className="text-sm text-[#E256B3]">La date de début doit être avant la date de fin.</p>
                 )}
-              </div>
 
-              {joursPeriode.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">Aucune synthèse enregistrée sur cette période.</div>
-              ) : (
-                <div className="flex flex-col gap-3">{trierJours(joursPeriode).map(carteJour)}</div>
-              )}
+                {joursPeriode.length === 0 ? (
+                  <div className="text-center py-6 text-gray-500">Aucune synthèse enregistrée sur cette période.</div>
+                ) : (
+                  <div className="flex flex-col">{trierJours(joursPeriode).map(carteJour)}</div>
+                )}
+              </div>
 
               <div className="text-[11px] text-gray-500 italic text-center">{AVERTISSEMENT}</div>
             </div>

@@ -20,6 +20,7 @@
     "bcrypt": "^6.0.0",
     "canvas-confetti": "^1.9.4",
     "dotenv": "^17.4.2",
+    "html2pdf.js": "^0.14.0",
     "iron-session": "^8.0.4",
     "lucide-react": "^1.16.0",
     "next": "^16.2.6",
