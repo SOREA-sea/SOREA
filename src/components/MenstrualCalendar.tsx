@@ -6,6 +6,7 @@ import { Settings, ChevronLeft, ChevronRight, X, Trash2 } from "lucide-react";
 import MenstrualFlux from "./MenstrualFlux";
 import MesAffirmations from "./MesAffirmations";
 import MesVisualisations from "./MesVisualisations";
+import MesDefisRoue, { type CategorieRoue, type DefiRoue, type RubriqueTache } from "./MesDefisRoue";
 import { getCyclePositionForDay, phaseForCycleDay, localDay, dayDiff, clampCycleLength, type PeriodEntry } from "@/lib/cycleCalc";
 import { lireModeDiscret, enregistrerModeDiscret } from "@/lib/modeDiscret";
 
@@ -36,7 +37,20 @@ interface TodoItem {
   category?: 'bien-etre' | 'sport' | 'nutrition';
   // Tâche ajoutée depuis l'onglet Bien-être (Miroir ou Visualisation) : titre de l'affirmation ou de la pellicule
   jeu?: { type: 'affirmation' | 'visualisation'; titre: string };
+  // Défi d'une roue placé dans le Quotidien : jour où il y a été placé (il s'en retire seul au bout de 7 jours)
+  quotidienDepuis?: string;
 }
+
+// Un défi de roue reste au plus 7 jours dans le Quotidien, et son « + » ne couvre que 7 jours
+const JOURS_MAX_DEFI_QUOTIDIEN = 7;
+
+// Tâche du Quotidien visible le jour ouvert : toujours pour une tâche créée à la main ;
+// pour un défi de roue, seulement pendant ses 7 jours (du jour où il a été placé au 7e jour inclus)
+const visibleAuQuotidien = (tache: TodoItem, jour: string | null) => {
+  if (!tache.category || !tache.quotidienDepuis || !jour) return true;
+  const ecart = dayDiff(tache.quotidienDepuis, jour);
+  return ecart >= 0 && ecart < JOURS_MAX_DEFI_QUOTIDIEN;
+};
 
 // Roues verrouillées dans le panneau du Wheel-Spinner (onglet Bien-être), comme sur la page /Wheel-Spinner
 const isNutritionLocked = false; // Mets à false si tu souhaites déverrouiller la roue
@@ -690,8 +704,9 @@ export default function MenstrualCalendar() {
   const [showTodoModal, setShowTodoModal] = useState(false);
   const [todoModalTab, setTodoModalTab] = useState<'todo' | 'quotidien' | 'jeux'>('todo');
   const [mesAffirmationsOuvertes, setMesAffirmationsOuvertes] = useState(false); // fenêtre « Mes affirmations » (clic sur le miroir)
-  const [mesVisualisationsOuvertes, setMesVisualisationsOuvertes] = useState(false);
-  const [rouesOuvertes, setRouesOuvertes] = useState(false); // petit panneau des trois roues (clic sur le Wheel-Spinner) // fenêtre « Mes visualisations » (clic sur l'appareil photo)
+  const [mesVisualisationsOuvertes, setMesVisualisationsOuvertes] = useState(false); // fenêtre « Mes visualisations » (clic sur l'appareil photo)
+  const [rouesOuvertes, setRouesOuvertes] = useState(false); // petit panneau des trois roues (clic sur le Wheel-Spinner)
+  const [roueDefis, setRoueDefis] = useState<{ nom: string; image: string; categorie: CategorieRoue } | null>(null); // fenêtre « Mes défis … » (clic sur une tête de roue)
   const [todoInput, setTodoInput] = useState("");
   const [quotidienInput, setQuotidienInput] = useState("");
   const [selectedQuotidienIds, setSelectedQuotidienIds] = useState<Record<string, string[]>>({}); // Suivi des tâches quotidiennes sélectionnées par date
@@ -741,6 +756,34 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     localStorage.setItem(`sorea_quotidien_selected_${loggedUser.id}`, JSON.stringify(selectedQuotidienIds));
   }, [todosByDate, quotidienTodos, selectedQuotidienIds, loggedUser]);
 
+  // Retire des tâches du Quotidien, et de la Todo-List des jours où leur « + » les avait ajoutées
+  // (à partir de depuisLe seulement si précisé : les jours passés gardent alors leur historique)
+  const retirerDuQuotidien = (ids: string[], depuisLe?: string) => {
+    if (ids.length === 0) return;
+    const concerne = (dateKey: string) => !depuisLe || dateKey >= depuisLe;
+    setQuotidienTodos((prev) => prev.filter((todo) => !ids.includes(todo.id)));
+    setSelectedQuotidienIds((prev) => {
+      const updated = { ...prev };
+      Object.keys(updated).forEach((dateKey) => {
+        if (concerne(dateKey)) updated[dateKey] = updated[dateKey].filter((id) => !ids.includes(id));
+      });
+      return updated;
+    });
+    setTodosByDate((prev) => {
+      const updated = { ...prev };
+      Object.keys(updated).forEach((dateKey) => {
+        if (!concerne(dateKey)) return;
+        const filtered = updated[dateKey].filter((todo) => !ids.includes(todo.id));
+        if (filtered.length > 0) {
+          updated[dateKey] = filtered;
+        } else {
+          delete updated[dateKey];
+        }
+      });
+      return updated;
+    });
+  };
+
   const fetchLoggedUser = async () => {
     try {
       const res = await fetch("/api/auth/me");
@@ -758,6 +801,12 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         if (storedQuotidien) {
           setQuotidienTodos(JSON.parse(storedQuotidien));
         }
+        // Défis de roue placés dans le Quotidien depuis 7 jours ou plus : ils s'en retirent tout seuls
+        // (les jours passés de la Todo-List gardent leur historique)
+        const aujourdhui = localDay(new Date());
+        const defisExpires = (storedQuotidien ? (JSON.parse(storedQuotidien) as TodoItem[]) : [])
+          .filter((t) => t.category && t.quotidienDepuis && dayDiff(t.quotidienDepuis, aujourdhui) >= JOURS_MAX_DEFI_QUOTIDIEN)
+          .map((t) => t.id);
         const storedSelected = localStorage.getItem(`sorea_quotidien_selected_${user.id}`);
         if (storedSelected) {
           setSelectedQuotidienIds(JSON.parse(storedSelected));
@@ -770,6 +819,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
           });
           setSelectedQuotidienIds(rebuilt);
         }
+        retirerDuQuotidien(defisExpires, aujourdhui);
       }
     } catch (e) {
       console.error("Impossible de récupérer l'utilisateur connecté", e);
@@ -1172,6 +1222,8 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     if (!selectedTodoDate) return;
     const currentSelected = selectedQuotidienIds[selectedTodoDate] || [];
     const isAlreadySelected = currentSelected.includes(todo.id);
+    // Défi d'une roue : ajouté à la Todo-List des 7 jours suivants au plus (2 ans pour les autres tâches quotidiennes)
+    const nbJours = todo.category ? JOURS_MAX_DEFI_QUOTIDIEN : 730;
 
     // Générer toutes les clés de date à partir de selectedTodoDate (ou aujourd'hui) sur une large période (ex: 2 ans futurs)
     const startDate = new Date(selectedTodoDate);
@@ -1180,7 +1232,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     setSelectedQuotidienIds((prev) => {
       const copy = { ...prev };
       // On parcourt les 730 prochains jours (2 ans) pour propager ou retirer la tâche
-      for (let i = 0; i < 730; i++) {
+      for (let i = 0; i < nbJours; i++) {
         const d = new Date(startDate);
         d.setDate(startDate.getDate() + i);
         const dKey = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
@@ -1200,7 +1252,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
 
     setTodosByDate((prev) => {
       const copy = { ...prev };
-      for (let i = 0; i < 730; i++) {
+      for (let i = 0; i < nbJours; i++) {
         const d = new Date(startDate);
         d.setDate(startDate.getDate() + i);
         const dKey = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
@@ -1245,34 +1297,52 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     }
   };
 
+  // Fenêtre « Mes défis … » : défis de la roue dans la Todo-List du jour ouvert, puis ceux placés dans le Quotidien
+  const defisDeLaRoue = (categorie: CategorieRoue): { defi: DefiRoue; rubrique: RubriqueTache }[] => {
+    if (!selectedTodoDate) return [];
+    const duJour = (todosByDate[selectedTodoDate] || [])
+      .filter((t) => t.category === categorie && !t.id.startsWith('q-'))
+      .map((t) => ({ defi: t, rubrique: 'todo' as const }));
+    const auQuotidien = quotidienTodos
+      .filter((t) => t.category === categorie && visibleAuQuotidien(t, selectedTodoDate))
+      .map((t) => ({ defi: t, rubrique: 'quotidien' as const }));
+    return [...duJour, ...auQuotidien];
+  };
+
+  // Déplace un défi de roue entre la Todo-List du jour ouvert et le Quotidien
+  const deplacerDefi = (defi: DefiRoue, depuis: RubriqueTache, vers: RubriqueTache, categorie: CategorieRoue) => {
+    if (!selectedTodoDate || depuis === vers) return;
+    if (vers === 'quotidien') {
+      setTodosByDate((prev) => {
+        const copy = { ...prev };
+        const next = (prev[selectedTodoDate] || []).filter((t) => t.id !== defi.id);
+        if (next.length) copy[selectedTodoDate] = next;
+        else delete copy[selectedTodoDate];
+        return copy;
+      });
+      setQuotidienTodos((prev) =>
+        prev.some((t) => t.text === defi.text)
+          ? prev
+          : [...prev, { id: `q-${Date.now()}`, text: defi.text, completed: false, category: categorie, quotidienDepuis: localDay(new Date()) }]
+      );
+    } else {
+      retirerDuQuotidien([defi.id]);
+      setTodosByDate((prev) => {
+        const current = prev[selectedTodoDate] || [];
+        if (current.some((t) => t.text === defi.text && !t.id.startsWith('q-'))) return prev;
+        return {
+          ...prev,
+          [selectedTodoDate]: [...current, { id: `${selectedTodoDate}-${Date.now()}`, text: defi.text, completed: false, category: categorie }],
+        };
+      });
+    }
+  };
+
   const deleteTodo = (todoId: string) => {
     const isQuotidien = todoModalTab === 'quotidien';
 
     if (isQuotidien) {
-      // Supprimer de la liste globale du Quotidien
-      setQuotidienTodos((prev) => prev.filter((todo) => todo.id !== todoId));
-
-      // Retirer des sélections et de la Todo-List pour toutes les dates où elle était active
-      setSelectedQuotidienIds((prev) => {
-        const updated = { ...prev };
-        Object.keys(updated).forEach((dateKey) => {
-          updated[dateKey] = updated[dateKey].filter(id => id !== todoId);
-        });
-        return updated;
-      });
-
-      setTodosByDate((prev) => {
-        const updated = { ...prev };
-        Object.keys(updated).forEach((dateKey) => {
-          const filtered = updated[dateKey].filter(todo => todo.id !== todoId);
-          if (filtered.length > 0) {
-            updated[dateKey] = filtered;
-          } else {
-            delete updated[dateKey];
-          }
-        });
-        return updated;
-      });
+      retirerDuQuotidien([todoId]);
     } else {
       if (!selectedTodoDate) return;
       
@@ -2202,9 +2272,9 @@ return (
                       >
                         {[
                           // Couleur choisie pour chaque roue sur /Wheel-Spinner (pastel ou pop) : la tête suit ce choix
-                          { nom: "Nutrition", src: `/image_Design-SOREA/image_Wheel-Spinner/WS_NutritionHead${themeRoue('Nutrition') === 'pop' ? 2 : 1}.svg`, verrouillee: isNutritionLocked },
-                          { nom: "Bien-être", src: `/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead${themeRoue('BienEtre') === 'pop' ? 2 : 1}.svg`, verrouillee: false },
-                          { nom: "Sport", src: `/image_Design-SOREA/image_Wheel-Spinner/WS_SportHead${themeRoue('Sport') === 'pop' ? 2 : 1}.svg`, verrouillee: isSportLocked },
+                          { nom: "Nutrition", categorie: 'nutrition' as const, src: `/image_Design-SOREA/image_Wheel-Spinner/WS_NutritionHead${themeRoue('Nutrition') === 'pop' ? 2 : 1}.svg`, verrouillee: isNutritionLocked },
+                          { nom: "Bien-être", categorie: 'bien-etre' as const, src: `/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead${themeRoue('BienEtre') === 'pop' ? 2 : 1}.svg`, verrouillee: false },
+                          { nom: "Sport", categorie: 'sport' as const, src: `/image_Design-SOREA/image_Wheel-Spinner/WS_SportHead${themeRoue('Sport') === 'pop' ? 2 : 1}.svg`, verrouillee: isSportLocked },
                         ].map((roue) => (
                           <button
                             key={roue.nom}
@@ -2214,7 +2284,11 @@ return (
                             aria-label={roue.verrouillee ? `Roue ${roue.nom} (bientôt disponible)` : `Roue ${roue.nom}`}
                             aria-disabled={roue.verrouillee || undefined}
                             onClick={(e) => {
-                              if (roue.verrouillee) e.preventDefault();
+                              if (roue.verrouillee) {
+                                e.preventDefault();
+                                return;
+                              }
+                              setRoueDefis({ nom: roue.nom, image: roue.src, categorie: roue.categorie });
                             }}
                             className={`relative flex items-center justify-center rounded-xl overflow-hidden transition-all ${
                               roue.verrouillee ? "cursor-default" : "hover:bg-purple-50 hover:scale-110 cursor-pointer"
@@ -2280,7 +2354,7 @@ return (
                     ...syncedQuotTodos.filter(q => !dayListIds.includes(q.id)),
                   ];
                 } else {
-                  currentItems = quotidienTodos;
+                  currentItems = quotidienTodos.filter((t) => visibleAuQuotidien(t, selectedTodoDate));
                 }
                 return currentItems;
               })().length > 0 ? (
@@ -2303,7 +2377,7 @@ return (
                       ...syncedQuotTodos.filter(q => !dayListIds.includes(q.id)),
                     ];
                   } else {
-                    currentItems = quotidienTodos;
+                    currentItems = quotidienTodos.filter((t) => visibleAuQuotidien(t, selectedTodoDate));
                   }
                   return currentItems;
                 })().map((todo) => {
@@ -2323,7 +2397,8 @@ return (
                       backgroundColor: 
                         isQuotidienTab 
                           ? (isQuotidienSelected ? '#FFE4E6' : '#FFFFFF') // Blanc si non sélectionné, rouge clair si sélectionné
-                          : (isQuotidienInTodo ? '#FFE4E6' : (todo.category === 'bien-etre' ? 'rgba(139, 71, 255, 0.15)' : todo.category === 'sport' ? '#CEFFFD' : todo.category === 'nutrition' ? '#FFE8F7' : 'transparent')),
+                          // Défis des roues : plus de couleur de roue, la tête de la roue devant le texte suffit
+                          : (isQuotidienInTodo ? '#FFE4E6' : 'transparent'),
                       borderColor: 
                         (isQuotidienTab || isQuotidienInTodo) ? '#FDA4AF' : '#E5E7EB',
                       minHeight: '70px'
@@ -2401,7 +2476,7 @@ return (
                                     style={
                                       todo.jeu.type === 'affirmation'
                                         ? { width: 25, height: 32, marginRight: 6, verticalAlign: "middle" } // taille du miroir
-                                        : { width: 25, height: 22, marginRight: 6, verticalAlign: "middle" } // taille de l'appareil photo
+                                        : { width: 32, height: 28, marginRight: 6, verticalAlign: "middle" } // taille de l'appareil photo
                                     }
                                   />
                                   {DEBUT_TACHE_JEU[todo.jeu.type]}{" "}
@@ -2410,6 +2485,17 @@ return (
                               ) : todo.text.includes(" : ") ? (
                                 // Défi d'une roue (« C'est parti ! ») : titre et « : » en gras
                                 <>
+                                  {/* Tête de la roue devant le texte (Todo-List et Quotidien), en pastel ou pop */}
+                                  {todo.category && (
+                                    <img
+                                      src={`/image_Design-SOREA/image_Wheel-Spinner/${
+                                        todo.category === 'sport' ? 'WS_SportHead' : todo.category === 'nutrition' ? 'WS_NutritionHead' : 'WS_BienEtreHead'
+                                      }${themeRoue(todo.category === 'sport' ? 'Sport' : todo.category === 'nutrition' ? 'Nutrition' : 'BienEtre') === 'pop' ? 2 : 1}.svg`}
+                                      alt=""
+                                      className="inline-block object-contain"
+                                      style={{ width: 32, height: 32, marginRight: 6, verticalAlign: "middle" }} // taille des têtes de roue
+                                    />
+                                  )}
                                   <strong>{todo.text.slice(0, todo.text.indexOf(" : ") + 2)}</strong>
                                   {todo.text.slice(todo.text.indexOf(" : ") + 2)}
                                 </>
@@ -2459,6 +2545,17 @@ return (
         <MesAffirmations
           onFermer={() => setMesAffirmationsOuvertes(false)}
           onAjouter={(cible, titre) => ajouterTacheJeu(cible, 'affirmation', titre)}
+        />
+      )}
+      {roueDefis && selectedTodoDate && (
+        <MesDefisRoue
+          nom={roueDefis.nom}
+          image={roueDefis.image}
+          categorie={roueDefis.categorie}
+          dateAffichee={selectedTodoDate.split('-').reverse().join('/')}
+          defis={defisDeLaRoue(roueDefis.categorie)}
+          onDeplacer={(defi, depuis, vers) => deplacerDefi(defi, depuis, vers, roueDefis.categorie)}
+          onFermer={() => setRoueDefis(null)}
         />
       )}
       {mesVisualisationsOuvertes && (
