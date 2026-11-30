@@ -42,6 +42,10 @@ interface TodoItem {
 const isNutritionLocked = false; // Mets à false si tu souhaites déverrouiller la roue
 const isSportLocked = false; // Pareil, Mets à false si tu souhaites déverrouiller la roue
 
+// Couleur d'une roue choisie sur /Wheel-Spinner (enregistrée dans le navigateur) : 'pastel' par défaut ou 'pop'
+const themeRoue = (roue: 'BienEtre' | 'Nutrition' | 'Sport') =>
+  typeof window !== 'undefined' && localStorage.getItem(`soreaThemeActif_${roue}`) === 'pop' ? 'pop' : 'pastel';
+
 // Début du texte d'une tâche de jeu, suivi du titre de l'affirmation ou de la pellicule (affiché en #7F4DC5)
 const DEBUT_TACHE_JEU: Record<'affirmation' | 'visualisation', string> = {
   affirmation: "Affirmation : Me répéter",
@@ -2197,9 +2201,10 @@ return (
                         style={{ padding: "6px 4px", zIndex: 5 }}
                       >
                         {[
-                          { nom: "Nutrition", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_NutritionHead1.svg", verrouillee: isNutritionLocked },
-                          { nom: "Bien-être", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead1.svg", verrouillee: false },
-                          { nom: "Sport", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_SportHead1.svg", verrouillee: isSportLocked },
+                          // Couleur choisie pour chaque roue sur /Wheel-Spinner (pastel ou pop) : la tête suit ce choix
+                          { nom: "Nutrition", src: `/image_Design-SOREA/image_Wheel-Spinner/WS_NutritionHead${themeRoue('Nutrition') === 'pop' ? 2 : 1}.svg`, verrouillee: isNutritionLocked },
+                          { nom: "Bien-être", src: `/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead${themeRoue('BienEtre') === 'pop' ? 2 : 1}.svg`, verrouillee: false },
+                          { nom: "Sport", src: `/image_Design-SOREA/image_Wheel-Spinner/WS_SportHead${themeRoue('Sport') === 'pop' ? 2 : 1}.svg`, verrouillee: isSportLocked },
                         ].map((roue) => (
                           <button
                             key={roue.nom}
