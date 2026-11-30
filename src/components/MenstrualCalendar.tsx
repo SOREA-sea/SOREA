@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import { signalerSyntheseEnregistree } from "@/lib/notificationSuivi";
 import { Settings, ChevronLeft, ChevronRight, X, Trash2 } from "lucide-react";
 import MenstrualFlux from "./MenstrualFlux";
+import MesAffirmations from "./MesAffirmations";
+import MesVisualisations from "./MesVisualisations";
 import { getCyclePositionForDay, phaseForCycleDay, localDay, dayDiff, clampCycleLength, type PeriodEntry } from "@/lib/cycleCalc";
 import { lireModeDiscret, enregistrerModeDiscret } from "@/lib/modeDiscret";
 
@@ -32,7 +34,19 @@ interface TodoItem {
   text: string;
   completed: boolean;
   category?: 'bien-etre' | 'sport' | 'nutrition';
+  // Tâche ajoutée depuis l'onglet Bien-être (Miroir ou Visualisation) : titre de l'affirmation ou de la pellicule
+  jeu?: { type: 'affirmation' | 'visualisation'; titre: string };
 }
+
+// Roues verrouillées dans le panneau du Wheel-Spinner (onglet Bien-être), comme sur la page /Wheel-Spinner
+const isNutritionLocked = false; // Mets à false si tu souhaites déverrouiller la roue
+const isSportLocked = false; // Pareil, Mets à false si tu souhaites déverrouiller la roue
+
+// Début du texte d'une tâche de jeu, suivi du titre de l'affirmation ou de la pellicule (affiché en #7F4DC5)
+const DEBUT_TACHE_JEU: Record<'affirmation' | 'visualisation', string> = {
+  affirmation: "Affirmation : Me répéter",
+  visualisation: "Visualisation : Un petit pas vers",
+};
 
 interface SymptomLog {
   flow: string | null;
@@ -670,7 +684,10 @@ export default function MenstrualCalendar() {
 
   const [selectedTodoDate, setSelectedTodoDate] = useState<string | null>(null);
   const [showTodoModal, setShowTodoModal] = useState(false);
-  const [todoModalTab, setTodoModalTab] = useState<'todo' | 'quotidien'>('todo');
+  const [todoModalTab, setTodoModalTab] = useState<'todo' | 'quotidien' | 'jeux'>('todo');
+  const [mesAffirmationsOuvertes, setMesAffirmationsOuvertes] = useState(false); // fenêtre « Mes affirmations » (clic sur le miroir)
+  const [mesVisualisationsOuvertes, setMesVisualisationsOuvertes] = useState(false);
+  const [rouesOuvertes, setRouesOuvertes] = useState(false); // petit panneau des trois roues (clic sur le Wheel-Spinner) // fenêtre « Mes visualisations » (clic sur l'appareil photo)
   const [todoInput, setTodoInput] = useState("");
   const [quotidienInput, setQuotidienInput] = useState("");
   const [selectedQuotidienIds, setSelectedQuotidienIds] = useState<Record<string, string[]>>({}); // Suivi des tâches quotidiennes sélectionnées par date
@@ -1119,6 +1136,31 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     ]);
 
     setQuotidienInput("");
+  };
+
+  // Onglet Bien-être : ajoute une tâche de jeu (Miroir ou Visualisation) dans la Todo-List du jour affiché
+  // ou dans le Quotidien, puis ouvre la rubrique concernée. Elle se coche, se déplace et se supprime comme les autres.
+  const ajouterTacheJeu = (cible: 'todo' | 'quotidien', type: 'affirmation' | 'visualisation', titre: string) => {
+    const texte = `${DEBUT_TACHE_JEU[type]} ${titre}`;
+    const jeu = { type, titre };
+    if (cible === 'todo') {
+      if (!selectedTodoDate) return;
+      setTodosByDate((prev) => {
+        const current = prev[selectedTodoDate] || [];
+        if (current.some((t) => t.text === texte)) return prev;
+        return {
+          ...prev,
+          [selectedTodoDate]: [...current, { id: `${selectedTodoDate}-${Date.now()}`, text: texte, completed: false, jeu }],
+        };
+      });
+    } else {
+      setQuotidienTodos((prev) =>
+        prev.some((t) => t.text === texte) ? prev : [...prev, { id: `q-${Date.now()}`, text: texte, completed: false, jeu }]
+      );
+    }
+    setMesAffirmationsOuvertes(false);
+    setMesVisualisationsOuvertes(false);
+    setTodoModalTab(cible);
   };
 
   // Fonction pour basculer (sélectionner/désélectionner) une tâche quotidienne vers la Todo-List
@@ -2107,8 +2149,88 @@ return (
                 >
                   Quotidien
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setTodoModalTab('jeux')}
+                  className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    todoModalTab === 'jeux'
+                      ? 'bg-[#C4B5FD] text-purple-950 shadow-sm'
+                      : 'text-gray-600 hover:bg-purple-50 font-semibold'
+                  }`}
+                >
+                  Bien-être
+                </button>
               </div>
             </div>
+
+            {todoModalTab === 'jeux' ? (
+              // Onglet « Bien-être » : les trois jeux du lancement (liens à brancher plus tard)
+              <div className="grid grid-cols-3 gap-4">
+                {[
+                  { nom: "Miroir", src: "/image_Design-SOREA/miroir.svg", taille: 100 },
+                  { nom: "Wheel-Spinner", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être1.svg", taille: 115 },
+                  { nom: "Visualisation", src: "/image_Design-SOREA/Appareil_photo.svg", taille: 75 },
+                ].map((jeu) => (
+                  <div key={jeu.nom} className="relative" style={{ height: 180 }}>
+                    <button
+                      type="button"
+                      title={jeu.nom}
+                      aria-label={jeu.nom}
+                      aria-expanded={jeu.nom === "Wheel-Spinner" ? rouesOuvertes : undefined}
+                      onClick={
+                        jeu.nom === "Miroir"
+                          ? () => setMesAffirmationsOuvertes(true)
+                          : jeu.nom === "Visualisation"
+                            ? () => setMesVisualisationsOuvertes(true)
+                            : () => setRouesOuvertes((o) => !o)
+                      }
+                      className="w-full h-full flex items-center justify-center rounded-3xl bg-white p-4 hover:bg-purple-50 hover:scale-105 transition-all cursor-pointer"
+                    >
+                      {/* taille : en % du cadre, pour équilibrer les trois images */}
+                      <img src={jeu.src} alt="" className="object-contain" style={{ width: `${jeu.taille}%`, height: `${jeu.taille}%` }} />
+                    </button>
+
+                    {/* Wheel-Spinner : petit panneau des trois roues, toute la largeur du cadre, collé en bas (liens à brancher plus tard) */}
+                    {jeu.nom === "Wheel-Spinner" && rouesOuvertes && (
+                      <div
+                        className="absolute left-0 right-0 bottom-0 flex items-center justify-around rounded-2xl bg-white border border-purple-200 shadow-lg"
+                        style={{ padding: "6px 4px", zIndex: 5 }}
+                      >
+                        {[
+                          { nom: "Nutrition", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_NutritionHead1.svg", verrouillee: isNutritionLocked },
+                          { nom: "Bien-être", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead1.svg", verrouillee: false },
+                          { nom: "Sport", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_SportHead1.svg", verrouillee: isSportLocked },
+                        ].map((roue) => (
+                          <button
+                            key={roue.nom}
+                            type="button"
+                            // Verrouillée : pas d'infobulle, pas d'effet au survol, le clic ne fait rien
+                            title={roue.verrouillee ? undefined : roue.nom}
+                            aria-label={roue.verrouillee ? `Roue ${roue.nom} (bientôt disponible)` : `Roue ${roue.nom}`}
+                            aria-disabled={roue.verrouillee || undefined}
+                            onClick={(e) => {
+                              if (roue.verrouillee) e.preventDefault();
+                            }}
+                            className={`relative flex items-center justify-center rounded-xl overflow-hidden transition-all ${
+                              roue.verrouillee ? "cursor-default" : "hover:bg-purple-50 hover:scale-110 cursor-pointer"
+                            }`}
+                            style={{ width: "30%", height: 48 }}
+                          >
+                            <img src={roue.src} alt="" className="w-full h-full object-contain" />
+                            {roue.verrouillee && (
+                              <span className="absolute inset-0 bg-black/10 backdrop-grayscale backdrop-blur-[1px] flex items-center justify-center rounded-xl">
+                                <img src="/image_icone/ClosedPadlockWhite.svg" alt="" className="w-5 h-5 drop-shadow-md" />
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+            <>
 
             <div className="flex flex-col sm:flex-row gap-3 mb-4">
               <input
@@ -2243,7 +2365,9 @@ return (
                           // Détermination de l'URL de redirection selon la catégorie ou le texte de la tâche
                           let wheelUrl = "";
                           const txt = todo.text.toLowerCase();
-                          if (todo.category === 'bien-etre' || txt.includes('introspection') || txt.includes('gratitude') || txt.includes('pleine conscience') || txt.includes('intelligence émotionnelle') || txt.includes('action & défis de confiance') || txt.includes('maîtrise de soi') || txt.includes('inspiration') || txt.includes('se retrouver') || txt.includes('vision & projection') || txt.includes('lâcher-prise')) {
+                          if (todo.jeu) {
+                            // Tâche du Miroir ou de la Visualisation : pas de lien vers une roue
+                          } else if (todo.category === 'bien-etre' || txt.includes('introspection') || txt.includes('gratitude') || txt.includes('pleine conscience') || txt.includes('intelligence émotionnelle') || txt.includes('action & défis de confiance') || txt.includes('maîtrise de soi') || txt.includes('inspiration') || txt.includes('se retrouver') || txt.includes('vision & projection') || txt.includes('lâcher-prise')) {
                             wheelUrl = "/Wheel-Spinner/BienEtre";
                           } else if (todo.category === 'sport' || txt.includes('ma force intérieure') || txt.includes('équilibre corporel') || txt.includes('fluidité du corps') || txt.includes('énergie & motivation') || txt.includes('écoute corporelle') || txt.includes('récupération active') || txt.includes('le plaisir de bouger') || txt.includes('oser se dépasser') || txt.includes('mouvement & régularité') || txt.includes('bien dans son corps')) {
                             wheelUrl = "/Wheel-Spinner/Sport";
@@ -2262,7 +2386,31 @@ return (
                                   : "#111827"
                               }}
                             >
-                              {todo.text}
+                              {todo.jeu ? (
+                                <>
+                                  {/* Image du jeu devant le titre (hauteur du texte : la tâche garde sa hauteur) */}
+                                  <img
+                                    src={todo.jeu.type === 'affirmation' ? "/image_Design-SOREA/miroir.svg" : "/image_Design-SOREA/Appareil_photo.svg"}
+                                    alt=""
+                                    className="inline-block object-contain"
+                                    style={
+                                      todo.jeu.type === 'affirmation'
+                                        ? { width: 25, height: 32, marginRight: 6, verticalAlign: "middle" } // taille du miroir
+                                        : { width: 25, height: 22, marginRight: 6, verticalAlign: "middle" } // taille de l'appareil photo
+                                    }
+                                  />
+                                  {DEBUT_TACHE_JEU[todo.jeu.type]}{" "}
+                                  <span style={todo.completed ? undefined : { color: "#7F4DC5", fontWeight: 600 }}>{todo.jeu.titre}</span>
+                                </>
+                              ) : todo.text.includes(" : ") ? (
+                                // Défi d'une roue (« C'est parti ! ») : titre et « : » en gras
+                                <>
+                                  <strong>{todo.text.slice(0, todo.text.indexOf(" : ") + 2)}</strong>
+                                  {todo.text.slice(todo.text.indexOf(" : ") + 2)}
+                                </>
+                              ) : (
+                                todo.text
+                              )}
                             </span>
                           );
 
@@ -2276,7 +2424,8 @@ return (
                           return <div className="flex-1">{content}</div>;
                         })()}
                       </div>
-                      {!(todo.category || todo.text.includes(" : ")) && (
+                      {/* Les tâches des roues ne se suppriment pas ; celles du Miroir et de la Visualisation, si */}
+                      {!(todo.category || (todo.text.includes(" : ") && !todo.jeu)) && (
                         <button
                           onClick={() => deleteTodo(todo.id)}
                           className="flex h-11 w-11 items-center justify-center rounded-full text-gray-400 transition hover:text-red-600 cursor-pointer"
@@ -2295,8 +2444,23 @@ return (
                 </p>
               )}
             </div>
+            </>
+            )}
           </div>
         </div>
+      )}
+
+      {mesAffirmationsOuvertes && (
+        <MesAffirmations
+          onFermer={() => setMesAffirmationsOuvertes(false)}
+          onAjouter={(cible, titre) => ajouterTacheJeu(cible, 'affirmation', titre)}
+        />
+      )}
+      {mesVisualisationsOuvertes && (
+        <MesVisualisations
+          onFermer={() => setMesVisualisationsOuvertes(false)}
+          onAjouter={(cible, titre) => ajouterTacheJeu(cible, 'visualisation', titre)}
+        />
       )}
 
       {selectedDate && activeTab === 'calendar' && (() => {

@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   if (session.user.role !== "admin") {
-    redirect("/dashboard");
+    redirect("/dashboard/dossierperso");
   }
 
   return <>{children}</>;

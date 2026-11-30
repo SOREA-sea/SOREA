@@ -123,8 +123,8 @@ export default function RouteDesDefis() {
   const [showInstructions, setShowInstructions] = useState(true);
   const [survol, setSurvol] = useState<'nutrition' | 'bienetre' | 'sport' | null>(null);
 
-  const isNutritionLocked = false; // Mets à false si tu souhaites déverrouiller la carte
-  const isSportLocked = false; // Pareil, Mets à false si tu souhaites déverrouiller la carte
+  const isNutritionLocked = true; // Mets à false si tu souhaites déverrouiller la carte
+  const isSportLocked = true; // Pareil, Mets à false si tu souhaites déverrouiller la carte
 
   const [themeBienEtre, setThemeBienEtre] = useState<'pastel' | 'pop'>('pastel');
   const [themeSport, setThemeSport] = useState<'pastel' | 'pop'>('pastel');

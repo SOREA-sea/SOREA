@@ -90,7 +90,7 @@ function DevenirAmbassadriceBtn() {
         const user = data.user;
         const roles = (user.role || "").toLowerCase().split(",");
         if (roles.includes("coach") || roles.includes("ambassador") || roles.includes("ambassadeur")) {
-          router.push("/dashboard");
+          router.push("/dashboard/dossierperso");
           return;
         } else {
           await fetch("/api/auth/logout", { method: "POST" });

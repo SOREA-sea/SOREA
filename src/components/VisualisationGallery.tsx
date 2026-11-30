@@ -18,22 +18,45 @@ import {
 import VisualisationPayment from "@/components/VisualisationPayment";
 import { getBoutiqueVisualisationsAction } from "@/app/dashboard/admin/products/actions";
 
-interface CropTransform {
+export interface CropTransform {
   scale: number;
   x: number;
   y: number;
 }
 
-interface VisualisationImage {
+export interface VisualisationImage {
   url: string;
   transform?: CropTransform;
 }
 
-interface VisualisationCard {
+export interface VisualisationCard {
   id: string;
   title: string;
   images: (string | VisualisationImage)[];
 }
+
+// Pellicules de départ de l'album (avant toute modification de l'utilisatrice).
+// Aussi lues par la fenêtre « Mes visualisations » du calendrier (MesVisualisations.tsx).
+export const PELLICULES_PAR_DEFAUT: VisualisationCard[] = [//J'en proposerai qu'un seul et non 2
+  {
+    id: "1",
+    title: "Mon Bien-être",
+    images: [
+      { url: "/image_photo/PelliculeAmitié.svg" },
+      { url: "/image_photo/PelliculeVoyage.svg" },
+      { url: "/image_photo/PelliculeNourritureSaine.svg" }
+    ],
+  },
+  {
+    id: "2",
+    title: "Projet & Objectifs",
+    images: [
+      { url: "/image_photo/PelliculeDiplome.svg"},
+      { url: "/image_photo/PelliculeBusiness.svg"},
+      { url: "/image_photo/PelliculeLiberté.svg"}
+    ],
+  },
+];
 
 interface VisualisationGalleryProps {
   externalIsOpen?: boolean;
@@ -49,26 +72,7 @@ export default function VisualisationGallery({
       const saved = localStorage.getItem("sorea_visualisation_pellicules");
       if (saved) return JSON.parse(saved);
     }
-    return [//J'en proposerai qu'un seul et non 2
-      {
-        id: "1",
-        title: "Mon Bien-être",
-        images: [
-          { url: "/image_photo/PelliculeAmitié.svg" },
-          { url: "/image_photo/PelliculeVoyage.svg" },
-          { url: "/image_photo/PelliculeNourritureSaine.svg" }
-        ],
-      },
-      {
-        id: "2",
-        title: "Projet & Objectifs",
-        images: [
-          { url: "/image_photo/PelliculeDiplome.svg"},
-          { url: "/image_photo/PelliculeBusiness.svg"},
-          { url: "/image_photo/PelliculeLiberté.svg"}
-        ],
-      },
-    ];
+    return PELLICULES_PAR_DEFAUT;
   });
 
   const [favoriteId, setFavoriteId] = useState<string | null>(() => {

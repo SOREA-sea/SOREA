@@ -73,7 +73,7 @@ function DefaultAvatar({ seed, size = 80 }: { seed: string; size?: number }) {
 // Liste de navigation principale (accessible à tous, même aux coachs)
 const navItems = [
   {
-    href: "/dashboard",
+    href: "/dashboard/dossierperso",
     label: "Vue d'ensemble",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -211,7 +211,7 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
     isAdminItem = false
   ) => {
     // Ces chemins doivent matcher exactement (pas de startsWith)
-    const exactMatchPaths = ["/dashboard", "/dashboard/admin", "/dashboard/coach"];
+    const exactMatchPaths = ["/dashboard/dossierperso", "/dashboard/admin", "/dashboard/coach"];
     const isActive = exactMatchPaths.includes(item.href)
       ? pathname === item.href
       : pathname.startsWith(item.href);

@@ -45,7 +45,7 @@ export async function POST() {
       },
       metadata: { userId: String(user.id) },
       success_url: `${baseUrl}/dashboard?essai=ok`,
-      cancel_url: `${baseUrl}/dashboard`,
+      cancel_url: `${baseUrl}/dashboard/dossierperso`,
     });
 
     return NextResponse.json({ url: checkout.url });

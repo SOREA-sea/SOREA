@@ -176,7 +176,7 @@ const confirm2FALogin = async () => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Code invalide");
 
-        router.push("/dashboard");
+        router.push("/dashboard/dossierperso");
         router.refresh();
     } catch (err) {
         setLoginError(err instanceof Error ? err.message : "Le code entré est incorrect.");
@@ -444,7 +444,7 @@ const confirm2FALogin = async () => {
             {showOffre && (
                 <OffreSeptJours
                     onClose={() => {
-                        router.push("/dashboard");
+                        router.push("/dashboard/dossierperso");
                         router.refresh();
                     }}
                 />

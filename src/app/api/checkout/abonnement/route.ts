@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       subscription_data: { metadata: { userId: String(user.id) } },
       metadata: { userId: String(user.id) },
       success_url: `${baseUrl}/dashboard?abonnement=ok`,
-      cancel_url: `${baseUrl}/dashboard`,
+      cancel_url: `${baseUrl}/dashboard/dossierperso`,
     });
 
     return NextResponse.json({ url: checkout.url });

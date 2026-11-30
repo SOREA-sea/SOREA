@@ -11,7 +11,7 @@ export default async function LoginLayout({ children }: { children: React.ReactN
       where: { id: sessionId },
     });
     if (session && session.expiresAt > new Date()) {
-      redirect("/dashboard");
+      redirect("/dashboard/dossierperso");
     }
   }
 
