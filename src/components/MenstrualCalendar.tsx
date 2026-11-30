@@ -3685,7 +3685,7 @@ return (
       {/*NOUVEAU : Modale d'aide détaillée pour le Calendrier Menstruel */}
       {showCalendarHelpModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white p-8 shadow-2xl w-full max-w-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar">
+          <div className="bg-white p-8 rounded-xl shadow-2xl w-full max-w-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar">
             <button 
               onClick={() => setShowCalendarHelpModal(false)} 
               className="absolute top-0 right-0 p-2 text-gray-400 hover:text-black transition-colors cursor-pointer"

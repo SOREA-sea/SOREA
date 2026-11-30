@@ -5,6 +5,7 @@ import { PorteConsentementSante } from "@/components/MesDonnees";
 import { Download } from "lucide-react";
 import { lireModeDiscret } from "@/lib/modeDiscret";
 import VisionneuseDocuments, { type DocumentA4 } from "@/components/VisionneuseDocuments";
+import AideDocumentsSuivi, { type DestinataireDocument } from "@/components/AideDocumentsSuivi";
 import {
   getCyclePositionForDay,
   localDay,
@@ -124,6 +125,18 @@ export default function SuiviPage() {
   );
 }
 
+// Cartes de téléchargement vers lesquelles l'aide « Le montrer à qui ? » peut mener
+type CarteDocument = "rapport" | "cycle" | "periode";
+
+// Contour turquoise (#00CEC9) qui clignote autour d'une carte ciblée par l'aide
+const STYLE_CONTOUR_AIDE = `
+@keyframes contour-aide-cible {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(0, 206, 201, 1); }
+  50% { box-shadow: 0 0 0 3px rgba(0, 206, 201, 0.15); }
+}
+.contour-aide-cible { animation: contour-aide-cible 1.2s ease-in-out infinite; }
+`;
+
 function SuiviContenu() {
   const [jours, setJours] = useState<JourSynthese[]>([]);
   const [nomComplet, setNomComplet] = useState("");
@@ -144,6 +157,41 @@ function SuiviContenu() {
   const [periodeAu, setPeriodeAu] = useState(finMois(aujourdhui));
   // Visionneuse des documents (id du document affiché, null = fermée)
   const [docAffiche, setDocAffiche] = useState<string | null>(null);
+  // Aide « Le montrer à qui ? » et cartes à mettre en évidence après un clic sur un destinataire
+  const [aideOuverte, setAideOuverte] = useState(false);
+  const [cartesCiblees, setCartesCiblees] = useState<CarteDocument[]>([]);
+
+  // Destinataire choisi dans l'aide → onglet à afficher et cartes de téléchargement à entourer
+  const allerVersDocuments = (destinataire: DestinataireDocument) => {
+    const choix: Record<DestinataireDocument, { onglet: "Liste" | "Par date"; cartes: CarteDocument[] }> = {
+      toi: { onglet: "Liste", cartes: ["cycle"] },
+      generaliste: { onglet: "Par date", cartes: ["rapport", "periode"] },
+      gynecologue: { onglet: "Liste", cartes: ["rapport", "cycle"] },
+    };
+    setAideOuverte(false);
+    setActiveTab(choix[destinataire].onglet);
+    setCartesCiblees(choix[destinataire].cartes);
+  };
+
+  // Carte(s) ciblée(s) : la page défile jusqu'à la première, le contour clignote
+  // jusqu'au prochain clic sur la page (ou au bout de 8 secondes)
+  useEffect(() => {
+    if (cartesCiblees.length === 0) return;
+    const defilement = requestAnimationFrame(() =>
+      document.getElementById(`carte-document-${cartesCiblees[0]}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
+    );
+    const effacer = () => setCartesCiblees([]);
+    const minuteur = window.setTimeout(effacer, 8000);
+    // Écouté au tour suivant, pour ne pas compter le clic qui vient de choisir le destinataire
+    const ecoute = window.setTimeout(() => document.addEventListener("pointerdown", effacer, { once: true }), 0);
+    return () => {
+      cancelAnimationFrame(defilement);
+      window.clearTimeout(minuteur);
+      window.clearTimeout(ecoute);
+      document.removeEventListener("pointerdown", effacer);
+    };
+  }, [cartesCiblees]);
+  const contourCible = (carte: CarteDocument) => (cartesCiblees.includes(carte) ? " contour-aide-cible" : "");
 
   // Profil menstruel (durées, historique des règles, situation) et retards signalés, lus en base.
   // Relus au retour sur l'onglet : la situation ou un retard a pu changer dans le calendrier.
@@ -795,6 +843,7 @@ function SuiviContenu() {
 
   return (
     <div className="space-y-6 pt-20 px-4 max-w-2xl mx-auto pb-12">
+      <style>{STYLE_CONTOUR_AIDE}</style>
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-3xl font-black section-title">{titreSuivi(situation.type)}</h1>
@@ -843,13 +892,27 @@ function SuiviContenu() {
                 className="w-7 h-7 object-contain"
               />
             </button>
+
+            {/* Aide « Le montrer à qui ? » : juste à droite du filtre de tri */}
+            <button
+              type="button"
+              onClick={() => setAideOuverte(true)}
+              className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity"
+              title="Aide"
+              aria-label="Aide"
+            >
+              <img src="/image_icone/Help.svg" alt="" className="w-6 h-6 object-contain" />
+            </button>
           </div>
           <span className="text-sm font-medium text-gray-700 pr-2">{sortOrder} d&apos;abord</span>
         </div>
       </header>
 
       {/* Rapport pour le médecin : synthèse des derniers cycles */}
-      <div className="w-full bg-[#FAF8FC] rounded-xl border border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4">
+      <div
+        id="carte-document-rapport"
+        className={`w-full bg-[#FAF8FC] rounded-xl border border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4${contourCible("rapport")}`}
+      >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-xl font-bold text-[#8B47FF]">Rapport pour le médecin</h3>
@@ -899,7 +962,7 @@ function SuiviContenu() {
           </div>
         ) : (
           <div className="space-y-4">
-            {cyclesAffiches.map((cycle) => {
+            {cyclesAffiches.map((cycle, indexCycle) => {
               const ouvert = cyclesOuverts.includes(cycle.key);
               const phaseDebut = !cycle.avantSuivi && !modeSansCycle ? phaseDuJour(cycle.start) : null;
               // Rappel : tant que la fin des règles n'est pas indiquée, leur durée est estimée.
@@ -910,7 +973,12 @@ function SuiviContenu() {
                 !modeSansCycle && cycle.enCours && cycle.reglesEstimees && joursDepuisDebut >= 1 &&
                 joursDepuisDebut < (cycle.dureeRegles ?? profile?.periodLength ?? 5);
               return (
-                <div key={cycle.key} className="w-full bg-white rounded-xl border-2 border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4 transition-all animate-in fade-in duration-300">
+                // La première carte affichée est celle vers laquelle mène l'aide (synthèse de cycle)
+                <div
+                  key={cycle.key}
+                  id={indexCycle === 0 ? "carte-document-cycle" : undefined}
+                  className={`w-full bg-white rounded-xl border-2 border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4 transition-all animate-in fade-in duration-300${indexCycle === 0 ? contourCible("cycle") : ""}`}
+                >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1">
                       <h3 className="text-xl font-bold text-[#8B47FF]">{titreCycle(cycle)}</h3>
@@ -1025,7 +1093,10 @@ function SuiviContenu() {
               </div>
 
               {/* Choix libre de la période */}
-              <div className="w-full bg-white rounded-xl border-2 border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4">
+              <div
+                id="carte-document-periode"
+                className={`w-full bg-white rounded-xl border-2 border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4${contourCible("periode")}`}
+              >
                 <div className="flex flex-wrap items-end gap-4">
                   <label className="flex flex-col gap-1 text-sm font-bold text-[#7F6674]">
                     Du
@@ -1070,6 +1141,8 @@ function SuiviContenu() {
           );
         })()
       )}
+
+      {aideOuverte && <AideDocumentsSuivi onChoisir={allerVersDocuments} onFermer={() => setAideOuverte(false)} />}
 
       {indexAffiche >= 0 && (
         <VisionneuseDocuments

@@ -112,9 +112,9 @@ function DecorSport() {
       <div style={{ ...placer(-118, -111, 334, 334), aspectRatio: "1", height: "auto", borderRadius: "50%", backgroundColor: "#EAF8F7", opacity: 0.8 }} />
       <div style={{ ...placer(150, 160, 280, 280), aspectRatio: "1", height: "auto", borderRadius: "50%", backgroundColor: "#EEFAF9" }} />
       {/* Gourde, feuilles et haltère, à gauche du pied de la roue */}
-      <ObjetDecor src="/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_Sport_gauche.svg" l={110} h={110} x={-17} echelle={1} />
+      <ObjetDecor src="/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_Sport_gauche.svg" l={110} h={110} x={-7} echelle={1} />
       {/* Baskets et eucalyptus, à droite du pied de la roue */}
-      <ObjetDecor src="/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_Sport_droite.svg" l={131} h={70} x={264} echelle={1.08} />
+      <ObjetDecor src="/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_Sport_droite.svg" l={131} h={70} x={252} echelle={1.08} />
     </div>
   );
 }
