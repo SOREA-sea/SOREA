@@ -5,13 +5,15 @@ import { getFavoriWheel, setFavoriWheel, WheelCategory } from "../lib/favorites-
 import { fetchCurrentPhase } from "../lib/cyclePhase";
 import { getCycleSportThemesForPhase } from "../lib/WheelCycleSport";
 import { Phase } from "../lib/affirmations";
+import CarteDefi from "./CarteDefi";
 
 interface WheelSpinnerSportProps {
   mode?: "default" | "cycle";
   onOpenPayment?: () => void;
 }
 
-const themesData = [
+// Thèmes de la roue (aussi lus par le calendrier pour afficher la card d'un défi de la Todo-List)
+export const themesData = [
   {
     name: "Ma force intérieure",
     iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_intérieure.svg",
@@ -962,64 +964,19 @@ return (
       {/* COLONNE DROITE : CARTE DÉFI + BOUTONS D'ACTION EN DESSOUS */}
       <div ref={colonneRef} style={choixUtilisateur === 'non' ? { minHeight: hauteurColonne } : undefined} className={`flex flex-col gap-[16px] w-[320px] ml-[130px] mt-[70px] transition-all duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${afficherFenetreResultat ? 'opacity-100 translate-x-0 pointer-events-auto' : 'opacity-0 translate-x-[40px] pointer-events-none'}`}>
         
-        {/* LA CARTE DE DÉFI */}
-        <div
-          ref={carteRef}
-          className={`w-full rounded-[24px] p-[30px_24px] shadow-[0px_10px_30px_rgba(0,0,0,0.05)] flex-col ${choixUtilisateur === 'non' ? 'hidden' : 'flex'}`}
-          style={{ 
-            backgroundColor: theme.bgCarte, 
-            backgroundImage: `url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='24' ry='24' stroke='%237F4DC5' stroke-width='2' stroke-dasharray='10%2c 20'/%3e%3c/svg%3e")` 
-          }}
-        >
-          <div
-            className="w-[72px] h-[72px] rounded-full border-[1.5px] flex items-center justify-center mx-auto mb-[15px] shadow-[0px_4px_12px_rgba(127,77,197,0.08)] transition-colors duration-500"
-            style={{ background: "radial-gradient(circle, #00CEC9 0%, rgba(0,206,201,0) 100%)", borderColor: "#00CEC9", borderWidth: "2px" }}
-          >
-            {resultatGagnant && <img src={resultatGagnant.iconPath} alt={resultatGagnant.name} className="w-[40px] h-[40px] object-contain" />}
-          </div>
-          
-          <div className="flex items-center justify-center gap-[6px] mb-[20px] relative">
-           {/*Titre du Défi*/}
-            <strong
-              className="text-[22px] font-[800] text-center transition-colors duration-500"
-              style={{ color: "#00CEC9" }}
-            >
-              {resultatGagnant?.name}
-            </strong>
-
-            <div className="relative flex items-center cursor-pointer group">
-              <img
-                src="/image_icone/Help.svg"
-                alt="Aide"
-                className="w-[18px] h-[18px] transition-transform duration-200 group-hover:scale-110"
-              />
-              <div
-                className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-300 absolute bottom-[125%] left-1/2 -translate-x-1/2 w-[220px] rounded-[8px] px-[12px] py-[10px] text-[12px] leading-[1.4] text-white font-normal text-center shadow-lg z-20"
-                style={{ backgroundColor: theme.borderCarte }}
-              >
-                {themesData.find(t => t.name === resultatGagnant?.name)?.desc}
-                <div
-                  className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-[5px] border-r-[5px] border-t-[5px] border-l-transparent border-r-transparent"
-                  style={{ borderTopColor: "#00CEC9" }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="text-[20px] font-semibold text-[#212121] text-center mb-[20px] leading-[1.4] px-[10px]">
-            <span>Défi du jour :</span> <br />
-            <span className="text-[20px] text-left font-medium mt-1 inline-block">{resultatGagnant?.defiDuJour}</span>
-          </div>
-
-          <img src="/image_Design-SOREA/DividingLineBlue.svg" alt="Séparateur" className="w-full my-[15px] object-contain" />
-
-          <div className="text-[15px] font-[600] text-[#1A1A1A] text-center mb-[15px]">Objectif</div>
-          <ul className="text-[15px] leading-[1.6] text-[#333333] pl-[20px] m-0 list-disc">
-            {resultatGagnant?.objectifs.map((obj, i) => (
-              <li key={i} className="font-medium mb-[12px]">{obj}</li>
-            ))}
-          </ul>
-        </div>
+        {/* LA CARTE DE DÉFI (composant commun, aussi affiché depuis la Todo-List du calendrier) */}
+        <CarteDefi
+          categorie="sport"
+          carteRef={carteRef}
+          masquee={choixUtilisateur === 'non'}
+          iconPath={resultatGagnant?.iconPath}
+          nom={resultatGagnant?.name}
+          description={themesData.find(t => t.name === resultatGagnant?.name)?.desc}
+          defiDuJour={resultatGagnant?.defiDuJour}
+          objectifs={resultatGagnant?.objectifs ?? []}
+          fond={theme.bgCarte}
+          bulle={theme.borderCarte}
+        />
 
         {/* LES BOUTONS D'ACTION (PLACÉS JUSTE EN DESSOUS) */}
         <div
@@ -1189,7 +1146,7 @@ return (
                             themeName: resultatGagnant.name, 
                             text: texteFormaté, 
                             completed: false, 
-                            category: 'sport', impossible: true /* « Je ne peux pas le faire » : reste dans la Todo-List, non cochable */ 
+                            category: 'sport', impossible: true /* « Je ne peux pas le faire » : reste dans la Todo-List, non cochable */, defi: resultatGagnant.defiDuJour /* défi d'origine, montré dans la card */ 
                           }
                         ];
                         localStorage.setItem(targetKey, JSON.stringify(todosObj));

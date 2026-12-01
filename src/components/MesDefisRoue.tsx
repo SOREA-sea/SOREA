@@ -26,6 +26,7 @@ export default function MesDefisRoue({
   defis,
   onDeplacer,
   onFermer,
+  couleurQuotidien,
 }: {
   nom: string;
   image: string;
@@ -34,6 +35,8 @@ export default function MesDefisRoue({
   defis: { defi: DefiRoue; rubrique: RubriqueTache }[];
   onDeplacer: (defi: DefiRoue, depuis: RubriqueTache, vers: RubriqueTache) => void;
   onFermer: () => void;
+  // Couleur du mot « Quotidien » : celle des numéros du calendrier pour la couleur choisie avec la palette
+  couleurQuotidien: string;
 }) {
   const [menuOuvert, setMenuOuvert] = useState<string | null>(null);
 
@@ -108,7 +111,7 @@ export default function MesDefisRoue({
         <div className="flex flex-col gap-3 p-8 pt-6">
           {defis.length === 0 ? (
             <p className="rounded-3xl border border-dashed border-gray-300 bg-white px-4 py-6 text-center text-sm text-gray-500">
-              Aucun défi {nom} ce jour-là. Tourne la roue puis clique sur « C&apos;est parti ! » pour en ajouter un.
+              Aucun défi {nom}{" "}ce jour-là. Tourne la roue puis clique sur « C&apos;est parti ! » pour en ajouter un.
             </p>
           ) : (
             defis.map(({ defi, rubrique }) => (
@@ -128,7 +131,7 @@ export default function MesDefisRoue({
                   {/* Rubrique où se trouve le défi */}
                   <span
                     className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold"
-                    style={{ color: rubrique === "quotidien" ? "#9F1239" : "#7F4DC5" }}
+                    style={{ color: rubrique === "quotidien" ? couleurQuotidien : "#7F4DC5" }}
                   >
                     {rubrique === "quotidien" ? "Quotidien" : "Todo-List"}
                   </span>

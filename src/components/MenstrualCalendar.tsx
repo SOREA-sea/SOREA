@@ -8,6 +8,7 @@ import MesAffirmations from "./MesAffirmations";
 import { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "./AffirmationGallery";
 import { PELLICULES_PAR_DEFAUT, type VisualisationCard } from "./VisualisationGallery";
 import MesVisualisations from "./MesVisualisations";
+import CarteDefiRoue from "./CarteDefiRoue";
 import MesDefisRoue, { type CategorieRoue, type DefiRoue, type RubriqueTache } from "./MesDefisRoue";
 import { getCyclePositionForDay, phaseForCycleDay, localDay, dayDiff, clampCycleLength, type PeriodEntry } from "@/lib/cycleCalc";
 import { lireModeDiscret, enregistrerModeDiscret } from "@/lib/modeDiscret";
@@ -43,6 +44,9 @@ interface TodoItem {
   quotidienDepuis?: string;
   // Défi refusé avec « Je ne peux pas le faire » : reste dans la Todo-List, ne se coche pas, ne va pas au Quotidien
   impossible?: boolean;
+  // Défi de roue : nom du thème et, pour un « Je ne peux pas le faire », le défi d'origine (montrés dans la card)
+  themeName?: string;
+  defi?: string;
 }
 
 // Défi refusé avec « Je ne peux pas le faire » (les plus anciens n'ont pas la marque : reconnus à leur texte par défaut)
@@ -762,6 +766,7 @@ export default function MenstrualCalendar() {
     document.addEventListener("click", fermer);
     return () => document.removeEventListener("click", fermer);
   }, [paletteOuverte]);
+  const [carteDefi, setCarteDefi] = useState<TodoItem | null>(null); // card d'un défi de roue (clic sur le défi dans la Todo-List)
   const [roueDefis, setRoueDefis] = useState<{ nom: string; image: string; categorie: CategorieRoue } | null>(null); // fenêtre « Mes défis … » (clic sur une tête de roue)
   const [todoInput, setTodoInput] = useState("");
   const [quotidienInput, setQuotidienInput] = useState("");
@@ -1176,7 +1181,21 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   const closeTodoModal = () => {
     setShowTodoModal(false);
     setSelectedTodoDate(null);
+    setRouesOuvertes(false);
   };
+
+  // Panneau des têtes de roue : un clic n'importe où le referme, sauf pendant que « Mes défis … » est ouverte
+  // (fermer cette fenêtre-là, par sa croix ou autrement, laisse le panneau ouvert). Écouté au tour suivant,
+  // pour ne pas compter le clic qui vient de l'ouvrir ou de fermer « Mes défis … ».
+  useEffect(() => {
+    if (!rouesOuvertes || roueDefis) return;
+    const fermer = () => setRouesOuvertes(false);
+    const ecoute = window.setTimeout(() => document.addEventListener("click", fermer), 0);
+    return () => {
+      window.clearTimeout(ecoute);
+      document.removeEventListener("click", fermer);
+    };
+  }, [rouesOuvertes, roueDefis]);
 
   const togglePhaseFilter = (phase: string) => {
     setPhaseFilters((prev) => (prev.includes(phase) ? prev.filter((item) => item !== phase) : [...prev, phase]));
@@ -1291,6 +1310,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     setMesAffirmationsOuvertes(false);
     setMesVisualisationsOuvertes(false);
     setTodoModalTab(cible);
+    setRouesOuvertes(false);
   };
 
   // Rubrique où se trouve une tâche de jeu : Todo-List du jour ouvert, Quotidien, ou nulle part
@@ -1421,6 +1441,9 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         };
       });
     }
+    setRoueDefis(null);
+    setRouesOuvertes(false);
+    setTodoModalTab(vers);
   };
 
   const deleteTodo = (todoId: string) => {
@@ -2289,7 +2312,7 @@ return (
               <div className="flex rounded-2xl border border-purple-200 p-1 bg-white shadow-sm w-fit shrink-0 ml-auto mr-2">
                 <button
                   type="button"
-                  onClick={() => setTodoModalTab('todo')}
+                  onClick={() => { setTodoModalTab('todo'); setRouesOuvertes(false); }}
                   className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     todoModalTab === 'todo'
                       ? 'bg-[#C4B5FD] text-purple-950 shadow-sm'
@@ -2300,7 +2323,7 @@ return (
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTodoModalTab('quotidien')}
+                  onClick={() => { setTodoModalTab('quotidien'); setRouesOuvertes(false); }}
                   className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     todoModalTab === 'quotidien'
                       ? 'bg-[#C4B5FD] text-purple-950 shadow-sm'
@@ -2311,7 +2334,7 @@ return (
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTodoModalTab('jeux')}
+                  onClick={() => { setTodoModalTab('jeux'); setRouesOuvertes(false); }}
                   className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     todoModalTab === 'jeux'
                       ? 'bg-[#C4B5FD] text-purple-950 shadow-sm'
@@ -2342,7 +2365,10 @@ return (
                           ? () => setMesAffirmationsOuvertes(true)
                           : jeu.nom === "Visualisation"
                             ? () => setMesVisualisationsOuvertes(true)
-                            : () => setRouesOuvertes((o) => !o)
+                            : (e: React.MouseEvent) => {
+                                e.stopPropagation();
+                                setRouesOuvertes((o) => !o);
+                              }
                       }
                       className="w-full h-full flex items-center justify-center rounded-3xl bg-white p-4 hover:bg-purple-50 hover:scale-105 transition-all cursor-pointer"
                     >
@@ -2353,6 +2379,7 @@ return (
                     {/* Wheel-Spinner : petit panneau des trois roues, toute la largeur du cadre, collé en bas (liens à brancher plus tard) */}
                     {jeu.nom === "Wheel-Spinner" && rouesOuvertes && (
                       <div
+                        onClick={(e) => e.stopPropagation()}
                         className="absolute left-0 right-0 bottom-0 flex items-center justify-around rounded-2xl bg-white border border-purple-200 shadow-lg"
                         style={{ padding: "6px 4px", zIndex: 5 }}
                       >
@@ -2660,6 +2687,18 @@ return (
                           if (isQuotidienTab) {
                             return <div className="flex-1">{content}</div>;
                           }
+                          // Défi d'une roue : sa card s'ouvre devant la to-do (au lieu d'aller sur la page de la roue)
+                          if (todo.category) {
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => setCarteDefi(todo)}
+                                className="hover:underline flex-1 text-left cursor-pointer"
+                              >
+                                {content}
+                              </button>
+                            );
+                          }
                           if (wheelUrl) {
                             return (
                               <a href={wheelUrl} className="hover:underline flex-1">
@@ -2716,13 +2755,16 @@ return (
 
       {mesAffirmationsOuvertes && (
         <MesAffirmations
+          couleurQuotidien={teinteQuotidien.chiffre}
           onFermer={() => setMesAffirmationsOuvertes(false)}
           onAjouter={(cible, titre) => ajouterTacheJeu(cible, 'affirmation', titre)}
           rubriqueDe={(titre) => rubriqueTacheJeu('affirmation', titre)}
         />
       )}
+      {carteDefi && <CarteDefiRoue tache={carteDefi} onFermer={() => setCarteDefi(null)} />}
       {roueDefis && selectedTodoDate && (
         <MesDefisRoue
+          couleurQuotidien={teinteQuotidien.chiffre}
           nom={roueDefis.nom}
           image={roueDefis.image}
           categorie={roueDefis.categorie}
@@ -2734,6 +2776,7 @@ return (
       )}
       {mesVisualisationsOuvertes && (
         <MesVisualisations
+          couleurQuotidien={teinteQuotidien.chiffre}
           onFermer={() => setMesVisualisationsOuvertes(false)}
           onAjouter={(cible, titre) => ajouterTacheJeu(cible, 'visualisation', titre)}
           rubriqueDe={(titre) => rubriqueTacheJeu('visualisation', titre)}

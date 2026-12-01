@@ -16,10 +16,13 @@ const lirePellicules = (): VisualisationCard[] => {
 // Un clic sur une pellicule propose « Todo-List » ou « Quotidien » (liens à brancher plus tard).
 export default function MesVisualisations({
   onFermer,
+  couleurQuotidien,
   onAjouter,
   rubriqueDe,
 }: {
   onFermer: () => void;
+  // Couleur du mot « Quotidien » : celle des numéros du calendrier pour la couleur choisie avec la palette
+  couleurQuotidien: string;
   // Ajoute une tâche « … » + titre de la pellicule dans la Todo-List du jour ou dans le Quotidien
   onAjouter: (cible: "todo" | "quotidien", titre: string) => void;
   // Rubrique où se trouve déjà la tâche de cette pellicule (null : ajoutée nulle part, ou supprimée)
@@ -109,6 +112,15 @@ export default function MesVisualisations({
                     }}
                     className="relative w-48 h-56 flex flex-col items-center justify-start cursor-pointer hover:scale-105 transition-transform group"
                   >
+                    {/* Rubrique où se trouve la tâche (en haut à droite), comme dans « Mes défis » */}
+                    {rubriqueDe(card.title) && (
+                      <span
+                        className="absolute rounded-full bg-white px-3 py-1 text-xs font-semibold shadow-sm"
+                        style={{ top: 36, right: 6, zIndex: 30, color: rubriqueDe(card.title) === "quotidien" ? couleurQuotidien : "#7F4DC5" }}
+                      >
+                        {rubriqueDe(card.title) === "quotidien" ? "Quotidien" : "Todo-List"}
+                      </span>
+                    )}
                     <div className="flex items-center justify-center gap-1.5 mb-2 z-10">
                       <span className="text-sm font-bold text-purple-950 text-center">{card.title}</span>
                       <button
