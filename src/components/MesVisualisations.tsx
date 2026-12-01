@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, ListChecks, Repeat } from "lucide-react";
+import { X, ListChecks, Repeat, Check } from "lucide-react";
 import { PELLICULES_PAR_DEFAUT, type VisualisationCard } from "@/components/VisualisationGallery";
 
 // Pellicules de l'album au moment de l'ouverture
@@ -17,10 +17,13 @@ const lirePellicules = (): VisualisationCard[] => {
 export default function MesVisualisations({
   onFermer,
   onAjouter,
+  rubriqueDe,
 }: {
   onFermer: () => void;
   // Ajoute une tâche « … » + titre de la pellicule dans la Todo-List du jour ou dans le Quotidien
   onAjouter: (cible: "todo" | "quotidien", titre: string) => void;
+  // Rubrique où se trouve déjà la tâche de cette pellicule (null : ajoutée nulle part, ou supprimée)
+  rubriqueDe: (titre: string) => "todo" | "quotidien" | null;
 }) {
   const [pellicules] = useState<VisualisationCard[]>(lirePellicules);
 
@@ -158,20 +161,27 @@ export default function MesVisualisations({
                       onClick={(e) => e.stopPropagation()}
                       className="absolute top-2 right-2 bg-white rounded-xl shadow-xl border border-purple-100 p-2 flex flex-col gap-1 z-20 w-44 animate-scale-up"
                     >
-                      <button
-                        type="button"
-                        onClick={() => onAjouter("todo", card.title)}
-                        className="flex items-center gap-2 text-xs font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
-                      >
-                        <ListChecks size={14} /> Todo-List
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onAjouter("quotidien", card.title)}
-                        className="flex items-center gap-2 text-xs font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
-                      >
-                        <Repeat size={14} /> Quotidien
-                      </button>
+                      {/* La rubrique où se trouve la tâche est sélectionnée ; aucune si elle n'est nulle part */}
+                      {([
+                        { cible: "todo" as const, libelle: "Todo-List", icone: <ListChecks size={14} /> },
+                        { cible: "quotidien" as const, libelle: "Quotidien", icone: <Repeat size={14} /> },
+                      ]).map((choix) => {
+                        const actif = rubriqueDe(card.title) === choix.cible;
+                        return (
+                          <button
+                            key={choix.cible}
+                            type="button"
+                            aria-pressed={actif}
+                            onClick={() => (actif ? setMenuOuvert(null) : onAjouter(choix.cible, card.title))}
+                            className={`flex items-center gap-2 text-xs p-2 rounded-lg transition-colors text-left cursor-pointer ${
+                              actif ? "bg-purple-100 text-[#7F4DC5] font-bold" : "font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50"
+                            }`}
+                          >
+                            {choix.icone} {choix.libelle}
+                            {actif && <Check size={14} className="ml-auto" />}
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

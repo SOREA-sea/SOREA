@@ -5,6 +5,8 @@ import { signalerSyntheseEnregistree } from "@/lib/notificationSuivi";
 import { Settings, ChevronLeft, ChevronRight, X, Trash2 } from "lucide-react";
 import MenstrualFlux from "./MenstrualFlux";
 import MesAffirmations from "./MesAffirmations";
+import { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "./AffirmationGallery";
+import { PELLICULES_PAR_DEFAUT, type VisualisationCard } from "./VisualisationGallery";
 import MesVisualisations from "./MesVisualisations";
 import MesDefisRoue, { type CategorieRoue, type DefiRoue, type RubriqueTache } from "./MesDefisRoue";
 import { getCyclePositionForDay, phaseForCycleDay, localDay, dayDiff, clampCycleLength, type PeriodEntry } from "@/lib/cycleCalc";
@@ -39,7 +41,26 @@ interface TodoItem {
   jeu?: { type: 'affirmation' | 'visualisation'; titre: string };
   // Défi d'une roue placé dans le Quotidien : jour où il y a été placé (il s'en retire seul au bout de 7 jours)
   quotidienDepuis?: string;
+  // Défi refusé avec « Je ne peux pas le faire » : reste dans la Todo-List, ne se coche pas, ne va pas au Quotidien
+  impossible?: boolean;
 }
+
+// Défi refusé avec « Je ne peux pas le faire » (les plus anciens n'ont pas la marque : reconnus à leur texte par défaut)
+const estDefiImpossible = (t: TodoItem) =>
+  !!t.impossible || (!!t.category && t.text.endsWith(" : Je ne peux pas réaliser ce défi"));
+
+// Couleur des tâches du Quotidien, choisie avec la palette (rubrique Quotidien) : violet par défaut, jamais aucune.
+// fond : tâche quotidienne sélectionnée (ou ajoutée à la Todo-List) ; trait : contour, bouton « + / - » et numéro du jour
+type CouleurQuotidien = 'violet' | 'rose' | 'bleu';
+// chiffre : couleur du numéro du jour dans le calendrier (plus foncée que le trait, pour bien se voir)
+const COULEURS_QUOTIDIEN: Record<CouleurQuotidien, { nom: string; fond: string; trait: string; chiffre: string; image: string }> = {
+  // Fond violet pâle : le même que les anciens défis Bien-être de la Todo-List
+  violet: { nom: "Violet", fond: "rgba(139, 71, 255, 0.15)", trait: "#C0ACFF", chiffre: "#7F4DC5", image: "/image_icone/ColorPurple.svg" },
+  // Fonds pâles : les mêmes que les anciens défis Nutrition (rose) et Sport (bleu) de la Todo-List
+  rose: { nom: "Rose", fond: "#FFE8F7", trait: "#F2A7D6", chiffre: "#E256B3", image: "/image_icone/ColorPink.svg" },
+  bleu: { nom: "Bleu", fond: "#CEFFFD", trait: "#00CEC9", chiffre: "#2A9D99", image: "/image_icone/ColorBlue.svg" },
+};
+const estCouleurQuotidien = (v: unknown): v is CouleurQuotidien => v === 'violet' || v === 'rose' || v === 'bleu';
 
 // Un défi de roue reste au plus 7 jours dans le Quotidien, et son « + » ne couvre que 7 jours
 const JOURS_MAX_DEFI_QUOTIDIEN = 7;
@@ -59,6 +80,30 @@ const isSportLocked = false; // Pareil, Mets à false si tu souhaites déverroui
 // Couleur d'une roue choisie sur /Wheel-Spinner (enregistrée dans le navigateur) : 'pastel' par défaut ou 'pop'
 const themeRoue = (roue: 'BienEtre' | 'Nutrition' | 'Sport') =>
   typeof window !== 'undefined' && localStorage.getItem(`soreaThemeActif_${roue}`) === 'pop' ? 'pop' : 'pastel';
+
+// Clic sur une tâche « Affirmation : Me répéter … » : lance le Miroir avec cette affirmation,
+// comme « M'affirmer » dans la galerie (affirmation retrouvée par son titre, dans la galerie puis la boutique)
+const lancerAffirmation = (titre: string) => {
+  const galerie: AffirmationCard[] = JSON.parse(localStorage.getItem("sorea_affirmations") || "null") ?? AFFIRMATIONS_PAR_DEFAUT;
+  const boutique: AffirmationCard[] = JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]");
+  const carte = [...galerie, ...boutique].find((c) => c.title === titre);
+  if (!carte) return; // affirmation supprimée ou renommée : le Miroir s'ouvre simplement
+  localStorage.setItem("sorea_active_custom_affirmation", JSON.stringify(carte));
+  localStorage.setItem("sorea_active_mode", "custom");
+  localStorage.setItem("sorea_custom_index", "0");
+  window.dispatchEvent(new Event("customAffirmationChanged"));
+};
+
+// Clic sur une tâche « Visualisation : Un petit pas vers … » : projette cette pellicule dans le jeu de la Visualisation,
+// comme « Projeter » dans l'album (pellicule retrouvée par son titre, dans l'album puis la boutique)
+const lancerVisualisation = (titre: string) => {
+  const album: VisualisationCard[] = JSON.parse(localStorage.getItem("sorea_visualisation_pellicules") || "null") ?? PELLICULES_PAR_DEFAUT;
+  const boutique: VisualisationCard[] = JSON.parse(localStorage.getItem("sorea_visualisation_boutique") || "[]");
+  const pellicule = [...album, ...boutique].find((c) => c.title === titre);
+  if (!pellicule) return; // pellicule supprimée ou renommée : la Visualisation s'ouvre simplement
+  localStorage.setItem("sorea_active_visualisation_pellicule", JSON.stringify(pellicule));
+  window.dispatchEvent(new Event("visualisationPelliculeChanged"));
+};
 
 // Début du texte d'une tâche de jeu, suivi du titre de l'affirmation ou de la pellicule (affiché en #7F4DC5)
 const DEBUT_TACHE_JEU: Record<'affirmation' | 'visualisation', string> = {
@@ -706,6 +751,17 @@ export default function MenstrualCalendar() {
   const [mesAffirmationsOuvertes, setMesAffirmationsOuvertes] = useState(false); // fenêtre « Mes affirmations » (clic sur le miroir)
   const [mesVisualisationsOuvertes, setMesVisualisationsOuvertes] = useState(false); // fenêtre « Mes visualisations » (clic sur l'appareil photo)
   const [rouesOuvertes, setRouesOuvertes] = useState(false); // petit panneau des trois roues (clic sur le Wheel-Spinner)
+  const [paletteOuverte, setPaletteOuverte] = useState(false); // petite frame des couleurs sous la palette (rubrique Quotidien)
+  const [couleurQuotidien, setCouleurQuotidien] = useState<CouleurQuotidien>('violet'); // couleur des tâches du Quotidien
+  const teinteQuotidien = COULEURS_QUOTIDIEN[couleurQuotidien];
+
+  // Un clic ailleurs referme la frame des couleurs de la palette
+  useEffect(() => {
+    if (!paletteOuverte) return;
+    const fermer = () => setPaletteOuverte(false);
+    document.addEventListener("click", fermer);
+    return () => document.removeEventListener("click", fermer);
+  }, [paletteOuverte]);
   const [roueDefis, setRoueDefis] = useState<{ nom: string; image: string; categorie: CategorieRoue } | null>(null); // fenêtre « Mes défis … » (clic sur une tête de roue)
   const [todoInput, setTodoInput] = useState("");
   const [quotidienInput, setQuotidienInput] = useState("");
@@ -800,6 +856,11 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         const storedQuotidien = localStorage.getItem(`sorea_quotidien_todos_${user.id}`);
         if (storedQuotidien) {
           setQuotidienTodos(JSON.parse(storedQuotidien));
+        }
+        // Couleur choisie pour le Quotidien (violet si rien n'a encore été choisi)
+        const couleurEnregistree = localStorage.getItem(`sorea_quotidien_couleur_${user.id}`);
+        if (estCouleurQuotidien(couleurEnregistree)) {
+          setCouleurQuotidien(couleurEnregistree);
         }
         // Défis de roue placés dans le Quotidien depuis 7 jours ou plus : ils s'en retirent tout seuls
         // (les jours passés de la Todo-List gardent leur historique)
@@ -1197,17 +1258,32 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   const ajouterTacheJeu = (cible: 'todo' | 'quotidien', type: 'affirmation' | 'visualisation', titre: string) => {
     const texte = `${DEBUT_TACHE_JEU[type]} ${titre}`;
     const jeu = { type, titre };
+    // Soit l'un, soit l'autre : la tâche quitte l'autre rubrique avant d'arriver dans celle choisie
     if (cible === 'todo') {
       if (!selectedTodoDate) return;
+      // Retirée du Quotidien (et des jours où son « + » l'avait ajoutée à la Todo-List)
+      retirerDuQuotidien(quotidienTodos.filter((t) => t.text === texte).map((t) => t.id));
       setTodosByDate((prev) => {
         const current = prev[selectedTodoDate] || [];
-        if (current.some((t) => t.text === texte)) return prev;
+        if (current.some((t) => t.text === texte && !t.id.startsWith('q-'))) return prev;
         return {
           ...prev,
           [selectedTodoDate]: [...current, { id: `${selectedTodoDate}-${Date.now()}`, text: texte, completed: false, jeu }],
         };
       });
     } else {
+      // Retirée de la Todo-List du jour ouvert
+      if (selectedTodoDate) {
+        setTodosByDate((prev) => {
+          const current = prev[selectedTodoDate] || [];
+          const next = current.filter((t) => !(t.text === texte && !t.id.startsWith('q-')));
+          if (next.length === current.length) return prev;
+          const copy = { ...prev };
+          if (next.length) copy[selectedTodoDate] = next;
+          else delete copy[selectedTodoDate];
+          return copy;
+        });
+      }
       setQuotidienTodos((prev) =>
         prev.some((t) => t.text === texte) ? prev : [...prev, { id: `q-${Date.now()}`, text: texte, completed: false, jeu }]
       );
@@ -1215,6 +1291,14 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     setMesAffirmationsOuvertes(false);
     setMesVisualisationsOuvertes(false);
     setTodoModalTab(cible);
+  };
+
+  // Rubrique où se trouve une tâche de jeu : Todo-List du jour ouvert, Quotidien, ou nulle part
+  const rubriqueTacheJeu = (type: 'affirmation' | 'visualisation', titre: string): 'todo' | 'quotidien' | null => {
+    const texte = `${DEBUT_TACHE_JEU[type]} ${titre}`;
+    if (selectedTodoDate && (todosByDate[selectedTodoDate] || []).some((t) => t.text === texte && !t.id.startsWith('q-'))) return 'todo';
+    if (quotidienTodos.some((t) => t.text === texte)) return 'quotidien';
+    return null;
   };
 
   // Fonction pour basculer (sélectionner/désélectionner) une tâche quotidienne vers la Todo-List
@@ -1277,6 +1361,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
 
   const toggleTodo = (todoId: string) => {
     const isQuotidien = todoModalTab === 'quotidien';
+    if (!isQuotidien && selectedTodoDate && (todosByDate[selectedTodoDate] || []).some((t) => t.id === todoId && estDefiImpossible(t))) return;
     if (isQuotidien) {
       setQuotidienTodos((prev) =>
         prev.map((todo) =>
@@ -1301,7 +1386,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   const defisDeLaRoue = (categorie: CategorieRoue): { defi: DefiRoue; rubrique: RubriqueTache }[] => {
     if (!selectedTodoDate) return [];
     const duJour = (todosByDate[selectedTodoDate] || [])
-      .filter((t) => t.category === categorie && !t.id.startsWith('q-'))
+      .filter((t) => t.category === categorie && !t.id.startsWith('q-') && !estDefiImpossible(t))
       .map((t) => ({ defi: t, rubrique: 'todo' as const }));
     const auQuotidien = quotidienTodos
       .filter((t) => t.category === categorie && visibleAuQuotidien(t, selectedTodoDate))
@@ -1605,7 +1690,8 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       // Masquer les icônes de phase si le suivi est désactivé OU si l'on est sur l'onglet Todo-List
       const iconVisible = profile?.isActive && activeTab === 'calendar' && phaseVisible ? icon : null;
 
-      const dayTodos = todosByDate[dateKey] || [];
+      // Les défis « Je ne peux pas le faire » ne se cochent pas : ils ne comptent pas comme tâches à faire
+      const dayTodos = (todosByDate[dateKey] || []).filter((todo) => !estDefiImpossible(todo));
       const allTodosCompleted = dayTodos.length > 0 && dayTodos.every(todo => todo.completed);
       
       //Masquer les indicateurs de tâche quand on est sur l'onglet Calendrier Menstruel
@@ -1655,9 +1741,9 @@ const isTodayWithNotification = isToday && hasNotif;
                 const dayTodos = todosByDate[dateKey] || [];
                 const selectedQuotidienTasks = dayTodos.filter(t => quotIds.includes(t.id));
                 const allSelectedCompleted = selectedQuotidienTasks.length > 0 && selectedQuotidienTasks.every(t => t.completed);
-                // Si tout est coché, on ne met pas en rouge (#9F1239), sinon on met en rouge
-                return allSelectedCompleted ? undefined : "#9F1239";
-              })()
+                // Si tout est coché : couleur normale ; sinon, trait de la couleur choisie pour le Quotidien
+                return allSelectedCompleted ? undefined : teinteQuotidien.chiffre;
+              })() ?? "#212121", // numéro du jour en #212121 (rouge si des tâches quotidiennes restent à faire)
             }}
           >
             {day}
@@ -2331,6 +2417,62 @@ return (
               >
                 Ajouter
               </button>
+              {/* Rubrique Quotidien : palette de peinture à droite de « Ajouter ». Un clic ouvre juste en dessous
+                  une petite frame avec une colonne de couleurs (fonction des couleurs à brancher plus tard) */}
+              {todoModalTab === 'quotidien' && (
+                <div
+                  className="relative flex shrink-0"
+                  style={{ marginRight: 13 }} // décalage vers la gauche : plus le nombre est grand, plus la palette s'écarte du bord
+                >
+                  <button
+                    type="button"
+                    title="Palette"
+                    aria-label="Palette"
+                    aria-expanded={paletteOuverte}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPaletteOuverte((o) => !o);
+                    }}
+                    className="flex items-center justify-center rounded-2xl px-0.3 hover:bg-purple-50 transition cursor-pointer"
+                  >
+                    <img src="/image_icone/Palette-peinture_Stroke.svg" alt="" className="w-7 h-7 object-contain" />
+                  </button>
+                  {paletteOuverte && (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute flex flex-col items-center gap-2 rounded-2xl bg-white border border-purple-100 shadow-xl animate-scale-up"
+                      style={{ top: "100%", left: "50%", transform: "translateX(-50%)", marginTop: 6, padding: 8, zIndex: 30 }}
+                    >
+                      {(Object.keys(COULEURS_QUOTIDIEN) as CouleurQuotidien[]).map((cle) => {
+                        const c = COULEURS_QUOTIDIEN[cle];
+                        const actif = cle === couleurQuotidien;
+                        return (
+                        <button
+                          key={cle}
+                          type="button"
+                          title={c.nom}
+                          aria-label={`Couleur ${c.nom}`}
+                          aria-pressed={actif}
+                          // Une couleur est toujours utilisée : recliquer sur celle choisie ne change rien
+                          onClick={() => {
+                            if (actif || !loggedUser) return;
+                            setCouleurQuotidien(cle);
+                            localStorage.setItem(`sorea_quotidien_couleur_${loggedUser.id}`, cle);
+                          }}
+                          className="rounded-full hover:scale-110 transition-transform cursor-pointer"
+                          style={{
+                            width: 24, height: 24, // taille des cercles de couleur
+                            boxShadow: actif ? `0 0 0 2px #FFFFFF, 0 0 0 4px ${c.trait}` : undefined, // anneau autour de la couleur utilisée
+                          }}
+                        >
+                          <img src={c.image} alt="" className="w-full h-full object-contain" />
+                        </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="space-y-3 max-h-[360px] overflow-y-auto pr-2 custom-scrollbar">
@@ -2396,11 +2538,11 @@ return (
                     style={{
                       backgroundColor: 
                         isQuotidienTab 
-                          ? (isQuotidienSelected ? '#FFE4E6' : '#FFFFFF') // Blanc si non sélectionné, rouge clair si sélectionné
+                          ? (isQuotidienSelected ? teinteQuotidien.fond : '#FFFFFF') // Blanc si non sélectionnée, couleur choisie si sélectionnée
                           // Défis des roues : plus de couleur de roue, la tête de la roue devant le texte suffit
-                          : (isQuotidienInTodo ? '#FFE4E6' : 'transparent'),
+                          : (isQuotidienInTodo ? teinteQuotidien.fond : 'transparent'),
                       borderColor: 
-                        (isQuotidienTab || isQuotidienInTodo) ? '#FDA4AF' : '#E5E7EB',
+                        (isQuotidienTab || isQuotidienInTodo) ? teinteQuotidien.trait : '#E5E7EB',
                       minHeight: '70px'
                     }}
                     >
@@ -2416,11 +2558,20 @@ return (
                           <button
                             type="button"
                             onClick={() => toggleQuotidienSelection(todo)}
-                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-[#FDA4AF] bg-white text-[#9F1239] hover:bg-[#FFE4E6] transition cursor-pointer"
+                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border bg-white hover:brightness-95 transition cursor-pointer"
+                            style={{ borderColor: teinteQuotidien.trait, color: teinteQuotidien.trait }}
                             title={isQuotidienSelected ? "Retirer de la Todo-List" : "Ajouter à la Todo-List"}
                           >
                             <span className="text-xs font-bold leading-none">{isQuotidienSelected ? "-" : "+"}</span>
                           </button>
+                        ) : estDefiImpossible(todo) ? (
+                          // Défi « Je ne peux pas le faire » : case grisée, non cochable (la tâche reste comme trace)
+                          <span
+                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-gray-300 cursor-not-allowed"
+                            style={{ backgroundColor: "#F3F4F6" }}
+                            title="Défi non réalisable : il reste dans ta Todo-List pour t'aider à comprendre ce qui t'en a empêchée"
+                            aria-label="Défi non réalisable, ne peut pas être coché"
+                          />
                         ) : (
                           <span
                             className={`relative flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border transition ${
@@ -2462,7 +2613,7 @@ return (
                                 color: todo.completed 
                                   ? "#9CA3AF" 
                                   : (isQuotidienTab || isQuotidienInTodo)
-                                  ? "#9F1239" 
+                                  ? "#111827" 
                                   : "#111827"
                               }}
                             >
@@ -2505,9 +2656,31 @@ return (
                             </span>
                           );
 
+                          // Rubrique Quotidien : aucune tâche n'est cliquable
+                          if (isQuotidienTab) {
+                            return <div className="flex-1">{content}</div>;
+                          }
                           if (wheelUrl) {
                             return (
                               <a href={wheelUrl} className="hover:underline flex-1">
+                                {content}
+                              </a>
+                            );
+                          }
+                          // Tâche d'affirmation : lance le jeu du Miroir avec cette affirmation
+                          if (todo.jeu?.type === 'affirmation') {
+                            const titre = todo.jeu.titre;
+                            return (
+                              <a href="/mirror/miroir" onClick={() => lancerAffirmation(titre)} className="hover:underline flex-1">
+                                {content}
+                              </a>
+                            );
+                          }
+                          // Tâche de visualisation : lance le jeu de la Visualisation avec cette pellicule
+                          if (todo.jeu?.type === 'visualisation') {
+                            const titre = todo.jeu.titre;
+                            return (
+                              <a href="/visualization/visualisation" onClick={() => lancerVisualisation(titre)} className="hover:underline flex-1">
                                 {content}
                               </a>
                             );
@@ -2545,6 +2718,7 @@ return (
         <MesAffirmations
           onFermer={() => setMesAffirmationsOuvertes(false)}
           onAjouter={(cible, titre) => ajouterTacheJeu(cible, 'affirmation', titre)}
+          rubriqueDe={(titre) => rubriqueTacheJeu('affirmation', titre)}
         />
       )}
       {roueDefis && selectedTodoDate && (
@@ -2562,6 +2736,7 @@ return (
         <MesVisualisations
           onFermer={() => setMesVisualisationsOuvertes(false)}
           onAjouter={(cible, titre) => ajouterTacheJeu(cible, 'visualisation', titre)}
+          rubriqueDe={(titre) => rubriqueTacheJeu('visualisation', titre)}
         />
       )}
 

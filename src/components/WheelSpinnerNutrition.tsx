@@ -1243,7 +1243,7 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
                             themeName: resultatGagnant.name, 
                             text: texteFormaté, 
                             completed: false, 
-                            category: 'nutrition' 
+                            category: 'nutrition', impossible: true /* « Je ne peux pas le faire » : reste dans la Todo-List, non cochable */ 
                           }
                         ];
                         localStorage.setItem(targetKey, JSON.stringify(todosObj));

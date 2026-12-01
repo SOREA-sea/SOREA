@@ -1189,7 +1189,7 @@ return (
                             themeName: resultatGagnant.name, 
                             text: texteFormaté, 
                             completed: false, 
-                            category: 'sport' 
+                            category: 'sport', impossible: true /* « Je ne peux pas le faire » : reste dans la Todo-List, non cochable */ 
                           }
                         ];
                         localStorage.setItem(targetKey, JSON.stringify(todosObj));

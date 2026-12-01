@@ -1211,7 +1211,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                             themeName: resultatGagnant.name, 
                             text: texteFormaté, 
                             completed: false, 
-                            category: 'bien-etre' 
+                            category: 'bien-etre', impossible: true /* « Je ne peux pas le faire » : reste dans la Todo-List, non cochable */ 
                           }
                         ];
                         localStorage.setItem(targetKey, JSON.stringify(todosObj));
