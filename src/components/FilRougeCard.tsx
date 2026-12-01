@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Trash2, Pencil, Star, Play } from "lucide-react";
 import { FilRougeItem, getFeature } from "../lib/favorites-store";
-import StreakTracker from "../components/StreakTracker";
 
 interface Props {
   item: FilRougeItem;
@@ -59,18 +58,15 @@ export default function FilRougeCard({ item, readOnly = false, onDelete, onEdit,
           e.stopPropagation();
           onToggleFavori?.();
         }}
-        disabled={readOnly}
+        disabled={readOnly || item.favori}
         className="absolute top-4 left-4 p-2 rounded-full hover:bg-purple-50 z-20 disabled:cursor-default"
-        title={item.favori ? "Retirer des favoris" : "Ajouter aux favoris"}
+        title={item.favori ? "Fil Rouge favori" : "Mettre en favori"}
       >
         <Star size={20} className={item.favori ? "fill-[#8B47FF] text-[#8B47FF]" : "text-purple-200"} />
       </button>
 
       <h2 className="text-xl font-bold text-[#592592] text-center mb-8">{item.title || "Sans titre"}</h2>
-      {/*Integration du tracker propre à l'item */}
-<div className="mb-6 w-full px-4">
-  <StreakTracker floating datesValides={item.datesValides || []} />
-</div>
+      {/* Plus de streak par Fil Rouge : un seul streak pour tout le Fil Rouge, à droite de /fil_rouge */}
 
       <div className="flex items-center justify-center gap-2 flex-wrap">
         {item.steps.map((key, index) => {
@@ -101,12 +97,13 @@ export default function FilRougeCard({ item, readOnly = false, onDelete, onEdit,
 
       <div className="flex items-center justify-between mt-8 min-h-[40px]">
         <div className="text-sm text-gray-500 italic">{item.objectif ? `Objectif : ${item.objectif}` : ""}</div>
-        {(item.favori || readOnly) && item.steps.length > 0 && (
+        {/* Tous les Fils Rouges se jouent (le favori est celui qui fait avancer le streak) */}
+        {item.steps.length > 0 && (
           <button
             onClick={handlePlayDirect}
-            className="flex items-center gap-2 bg-[#8B47FF] text-white font-bold text-sm px-5 py-2 rounded-full shadow hover:-translate-y-0.5 transition-transform z-20 ml-auto"
+            className="flex items-center gap-2 bg-[#7F4DC5] text-white font-bold text-sm px-5 py-2 rounded-full shadow hover:-translate-y-0.5 transition-transform z-20 ml-auto"
           >
-            <Play size={14} /> Jouer directement
+            <Play size={14} /> Je me lance !
           </button>
         )}
       </div>

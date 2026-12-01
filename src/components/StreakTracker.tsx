@@ -7,11 +7,12 @@ interface StreakTrackerProps {
   // sous forme de chaînes de caractères (ex: ["2026-07-18", "2026-07-19"])
   datesValides?: string[];
   floating?: boolean;
+  vertical?: boolean; // semaine présentée de haut en bas (streak global de /fil_rouge)
 }
 
-export default function StreakTracker({ datesValides = [], floating = false }: StreakTrackerProps) {
+export default function StreakTracker({ datesValides = [], floating = false, vertical = false }: StreakTrackerProps) {
   const joursSemaineBase = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sa', 'Di'];
-  
+
   // 1. Obtenir la date du jour actuel
   const aujourdhui = new Date();
   const jourActuelIndex = aujourdhui.getDay() === 0 ? 6 : aujourdhui.getDay() - 1; // Ajustement (0 = Lundi, 6 = Dimanche)
@@ -19,6 +20,99 @@ export default function StreakTracker({ datesValides = [], floating = false }: S
   // 2. Récupérer les dates des jours de la semaine en cours (du Lundi au Dimanche)
   const debutSemaine = new Date(aujourdhui);
   debutSemaine.setDate(aujourdhui.getDate() - jourActuelIndex);
+
+  // Version verticale (streak global de /fil_rouge) : design « Série actuel ».
+  // Mêmes données : les 7 jours de la semaine en cours, une fleur ouverte pour un jour validé.
+  if (vertical) {
+    const valides = new Set(datesValides);
+    const versTexte = (d: Date) => d.toISOString().split('T')[0];
+
+    // Série actuelle : jours validés d'affilée jusqu'à aujourd'hui (ou hier si aujourd'hui n'est pas encore validé)
+    const curseur = new Date(aujourdhui);
+    if (!valides.has(versTexte(curseur))) curseur.setDate(curseur.getDate() - 1);
+    let serie = 0;
+    while (valides.has(versTexte(curseur))) {
+      serie++;
+      curseur.setDate(curseur.getDate() - 1);
+    }
+
+    const CERCLE = "#FEF0F9"; // même fond pour tous les cercles, fleur ouverte comprise
+    // Tailles qui s'adaptent à la hauteur de l'écran (vh) : le streak entier reste visible sous la navbar
+    const TAILLE_CERCLE = "clamp(26px, 4.4vh, 40px)";
+    const ESPACE = "clamp(6px, 1.7vh, 18px)";
+    return (
+      <div
+        className="flex flex-col"
+        style={{
+          width: 210,
+          borderRadius: 24,
+          padding: "clamp(12px, 2.2vh, 20px) 18px",
+          maxHeight: "calc(100vh - 110px)",
+          // Dégradé de deux violets, à 25 % d'opacité
+          background: "linear-gradient(180deg, rgba(192,187,252,0.25) 0%, rgba(154,141,248,0.25) 50%)",
+          backdropFilter: "blur(8px)",
+          WebkitBackdropFilter: "blur(8px)",
+        }}
+      >
+        <p className="font-bold" style={{ color: "#1E1E1E", fontSize: 15, margin: 0 }}>Série actuel</p>
+        <div className="flex items-center gap-2" style={{ marginTop: 12 }}>
+          <span className="flex items-center justify-center shrink-0 rounded-full" style={{ width: 34, height: 34, backgroundColor: CERCLE }}>
+            <img src="/image_Design-SOREA/Sakura.svg" alt="" style={{ width: 22, height: 22 }} className="object-contain" />
+          </span>
+          <span style={{ color: "#1E1E1E", fontSize: 13 }}>
+            {serie} {serie > 1 ? "Jours consécutifs" : "Jour consécutif"}
+          </span>
+        </div>
+
+        {/* Les 7 jours de la semaine (Lun en haut, Di en bas), reliés par la ligne en dégradé */}
+        <div className="relative flex flex-col items-center" style={{ margin: "clamp(10px, 2.6vh, 28px) 0", gap: ESPACE }}>
+          <span
+            aria-hidden="true"
+            className="absolute"
+            style={{
+              top: 20,
+              bottom: 20,
+              left: "50%",
+              width: 3,
+              transform: "translateX(-50%)",
+              borderRadius: 3,
+              background: "linear-gradient(180deg, #7F4DC5 50%, #E87EC0 100%)",
+            }}
+          />
+          {joursSemaineBase.map((jour, index) => {
+            const dateJour = new Date(debutSemaine);
+            dateJour.setDate(debutSemaine.getDate() + index);
+            const estComplete = valides.has(versTexte(dateJour));
+            return (
+              <span
+                key={jour}
+                title={`${jour} : ${estComplete ? "jour validé" : "pas encore validé"}`}
+                aria-label={`${jour} : ${estComplete ? "jour validé" : "pas encore validé"}`}
+                className="relative z-10 flex items-center justify-center rounded-full"
+                style={{ width: TAILLE_CERCLE, height: TAILLE_CERCLE, backgroundColor: CERCLE }}
+              >
+                <img
+                  src={estComplete ? "/image_Design-SOREA/Sakura.svg" : "/image_Design-SOREA/BoutonRose.svg"}
+                  alt=""
+                  className="object-contain select-none"
+                  style={{ width: estComplete ? "70%" : "55%", height: estComplete ? "70%" : "55%" }}
+                />
+              </span>
+            );
+          })}
+        </div>
+
+        <div className="text-right">
+          <p className="font-bold" style={{ color: "#7F4DC5", fontSize: 15, margin: 0 }}>Magnifique !</p>
+          <p style={{ color: "#1E1E1E", fontSize: 12, margin: "10px 0 0", lineHeight: 1.5 }}>
+            Continue tes efforts,
+            <br />
+            <span style={{ color: "#8B5CF6" }}>tu rayonne de plus en plus</span>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`${floating ? "w-full rounded-2xl border-2 border-[#8B47FF] bg-white/95 p-4 shadow-xl backdrop-blur" : "w-full max-w-3xl my-6 mx-auto"} flex flex-col items-center z-10`}>

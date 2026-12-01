@@ -9,12 +9,14 @@ import {
   getAllFilRouges,
   toggleFavori,
   deleteFilRouge,
+  reordonnerFilRouges,
   upsertFilRouge,
   allFeatures,
   getFeature,
   FilRougeItem,
 } from "../../lib/favorites-store";
 import FilRougeCard from "../../components/FilRougeCard";
+import StreakTracker from "../../components/StreakTracker";
 
 export default function FilRougeDiscoverPage() {
   const router = useRouter();
@@ -23,6 +25,43 @@ export default function FilRougeDiscoverPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  // Fil Rouge que l'utilisatrice veut mettre en favori : fenêtre d'engagement avant de changer
+  const [engagement, setEngagement] = useState<FilRougeItem | null>(null);
+  // Streak caché (glissé hors de l'écran, à gauche) dès qu'il touche le footer
+  const streakRef = useRef<HTMLElement>(null);
+  const [streakCache, setStreakCache] = useState(false);
+  // Bouton « Créer mon Fil Rouge » : carré flottant en bas à droite, long bouton une fois arrivé à sa place
+  const repereCreerRef = useRef<HTMLDivElement>(null);
+  const [creerPose, setCreerPose] = useState(false);
+  // Glisser-déposer des Fils Rouges (le favori reste en tête et ne se déplace pas)
+  const [glisseId, setGlisseId] = useState<string | null>(null);
+  const [survolId, setSurvolId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const repere = repereCreerRef.current;
+    if (!isLoaded || !repere) return;
+    // La place du long bouton est visible : on est arrivé entre le dernier Fil Rouge et le footer
+    const observateur = new IntersectionObserver(([entree]) => setCreerPose(entree.isIntersecting), { threshold: 0.6 });
+    observateur.observe(repere);
+    return () => observateur.disconnect();
+  }, [isLoaded, showCreate]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    const verifier = () => {
+      const footer = document.querySelector("footer");
+      const streak = streakRef.current;
+      if (!footer || !streak) return;
+      setStreakCache(footer.getBoundingClientRect().top < streak.getBoundingClientRect().bottom + 8);
+    };
+    verifier();
+    window.addEventListener("scroll", verifier, { passive: true });
+    window.addEventListener("resize", verifier);
+    return () => {
+      window.removeEventListener("scroll", verifier);
+      window.removeEventListener("resize", verifier);
+    };
+  }, [isLoaded]);
 
   useEffect(() => {
     setFilRougesState(getAllFilRouges());
@@ -31,8 +70,33 @@ export default function FilRougeDiscoverPage() {
 
   const refresh = () => setFilRougesState([...getAllFilRouges()]);
 
+  // Étoile d'un autre Fil Rouge : on propose d'abord de s'engager (la chaîne actuelle sera détruite)
   const handleToggleFavori = (id: string) => {
-    toggleFavori(id);
+    const choisi = filRouges.find((f) => f.id === id);
+    if (!choisi || choisi.favori) return; // le favori actuel ne se retire pas
+    setEngagement(choisi);
+  };
+
+  const confirmerEngagement = () => {
+    if (!engagement) return;
+    toggleFavori(engagement.id);
+    setEngagement(null);
+    refresh();
+  };
+
+  // Le streak ne compte que le Fil Rouge favori
+  const favoriActuel = filRouges.find((f) => f.favori) ?? null;
+  const joursFavori = [...new Set(favoriActuel?.datesValides ?? [])];
+
+  // Dépôt d'un Fil Rouge sur un autre : les deux échangent leur place (le favori, en tête, n'est jamais concerné)
+  const deposerSur = (cibleId: string, ordreAffiche: FilRougeItem[]) => {
+    if (!glisseId || glisseId === cibleId) return;
+    const ids = ordreAffiche.map((f) => f.id);
+    const depuis = ids.indexOf(glisseId);
+    const vers = ids.indexOf(cibleId);
+    if (depuis === -1 || vers === -1) return;
+    [ids[depuis], ids[vers]] = [ids[vers], ids[depuis]];
+    reordonnerFilRouges(ids);
     refresh();
   };
 
@@ -53,35 +117,153 @@ export default function FilRougeDiscoverPage() {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
-      <main className="flex-1 mx-auto w-full max-w-[1200px] px-4 py-10">
+
+      {/* Fenêtre d'engagement : changer de favori détruit la chaîne en cours */}
+      {engagement && (
+        <div
+          className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          style={{ zIndex: 1000 }}
+          onClick={() => setEngagement(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="engagement-titre"
+        >
+          <div
+            className="bg-white w-full max-w-md rounded-3xl border border-purple-100 shadow-2xl p-8 text-center relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setEngagement(null)}
+              aria-label="Fermer"
+              className="absolute top-4 right-4 p-2 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer"
+            >
+              <X size={20} />
+            </button>
+            <img src="/image_Design-SOREA/Sakura.svg" alt="" className="w-14 h-14 mx-auto mb-4 object-contain" />
+            <h2 id="engagement-titre" className="text-2xl font-bold text-[#592592]">
+              T&apos;engager dans « {engagement.title || "Sans titre"} » ?
+            </h2>
+            <p className="text-sm text-gray-700 mt-4 leading-relaxed">
+              En faisant de ce Fil Rouge ton favori, tu t&apos;engages à le suivre chaque jour : c&apos;est lui qui fera
+              grandir ta série.
+            </p>
+            <p className="text-sm font-semibold mt-3 leading-relaxed" style={{ color: "#E256B3" }}>
+              ⚠️ Ta chaîne actuelle
+              {favoriActuel ? ` avec « ${favoriActuel.title || "Sans titre"} »` : ""}
+              {joursFavori.length > 0 ? ` (${joursFavori.length} jour${joursFavori.length > 1 ? "s" : ""})` : ""} sera
+              détruite et ta nouvelle série repartira de zéro.
+            </p>
+            <div className="flex gap-3 mt-7">
+              <button
+                type="button"
+                onClick={() => setEngagement(null)}
+                className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={confirmerEngagement}
+                className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+              >
+                Je m&apos;engage
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Streak du Fil Rouge favori (le seul qui fait avancer la série), à la verticale, centré sur le côté gauche,
+          il suit le défilement ; dès qu'il touche le footer, il glisse hors de l'écran vers la gauche */}
+      <aside
+        ref={streakRef}
+        className="hidden xl:block fixed z-30"
+        style={{
+          left: 24,
+          top: "calc(50% + 44px)", // centré dans l'espace sous la navbar (78 px)
+          transform: `translateY(-50%) translateX(${streakCache ? "calc(-100% - 40px)" : "0"})`,
+          opacity: streakCache ? 0 : 1,
+          transition: "transform 450ms ease, opacity 450ms ease",
+          pointerEvents: streakCache ? "none" : undefined,
+        }}
+        aria-label="Streak du Fil Rouge"
+        aria-hidden={streakCache || undefined}
+      >
+        <StreakTracker vertical datesValides={joursFavori} />
+      </aside>
+
+      {/* Le contenu commence sous la navbar fixe (78 px) : le titre est visible tout en haut de la page */}
+      {/* xl:px-[240px] : place pour le streak flottant à gauche (210 px), contenu toujours centré */}
+      <main className="flex-1 mx-auto w-full max-w-[1200px] px-4 xl:px-[240px] pb-10" style={{ paddingTop: 110 }} /* sous la navbar fixe (78 px) */>
       <div className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-black tracking-wide text-[#592592]">Découvrir un Fil Rouge</h1>
-        <p className="text-lg font-medium text-[#7d53b2] mt-2">Choisis ta prochaine routine</p>
-      </div>
-
-      <div className="w-full mb-8 flex flex-col items-start gap-2">
-        <button
-          onClick={() => router.push("/challenge")}
-          className="flex items-center gap-2 bg-white text-[#8B47FF] font-bold px-6 py-3 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border-2 border-[#8B47FF] relative z-10"
-        >
-          ← Retour
-        </button>
       </div>
 
       <div className="flex flex-col gap-8">
-        {filRouges.map((item) =>
-          editingId === item.id ? (
-            <FilRougeEditor key={item.id} initial={item} onCancel={() => setEditingId(null)} onSave={handleSave} />
-          ) : (
-            <FilRougeCard
-              key={item.id}
-              item={item}
-              onDelete={() => handleDelete(item.id)}
-              onEdit={() => setEditingId(item.id)}
-              onToggleFavori={() => handleToggleFavori(item.id)}
-            />
-          )
-        )}
+        {/* Le Fil Rouge favori en tête, séparé des autres par le fil FilRougeSOREA ;
+            les autres se déplacent par glisser-déposer (pas le favori) */}
+        {[...filRouges]
+          .sort((a, b) => Number(b.favori) - Number(a.favori))
+          .map((item, index, liste) => {
+            const deplacable = !item.favori && editingId !== item.id;
+            return (
+              <React.Fragment key={item.id}>
+                <div
+                  draggable={deplacable}
+                  onDragStart={(e) => {
+                    if (!deplacable) return;
+                    setGlisseId(item.id);
+                    e.dataTransfer.effectAllowed = "move";
+                  }}
+                  onDragOver={(e) => {
+                    if (!glisseId || item.favori) return; // rien ne se dépose sur le favori
+                    e.preventDefault();
+                    setSurvolId(item.id);
+                  }}
+                  onDragLeave={() => setSurvolId((id) => (id === item.id ? null : id))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    deposerSur(item.id, liste);
+                    setGlisseId(null);
+                    setSurvolId(null);
+                  }}
+                  onDragEnd={() => {
+                    setGlisseId(null);
+                    setSurvolId(null);
+                  }}
+                  title={deplacable ? "Maintenir pour déplacer ce Fil Rouge" : undefined}
+                  className={`rounded-[28px] transition-all ${deplacable ? "cursor-grab active:cursor-grabbing" : ""}`}
+                  style={{
+                    opacity: glisseId === item.id ? 0.45 : 1,
+                    outline: survolId === item.id && glisseId !== item.id ? "3px dashed #C0ACFF" : "none",
+                    outlineOffset: 6,
+                  }}
+                >
+                  {editingId === item.id ? (
+                    <FilRougeEditor initial={item} onCancel={() => setEditingId(null)} onSave={handleSave} />
+                  ) : (
+                    <FilRougeCard
+                      item={item}
+                      onDelete={() => handleDelete(item.id)}
+                      onEdit={() => setEditingId(item.id)}
+                      onToggleFavori={() => handleToggleFavori(item.id)}
+                    />
+                  )}
+                </div>
+                {index === 0 && item.favori && liste.length > 1 && (
+                  // Fil séparateur, plus large et aplati (le SVG s'étire : preserveAspectRatio="none")
+                  <img
+                    src="/image_Design-SOREA/FilRougeSOREA2.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className="mx-auto"
+                    style={{ width: "100%", height: 38 }}
+                  />
+                )}
+              </React.Fragment>
+            );
+          })}
 
         {showCreate ? (
           <FilRougeEditor
@@ -90,13 +272,58 @@ export default function FilRougeDiscoverPage() {
             onSave={handleSave}
           />
         ) : (
-          <button
-            onClick={() => setShowCreate(true)}
-            className="border-2 border-dashed border-purple-200 rounded-[28px] py-10 flex flex-col items-center justify-center gap-2 text-[#7d53b2] hover:bg-purple-50 transition-colors"
-          >
-            <Plus size={32} />
-            <span className="font-bold">Créer mon Fil Rouge</span>
-          </button>
+          <>
+            {/* Carré flottant « Ajouter », en bas à droite de l'écran (comme le streak à gauche) */}
+            <button
+              onClick={() => setShowCreate(true)}
+              aria-label="Créer mon Fil Rouge"
+              aria-hidden={creerPose || undefined}
+              tabIndex={creerPose ? -1 : 0}
+              className="fixed z-30 border-2 border-dashed flex flex-col items-center justify-center gap-2 cursor-pointer"
+              style={{
+                right: 24,
+                bottom: 24,
+                width: 150,
+                height: 150,
+                borderRadius: 24,
+                borderColor: "#D8B4FE",
+                backgroundColor: "#FAF5FF",
+                color: "#C084FC",
+                boxShadow: "0 10px 30px rgba(127,77,197,0.18)",
+                // Arrivé entre le dernier Fil Rouge et le footer : il disparaît, le long bouton prend le relais
+                opacity: creerPose ? 0 : 1,
+                transform: creerPose ? "scale(0.6) translateY(30px)" : "none",
+                pointerEvents: creerPose ? "none" : undefined,
+                transition: "opacity 350ms ease, transform 450ms cubic-bezier(0.16,1,0.3,1)",
+              }}
+            >
+              <Plus size={32} />
+              <span className="font-bold">Ajouter</span>
+            </button>
+
+            {/* Place du long bouton, entre le dernier Fil Rouge et le footer : quand elle devient visible,
+                le carré se transforme en long bouton « Créer mon Fil Rouge » (il s'élargit depuis la droite) */}
+            <div ref={repereCreerRef} className="flex justify-end" style={{ height: 170 }}>
+              <button
+                onClick={() => setShowCreate(true)}
+                aria-hidden={!creerPose || undefined}
+                tabIndex={creerPose ? 0 : -1}
+                className="border-2 border-dashed flex flex-col items-center justify-center gap-2 text-[#7d53b2] hover:bg-purple-50 cursor-pointer overflow-hidden"
+                style={{
+                  borderColor: "#E9D5FF",
+                  width: creerPose ? "100%" : 150,
+                  height: creerPose ? 170 : 150,
+                  borderRadius: creerPose ? 28 : 24,
+                  opacity: creerPose ? 1 : 0,
+                  transition:
+                    "width 650ms cubic-bezier(0.16,1,0.3,1), height 650ms cubic-bezier(0.16,1,0.3,1), border-radius 650ms ease, opacity 300ms ease",
+                }}
+              >
+                <Plus size={32} />
+                <span className="font-bold whitespace-nowrap">Créer mon Fil Rouge</span>
+              </button>
+            </div>
+          </>
         )}
       </div>
     </main>

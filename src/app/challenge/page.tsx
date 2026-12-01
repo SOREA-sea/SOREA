@@ -8,7 +8,7 @@ import Footer from "../../components/Footer";
 import DailyEncouragement from "@/components/DailyEncouragement";
 import { useRouter } from "next/navigation";
 import { getFavoriFilRouge, FilRougeItem, getFavoriWheel, WheelCategory } from "../../lib/favorites-store";
-import FilRougeCard from "../../components/FilRougeCard";
+import FilRougeVedette from "../../components/FilRougeVedette";
 import AuthRequiredModal from "@/components/AuthRequiredModal";
 
 const wheelDataConfig = {
@@ -109,22 +109,6 @@ const wheelDataConfig = {
       href: "visualization/welcomevisualization",
     },
     {
-      img: "/image_Design-SOREA/Lotus.svg",
-      alt: "Mon souffle, mon équilibre",
-      imgWidth: "180px",
-      title: "Mon souffle, mon équilibre",
-      description: (
-        <>
-          Plonge dans une expérience de souffle consciente, adaptée pour la stabilité hormonale.
-          <span className="text-[#7F4DC5] font-semibold"> Reconnecte-toi à ton équilibre </span>.
-        </>
-      ),
-      btnLabel: <>Je me lance<br />dans ma séance</>,
-      href: "/wim-hof",
-      locked: true,
-    },
-
-    {
       img: "/image_Design-SOREA/Courrier.svg",
       alt: "Courrier du futur",
       imgWidth: "280px",
@@ -141,6 +125,24 @@ const wheelDataConfig = {
     },
 
     {
+      img: "/image_Design-SOREA/Lotus.svg",
+      alt: "Mon souffle, mon équilibre",
+      imgWidth: "180px",
+      title: "Mon souffle, mon équilibre",
+      description: (
+        <>
+          Plonge dans une expérience de souffle consciente, adaptée pour la stabilité hormonale.
+          <span className="text-[#7F4DC5] font-semibold"> Reconnecte-toi à ton équilibre </span>.
+        </>
+      ),
+      btnLabel: <>Je me lance<br />dans ma séance</>,
+      href: "/wim-hof",
+      locked: true,
+    },
+
+    // « Ton potentiel intérieur » : mis en commentaire
+    /*
+    {
       img: "image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead1.svg",
       alt: "Wheel-Spinner",
       imgWidth: "280px",
@@ -153,6 +155,7 @@ const wheelDataConfig = {
       btnLabel: <>Tourner la roue <br />de mes défis</>,
       href: '/Wheel-Spinner',
     },
+    */
 
   ];
 
@@ -239,34 +242,6 @@ const wheelDataConfig = {
 
 </section>*/}
 
-        {/*<section className="rounded-2xl border-2 border-[#8B47FF] bg-white/85 shadow-xl shadow-purple-100/70 backdrop-blur overflow-hidden p-8">
-          {isLoaded ? (
-            favori ? (
-              <div className="flex flex-col gap-6">
-                <FilRougeCard item={favori} readOnly />
-                <button
-                  onClick={() => router.push("/fil_rouge")}
-                  className="mx-auto flex items-center gap-2 text-[#7d53b2] font-semibold hover:text-[#592592] transition-colors"
-                >
-                  <Sparkles size={18} /> Découvrir d&apos;autres Fils Rouges
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center gap-6 py-10">
-                <p className="text-purple-300 italic">Tu n&apos;as pas encore de Fil Rouge favori.</p>
-                <button
-                  onClick={() => router.push("/fil_rouge")}
-                  className="flex items-center gap-2 bg-[#8B47FF] text-white font-bold text-lg px-10 py-4 rounded-full shadow-lg shadow-purple-200 hover:-translate-y-1 transition-transform"
-                >
-                  <Sparkles size={20} /> Découvrir
-                </button>
-              </div>
-            )
-          ) : (
-            <div className="py-10 text-center text-purple-400">Chargement de ton Fil Rouge...</div>
-          )}
-        </section>*/}
-
         <section className="flex flex-col gap-8">
           <div className="text-center">
             <h2 className="text-4xl font-bold tracking-[0.16em] text-black">Défis bien-être</h2>
@@ -288,7 +263,7 @@ const wheelDataConfig = {
                 className={`group relative grid grid-cols-[96px_minmax(0,1fr)] lg:grid-cols-[120px_minmax(0,1fr)] items-center gap-4 bg-white/60 px-4 py-4 shadow-sm border border-[#8B47FF]/20 transition-all duration-300 ${
                   section.locked ? "cursor-default" : "hover:scale-105 hover:shadow-xl hover:border-[#7F4DC5]/55"
                 } focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7F4DC5]/50 ${
-                  i === sections.length - 1 ? "md:col-span-2" : ""
+                  sections.length % 2 === 1 && i === sections.length - 1 ? "md:col-span-2" : ""
                 }`}
                 aria-label={`Ouvrir ${section.title}`}
               >
@@ -318,7 +293,34 @@ const wheelDataConfig = {
           </div>
         </section>
 
-        
+        <section className="rounded-2xl border-2 border-[#8B47FF] bg-white/85 shadow-xl shadow-purple-100/70 backdrop-blur overflow-hidden p-8">
+          {isLoaded ? (
+            favori ? (
+              <div className="flex flex-col gap-6">
+                {/* Fil Rouge favori mis en avant (design « VOTRE FIL ROUGE SOREA ») */}
+                <FilRougeVedette item={favori} />
+                <button
+                  onClick={() => router.push("/fil_rouge")}
+                  className="mx-auto flex items-center gap-2 text-[#7d53b2] font-semibold hover:text-[#592592] transition-colors"
+                >
+                  <Sparkles size={18} /> Découvrir d&apos;autres Fils Rouges
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-6 py-10">
+                <p className="text-purple-300 italic">Tu n&apos;as pas encore de Fil Rouge favori.</p>
+                <button
+                  onClick={() => router.push("/fil_rouge")}
+                  className="flex items-center gap-2 bg-[#8B47FF] text-white font-bold text-lg px-10 py-4 rounded-full shadow-lg shadow-purple-200 hover:-translate-y-1 transition-transform"
+                >
+                  <Sparkles size={20} /> Découvrir
+                </button>
+              </div>
+            )
+          ) : (
+            <div className="py-10 text-center text-purple-400">Chargement de ton Fil Rouge...</div>
+          )}
+        </section>
 
       </main>
 

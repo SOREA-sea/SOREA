@@ -13,6 +13,7 @@ const NAV_LINKS = [
   //{ label: "Mon Carnet", href: "/carnet" },
   //{ label: "Vibe", href: "/vibe" },
   { label: "Mon suivi", href: "/suivi" },
+  { label: "Mon programme", href: "/fil_rouge" },
   //{ label: "Ambassadeur", href: "/ambassador" }
 ];
 

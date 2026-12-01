@@ -44,6 +44,10 @@ interface TodoItem {
   quotidienDepuis?: string;
   // Défi refusé avec « Je ne peux pas le faire » : reste dans la Todo-List, ne se coche pas, ne va pas au Quotidien
   impossible?: boolean;
+  // Tâche du Quotidien : périodes où son « + » l'ajoute à la Todo-List (au absent = sans fin),
+  // et jours où elle a été supprimée de la Todo-List de ce jour-là seulement
+  periodes?: { du: string; au?: string }[];
+  exclus?: string[];
   // Défi de roue : nom du thème et, pour un « Je ne peux pas le faire », le défi d'origine (montrés dans la card)
   themeName?: string;
   defi?: string;
@@ -71,11 +75,65 @@ const JOURS_MAX_DEFI_QUOTIDIEN = 7;
 
 // Tâche du Quotidien visible le jour ouvert : toujours pour une tâche créée à la main ;
 // pour un défi de roue, seulement pendant ses 7 jours (du jour où il a été placé au 7e jour inclus)
+// ── Tâches du Quotidien ajoutées à la Todo-List par leur « + » ──────────────────
+// Une tâche n'est plus recopiée dans chaque jour (limite de 2 ans) : elle garde des périodes « à partir du … »,
+// sans fin pour une tâche faite main, 7 jours pour un défi de roue. Seuls les jours cochés sont enregistrés.
+const jourPlus = (jour: string, n: number) => {
+  const [a, m, j] = jour.split('-').map(Number);
+  return localDay(new Date(a, m - 1, j + n));
+};
+
+// La tâche du Quotidien est-elle dans la Todo-List de ce jour ?
+const estActifLe = (tache: TodoItem, jour: string) =>
+  !(tache.exclus ?? []).includes(jour) &&
+  (tache.periodes ?? []).some((p) => jour >= p.du && (!p.au || jour <= p.au));
+
+// « + » sur une tâche du Quotidien : nouvelle période à partir de ce jour
+const activerDepuis = (tache: TodoItem, jour: string): TodoItem => ({
+  ...tache,
+  periodes: [
+    ...(tache.periodes ?? []).filter((p) => p.du < jour),
+    // Défi de roue : jusqu'au 7e jour après son arrivée dans le Quotidien ; tâche faite main : sans fin
+    { du: jour, au: tache.category ? jourPlus(tache.quotidienDepuis ?? jour, JOURS_MAX_DEFI_QUOTIDIEN - 1) : undefined },
+  ],
+  exclus: (tache.exclus ?? []).filter((d) => d < jour),
+});
+
+// « - » sur une tâche du Quotidien : plus dans la Todo-List à partir de ce jour (les jours d'avant gardent leur historique)
+const desactiverDepuis = (tache: TodoItem, jour: string): TodoItem => ({
+  ...tache,
+  periodes: (tache.periodes ?? [])
+    .filter((p) => p.du < jour)
+    .map((p) => (!p.au || p.au >= jour ? { ...p, au: jourPlus(jour, -1) } : p)),
+});
+
+// Anciennes données (une copie de la tâche par jour, sur 730 jours) → périodes « à partir du … »
+const periodesDepuisJours = (jours: string[], sansFin: boolean) => {
+  const tries = [...new Set(jours)].sort();
+  const periodes: { du: string; au?: string }[] = [];
+  tries.forEach((jour) => {
+    const derniere = periodes[periodes.length - 1];
+    if (derniere && derniere.au && jourPlus(derniere.au, 1) === jour) derniere.au = jour;
+    else periodes.push({ du: jour, au: jour });
+  });
+  // La dernière période allait jusqu'au bout des 2 ans : elle devient sans fin
+  if (sansFin && periodes.length > 0) delete periodes[periodes.length - 1].au;
+  return periodes;
+};
+
 const visibleAuQuotidien = (tache: TodoItem, jour: string | null) => {
   if (!tache.category || !tache.quotidienDepuis || !jour) return true;
   const ecart = dayDiff(tache.quotidienDepuis, jour);
   return ecart >= 0 && ecart < JOURS_MAX_DEFI_QUOTIDIEN;
 };
+
+// Outils de l'onglet Bien-être, dans l'ordre du carrousel (3 affichés à la fois, en boucle)
+const OUTILS_BIEN_ETRE = [
+  { nom: "Miroir", src: "/image_Design-SOREA/miroir.svg", taille: 100 },
+  { nom: "Wheel-Spinner", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être1.svg", taille: 115 },
+  { nom: "Visualisation", src: "/image_Design-SOREA/Appareil_photo.svg", taille: 75 },
+  { nom: "Fil Rouge", src: "/image_icone/FilRouge123.svg", taille: 95 }, // cliquable, lien à brancher plus tard
+];
 
 // Roues verrouillées dans le panneau du Wheel-Spinner (onglet Bien-être), comme sur la page /Wheel-Spinner
 const isNutritionLocked = false; // Mets à false si tu souhaites déverrouiller la roue
@@ -754,7 +812,8 @@ export default function MenstrualCalendar() {
   const [todoModalTab, setTodoModalTab] = useState<'todo' | 'quotidien' | 'jeux'>('todo');
   const [mesAffirmationsOuvertes, setMesAffirmationsOuvertes] = useState(false); // fenêtre « Mes affirmations » (clic sur le miroir)
   const [mesVisualisationsOuvertes, setMesVisualisationsOuvertes] = useState(false); // fenêtre « Mes visualisations » (clic sur l'appareil photo)
-  const [rouesOuvertes, setRouesOuvertes] = useState(false); // petit panneau des trois roues (clic sur le Wheel-Spinner)
+  const [rouesOuvertes, setRouesOuvertes] = useState(false);
+  const [debutCarrousel, setDebutCarrousel] = useState(0); // onglet Bien-être : premier des 3 outils affichés // petit panneau des trois roues (clic sur le Wheel-Spinner)
   const [paletteOuverte, setPaletteOuverte] = useState(false); // petite frame des couleurs sous la palette (rubrique Quotidien)
   const [couleurQuotidien, setCouleurQuotidien] = useState<CouleurQuotidien>('violet'); // couleur des tâches du Quotidien
   const teinteQuotidien = COULEURS_QUOTIDIEN[couleurQuotidien];
@@ -770,7 +829,6 @@ export default function MenstrualCalendar() {
   const [roueDefis, setRoueDefis] = useState<{ nom: string; image: string; categorie: CategorieRoue } | null>(null); // fenêtre « Mes défis … » (clic sur une tête de roue)
   const [todoInput, setTodoInput] = useState("");
   const [quotidienInput, setQuotidienInput] = useState("");
-  const [selectedQuotidienIds, setSelectedQuotidienIds] = useState<Record<string, string[]>>({}); // Suivi des tâches quotidiennes sélectionnées par date
   const [draggedTodoId, setDraggedTodoId] = useState<string | null>(null);
   const [todosByDate, setTodosByDate] = useState<Record<string, TodoItem[]>>({});
   const [quotidienTodos, setQuotidienTodos] = useState<TodoItem[]>([]); // Liste globale partagée pour le Quotidien
@@ -814,22 +872,17 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     if (!loggedUser) return;
     localStorage.setItem(`sorea_todos_${loggedUser.id}`, JSON.stringify(todosByDate));
     localStorage.setItem(`sorea_quotidien_todos_${loggedUser.id}`, JSON.stringify(quotidienTodos));
-    localStorage.setItem(`sorea_quotidien_selected_${loggedUser.id}`, JSON.stringify(selectedQuotidienIds));
-  }, [todosByDate, quotidienTodos, selectedQuotidienIds, loggedUser]);
+  }, [todosByDate, quotidienTodos, loggedUser]);
 
-  // Retire des tâches du Quotidien, et de la Todo-List des jours où leur « + » les avait ajoutées
+  // Tâches du Quotidien présentes dans la Todo-List de ce jour (par leur « + »)
+  const quotidiensActifs = (jour: string) => quotidienTodos.filter((t) => estActifLe(t, jour)).map((t) => t.id);
+
+  // Retire des tâches du Quotidien, et de la Todo-List des jours où elles étaient cochées
   // (à partir de depuisLe seulement si précisé : les jours passés gardent alors leur historique)
   const retirerDuQuotidien = (ids: string[], depuisLe?: string) => {
     if (ids.length === 0) return;
     const concerne = (dateKey: string) => !depuisLe || dateKey >= depuisLe;
     setQuotidienTodos((prev) => prev.filter((todo) => !ids.includes(todo.id)));
-    setSelectedQuotidienIds((prev) => {
-      const updated = { ...prev };
-      Object.keys(updated).forEach((dateKey) => {
-        if (concerne(dateKey)) updated[dateKey] = updated[dateKey].filter((id) => !ids.includes(id));
-      });
-      return updated;
-    });
     setTodosByDate((prev) => {
       const updated = { ...prev };
       Object.keys(updated).forEach((dateKey) => {
@@ -855,37 +908,49 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         setLoggedUser({ id: user.id, email: user.email });
         const userKey = `sorea_todos_${user.id}`;
         const stored = localStorage.getItem(userKey) || localStorage.getItem('sorea_todos_default');
-        if (stored) {
-          setTodosByDate(JSON.parse(stored));
-        }
         const storedQuotidien = localStorage.getItem(`sorea_quotidien_todos_${user.id}`);
-        if (storedQuotidien) {
-          setQuotidienTodos(JSON.parse(storedQuotidien));
+        let todosCharges: Record<string, TodoItem[]> = stored ? JSON.parse(stored) : {};
+        let quotidienCharge: TodoItem[] = storedQuotidien ? JSON.parse(storedQuotidien) : [];
+
+        // Conversion des tâches quotidiennes enregistrées avec l'ancienne méthode (une copie par jour, 2 ans) :
+        // leurs jours deviennent des périodes « à partir du … », sans fin si elles allaient jusqu'au bout des 2 ans
+        if (quotidienCharge.some((t) => !t.periodes)) {
+          const aujourdhuiConv = localDay(new Date());
+          const cleSelection = `sorea_quotidien_selected_${user.id}`;
+          const anciennesSelections: Record<string, string[]> | null = JSON.parse(localStorage.getItem(cleSelection) || 'null');
+          const joursParTache = new Map<string, string[]>();
+          const noter = (id: string, jour: string) => joursParTache.set(id, [...(joursParTache.get(id) ?? []), jour]);
+          if (anciennesSelections) {
+            Object.entries(anciennesSelections).forEach(([jour, ids]) => ids.forEach((id) => noter(id, jour)));
+          } else {
+            Object.entries(todosCharges).forEach(([jour, items]) =>
+              items.filter((t) => t.id.startsWith('q-')).forEach((t) => noter(t.id, jour))
+            );
+          }
+          quotidienCharge = quotidienCharge.map((t) => {
+            if (t.periodes) return t;
+            const jours = joursParTache.get(t.id) ?? [];
+            const sansFin = !t.category && jours.some((j) => j >= jourPlus(aujourdhuiConv, 30));
+            return { ...t, periodes: periodesDepuisJours(jours, sansFin) };
+          });
+          // Les copies jour par jour ne servent plus : seules les cases cochées restent (historique)
+          const nettoyes: Record<string, TodoItem[]> = {};
+          Object.entries(todosCharges).forEach(([jour, items]) => {
+            const gardes = items.filter((t) => !t.id.startsWith('q-') || t.completed);
+            if (gardes.length > 0) nettoyes[jour] = gardes;
+          });
+          todosCharges = nettoyes;
+          localStorage.removeItem(cleSelection);
         }
+        if (stored) setTodosByDate(todosCharges);
+        if (storedQuotidien) setQuotidienTodos(quotidienCharge);
         // Couleur choisie pour le Quotidien (violet si rien n'a encore été choisi)
         const couleurEnregistree = localStorage.getItem(`sorea_quotidien_couleur_${user.id}`);
         if (estCouleurQuotidien(couleurEnregistree)) {
           setCouleurQuotidien(couleurEnregistree);
         }
-        // Défis de roue placés dans le Quotidien depuis 7 jours ou plus : ils s'en retirent tout seuls
-        // (les jours passés de la Todo-List gardent leur historique)
-        const aujourdhui = localDay(new Date());
-        const defisExpires = (storedQuotidien ? (JSON.parse(storedQuotidien) as TodoItem[]) : [])
-          .filter((t) => t.category && t.quotidienDepuis && dayDiff(t.quotidienDepuis, aujourdhui) >= JOURS_MAX_DEFI_QUOTIDIEN)
-          .map((t) => t.id);
-        const storedSelected = localStorage.getItem(`sorea_quotidien_selected_${user.id}`);
-        if (storedSelected) {
-          setSelectedQuotidienIds(JSON.parse(storedSelected));
-        } else if (stored) {
-          // Reconstruction pour les tâches ajoutées avant ce correctif
-          const rebuilt: Record<string, string[]> = {};
-          Object.entries(JSON.parse(stored) as Record<string, TodoItem[]>).forEach(([dateKey, items]) => {
-            const qIds = items.filter((t) => t.id.startsWith('q-')).map((t) => t.id);
-            if (qIds.length > 0) rebuilt[dateKey] = qIds;
-          });
-          setSelectedQuotidienIds(rebuilt);
-        }
-        retirerDuQuotidien(defisExpires, aujourdhui);
+        // Défis de roue : au bout de 7 jours, ils ne sont plus visibles dans le Quotidien (visibleAuQuotidien)
+        // et leur période s'arrête (estActifLe) ; les jours passés de la Todo-List gardent leur historique
       }
     } catch (e) {
       console.error("Impossible de récupérer l'utilisateur connecté", e);
@@ -1322,61 +1387,14 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   };
 
   // Fonction pour basculer (sélectionner/désélectionner) une tâche quotidienne vers la Todo-List
+  // « + » : la tâche entre dans la Todo-List à partir du jour ouvert (sans fin ; 7 jours pour un défi de roue)
+  // « - » : elle en sort à partir du jour ouvert (les jours d'avant gardent leur historique)
   const toggleQuotidienSelection = (todo: TodoItem) => {
     if (!selectedTodoDate) return;
-    const currentSelected = selectedQuotidienIds[selectedTodoDate] || [];
-    const isAlreadySelected = currentSelected.includes(todo.id);
-    // Défi d'une roue : ajouté à la Todo-List des 7 jours suivants au plus (2 ans pour les autres tâches quotidiennes)
-    const nbJours = todo.category ? JOURS_MAX_DEFI_QUOTIDIEN : 730;
-
-    // Générer toutes les clés de date à partir de selectedTodoDate (ou aujourd'hui) sur une large période (ex: 2 ans futurs)
-    const startDate = new Date(selectedTodoDate);
-    startDate.setHours(0, 0, 0, 0);
-
-    setSelectedQuotidienIds((prev) => {
-      const copy = { ...prev };
-      // On parcourt les 730 prochains jours (2 ans) pour propager ou retirer la tâche
-      for (let i = 0; i < nbJours; i++) {
-        const d = new Date(startDate);
-        d.setDate(startDate.getDate() + i);
-        const dKey = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-        
-        const daySelected = copy[dKey] || [];
-        if (isAlreadySelected) {
-          copy[dKey] = daySelected.filter(id => id !== todo.id);
-          if (copy[dKey].length === 0) delete copy[dKey];
-        } else {
-          if (!daySelected.includes(todo.id)) {
-            copy[dKey] = [...daySelected, todo.id];
-          }
-        }
-      }
-      return copy;
-    });
-
-    setTodosByDate((prev) => {
-      const copy = { ...prev };
-      for (let i = 0; i < nbJours; i++) {
-        const d = new Date(startDate);
-        d.setDate(startDate.getDate() + i);
-        const dKey = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-        
-        const currentList = copy[dKey] || [];
-        if (isAlreadySelected) {
-          const next = currentList.filter(t => t.id !== todo.id);
-          if (next.length) {
-            copy[dKey] = next;
-          } else {
-            delete copy[dKey];
-          }
-        } else {
-          if (!currentList.some(t => t.id === todo.id)) {
-            copy[dKey] = [...currentList, { ...todo, completed: false }];
-          }
-        }
-      }
-      return copy;
-    });
+    const jour = selectedTodoDate;
+    setQuotidienTodos((prev) =>
+      prev.map((t) => (t.id !== todo.id ? t : estActifLe(t, jour) ? desactiverDepuis(t, jour) : activerDepuis(t, jour)))
+    );
   };
 
   const toggleTodo = (todoId: string) => {
@@ -1392,6 +1410,14 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       if (!selectedTodoDate) return;
       setTodosByDate((prev) => {
         const current = prev[selectedTodoDate] || [];
+        // Tâche du Quotidien jamais cochée ce jour-là : elle n'est pas encore enregistrée dans le jour, on l'ajoute cochée
+        if (!current.some((todo) => todo.id === todoId)) {
+          const quotidienne = quotidienTodos.find((q) => q.id === todoId);
+          if (!quotidienne) return prev;
+          // Copie du jour : sans les périodes ni les jours exclus, qui ne concernent que la tâche du Quotidien
+          const copie: TodoItem = { ...quotidienne, periodes: undefined, exclus: undefined, completed: true };
+          return { ...prev, [selectedTodoDate]: [...current, copie] };
+        }
         return {
           ...prev,
           [selectedTodoDate]: current.map((todo) =>
@@ -1457,7 +1483,8 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       // Empêcher la suppression si c'est une tâche venant d'une roue WS (contient une catégorie ou un séparateur de défi)
       const currentList = todosByDate[selectedTodoDate] || [];
       const targetTodo = currentList.find(t => t.id === todoId);
-      if (targetTodo && (targetTodo.category || targetTodo.text.includes(" : "))) {
+      // (les tâches du Miroir et de la Visualisation ont aussi « : » dans leur texte, mais elles se suppriment)
+      if (targetTodo && (targetTodo.category || (targetTodo.text.includes(" : ") && !targetTodo.jeu))) {
         return; // Bloque la suppression
       }
 
@@ -1473,14 +1500,12 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         return copy;
       });
 
+      // Tâche du Quotidien supprimée de la Todo-List de ce jour seulement : elle revient les autres jours
       if (todoId.startsWith('q-')) {
-        setSelectedQuotidienIds((prev) => {
-          const currentSelected = prev[selectedTodoDate] || [];
-          return {
-            ...prev,
-            [selectedTodoDate]: currentSelected.filter(id => id !== todoId)
-          };
-        });
+        const jour = selectedTodoDate;
+        setQuotidienTodos((prev) =>
+          prev.map((t) => (t.id === todoId ? { ...t, exclus: [...new Set([...(t.exclus ?? []), jour])] } : t))
+        );
       }
     }
   };
@@ -1714,7 +1739,15 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       const iconVisible = profile?.isActive && activeTab === 'calendar' && phaseVisible ? icon : null;
 
       // Les défis « Je ne peux pas le faire » ne se cochent pas : ils ne comptent pas comme tâches à faire
-      const dayTodos = (todosByDate[dateKey] || []).filter((todo) => !estDefiImpossible(todo));
+      // Tâches du jour : celles enregistrées ce jour-là + les tâches du Quotidien actives ce jour-là (non cochées si absentes)
+      const quotidiensDuJour = activeTab === 'todo' ? quotidiensActifs(dateKey) : [];
+      const listeDuJour = todosByDate[dateKey] || [];
+      const dayTodos = [
+        ...listeDuJour.filter((todo) => !todo.id.startsWith('q-') || quotidiensDuJour.includes(todo.id)),
+        ...quotidiensDuJour
+          .filter((id) => !listeDuJour.some((todo) => todo.id === id))
+          .map((id) => ({ id, text: '', completed: false }) as TodoItem),
+      ].filter((todo) => !estDefiImpossible(todo));
       const allTodosCompleted = dayTodos.length > 0 && dayTodos.every(todo => todo.completed);
       
       //Masquer les indicateurs de tâche quand on est sur l'onglet Calendrier Menstruel
@@ -1758,12 +1791,10 @@ const isTodayWithNotification = isToday && hasNotif;
             style={{
               color: (() => {
                 if (activeTab !== 'todo') return undefined;
-                const quotIds = selectedQuotidienIds[dateKey] || [];
+                const quotIds = quotidiensDuJour;
                 if (quotIds.length === 0) return undefined;
-                // Vérifier si toutes les tâches quotidiennes sélectionnées pour cette date sont cochées
-                const dayTodos = todosByDate[dateKey] || [];
-                const selectedQuotidienTasks = dayTodos.filter(t => quotIds.includes(t.id));
-                const allSelectedCompleted = selectedQuotidienTasks.length > 0 && selectedQuotidienTasks.every(t => t.completed);
+                // Vérifier si toutes les tâches quotidiennes actives ce jour-là sont cochées
+                const allSelectedCompleted = quotIds.every((id) => listeDuJour.some((t) => t.id === id && t.completed));
                 // Si tout est coché : couleur normale ; sinon, trait de la couleur choisie pour le Quotidien
                 return allSelectedCompleted ? undefined : teinteQuotidien.chiffre;
               })() ?? "#212121", // numéro du jour en #212121 (rouge si des tâches quotidiennes restent à faire)
@@ -2347,13 +2378,23 @@ return (
             </div>
 
             {todoModalTab === 'jeux' ? (
-              // Onglet « Bien-être » : les trois jeux du lancement (liens à brancher plus tard)
-              <div className="grid grid-cols-3 gap-4">
-                {[
-                  { nom: "Miroir", src: "/image_Design-SOREA/miroir.svg", taille: 100 },
-                  { nom: "Wheel-Spinner", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être1.svg", taille: 115 },
-                  { nom: "Visualisation", src: "/image_Design-SOREA/Appareil_photo.svg", taille: 75 },
-                ].map((jeu) => (
+              // Onglet « Bien-être » : carrousel en boucle de 3 outils, avec une flèche de chaque côté
+              <div className="flex items-center" style={{ gap: 4 }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRouesOuvertes(false);
+                    setDebutCarrousel((i) => (i + OUTILS_BIEN_ETRE.length - 1) % OUTILS_BIEN_ETRE.length);
+                  }}
+                  aria-label="Outil précédent"
+                  title="Précédent"
+                  className="shrink-0 flex items-center justify-center rounded-full hover:bg-purple-50 hover:scale-110 transition-all cursor-pointer"
+                  style={{ width: 36, height: 36 }}
+                >
+                  <img src="/image_icone/ArrowCarousel.svg" alt="" className="object-contain" style={{ width: 24, height: 24, rotate: "90deg" }} />
+                </button>
+              <div className="grid grid-cols-3 flex-1 min-w-0" style={{ gap: 4 }}>
+                {[0, 1, 2].map((decalage) => OUTILS_BIEN_ETRE[(debutCarrousel + decalage) % OUTILS_BIEN_ETRE.length]).map((jeu) => (
                   <div key={jeu.nom} className="relative" style={{ height: 180 }}>
                     <button
                       type="button"
@@ -2365,7 +2406,9 @@ return (
                           ? () => setMesAffirmationsOuvertes(true)
                           : jeu.nom === "Visualisation"
                             ? () => setMesVisualisationsOuvertes(true)
-                            : (e: React.MouseEvent) => {
+                            : jeu.nom === "Fil Rouge"
+                              ? undefined // Fil Rouge : lien à brancher plus tard
+                              : (e: React.MouseEvent) => {
                                 e.stopPropagation();
                                 setRouesOuvertes((o) => !o);
                               }
@@ -2420,6 +2463,20 @@ return (
                     )}
                   </div>
                 ))}
+              </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRouesOuvertes(false);
+                    setDebutCarrousel((i) => (i + 1) % OUTILS_BIEN_ETRE.length);
+                  }}
+                  aria-label="Outil suivant"
+                  title="Suivant"
+                  className="shrink-0 flex items-center justify-center rounded-full hover:bg-purple-50 hover:scale-110 transition-all cursor-pointer"
+                  style={{ width: 36, height: 36 }}
+                >
+                  <img src="/image_icone/ArrowCarousel.svg" alt="" className="object-contain" style={{ width: 24, height: 24, rotate: "-90deg" }} />
+                </button>
               </div>
             ) : (
             <>
@@ -2507,12 +2564,12 @@ return (
                 let currentItems = [];
                 if (todoModalTab === 'todo') {
                   const manualTodos = (todosByDate[selectedTodoDate] || []).filter(t => !t.id.startsWith('q-'));
-                  const activeQuotIds = selectedQuotidienIds[selectedTodoDate] || [];
+                  const activeQuotIds = quotidiensActifs(selectedTodoDate);
                   const quotTodosForDate = quotidienTodos.filter(q => activeQuotIds.includes(q.id));
                   // Synchroniser l'état 'completed' des tâches quotidiennes depuis quotidienTodos global
                   const syncedQuotTodos = quotTodosForDate.map(q => {
                     const foundInDate = (todosByDate[selectedTodoDate] || []).find(t => t.id === q.id);
-                    return foundInDate ? { ...q, completed: foundInDate.completed } : q;
+                    return foundInDate ? { ...q, completed: foundInDate.completed } : { ...q, completed: false };
                   });
                   const dayList = todosByDate[selectedTodoDate] || [];
                   const dayListIds = dayList.map(t => t.id);
@@ -2531,11 +2588,11 @@ return (
                   let currentItems = [];
                   if (todoModalTab === 'todo') {
                     const manualTodos = (todosByDate[selectedTodoDate] || []).filter(t => !t.id.startsWith('q-'));
-                    const activeQuotIds = selectedQuotidienIds[selectedTodoDate] || [];
+                    const activeQuotIds = quotidiensActifs(selectedTodoDate);
                     const quotTodosForDate = quotidienTodos.filter(q => activeQuotIds.includes(q.id));
                     const syncedQuotTodos = quotTodosForDate.map(q => {
                       const foundInDate = (todosByDate[selectedTodoDate] || []).find(t => t.id === q.id);
-                      return foundInDate ? { ...q, completed: foundInDate.completed } : q;
+                      return foundInDate ? { ...q, completed: foundInDate.completed } : { ...q, completed: false };
                     });
                     const dayList = todosByDate[selectedTodoDate] || [];
                     const dayListIds = dayList.map(t => t.id);
@@ -2551,7 +2608,7 @@ return (
                   return currentItems;
                 })().map((todo) => {
                   const isQuotidienTab = todoModalTab === 'quotidien';
-                  const isQuotidienSelected = isQuotidienTab && (selectedQuotidienIds[selectedTodoDate] || []).includes(todo.id);
+                  const isQuotidienSelected = isQuotidienTab && estActifLe(todo, selectedTodoDate);
                   const isQuotidienInTodo = !isQuotidienTab && todo.id.startsWith('q-');
 
                   return (
