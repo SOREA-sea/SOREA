@@ -10,6 +10,7 @@ import { pickAffirmation, Phase } from "@/lib/affirmations";
 import { pickDefaultAffirmation } from "@/lib/defaultAffirmations";
 import { fetchCurrentPhase } from "@/lib/cyclePhase";
 import { lireModeDiscret } from "@/lib/modeDiscret";
+import { signalerJeuTermine } from "@/lib/parcoursFilRouge";
 
 export default function NouvellePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -412,6 +413,8 @@ export default function NouvellePage() {
       if (isDirectMatch || hasFirstWord || hasLastWord || (targetWords.length > 0 && matchRatio >= 0.45)) {
         recognition.onend = null;
         recognition.stop();
+        // Affirmation récitée : le Miroir compte comme terminé dans le parcours Fil Rouge du jour
+        signalerJeuTermine("miroire");
         genererAffirmationMiroir();
       }
     };

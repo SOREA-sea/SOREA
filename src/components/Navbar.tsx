@@ -127,6 +127,7 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
       {isMonSuivi && hasNotification && (
         <span className="absolute top-0 -right-2 w-2 h-2 bg-[#00CEC9] rounded-full animate-pulse shrink-0 pointer-events-none" />
       )}
+
     </Link>
   );
 })}

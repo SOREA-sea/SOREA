@@ -8,6 +8,7 @@ import VisualisationGallery from "@/components/VisualisationGallery";
 import VisualisationPayment from "@/components/VisualisationPayment";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { signalerJeuTermine } from "@/lib/parcoursFilRouge";
 
 
 interface CropTransform {
@@ -208,6 +209,21 @@ const [noTransition, setNoTransition] = useState(false);
   const totalReal = rawImages.length;
   // On répète la liste 3 fois pour permettre une boucle infinie et fluide indéfiniment à chaque clic
   const images = totalReal > 0 ? [...rawImages, ...rawImages, ...rawImages] : [];
+
+  // Parcours Fil Rouge : la Visualisation est terminée quand chaque image de la projection a été vue au moins une fois
+  const imagesVuesRef = React.useRef<Set<number>>(new Set());
+  const cleProjection = `${activeMode}-${activePellicule?.id ?? ""}-${totalReal}`;
+  const cleProjectionRef = React.useRef(cleProjection);
+  useEffect(() => {
+    if (totalReal === 0) return;
+    if (cleProjectionRef.current !== cleProjection) {
+      // Autre pellicule ou autre mode : on recommence à compter
+      cleProjectionRef.current = cleProjection;
+      imagesVuesRef.current = new Set();
+    }
+    imagesVuesRef.current.add(((currentIndex % totalReal) + totalReal) % totalReal);
+    if (imagesVuesRef.current.size >= totalReal) signalerJeuTermine("appareil");
+  }, [currentIndex, totalReal, cleProjection]);
 
  const changeSlide = (direction: -1 | 1) => {
     if (totalReal <= 1) return;

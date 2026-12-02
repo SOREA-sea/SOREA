@@ -3,9 +3,10 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { FilRougeItem, getFeature } from "../lib/favorites-store";
+import { estEngage, sEngager } from "../lib/parcoursFilRouge";
 
-// Nom affiché sous chaque jeu du Fil Rouge
-const NOM_JEU: Record<string, string> = {
+// Nom affiché sous chaque jeu du Fil Rouge (aussi utilisé par les cartes de « Mon fil rouge » dans /suivi)
+export const NOM_JEU: Record<string, string> = {
   /*fleure: "Wim Hof",*/
   miroire: "Miroir",
   appareil: "Visualise toi",
@@ -33,12 +34,20 @@ const BLANC_TEXTE = "#FEF0F9";
 export default function FilRougeVedette({ item }: { item: FilRougeItem }) {
   const router = useRouter();
 
+  // Le favori : « Je m'engage » (engagement de 7 jours), puis « Continuer mon Fil Rouge »
   const lancer = () => {
-    if (item.steps.length === 0) return;
-    const href = getFeature(item.steps[0]).href;
-    // ?play=true : la page du jeu passe directement à l'activité
-    router.push(href.includes("?") ? `${href}&play=true` : `${href}?play=true`);
+    // Reprend au jeu où on s'était arrêté aujourd'hui ; ?play=true : directement l'activité
+    const lien = sEngager(item);
+    if (lien) router.push(lien);
   };
+  const [engage, setEngage] = React.useState(false);
+  React.useEffect(() => {
+    const lire = () => setEngage(estEngage(item.id));
+    lire();
+    window.addEventListener("focus", lire);
+    return () => window.removeEventListener("focus", lire);
+  }, [item.id]);
+  const libelle = engage ? "Continuer mon Fil Rouge" : "Je m'engage";
 
   return (
     <div
@@ -46,8 +55,8 @@ export default function FilRougeVedette({ item }: { item: FilRougeItem }) {
       tabIndex={0}
       onClick={lancer}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), lancer())}
-      title="Lancer mon parcours Fil Rouge"
-      aria-label={`Lancer le Fil Rouge ${item.title}`}
+      title={libelle}
+      aria-label={`${libelle} : ${item.title}`}
       className="relative w-full flex flex-col md:flex-row overflow-hidden cursor-pointer transition-transform hover:-translate-y-0.5"
       style={{ backgroundColor: "#7F4DC5", borderRadius: 20, minHeight: 300 }}
     >

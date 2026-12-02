@@ -6,6 +6,7 @@ import { fetchCurrentPhase } from "../lib/cyclePhase";
 import { getCycleNutritionThemesForPhase } from "../lib/WheelCycleNutrition";
 import { Phase } from "../lib/affirmations";
 import CarteDefi from "./CarteDefi";
+import { signalerJeuTermine } from "../lib/parcoursFilRouge";
 
 interface WheelSpinnerNutritionProps {
   mode?: "default" | "cycle";
@@ -1070,6 +1071,7 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
                     }
                   }
                   setChoixUtilisateur('oui');
+                  signalerJeuTermine("roue"); // roue tirée et choix fait : jeu terminé dans le parcours Fil Rouge
                 }}
                 className="p-[16px] text-white rounded-[8px] text-[15px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
                 style={{ backgroundColor: theme.btnPrimary }}
@@ -1230,6 +1232,7 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
                     setRaisonPersonnalisee(""); 
                     setModePasEnParler(false); 
                     setChoixUtilisateur('oui');
+                    signalerJeuTermine("roue"); // roue tirée et choix fait : jeu terminé dans le parcours Fil Rouge
                   }}
                   disabled={!modePasEnParler && raisonPersonnalisee.trim() === ""}
                   className={`flex-1 border-none rounded-full p-2 text-[14px] font-bold text-center transition-colors ${

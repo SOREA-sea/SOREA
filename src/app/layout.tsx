@@ -4,6 +4,7 @@ import { Geist, Geist_Mono, Inria_Sans, Roboto } from "next/font/google";
 import "../lib/globals.css";
 import { AmbianceProvider } from "@/components/AmbianceProvider";
 import GardeAbonnementGlobal from "@/components/GardeAbonnementGlobal";
+import ParcoursFilRouge from "@/components/ParcoursFilRouge";
 
 const inriaSans = Inria_Sans({
   variable: "--font-inria-sans",
@@ -70,6 +71,7 @@ export default function RootLayout({
             <body className="min-h-full flex flex-col">
               <AmbianceProvider>{children}</AmbianceProvider>
               <GardeAbonnementGlobal />
+              <ParcoursFilRouge />
               {/*<Chatbot />*/}
             </body>
         </html>

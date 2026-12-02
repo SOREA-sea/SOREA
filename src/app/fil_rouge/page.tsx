@@ -17,6 +17,15 @@ import {
 } from "../../lib/favorites-store";
 import FilRougeCard from "../../components/FilRougeCard";
 import StreakTracker from "../../components/StreakTracker";
+import AideFilRouge from "../../components/AideFilRouge";
+import {
+  EVENEMENT_PARCOURS,
+  annulerParcours,
+  annulerParcoursLibre,
+  etatEngagement,
+  etoileBloquee,
+  type EtatEngagement,
+} from "../../lib/parcoursFilRouge";
 
 export default function FilRougeDiscoverPage() {
   const router = useRouter();
@@ -70,10 +79,30 @@ export default function FilRougeDiscoverPage() {
 
   const refresh = () => setFilRougesState([...getAllFilRouges()]);
 
+  // Engagement Fil Rouge (7 jours) : c'est lui que suit le streak. Relu dès qu'un jeu est terminé,
+  // pour que la série monte d'un niveau quand le Fil Rouge du jour est fini en entier.
+  const [engagementFR, setEngagementFR] = useState<EtatEngagement | null>(null);
+  useEffect(() => {
+    const lire = () => {
+      setEngagementFR(etatEngagement());
+      setFilRougesState([...getAllFilRouges()]);
+    };
+    lire();
+    window.addEventListener(EVENEMENT_PARCOURS, lire);
+    window.addEventListener("storage", lire);
+    window.addEventListener("focus", lire);
+    return () => {
+      window.removeEventListener(EVENEMENT_PARCOURS, lire);
+      window.removeEventListener("storage", lire);
+      window.removeEventListener("focus", lire);
+    };
+  }, []);
+
   // Étoile d'un autre Fil Rouge : on propose d'abord de s'engager (la chaîne actuelle sera détruite)
   const handleToggleFavori = (id: string) => {
     const choisi = filRouges.find((f) => f.id === id);
     if (!choisi || choisi.favori) return; // le favori actuel ne se retire pas
+    if (etoileBloquee()) return; // engagement de 7 jours en cours : avertissement en douceur
     setEngagement(choisi);
   };
 
@@ -84,9 +113,10 @@ export default function FilRougeDiscoverPage() {
     refresh();
   };
 
-  // Le streak ne compte que le Fil Rouge favori
+  // Le streak compte le Fil Rouge de l'engagement en cours (ou qui vient de se terminer) ; sinon, le favori
   const favoriActuel = filRouges.find((f) => f.favori) ?? null;
-  const joursFavori = [...new Set(favoriActuel?.datesValides ?? [])];
+  const filRougeSerie = (engagementFR && filRouges.find((f) => f.id === engagementFR.filRougeId)) || favoriActuel;
+  const joursSerie = [...new Set(filRougeSerie?.datesValides ?? [])];
 
   // Dépôt d'un Fil Rouge sur un autre : les deux échangent leur place (le favori, en tête, n'est jamais concerné)
   const deposerSur = (cibleId: string, ordreAffiche: FilRougeItem[]) => {
@@ -102,6 +132,8 @@ export default function FilRougeDiscoverPage() {
 
   const handleDelete = (id: string) => {
     deleteFilRouge(id);
+    annulerParcours(id); // Fil Rouge en cours supprimé : son parcours du jour est annulé
+    annulerParcoursLibre(id);
     refresh();
   };
 
@@ -118,7 +150,7 @@ export default function FilRougeDiscoverPage() {
     <div className="flex flex-col min-h-screen">
       <Navbar />
 
-      {/* Fenêtre d'engagement : changer de favori détruit la chaîne en cours */}
+      {/* Étoile : changer de Fil Rouge favori (mis en avant) ; l'engagement, lui, commence au lancement */}
       {engagement && (
         <div
           className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
@@ -142,17 +174,14 @@ export default function FilRougeDiscoverPage() {
             </button>
             <img src="/image_Design-SOREA/Sakura.svg" alt="" className="w-14 h-14 mx-auto mb-4 object-contain" />
             <h2 id="engagement-titre" className="text-2xl font-bold text-[#592592]">
-              T&apos;engager dans « {engagement.title || "Sans titre"} » ?
+              {`Faire de « ${engagement.title || "Sans titre"} » ton favori ?`}
             </h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
-              En faisant de ce Fil Rouge ton favori, tu t&apos;engages à le suivre chaque jour : c&apos;est lui qui fera
-              grandir ta série.
+              Ton favori est mis en avant sur la page Challenges et en tête de « Mon programme ».
             </p>
-            <p className="text-sm font-semibold mt-3 leading-relaxed" style={{ color: "#E256B3" }}>
-              ⚠️ Ta chaîne actuelle
-              {favoriActuel ? ` avec « ${favoriActuel.title || "Sans titre"} »` : ""}
-              {joursFavori.length > 0 ? ` (${joursFavori.length} jour${joursFavori.length > 1 ? "s" : ""})` : ""} sera
-              détruite et ta nouvelle série repartira de zéro.
+            <p className="text-xs text-gray-500 mt-3 leading-relaxed">
+              Ton engagement de 7 jours commencera quand tu cliqueras sur « Je m&apos;engage » sur sa carte : sa tâche
+              s&apos;ajoutera à ton Quotidien, le témoin apparaîtra et ta série démarrera.
             </p>
             <div className="flex gap-3 mt-7">
               <button
@@ -167,7 +196,7 @@ export default function FilRougeDiscoverPage() {
                 onClick={confirmerEngagement}
                 className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
               >
-                Je m&apos;engage
+                Mettre en favori
               </button>
             </div>
           </div>
@@ -190,14 +219,16 @@ export default function FilRougeDiscoverPage() {
         aria-label="Streak du Fil Rouge"
         aria-hidden={streakCache || undefined}
       >
-        <StreakTracker vertical datesValides={joursFavori} />
+        <StreakTracker vertical datesValides={joursSerie} />
       </aside>
 
       {/* Le contenu commence sous la navbar fixe (78 px) : le titre est visible tout en haut de la page */}
       {/* xl:px-[240px] : place pour le streak flottant à gauche (210 px), contenu toujours centré */}
       <main className="flex-1 mx-auto w-full max-w-[1200px] px-4 xl:px-[240px] pb-10" style={{ paddingTop: 110 }} /* sous la navbar fixe (78 px) */>
-      <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-black tracking-wide text-[#592592]">Découvrir un Fil Rouge</h1>
+      {/* Titre et icône d'aide (explication du Fil Rouge) à sa droite */}
+      <div className="flex items-center justify-center mb-12">
+        <h1 className="text-3xl md:text-4xl font-bold" style={{ color: "#212121" }}>Découvrir un Fil Rouge</h1>
+        <AideFilRouge />
       </div>
 
       <div className="flex flex-col gap-8">
@@ -248,6 +279,7 @@ export default function FilRougeDiscoverPage() {
                       onDelete={() => handleDelete(item.id)}
                       onEdit={() => setEditingId(item.id)}
                       onToggleFavori={() => handleToggleFavori(item.id)}
+                      engage={engagementFR?.statut === "actif" && engagementFR.filRougeId === item.id}
                     />
                   )}
                 </div>

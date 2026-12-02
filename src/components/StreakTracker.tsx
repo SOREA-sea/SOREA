@@ -10,6 +10,10 @@ interface StreakTrackerProps {
   vertical?: boolean; // semaine présentée de haut en bas (streak global de /fil_rouge)
 }
 
+// Date du jour en AAAA-MM-JJ, à l'heure locale (toISOString donnait la date UTC : décalage d'un jour vers minuit)
+const dateLocale = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export default function StreakTracker({ datesValides = [], floating = false, vertical = false }: StreakTrackerProps) {
   const joursSemaineBase = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sa', 'Di'];
 
@@ -25,7 +29,7 @@ export default function StreakTracker({ datesValides = [], floating = false, ver
   // Mêmes données : les 7 jours de la semaine en cours, une fleur ouverte pour un jour validé.
   if (vertical) {
     const valides = new Set(datesValides);
-    const versTexte = (d: Date) => d.toISOString().split('T')[0];
+    const versTexte = dateLocale;
 
     // Série actuelle : jours validés d'affilée jusqu'à aujourd'hui (ou hier si aujourd'hui n'est pas encore validé)
     const curseur = new Date(aujourdhui);
@@ -125,7 +129,7 @@ export default function StreakTracker({ datesValides = [], floating = false, ver
             // On calcule la vraie date correspondant à ce jour de la semaine
             const dateJour = new Date(debutSemaine);
             dateJour.setDate(debutSemaine.getDate() + index);
-            const dateString = dateJour.toISOString().split('T')[0]; // Format YYYY-MM-DD
+            const dateString = dateLocale(dateJour); // Format YYYY-MM-DD
 
             // Automatique : Le jour est complété si sa date est présente dans le tableau du Fil Rouge
             const estComplete = datesValides.includes(dateString);
@@ -148,7 +152,7 @@ export default function StreakTracker({ datesValides = [], floating = false, ver
           {joursSemaineBase.map((_, index) => {
             const dateJour = new Date(debutSemaine);
             dateJour.setDate(debutSemaine.getDate() + index);
-            const dateString = dateJour.toISOString().split('T')[0];
+            const dateString = dateLocale(dateJour);
 
             const estComplete = datesValides.includes(dateString);
 

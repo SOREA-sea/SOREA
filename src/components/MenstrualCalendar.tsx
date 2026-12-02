@@ -8,6 +8,20 @@ import MesAffirmations from "./MesAffirmations";
 import { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "./AffirmationGallery";
 import { PELLICULES_PAR_DEFAUT, type VisualisationCard } from "./VisualisationGallery";
 import MesVisualisations from "./MesVisualisations";
+import MesFilsRouges from "./MesFilsRouges";
+import { createPortal } from "react-dom";
+import { getAllFilRouges } from "@/lib/favorites-store";
+import {
+  EVENEMENT_PARCOURS,
+  JOURS_ENGAGEMENT,
+  lancerDepuisTache,
+  etatEngagement,
+  lireMedailles,
+  lireParcours,
+  type ParcoursFilRouge,
+  aujourdhuiTexte,
+  type EtatEngagement,
+} from "@/lib/parcoursFilRouge";
 import CarteDefiRoue from "./CarteDefiRoue";
 import MesDefisRoue, { type CategorieRoue, type DefiRoue, type RubriqueTache } from "./MesDefisRoue";
 import { getCyclePositionForDay, phaseForCycleDay, localDay, dayDiff, clampCycleLength, type PeriodEntry } from "@/lib/cycleCalc";
@@ -39,7 +53,7 @@ interface TodoItem {
   completed: boolean;
   category?: 'bien-etre' | 'sport' | 'nutrition';
   // Tâche ajoutée depuis l'onglet Bien-être (Miroir ou Visualisation) : titre de l'affirmation ou de la pellicule
-  jeu?: { type: 'affirmation' | 'visualisation'; titre: string };
+  jeu?: { type: TypeJeu; titre: string; objectif?: string };
   // Défi d'une roue placé dans le Quotidien : jour où il y a été placé (il s'en retire seul au bout de 7 jours)
   quotidienDepuis?: string;
   // Défi refusé avec « Je ne peux pas le faire » : reste dans la Todo-List, ne se coche pas, ne va pas au Quotidien
@@ -51,6 +65,8 @@ interface TodoItem {
   // Défi de roue : nom du thème et, pour un « Je ne peux pas le faire », le défi d'origine (montrés dans la card)
   themeName?: string;
   defi?: string;
+  // Tâche du Quotidien ajoutée par l'engagement Fil Rouge (id du Fil Rouge) : ni supprimée ni retirée pendant 7 jours
+  engagementFilRouge?: string;
 }
 
 // Défi refusé avec « Je ne peux pas le faire » (les plus anciens n'ont pas la marque : reconnus à leur texte par défaut)
@@ -63,7 +79,7 @@ type CouleurQuotidien = 'violet' | 'rose' | 'bleu';
 // chiffre : couleur du numéro du jour dans le calendrier (plus foncée que le trait, pour bien se voir)
 const COULEURS_QUOTIDIEN: Record<CouleurQuotidien, { nom: string; fond: string; trait: string; chiffre: string; image: string }> = {
   // Fond violet pâle : le même que les anciens défis Bien-être de la Todo-List
-  violet: { nom: "Violet", fond: "rgba(139, 71, 255, 0.15)", trait: "#C0ACFF", chiffre: "#7F4DC5", image: "/image_icone/ColorPurple.svg" },
+  violet: { nom: "Violet", fond: "rgba(139, 71, 255, 0.15)", trait: "#C0ACFF", chiffre: "#8B47FF", image: "/image_icone/ColorPurple.svg" },
   // Fonds pâles : les mêmes que les anciens défis Nutrition (rose) et Sport (bleu) de la Todo-List
   rose: { nom: "Rose", fond: "#FFE8F7", trait: "#F2A7D6", chiffre: "#E256B3", image: "/image_icone/ColorPink.svg" },
   bleu: { nom: "Bleu", fond: "#CEFFFD", trait: "#00CEC9", chiffre: "#2A9D99", image: "/image_icone/ColorBlue.svg" },
@@ -167,10 +183,71 @@ const lancerVisualisation = (titre: string) => {
   window.dispatchEvent(new Event("visualisationPelliculeChanged"));
 };
 
+// Jeux qui ajoutent une tâche depuis l'onglet Bien-être (Miroir, Visualisation, Fil Rouge)
+type TypeJeu = 'affirmation' | 'visualisation' | 'filrouge';
+
 // Début du texte d'une tâche de jeu, suivi du titre de l'affirmation ou de la pellicule (affiché en #7F4DC5)
 const DEBUT_TACHE_JEU: Record<'affirmation' | 'visualisation', string> = {
   affirmation: "Affirmation : Me répéter",
   visualisation: "Visualisation : Un petit pas vers",
+};
+
+// Texte complet d'une tâche de jeu (sert aussi à la retrouver) ; Fil Rouge : « Titre pour Objectif »
+const texteTacheJeu = (type: TypeJeu, titre: string, objectif?: string) =>
+  type === 'filrouge' ? `${titre} pour ${objectif || "…"}` : `${DEBUT_TACHE_JEU[type]} ${titre}`;
+
+// Image devant une tâche de jeu, et sa taille (la tâche garde sa hauteur)
+const IMAGE_TACHE_JEU: Record<TypeJeu, { src: string; largeur: number; hauteur: number }> = {
+  affirmation: { src: "/image_Design-SOREA/miroir.svg", largeur: 25, hauteur: 32 }, // taille du miroir
+  visualisation: { src: "/image_Design-SOREA/Appareil_photo.svg", largeur: 32, hauteur: 28 }, // taille de l'appareil photo
+  filrouge: { src: "/image_icone/FilRouge123Bold.svg", largeur: 40, hauteur: 28 }, // taille du Fil Rouge
+};
+
+// --- ENGAGEMENT FIL ROUGE ---
+// Pendant l'engagement (7 jours), le Fil Rouge est une tâche du Quotidien, dans la Todo-List de chacun des 7 jours.
+// Elle ne se supprime pas, ne se retire pas et ne s'ajoute pas à la main (doublon) : seul le témoin l'arrête.
+const engagementActif = (e: EtatEngagement | null) => (e?.statut === 'actif' ? e : null);
+const texteEngagement = (e: EtatEngagement) => texteTacheJeu('filrouge', e.titre, e.objectif);
+
+// Quotidien : la tâche verrouillée de l'engagement en cours (créée, ou reprise si elle y était déjà) ;
+// celle d'un engagement fini, abandonné ou rompu en est retirée
+const synchroQuotidienEngagement = (prev: TodoItem[], etat: EtatEngagement | null): TodoItem[] => {
+  const e = engagementActif(etat);
+  const texte = e ? texteEngagement(e) : null;
+  let next = prev.filter((t) => !t.engagementFilRouge || (e && t.engagementFilRouge === e.filRougeId && t.text === texte));
+  if (e && texte) {
+    const periode = { du: e.debut, au: e.fin };
+    const jeu = { type: 'filrouge' as TypeJeu, titre: e.titre, objectif: e.objectif };
+    const existante = next.find((t) => t.text === texte);
+    next = existante
+      ? next.map((t) =>
+          t === existante
+            ? { ...t, jeu, engagementFilRouge: e.filRougeId, periodes: [...(t.periodes ?? []).filter((x) => x.au && x.au < e.debut), periode], exclus: [] }
+            : t
+        )
+      : [...next, { id: `q-fr-${e.filRougeId}-${e.debut}`, text: texte, completed: false, jeu, engagementFilRouge: e.filRougeId, periodes: [periode], exclus: [] }];
+  }
+  return JSON.stringify(next) === JSON.stringify(prev) ? prev : next;
+};
+
+// Todo-List : à partir d'aujourd'hui, plus de copie d'une tâche d'engagement terminé ou abandonné ;
+// pendant l'engagement, pas de doublon (même Fil Rouge ajouté à la main, pas encore coché)
+const synchroTodosEngagement = (prev: Record<string, TodoItem[]>, etat: EtatEngagement | null) => {
+  const e = engagementActif(etat);
+  const texte = e ? texteEngagement(e) : null;
+  const aujourdhui = aujourdhuiTexte();
+  let change = false;
+  const next: Record<string, TodoItem[]> = {};
+  Object.entries(prev).forEach(([jour, liste]) => {
+    const gardes = liste.filter((t) => {
+      if (t.engagementFilRouge && jour >= aujourdhui && t.engagementFilRouge !== e?.filRougeId) return false;
+      if (e && t.text === texte && !t.id.startsWith('q-') && !t.completed && jour >= e.debut && jour <= e.fin) return false;
+      return true;
+    });
+    if (gardes.length !== liste.length) change = true;
+    if (gardes.length > 0) next[jour] = gardes;
+  });
+  return change ? next : prev;
 };
 
 interface SymptomLog {
@@ -813,7 +890,8 @@ export default function MenstrualCalendar() {
   const [mesAffirmationsOuvertes, setMesAffirmationsOuvertes] = useState(false); // fenêtre « Mes affirmations » (clic sur le miroir)
   const [mesVisualisationsOuvertes, setMesVisualisationsOuvertes] = useState(false); // fenêtre « Mes visualisations » (clic sur l'appareil photo)
   const [rouesOuvertes, setRouesOuvertes] = useState(false);
-  const [debutCarrousel, setDebutCarrousel] = useState(0); // onglet Bien-être : premier des 3 outils affichés // petit panneau des trois roues (clic sur le Wheel-Spinner)
+  const [debutCarrousel, setDebutCarrousel] = useState(0);
+  const [mesFilsRougesOuverts, setMesFilsRougesOuverts] = useState(false); // fenêtre « Mon fil rouge » (outil Fil Rouge) // onglet Bien-être : premier des 3 outils affichés // petit panneau des trois roues (clic sur le Wheel-Spinner)
   const [paletteOuverte, setPaletteOuverte] = useState(false); // petite frame des couleurs sous la palette (rubrique Quotidien)
   const [couleurQuotidien, setCouleurQuotidien] = useState<CouleurQuotidien>('violet'); // couleur des tâches du Quotidien
   const teinteQuotidien = COULEURS_QUOTIDIEN[couleurQuotidien];
@@ -832,6 +910,47 @@ export default function MenstrualCalendar() {
   const [draggedTodoId, setDraggedTodoId] = useState<string | null>(null);
   const [todosByDate, setTodosByDate] = useState<Record<string, TodoItem[]>>({});
   const [quotidienTodos, setQuotidienTodos] = useState<TodoItem[]>([]); // Liste globale partagée pour le Quotidien
+  // Engagement Fil Rouge (7 jours) : tâche verrouillée du Quotidien, médaille du 7e jour, avertissements en douceur
+  const [engagementFR, setEngagementFR] = useState<EtatEngagement | null>(null);
+  const [medaillesFR, setMedaillesFR] = useState<string[]>([]); // 7e jours des séries réussies (médailles gagnées)
+  const [parcoursFR, setParcoursFR] = useState<ParcoursFilRouge | null>(null); // jeux du Fil Rouge faits aujourd'hui
+  // Numérotation de la tâche du Fil Rouge engagé, comme dans le témoin : jeux terminés / jeux du Fil Rouge, ce jour-là
+  // (aujourd'hui : progression en cours ; jours passés de l'engagement : validés ; jours à venir : 0)
+  const progressionFilRouge = (t: TodoItem, jour: string | null): string | null => {
+    const e = engagementActif(engagementFR);
+    if (!jour || !e || t.engagementFilRouge !== e.filRougeId || jour < e.debut || jour > e.fin) return null;
+    const parcoursDuFil = parcoursFR?.filRougeId === e.filRougeId ? parcoursFR : null;
+    const total = parcoursDuFil?.etapes.length ?? getAllFilRouges().find((f) => f.id === e.filRougeId)?.steps.length ?? 0;
+    if (total === 0) return null;
+    const aujourdhui = aujourdhuiTexte();
+    const faits = jour < aujourdhui ? total : jour > aujourdhui ? 0 : Math.min(parcoursDuFil?.termines ?? 0, total);
+    return `${faits}/${total}`;
+  };
+  const [avertissementFR, setAvertissementFR] = useState<'supprimer' | 'retirer' | 'doublon' | null>(null);
+  const tacheVerrouillee = (t?: TodoItem) => {
+    const e = engagementActif(engagementFR);
+    return !!t?.engagementFilRouge && !!e && t.engagementFilRouge === e.filRougeId;
+  };
+
+  // L'engagement change (lancement, jeu terminé, abandon, minuit…) : Quotidien et Todo-List suivent
+  useEffect(() => {
+    const synchroniser = () => {
+      const e = etatEngagement();
+      setEngagementFR(e);
+      setMedaillesFR(lireMedailles().map((m) => m.date));
+      setParcoursFR(lireParcours());
+      setQuotidienTodos((prev) => synchroQuotidienEngagement(prev, e));
+      setTodosByDate((prev) => synchroTodosEngagement(prev, e));
+    };
+    window.addEventListener(EVENEMENT_PARCOURS, synchroniser);
+    window.addEventListener('storage', synchroniser);
+    window.addEventListener('focus', synchroniser);
+    return () => {
+      window.removeEventListener(EVENEMENT_PARCOURS, synchroniser);
+      window.removeEventListener('storage', synchroniser);
+      window.removeEventListener('focus', synchroniser);
+    };
+  }, []);
   const [loggedUser, setLoggedUser] = useState<{ id: string; email: string } | null>(null);
   const [phaseFilters, setPhaseFilters] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<'calendar' | 'todo'>('calendar'); // État pour pour basculer entre 'calendar' et 'todo'
@@ -942,8 +1061,15 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
           todosCharges = nettoyes;
           localStorage.removeItem(cleSelection);
         }
-        if (stored) setTodosByDate(todosCharges);
-        if (storedQuotidien) setQuotidienTodos(quotidienCharge);
+        // Engagement Fil Rouge : tâche verrouillée du Quotidien (ajoutée, ou retirée si l'engagement est fini)
+        const engagement = etatEngagement();
+        setEngagementFR(engagement);
+        setMedaillesFR(lireMedailles().map((m) => m.date));
+        setParcoursFR(lireParcours());
+        const quotidienSynchro = synchroQuotidienEngagement(quotidienCharge, engagement);
+        const todosSynchro = synchroTodosEngagement(todosCharges, engagement);
+        if (stored || todosSynchro !== todosCharges) setTodosByDate(todosSynchro);
+        if (storedQuotidien || quotidienSynchro !== quotidienCharge) setQuotidienTodos(quotidienSynchro);
         // Couleur choisie pour le Quotidien (violet si rien n'a encore été choisi)
         const couleurEnregistree = localStorage.getItem(`sorea_quotidien_couleur_${user.id}`);
         if (estCouleurQuotidien(couleurEnregistree)) {
@@ -1290,18 +1416,33 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       setDraggedTodoId(null);
     } else {
       if (!selectedTodoDate) return;
-      const currentList = todosByDate[selectedTodoDate] || [];
-      const draggedIndex = currentList.findIndex(t => t.id === draggedTodoId);
-      const targetIndex = currentList.findIndex(t => t.id === targetId);
+      const jour = selectedTodoDate;
+      const listeDuJour = todosByDate[jour] || [];
+      // Liste affichée dans la Todo-List : tâches du jour + tâches du Quotidien actives ce jour-là.
+      // Une tâche du Quotidien pas encore cochée n'est pas enregistrée dans le jour (elle est seulement affichée) :
+      // on la retrouve ici pour pouvoir la déplacer elle aussi.
+      const actifs = quotidiensActifs(jour);
+      const affichee = [
+        ...listeDuJour.filter((t) => !t.id.startsWith('q-') || actifs.includes(t.id)),
+        ...quotidienTodos.filter((q) => actifs.includes(q.id) && !listeDuJour.some((t) => t.id === q.id)),
+      ];
+      const draggedIndex = affichee.findIndex(t => t.id === draggedTodoId);
+      const targetIndex = affichee.findIndex(t => t.id === targetId);
       if (draggedIndex === -1 || targetIndex === -1) return;
 
-      const updated = [...currentList];
+      const updated = [...affichee];
       const [removed] = updated.splice(draggedIndex, 1);
       updated.splice(targetIndex, 0, removed);
 
+      // L'ordre est enregistré dans le jour : une tâche du Quotidien y entre comme copie non cochée
+      // (sans ses périodes ni ses jours exclus, comme lorsqu'on la coche) ; rien ne change pour les autres jours
+      const duJour = new Map(listeDuJour.map((t) => [t.id, t]));
+      const ordonnee = updated.map((t) => duJour.get(t.id) ?? { ...t, periodes: undefined, exclus: undefined, completed: false });
+      const nonAffichees = listeDuJour.filter((t) => !updated.some((u) => u.id === t.id));
+
       setTodosByDate(prev => ({
         ...prev,
-        [selectedTodoDate]: updated
+        [jour]: [...ordonnee, ...nonAffichees]
       }));
       setDraggedTodoId(null);
     }
@@ -1339,9 +1480,15 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
 
   // Onglet Bien-être : ajoute une tâche de jeu (Miroir ou Visualisation) dans la Todo-List du jour affiché
   // ou dans le Quotidien, puis ouvre la rubrique concernée. Elle se coche, se déplace et se supprime comme les autres.
-  const ajouterTacheJeu = (cible: 'todo' | 'quotidien', type: 'affirmation' | 'visualisation', titre: string) => {
-    const texte = `${DEBUT_TACHE_JEU[type]} ${titre}`;
-    const jeu = { type, titre };
+  const ajouterTacheJeu = (cible: 'todo' | 'quotidien', type: TypeJeu, titre: string, objectif?: string) => {
+    const texte = texteTacheJeu(type, titre, objectif);
+    // Fil Rouge de l'engagement : déjà dans le Quotidien, on ne l'ajoute pas une deuxième fois
+    const engage = engagementActif(engagementFR);
+    if (type === 'filrouge' && engage && texte === texteEngagement(engage)) {
+      setAvertissementFR('doublon');
+      return;
+    }
+    const jeu = { type, titre, objectif };
     // Soit l'un, soit l'autre : la tâche quitte l'autre rubrique avant d'arriver dans celle choisie
     if (cible === 'todo') {
       if (!selectedTodoDate) return;
@@ -1379,8 +1526,8 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   };
 
   // Rubrique où se trouve une tâche de jeu : Todo-List du jour ouvert, Quotidien, ou nulle part
-  const rubriqueTacheJeu = (type: 'affirmation' | 'visualisation', titre: string): 'todo' | 'quotidien' | null => {
-    const texte = `${DEBUT_TACHE_JEU[type]} ${titre}`;
+  const rubriqueTacheJeu = (type: TypeJeu, titre: string, objectif?: string): 'todo' | 'quotidien' | null => {
+    const texte = texteTacheJeu(type, titre, objectif);
     if (selectedTodoDate && (todosByDate[selectedTodoDate] || []).some((t) => t.text === texte && !t.id.startsWith('q-'))) return 'todo';
     if (quotidienTodos.some((t) => t.text === texte)) return 'quotidien';
     return null;
@@ -1391,6 +1538,10 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   // « - » : elle en sort à partir du jour ouvert (les jours d'avant gardent leur historique)
   const toggleQuotidienSelection = (todo: TodoItem) => {
     if (!selectedTodoDate) return;
+    if (tacheVerrouillee(todo)) {
+      setAvertissementFR('retirer'); // gérée par l'engagement : pas de « - » ni de « + » à la main
+      return;
+    }
     const jour = selectedTodoDate;
     setQuotidienTodos((prev) =>
       prev.map((t) => (t.id !== todo.id ? t : estActifLe(t, jour) ? desactiverDepuis(t, jour) : activerDepuis(t, jour)))
@@ -1474,6 +1625,14 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
 
   const deleteTodo = (todoId: string) => {
     const isQuotidien = todoModalTab === 'quotidien';
+    // Tâche de l'engagement Fil Rouge : elle ne se supprime pas (ni du Quotidien, ni de la Todo-List du jour)
+    const cible =
+      quotidienTodos.find((t) => t.id === todoId) ??
+      (selectedTodoDate ? (todosByDate[selectedTodoDate] || []).find((t) => t.id === todoId) : undefined);
+    if (tacheVerrouillee(cible)) {
+      setAvertissementFR('supprimer');
+      return;
+    }
 
     if (isQuotidien) {
       retirerDuQuotidien([todoId]);
@@ -1786,6 +1945,17 @@ const isTodayWithNotification = isToday && hasNotif;
     )}
 
           {showPurpleDot && <span className="absolute left-2 top-2 h-2.5 w-2.5 rounded-full bg-[#8B47FF] shadow-sm" />}
+          {/* 7e jour d'une série Fil Rouge : médaille en bas à droite, dans l'agenda Todo-List seulement.
+              MedalYes : série réussie (elle reste après la série) ; MedalNo : 7e jour de la série en cours, pas encore validé */}
+          {activeTab === 'todo' && (medaillesFR.includes(dateKey) || (engagementFR?.statut === 'actif' && dateKey === engagementFR.fin)) && (
+            <img
+              src={medaillesFR.includes(dateKey) ? "/image_icone/MedalYes.svg" : "/image_icone/MedalNo.svg"}
+              alt={medaillesFR.includes(dateKey) ? `Médaille gagnée : ${JOURS_ENGAGEMENT} jours de Fil Rouge` : `Médaille du ${JOURS_ENGAGEMENT}e jour de ton Fil Rouge`}
+              title={medaillesFR.includes(dateKey) ? `Série de ${JOURS_ENGAGEMENT} jours réussie` : `${JOURS_ENGAGEMENT}e jour de ton engagement Fil Rouge « ${engagementFR?.titre} »`}
+              className="absolute bottom-1 right-1 object-contain pointer-events-none"
+              style={{ width: 30, height: 30 }}
+            />
+          )}
           <span 
             className="text-sm font-semibold text-[#8B47FF]"
             style={{
@@ -1862,6 +2032,48 @@ return (
       className="bg-white rounded-3xl p-10 shadow-sm w-full max-w-2xl mx-auto border-2 border-[#E256B3] relative overflow-hidden"
       style={{ background: "radial-gradient(ellipse at center, #FEF0F9 0%, #FFFFFF 100%)" }}
     >
+      {/* Engagement Fil Rouge : petit avertissement en douceur (suppression, retrait, doublon) */}
+      {avertissementFR && engagementFR && typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+            style={{ zIndex: 1200 }}
+            onClick={() => setAvertissementFR(null)}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div
+              className="bg-white w-full max-w-sm rounded-3xl border border-purple-100 shadow-2xl p-7 text-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-3 object-contain" style={{ width: 62, height: 40 }} />
+              <h2 className="text-xl font-bold text-[#592592]">
+                {avertissementFR === 'doublon' ? 'Déjà dans ton Quotidien 💜' : 'Ton Fil Rouge t\'accompagne 💜'}
+              </h2>
+              <p className="text-sm text-gray-700 mt-3 leading-relaxed">
+                {avertissementFR === 'doublon'
+                  ? `« ${engagementFR.titre} » a été ajouté tout seul à ton Quotidien quand tu t'es engagée : pas besoin de l'ajouter une deuxième fois.`
+                  : avertissementFR === 'retirer'
+                    ? `Pendant les ${JOURS_ENGAGEMENT} jours de ton engagement, « ${engagementFR.titre} » reste dans ta Todo-List chaque jour : c'est ce qui fait grandir ta série.`
+                    : `« ${engagementFR.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours : cette tâche ne se supprime pas.`}
+              </p>
+              {avertissementFR !== 'doublon' && (
+                <p className="text-xs text-gray-500 mt-3 leading-relaxed">
+                  Pour arrêter ton Fil Rouge, utilise « Abandonner » dans le témoin en haut à droite (le symbole 123).
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => setAvertissementFR(null)}
+                className="w-full mt-6 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+              >
+                J&apos;ai compris
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+
       {/* BLOC : En-tête dynamique (change selon l'onglet actif) */}
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between mb-8">
         <div>
@@ -2407,7 +2619,7 @@ return (
                           : jeu.nom === "Visualisation"
                             ? () => setMesVisualisationsOuvertes(true)
                             : jeu.nom === "Fil Rouge"
-                              ? undefined // Fil Rouge : lien à brancher plus tard
+                              ? () => setMesFilsRougesOuverts(true) // fenêtre « Mon fil rouge »
                               : (e: React.MouseEvent) => {
                                 e.stopPropagation();
                                 setRouesOuvertes((o) => !o);
@@ -2705,17 +2917,38 @@ return (
                                 <>
                                   {/* Image du jeu devant le titre (hauteur du texte : la tâche garde sa hauteur) */}
                                   <img
-                                    src={todo.jeu.type === 'affirmation' ? "/image_Design-SOREA/miroir.svg" : "/image_Design-SOREA/Appareil_photo.svg"}
+                                    src={IMAGE_TACHE_JEU[todo.jeu.type].src}
                                     alt=""
                                     className="inline-block object-contain"
-                                    style={
-                                      todo.jeu.type === 'affirmation'
-                                        ? { width: 25, height: 32, marginRight: 6, verticalAlign: "middle" } // taille du miroir
-                                        : { width: 32, height: 28, marginRight: 6, verticalAlign: "middle" } // taille de l'appareil photo
-                                    }
+                                    style={{
+                                      width: IMAGE_TACHE_JEU[todo.jeu.type].largeur,
+                                      height: IMAGE_TACHE_JEU[todo.jeu.type].hauteur,
+                                      marginRight: 6,
+                                      verticalAlign: "middle",
+                                    }}
                                   />
-                                  {DEBUT_TACHE_JEU[todo.jeu.type]}{" "}
-                                  <span style={todo.completed ? undefined : { color: "#7F4DC5", fontWeight: 600 }}>{todo.jeu.titre}</span>
+                                  {todo.jeu.type === 'filrouge' ? (
+                                    // Fil Rouge : « Titre du fil rouge » pour « objectif »
+                                    <>
+                                      <span style={todo.completed ? undefined : { color: "#7F4DC5", fontWeight: 600 }}>{todo.jeu.titre}</span>
+                                      {" pour "}
+                                      {todo.jeu.objectif || "…"}
+                                      {/* Fil Rouge engagé : numérotation du témoin, en gras, tout à la fin */}
+                                      {progressionFilRouge(todo, selectedTodoDate) && (
+                                        <span
+                                          title="Jeux du Fil Rouge terminés ce jour-là"
+                                          style={{ marginLeft: 8, fontWeight: 700, color: todo.completed ? undefined : "#DD2F2F" }}
+                                        >
+                                          {progressionFilRouge(todo, selectedTodoDate)}
+                                        </span>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <>
+                                      {DEBUT_TACHE_JEU[todo.jeu.type]}{" "}
+                                      <span style={todo.completed ? undefined : { color: "#7F4DC5", fontWeight: 600 }}>{todo.jeu.titre}</span>
+                                    </>
+                                  )}
                                 </>
                               ) : todo.text.includes(" : ") ? (
                                 // Défi d'une roue (« C'est parti ! ») : titre et « : » en gras
@@ -2781,6 +3014,24 @@ return (
                               </a>
                             );
                           }
+                          // Tâche Fil Rouge : lance le premier jeu de ce Fil Rouge
+                          if (todo.jeu?.type === 'filrouge') {
+                            return (
+                              <a
+                                href="/fil_rouge"
+                                onClick={(e) => {
+                                  // Démarre (ou reprend) le parcours de ce Fil Rouge, puis ouvre le jeu à faire
+                                  e.preventDefault();
+                                  // Tâche verrouillée de l'engagement : continue l'engagement ; les autres se jouent librement
+                                  const lien = lancerDepuisTache(todo.jeu!.titre, todo.jeu!.objectif, !!todo.engagementFilRouge);
+                                  if (lien) window.location.href = lien;
+                                }}
+                                className="hover:underline flex-1"
+                              >
+                                {content}
+                              </a>
+                            );
+                          }
                           return <div className="flex-1">{content}</div>;
                         })()}
                       </div>
@@ -2829,6 +3080,17 @@ return (
           defis={defisDeLaRoue(roueDefis.categorie)}
           onDeplacer={(defi, depuis, vers) => deplacerDefi(defi, depuis, vers, roueDefis.categorie)}
           onFermer={() => setRoueDefis(null)}
+        />
+      )}
+      {mesFilsRougesOuverts && (
+        <MesFilsRouges
+          onFermer={() => setMesFilsRougesOuverts(false)}
+          couleurQuotidien={teinteQuotidien.chiffre}
+          onAjouter={(cible, titre, objectif) => {
+            ajouterTacheJeu(cible, 'filrouge', titre, objectif);
+            setMesFilsRougesOuverts(false);
+          }}
+          rubriqueDe={(titre, objectif) => rubriqueTacheJeu('filrouge', titre, objectif)}
         />
       )}
       {mesVisualisationsOuvertes && (

@@ -1,3 +1,5 @@
+import { pousserFilRouge } from "./filRougeServeur";
+
 export interface Feature {
   key: string;
   src: string;
@@ -53,10 +55,25 @@ const defaultFilRouges: FilRougeItem[] = [
   }
 ];
 
+// Enregistre dans le navigateur, puis en base si l'utilisatrice est connectée
+// (titre, objectif, jeux, favori, ordre ; les jours validés partent à part, vérifiés par le serveur)
 function save(items: FilRougeItem[]) {
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    pousserFilRouge("filsRouges", {
+      filsRouges: items.map((f) => ({ id: f.id, title: f.title, objectif: f.objectif, favori: f.favori, steps: f.steps })),
+    });
   }
+}
+
+// Données venues de la base : elles remplacent la copie du navigateur (sans les renvoyer)
+export function remplacerFilRouges(items: FilRougeItem[]) {
+  if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+// Copie du navigateur à oublier (données d'un autre compte) : on repart des Fils Rouges par défaut
+export function oublierFilRouges() {
+  if (typeof window !== "undefined") localStorage.removeItem(STORAGE_KEY);
 }
 
 export function getFeature(key: string): Feature {
@@ -70,7 +87,7 @@ function garantirFavori(items: FilRougeItem[]): FilRougeItem[] {
 }
 
 // Fils Rouges tels qu'enregistrés (étapes complètes, même celles d'un jeu désactivé dans allFeatures)
-function lireFilRouges(): FilRougeItem[] {
+export function lireFilRouges(): FilRougeItem[] {
   if (typeof window === "undefined") return defaultFilRouges;
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) return defaultFilRouges;
@@ -96,10 +113,9 @@ export function toggleFavori(id: string) {
   let items = lireFilRouges();
   // Le favori actuel ne peut pas être retiré : on change de favori en choisissant un autre Fil Rouge
   if (items.find((f) => f.id === id)?.favori) return;
-  // S'engager dans un nouveau favori : la chaîne du favori précédent est détruite et la nouvelle repart de zéro
-  items = items.map((f) =>
-    f.favori || f.id === id ? { ...f, favori: f.id === id, datesValides: [] } : f
-  );
+  // Le favori est le Fil Rouge mis en avant (/challenge, en tête de /fil_rouge) : en changer n'efface rien.
+  // (La série suit l'engagement de 7 jours ; lancer un Fil Rouge en fait aussi le favori.)
+  items = items.map((f) => (f.favori || f.id === id ? { ...f, favori: f.id === id } : f));
   save(items);
 }
 
@@ -118,6 +134,14 @@ export function deleteFilRouge(id: string) {
   // Le dernier Fil Rouge ne peut pas être supprimé : il en faut toujours 1 en favori
   if (items.length <= 1) return;
   items = garantirFavori(items.filter((f) => f.id !== id)); // si on supprime le favori, le premier restant le devient
+  save(items);
+}
+
+// Fil Rouge terminé en entier ce jour-là : le jour est validé (il compte dans le streak s'il s'agit du favori)
+export function validerJourFilRouge(id: string, jour: string) {
+  const items = lireFilRouges().map((f) =>
+    f.id === id ? { ...f, datesValides: [...new Set([...(f.datesValides ?? []), jour])] } : f
+  );
   save(items);
 }
 
