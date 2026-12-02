@@ -51,46 +51,51 @@ model User {
   twoFactorSecret      String?
   twoFactorBackupCodes String?
 
-  sessions         UserSession[]
-  coachProfile     CoachProfile?
-  suppliers        Supplier[]
-  payments         Payment[]
-  orders           Order[]
-  carts            Cart[]
-  bookings         SessionBooking[]
-  coachReviews     CoachReview[]
-  sessionReviews   SessionReview[]
-  coachComments    CoachComment[]
-  sessionComments  SessionComment[]
+  sessions             UserSession[]
+  coachProfile         CoachProfile?
+  suppliers            Supplier[]
+  payments             Payment[]
+  orders               Order[]
+  carts                Cart[]
+  bookings             SessionBooking[]
+  coachReviews         CoachReview[]
+  sessionReviews       SessionReview[]
+  coachComments        CoachComment[]
+  sessionComments      SessionComment[]
   favoriteProducts     FavoriteProduct[]
   gameFavoriteProducts GameFavoriteProduct[]
   favoriteCoaches      FavoriteCoach[]
-  favoriteSessions FavoriteSession[]
-  menstrualProfile MenstrualProfile?
-  cycleDays        CycleDay[]
+  favoriteSessions     FavoriteSession[]
+  menstrualProfile     MenstrualProfile?
+  cycleDays            CycleDay[]
 
   // carnet Gratitude
-  habitChecks HabitCheck[]
-  moodEntries MoodEntry[]
+  habitChecks  HabitCheck[]
+  moodEntries  MoodEntry[]
   journalNotes JournalNote[]
   quickNotes   QuickNote[]
 
   // carnet challenge
-  dailyFeelings    DailyFeeling[]
-  challengeItems   ChallengeItem[]
-  hobbyCategories  HobbyCategory[]
-  challengesSeeded Boolean @default(false)
-  hobbiesSeeded    Boolean @default(false)
+  dailyFeelings          DailyFeeling[]
+  challengeItems         ChallengeItem[]
+  hobbyCategories        HobbyCategory[]
+  challengesSeeded       Boolean         @default(false)
+  hobbiesSeeded          Boolean         @default(false)
   // Humeurs et symptômes physiques ajoutés par l'utilisatrice dans « Autre... » du calendrier (tableaux JSON)
   customMoods            String?
   customPhysicalSymptoms String?
 
-  symptomLogs      SymptomLog[]
-  periodHistories  PeriodHistory[]
-  vibeNews         VibeNews[]
-  purchasedShopProducts ShopProduct[] @relation("ShopProductBuyer")
-  purchasedGameProducts GameProduct[] @relation("GameProductBuyer")
+  symptomLogs           SymptomLog[]
+  periodHistories       PeriodHistory[]
+  vibeNews              VibeNews[]
+  purchasedShopProducts ShopProduct[]   @relation("ShopProductBuyer")
+  purchasedGameProducts GameProduct[]   @relation("GameProductBuyer")
 
+  // Fil Rouge : ses Fils Rouges, son engagement de 7 jours, ses médailles et sa progression du jour
+  filsRouges         FilRouge[]
+  filRougeEngagement FilRougeEngagement?
+  filRougeMedailles  FilRougeMedaille[]
+  filRougeParcours   FilRougeParcours?
 }
 
 model VibeNews {
@@ -116,7 +121,7 @@ model MenstrualProfile {
   periodLength        Int       @default(5)
   lastPeriodStartDate DateTime?
   // Situation choisie dans « Vous êtes... » (null = jamais enregistrée en base : reprise de l'ancien localStorage)
-  situation           String?   // reglee | enceinte | menopausee | autres | projet | perimenopause | postpartum
+  situation           String? // reglee | enceinte | menopausee | autres | projet | perimenopause | postpartum
   pregnancyStartDate  DateTime? // date des dernières règles de la grossesse (DDR)
   deliveryDate        DateTime? // date de l'accouchement (post-partum)
   breastfeeding       Boolean   @default(false)
@@ -132,9 +137,9 @@ model MenstrualProfile {
 model CycleDay {
   id            Int      @id @default(autoincrement())
   userId        Int
-  day           String   // "AAAA-MM-JJ"
+  day           String // "AAAA-MM-JJ"
   late          Boolean  @default(false) // « Mes règles sont en retard »
-  note          String?  // « Plus de précisions... »
+  note          String? // « Plus de précisions... »
   ovulationTest Boolean  @default(false) // « Test d'ovulation positif » (projet de grossesse)
   intercourse   Boolean  @default(false) // « Rapport » (projet de grossesse)
   createdAt     DateTime @default(now())
@@ -146,11 +151,11 @@ model CycleDay {
 }
 
 model PeriodHistory {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   userId    Int
   startDate DateTime
   endDate   DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -216,10 +221,10 @@ model ShopProduct {
 
 model GameProduct {
   id          Int      @id @default(autoincrement())
-  title       String   
-  text        String   
+  title       String
+  text        String
   price       Float    @default(0.50)
-  type        String   
+  type        String
   isActive    Boolean  @default(true)
   isPurchased Boolean  @default(false)
   createdAt   DateTime @default(now())
@@ -346,9 +351,9 @@ model Cart {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items      CartItem[]
-  gameItems  GameCartItem[]
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  gameItems GameCartItem[]
 }
 
 model CartItem {
@@ -443,11 +448,11 @@ model Order {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  supplier   Supplier        @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-  items      OrderItem[]
-  gameItems  GameOrderItem[]
-  payment    Payment?
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  supplier  Supplier        @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  items     OrderItem[]
+  gameItems GameOrderItem[]
+  payment   Payment?
 }
 
 model OrderItem {
@@ -504,14 +509,15 @@ model SavezVous {
   paragraph3 String?
   createdAt  DateTime @default(now())
 }
+
 // carnet Gratitude planing
 
 model HabitCheck {
   id        Int      @id @default(autoincrement())
   userId    Int
   habitId   String
-  weekStart String   // "YYYY-MM-DD" du lundi de la semaine concernée
-  dayIndex  Int      // 0=Lun ... 6=Dim
+  weekStart String // "YYYY-MM-DD" du lundi de la semaine concernée
+  dayIndex  Int // 0=Lun ... 6=Dim
   checked   Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -520,11 +526,12 @@ model HabitCheck {
 
   @@unique([userId, habitId, weekStart, dayIndex])
 }
+
 // carnet Gratitude planing
 model MoodEntry {
   id        Int      @id @default(autoincrement())
   userId    Int
-  date      String   // "YYYY-MM-DD" du jour
+  date      String // "YYYY-MM-DD" du jour
   moodId    String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -648,4 +655,76 @@ model GameOrderItem {
 
   order   Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product GameProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+// ── FIL ROUGE ─────────────────────────────────────────────────────────────────
+// Fils Rouges de l'utilisatrice (cle : identifiant côté navigateur, ex. « conseille »)
+model FilRouge {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  cle       String
+  titre     String
+  objectif  String?
+  etapes    String // tableau JSON des jeux, dans l'ordre (ex. ["miroire","appareil"])
+  favori    Boolean  @default(false)
+  ordre     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jours FilRougeJour[]
+
+  @@unique([userId, cle])
+}
+
+// Jours validés d'un Fil Rouge (tous ses jeux terminés ce jour-là) : ils font la série
+model FilRougeJour {
+  id         Int    @id @default(autoincrement())
+  filRougeId Int
+  jour       String // AAAA-MM-JJ
+
+  filRouge FilRouge @relation(fields: [filRougeId], references: [id], onDelete: Cascade)
+
+  @@unique([filRougeId, jour])
+}
+
+// Engagement de 7 jours en cours (un seul à la fois)
+model FilRougeEngagement {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  filRougeCle    String
+  titre          String
+  objectif       String?
+  debut          String // AAAA-MM-JJ
+  renouvellement String? // "oui" | "non" : choix fait après le 7e jour validé
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Médailles gagnées (7e jour d'une série réussie)
+model FilRougeMedaille {
+  id     Int    @id @default(autoincrement())
+  userId Int
+  date   String // AAAA-MM-JJ
+  titre  String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+// Progression du jour du Fil Rouge engagé (pour reprendre sur un autre appareil)
+model FilRougeParcours {
+  id                Int      @id @default(autoincrement())
+  userId            Int      @unique
+  filRougeCle       String
+  titre             String
+  date              String // AAAA-MM-JJ
+  etapes            String // tableau JSON des jeux
+  termines          Int      @default(0)
+  dernierJeuTermine String?
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
