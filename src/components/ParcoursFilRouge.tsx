@@ -89,10 +89,12 @@ export default function ParcoursFilRouge() {
       });
     };
     lire(true);
-    // Fil Rouge enregistré en base (connectée) : relu au chargement et au retour sur l'onglet
+    // Fil Rouge enregistré en base (connectée) : relu au chargement, au retour sur l'onglet et au retour
+    // d'internet (les changements faits hors connexion partent alors en premier)
     const synchro = () => void synchroniserFilRouge();
     synchro();
     window.addEventListener("focus", synchro);
+    window.addEventListener("online", synchro);
     // Données relues depuis la base : comme une première lecture (pas de « Bravo » pour un jeu déjà fait ailleurs)
     const maj = (ev?: Event) => lire(!!(ev as CustomEvent | undefined)?.detail?.synchro);
     window.addEventListener(EVENEMENT_PARCOURS, maj);
@@ -105,6 +107,7 @@ export default function ParcoursFilRouge() {
       window.removeEventListener(EVENEMENT_PARCOURS, maj);
       window.removeEventListener("storage", maj);
       window.removeEventListener("focus", synchro);
+      window.removeEventListener("online", synchro);
       window.removeEventListener(EVENEMENT_ETOILE_BLOQUEE, bloquerEtoile);
       window.removeEventListener(EVENEMENT_FIL_ROUGE_PROTEGE, proteger);
     };
