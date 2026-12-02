@@ -24,6 +24,7 @@ import {
   annulerParcoursLibre,
   etatEngagement,
   etoileBloquee,
+  filRougeProtege,
   type EtatEngagement,
 } from "../../lib/parcoursFilRouge";
 
@@ -131,6 +132,7 @@ export default function FilRougeDiscoverPage() {
   };
 
   const handleDelete = (id: string) => {
+    if (filRougeProtege(id, "supprimer")) return; // Fil Rouge engagé : avertissement en douceur
     deleteFilRouge(id);
     annulerParcours(id); // Fil Rouge en cours supprimé : son parcours du jour est annulé
     annulerParcoursLibre(id);
@@ -277,7 +279,7 @@ export default function FilRougeDiscoverPage() {
                     <FilRougeCard
                       item={item}
                       onDelete={() => handleDelete(item.id)}
-                      onEdit={() => setEditingId(item.id)}
+                      onEdit={() => !filRougeProtege(item.id, "modifier") && setEditingId(item.id)}
                       onToggleFavori={() => handleToggleFavori(item.id)}
                       engage={engagementFR?.statut === "actif" && engagementFR.filRougeId === item.id}
                     />

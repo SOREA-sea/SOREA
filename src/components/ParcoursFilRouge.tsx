@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   EVENEMENT_PARCOURS,
   EVENEMENT_ETOILE_BLOQUEE,
+  EVENEMENT_FIL_ROUGE_PROTEGE,
   EtatEngagement,
   JOURS_ENGAGEMENT,
   annulerParcours,
@@ -47,6 +48,8 @@ export default function ParcoursFilRouge() {
   const [courant, setCourant] = useState<ModeParcours>("engage"); // parcours lancé en dernier
   const [engagement, setEngagement] = useState<EtatEngagement | null>(null);
   const [etoile, setEtoile] = useState<string | null>(null); // titre du Fil Rouge engagé (étoile bloquée)
+  // Suppression ou modification du Fil Rouge engagé tentée pendant l'engagement
+  const [protege, setProtege] = useState<{ titre: string; action: "supprimer" | "modifier" } | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
   const [departVers, setDepartVers] = useState<string | null>(null); // lien cliqué pendant un jeu en cours
   // Dernier état connu de chaque parcours (pour ne féliciter qu'une fois par jeu terminé)
@@ -96,11 +99,14 @@ export default function ParcoursFilRouge() {
     window.addEventListener("storage", maj);
     const bloquerEtoile = (ev: Event) => setEtoile(String((ev as CustomEvent).detail ?? ""));
     window.addEventListener(EVENEMENT_ETOILE_BLOQUEE, bloquerEtoile);
+    const proteger = (ev: Event) => setProtege((ev as CustomEvent).detail ?? null);
+    window.addEventListener(EVENEMENT_FIL_ROUGE_PROTEGE, proteger);
     return () => {
       window.removeEventListener(EVENEMENT_PARCOURS, maj);
       window.removeEventListener("storage", maj);
       window.removeEventListener("focus", synchro);
       window.removeEventListener(EVENEMENT_ETOILE_BLOQUEE, bloquerEtoile);
+      window.removeEventListener(EVENEMENT_FIL_ROUGE_PROTEGE, proteger);
     };
   }, []);
 
@@ -336,6 +342,31 @@ export default function ParcoursFilRouge() {
             </button>
           </>,
           () => setEtoile(null)
+        )}
+
+      {/* Fil Rouge engagé : ni supprimé ni modifié pendant l'engagement (petit rappel en douceur) */}
+      {protege &&
+        fenetre(
+          <>
+            <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
+            <h2 className="text-2xl font-bold text-[#592592]">Ton Fil Rouge t&apos;accompagne 💜</h2>
+            <p className="text-sm text-gray-700 mt-4 leading-relaxed">
+              {protege.action === "supprimer"
+                ? `« ${protege.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours : il ne se supprime pas pendant ton engagement.`
+                : `« ${protege.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours : ses jeux ne changent pas pendant ton engagement, pour que ta série reste juste.`}
+            </p>
+            <p className="text-xs text-gray-500 mt-3 leading-relaxed">
+              Pour arrêter ton Fil Rouge, utilise « Abandonner » dans le témoin en haut à droite (le symbole 123).
+            </p>
+            <button
+              type="button"
+              onClick={() => setProtege(null)}
+              className="w-full mt-7 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+            >
+              J&apos;ai compris
+            </button>
+          </>,
+          () => setProtege(null)
         )}
 
       {/* Félicitations : jeu suivant, ou Fil Rouge terminé */}

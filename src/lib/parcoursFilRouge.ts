@@ -27,6 +27,8 @@ const CLE_MODE: Record<ModeParcours, string> = { engage: CLE_PARCOURS, libre: CL
 export const EVENEMENT_PARCOURS = "sorea_parcours_update";
 // Étoile (favori) touchée pendant un engagement (detail : titre du Fil Rouge engagé)
 export const EVENEMENT_ETOILE_BLOQUEE = "sorea_etoile_bloquee";
+// Suppression ou modification du Fil Rouge engagé tentée pendant l'engagement (detail : { titre, action })
+export const EVENEMENT_FIL_ROUGE_PROTEGE = "sorea_fil_rouge_protege";
 const CLE_ENGAGEMENT = "sorea_engagement_fil_rouge";
 const CLE_MEDAILLES = "sorea_medailles_fil_rouge"; // séries de 7 jours réussies (médailles gagnées)
 export const JOURS_ENGAGEMENT = 7; // une série dure 7 jours
@@ -321,6 +323,15 @@ export function arreterSerie() {
   if (!e) return;
   ecrireEngagement({ ...e, renouvellement: "non" });
   prevenir();
+}
+
+// Fil Rouge engagé : ni supprimé ni modifié pendant l'engagement (sinon la série serait faussée ou perdue).
+// Renvoie true si bloqué (l'avertissement s'affiche). Seul « Abandonner » dans le témoin arrête l'engagement.
+export function filRougeProtege(id: string, action: "supprimer" | "modifier"): boolean {
+  const e = etatEngagement();
+  if (e?.statut !== "actif" || e.filRougeId !== id) return false;
+  window.dispatchEvent(new CustomEvent(EVENEMENT_FIL_ROUGE_PROTEGE, { detail: { titre: e.titre, action } }));
+  return true;
 }
 
 // Étoile (favori) pendant un engagement : bloquée, car changer de favori efface les jours validés
