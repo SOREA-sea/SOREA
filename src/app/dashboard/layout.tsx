@@ -39,7 +39,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const favoritesCount = favoriteProducts + favoriteCoaches + favoriteSessions;
 
-  // Essai de 7 jours terminé et pas d'abonnement en cours : la frame d'abonnement bloque l'écran.
+  // Essai de 5 jours terminé et pas d'abonnement en cours : la frame d'abonnement bloque l'écran.
   // Admin, ambassadrice et coach n'y sont pas soumis pour leur espace (règle dans regleAbonnement.ts).
   const essaiTermine = abonnementBloque(user, "espace");
 

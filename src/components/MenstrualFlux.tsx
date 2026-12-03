@@ -128,17 +128,18 @@ export default function MenstrualFlux({
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              confirmerPrecision();
+              if (tempCustom.trim()) confirmerPrecision(); // rien d'écrit : pas de validation
             }
           }}
           className="flex-1 text-sm outline-none text-gray-800 placeholder-gray-400 bg-transparent"
         />
         <button
           type="button"
-          disabled={precisionOk}
+          // « Ok » inactif tant que rien n'est écrit dans « Plus de précisions... »
+          disabled={precisionOk || !tempCustom.trim()}
           onClick={confirmerPrecision}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition-all ${
-            precisionOk ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+            precisionOk || !tempCustom.trim() ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
           }`}
         >
           Ok

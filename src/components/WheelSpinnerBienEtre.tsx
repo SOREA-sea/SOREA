@@ -6,7 +6,10 @@ import { fetchCurrentPhase } from "../lib/cyclePhase";
 import { getCycleThemesForPhase } from "../lib/WheelCycleBienEtre";
 import { Phase } from "../lib/affirmations";
 import CarteDefi from "./CarteDefi";
+import AuthRequiredModal from "./AuthRequiredModal";
+import { createPortal } from "react-dom";
 import { signalerJeuTermine } from "../lib/parcoursFilRouge";
+import { compteWS, jourWS, pousserWS, verrouDuJour } from "../lib/wheelSpinnerServeur";
 
 interface WheelSpinnerBienEtreProps {
   mode?: "default" | "cycle";
@@ -553,6 +556,27 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
 
   const [estEnTrainDeTourner, setEstEnTrainDeTourner] = useState(false);
 
+  // Roue réservée aux comptes : même arrivée directement par l'adresse de la page (sans passer par
+  // /Wheel-Spinner ou /challenge), elle ne tourne pas sans être connectée ; la fenêtre de connexion s'affiche
+  const [estConnecte, setEstConnecte] = useState<boolean | null>(null);
+  const [demanderConnexion, setDemanderConnexion] = useState(false);
+  const idCompteRef = useRef<string | null>(null); // compte connecté (sa Todo-List reçoit les défis)
+  useEffect(() => {
+    let annule = false;
+    fetch("/api/auth/me", { credentials: "include", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.user?.id) idCompteRef.current = String(data.user.id);
+        if (!annule) setEstConnecte(!!data?.user);
+      })
+      .catch(() => {
+        if (!annule) setEstConnecte(false);
+      });
+    return () => {
+      annule = true;
+    };
+  }, []);
+
   const [afficherFenetreResultat, setAfficherFenetreResultat] = useState(false);
   const [resultatGagnant, setResultatGagnant] = useState<{
     name: string;
@@ -576,12 +600,14 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
     setChoixUtilisateur('non');
   };
 
-  // Vérification de la persistance du défi (état d'attente infini, ou verrouillage 24h après validation)
+  // Vérification de la persistance du défi (état d'attente infini, ou roue bloquée jusqu'à minuit après validation)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       if (params.get('success') === 'true') {
         localStorage.removeItem('sorea_ws_bienetre_lock');
+        // Le serveur vérifie auprès de Stripe que ce paiement a bien été réglé avant de débloquer la roue
+        pousserWS("rejouer", { roue: "bienetre", sessionId: params.get('session_id') });
         setAfficherFenetreResultat(false);
         setResultatGagnant(null);
         setChoixUtilisateur('attente');
@@ -605,15 +631,16 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
         }
       }
 
-      // 2. Sinon, vérifier le verrouillage de 24h (post-validation)
+      // 2. Sinon, vérifier le blocage du jour (post-validation) : la roue se renouvelle à minuit
       const savedLock = localStorage.getItem('sorea_ws_bienetre_lock');
       if (savedLock) {
         try {
           const parsed = JSON.parse(savedLock);
           const now = Date.now();
-          const twentyFourHours = 24 * 60 * 60 * 1000;
+          // Roue renouvelée le lendemain, à minuit : bloquée seulement le jour même du tirage
+          const memeJour = verrouDuJour(parsed); // au fuseau du compte (même minuit que le serveur)
 
-          if (now - parsed.timestamp < twentyFourHours && parsed.resultat) {
+          if (memeJour && parsed.resultat) {
             setResultatGagnant(parsed.resultat);
             setAfficherFenetreResultat(true);
             setChoixUtilisateur('oui');
@@ -633,6 +660,16 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
   const idleRafRef = useRef<number | null>(null);
 
   const theme = THEMES[themeActif];
+
+  // Thèmes dessinés sur la roue : ceux du mode choisi (en « Cycles menstruels », ceux de la phase en cours),
+  // c'est-à-dire les mêmes que ceux du tirage. La roue a autant de cases que la liste a de thèmes.
+  const themesRoue = mode === "cycle" ? getCycleThemesForPhase(currentPhase) : themesData;
+  const nbCases = Math.max(1, themesRoue.length);
+  const largeurCase = 360 / nbCases;
+  const degradeRoue = Array.from(
+    { length: nbCases },
+    (_, i) => `${i % 2 === 0 ? theme.conic1 : theme.conic2} ${i * largeurCase}deg ${(i + 1) * largeurCase}deg`
+  ).join(", ");
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -664,6 +701,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
 
     if (typeof window !== 'undefined') {
       localStorage.setItem('soreaThemeActif_BienEtre', nouveauTheme);
+      pousserWS("couleur", { roue: "bienetre", couleur: nouveauTheme });
       window.dispatchEvent(new Event("themeChange_BienEtre"));
     }
   };
@@ -690,6 +728,14 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
 
   const tournerLaRoue = () => {
     if (estEnTrainDeTourner || afficherFenetreResultat) return;
+    // Connexion pas encore vérifiée (la page vient de s'ouvrir) : le clic ne fait rien, plutôt que d'afficher
+    // « Connecte-toi pour continuer » à une utilisatrice connectée
+    if (estConnecte === null) return;
+    // Pas connectée : pas de tirage, on invite à se connecter ou à s'inscrire
+    if (!estConnecte) {
+      setDemanderConnexion(true);
+      return;
+    }
     setEstEnTrainDeTourner(true);
     setAfficherFenetreResultat(false);
     setChoixUtilisateur('attente');
@@ -698,10 +744,30 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
     if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
 
     // 🌸 Sélection dynamique selon le mode (Par défaut vs Cycles menstruels)
-    const activeThemes = mode === "cycle" ? getCycleThemesForPhase(currentPhase) : themesData;
+    const activeThemes = mode === "cycle" ? getCycleThemesForPhase(currentPhase) : themesData; // les thèmes dessinés sur la roue
 
-    const sectorIndex = Math.floor(Math.random() * activeThemes.length);
-    const angleSecteur = 360 - (sectorIndex * (360 / activeThemes.length)) - 18;
+    // Thème tiré au hasard parmi ceux pas encore sortis : aucun thème ne revient tant que tous ne sont pas
+    // tombés (même d'un jour à l'autre). Puis un nouveau tour recommence, toujours au hasard, sans redonner
+    // tout de suite le dernier thème sorti. Un suivi par mode (« Par défaut » / « Cycles menstruels »).
+    const cleThemesSortis = `sorea_ws_bienetre_themes_sortis_${mode}`;
+    let themesSortis: string[] = [];
+    try {
+      themesSortis = JSON.parse(localStorage.getItem(cleThemesSortis) || "[]");
+    } catch {
+      themesSortis = [];
+    }
+    const nomsActifs = activeThemes.map((t) => t.name);
+    themesSortis = themesSortis.filter((n) => nomsActifs.includes(n)); // thèmes de la phase en cours seulement
+    let indicesLibres = nomsActifs.map((_, i) => i).filter((i) => !themesSortis.includes(nomsActifs[i]));
+    if (indicesLibres.length === 0) {
+      const dernierTheme = themesSortis[themesSortis.length - 1];
+      themesSortis = [];
+      indicesLibres = nomsActifs.map((_, i) => i);
+      if (indicesLibres.length > 1) indicesLibres = indicesLibres.filter((i) => nomsActifs[i] !== dernierTheme);
+    }
+    const sectorIndex = indicesLibres[Math.floor(Math.random() * indicesLibres.length)];
+    localStorage.setItem(cleThemesSortis, JSON.stringify([...themesSortis, nomsActifs[sectorIndex]]));
+    const angleSecteur = 360 - (sectorIndex * (360 / activeThemes.length)) - 180 / activeThemes.length; // milieu de la case
     const degresDeDepart = angleActuel.current;
     const moduloDepart = ((degresDeDepart % 360) + 360) % 360;
     let difference = angleSecteur - moduloDepart;
@@ -738,7 +804,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
       }
 
       const totalAvailable = Math.min(10, themeGagnant.defis.length);
-      let availableIndices = [];
+      let availableIndices: number[] = [];
       for (let i = 0; i < totalAvailable; i++) {
         if (!usedIndices.includes(i)) {
           availableIndices.push(i);
@@ -747,10 +813,13 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
 
       // Si les 10 ont été faits, on réinitialise le cycle pour cette thématique
       if (availableIndices.length === 0) {
+        const dernierSorti = usedIndices[usedIndices.length - 1];
         usedIndices = [];
         for (let i = 0; i < totalAvailable; i++) {
           availableIndices.push(i);
         }
+        // Nouveau tour, toujours au hasard : le dernier défi du tour précédent ne ressort pas tout de suite
+        if (availableIndices.length > 1) availableIndices = availableIndices.filter((i) => i !== dernierSorti);
       }
 
       const randomIndexInAvailable = Math.floor(Math.random() * availableIndices.length);
@@ -777,12 +846,22 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
           'sorea_ws_bienetre_pending',
           JSON.stringify({ resultat: nouveauResultat })
         );
+        // Défi tiré : enregistré sur le compte (refusé par le serveur si la roue a déjà été jouée aujourd'hui)
+        pousserWS("tirage", {
+          roue: "bienetre",
+          resultat: nouveauResultat,
+          mode,
+          themesSortis: JSON.parse(localStorage.getItem(cleThemesSortis) || "[]"),
+          theme: themeGagnant.name,
+          defisSortis: usedIndices,
+        });
       }
     }, 4000);
   };
 
   const reinitialiserJeu = () => {
     if (typeof window !== 'undefined') {
+      pousserWS("rejouer", { roue: "bienetre" });
       localStorage.removeItem('sorea_ws_bienetre_lock');
       localStorage.removeItem('sorea_ws_bienetre_pending');
     }
@@ -794,6 +873,11 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
 
   return (
 <div className="w-full flex justify-center items-center relative pt-4 pb-0 gap-[100px]" style={{ fontFamily: "'Inter', sans-serif", opacity: themeCharge ? 1 : 0, transition: 'opacity 150ms ease' }}>
+      {/* Sans compte : « Connecte-toi pour continuer » (la même fenêtre que sur /Wheel-Spinner), posée sur la page
+          elle-même : la roue est dans un bloc réduit (scale), qui déformerait une fenêtre placée ici */}
+      {demanderConnexion &&
+        createPortal(<AuthRequiredModal isOpen onClose={() => setDemanderConnexion(false)} />, document.body)}
+
       {/* COLONNE CENTRALE : ROUE ET SOCLE GROUPÉS */}
       <div className="relative w-[340px] h-[460px] flex flex-col items-center justify-center transform scale-[1.35] origin-top">
         
@@ -894,21 +978,21 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                 className="absolute w-[330px] h-[330px] rounded-full flex justify-center items-center z-[1] transition-colors duration-500"
                 style={{
                   transform: 'translateZ(1px)',
-                  background: `conic-gradient(${theme.conic1} 0deg 36deg, ${theme.conic2} 36deg 72deg, ${theme.conic1} 72deg 108deg, ${theme.conic2} 108deg 144deg, ${theme.conic1} 144deg 180deg, ${theme.conic2} 180deg 216deg, ${theme.conic1} 216deg 252deg, ${theme.conic2} 252deg 288deg, ${theme.conic1} 288deg 324deg, ${theme.conic2} 324deg 360deg)`
+                  background: `conic-gradient(${degradeRoue})`
                 }}
               >
-                {themesData.map((themeObj, i) => (
+                {themesRoue.map((themeObj, i) => (
                   <div
                     key={`icon-${i}`}
                     className="absolute w-[25px] h-[25px] flex justify-center items-center"
-                    style={{ transform: `rotate(${i * 36 + 18}deg) translateY(-115px)` }}
+                    style={{ transform: `rotate(${i * largeurCase + largeurCase / 2}deg) translateY(-115px)` }}
                   >
                     <img src={themeObj.iconPath} alt={themeObj.name} className="w-full h-full object-contain" />
                   </div>
                 ))}
               </div>
 
-              {Array.from({ length: 10 }).map((_, i) => {
+              {Array.from({ length: nbCases }).map((_, i) => {
                 const isYellow = i % 2 === 0;
                 return (
                   <div
@@ -916,7 +1000,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                     className="absolute w-[8px] h-[8px] rounded-full z-[3] transition-colors duration-500"
                     style={{
                       background: isYellow ? 'radial-gradient(circle, #FFFFFF 0%, #FDCF5A 100%)' : `radial-gradient(circle, #FFFFFF 0%, ${theme.borderCarte} 100%)`,
-                      transform: `rotate(${i * 36}deg) translateY(-159px) translateZ(3px)`,
+                      transform: `rotate(${i * largeurCase}deg) translateY(-159px) translateZ(3px)`,
                       transformOrigin: 'center center'
                     }}
                   ></div>
@@ -966,7 +1050,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
           masquee={choixUtilisateur === 'non'}
           iconPath={resultatGagnant?.iconPath}
           nom={resultatGagnant?.name}
-          description={themesData.find(t => t.name === resultatGagnant?.name)?.desc}
+          description={(themesRoue.find((t) => t.name === resultatGagnant?.name) ?? themesData.find((t) => t.name === resultatGagnant?.name))?.desc}
           defiDuJour={resultatGagnant?.defiDuJour}
           objectifs={resultatGagnant?.objectifs ?? []}
           fond={theme.bgCarte}
@@ -989,14 +1073,10 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                     const texteFormaté = `${resultatGagnant.name} : ${resultatGagnant.defiDuJour}`;
 
                     // Sauvegarde synchronisée avec l'ID utilisateur ou clé par défaut
-                    let targetKey = 'sorea_todos_default';
-                    for (let i = 0; i < localStorage.length; i++) {
-                      const key = localStorage.key(i);
-                      if (key && key.startsWith('sorea_todos_')) {
-                        targetKey = key;
-                        break;
-                      }
-                    }
+                    // Todo-List du compte connecté (celui reconnu par le serveur à l'ouverture de la roue) :
+                    // jamais la liste d'un autre compte qui aurait servi sur ce navigateur
+                    const compteConnecte = idCompteRef.current ?? compteWS();
+                    const targetKey = compteConnecte ? `sorea_todos_${compteConnecte}` : 'sorea_todos_default';
 
                     const stored = localStorage.getItem(targetKey);
                     let todosObj = stored ? JSON.parse(stored) : {};
@@ -1025,11 +1105,12 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                     localStorage.setItem('sorea_todo_notification', 'true');
                     window.dispatchEvent(new Event('sorea_notification_update'));
 
-                    // Verrouillage de la roue pour 24h00
+                    // Roue bloquée jusqu'à minuit
                     if (resultatGagnant) {
                       localStorage.setItem(
                         'sorea_ws_bienetre_lock',
                         JSON.stringify({
+                          jour: jourWS(),
                           timestamp: Date.now(),
                           resultat: resultatGagnant,
                         })
@@ -1037,6 +1118,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                     }
                   }
                   setChoixUtilisateur('oui');
+                  pousserWS("choix", { roue: "bienetre" }); // roue bloquée jusqu'à minuit sur le compte
                   signalerJeuTermine("roue"); // roue tirée et choix fait : jeu terminé dans le parcours Fil Rouge
                 }}
                 className="p-[16px] text-white rounded-[8px] text-[15px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
@@ -1147,14 +1229,10 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                         : raisonPersonnalisee.trim();
                       const texteFormaté = `${resultatGagnant.name} : ${raisonTexte}`;
 
-                      let targetKey = 'sorea_todos_default';
-                      for (let i = 0; i < localStorage.length; i++) {
-                        const key = localStorage.key(i);
-                        if (key && key.startsWith('sorea_todos_')) {
-                          targetKey = key;
-                          break;
-                        }
-                      }
+                      // Todo-List du compte connecté (celui reconnu par le serveur à l'ouverture de la roue) :
+                      // jamais la liste d'un autre compte qui aurait servi sur ce navigateur
+                      const compteConnecte = idCompteRef.current ?? compteWS();
+                      const targetKey = compteConnecte ? `sorea_todos_${compteConnecte}` : 'sorea_todos_default';
 
                       const stored = localStorage.getItem(targetKey);
                       let todosObj = stored ? JSON.parse(stored) : {};
@@ -1188,6 +1266,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                         localStorage.setItem(
                           'sorea_ws_bienetre_lock',
                           JSON.stringify({
+                            jour: jourWS(),
                             timestamp: Date.now(),
                             resultat: resultatGagnant,
                           })
@@ -1199,6 +1278,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                     setRaisonPersonnalisee(""); 
                     setModePasEnParler(false); 
                     setChoixUtilisateur('oui');
+                    pousserWS("choix", { roue: "bienetre" }); // roue bloquée jusqu'à minuit sur le compte
                     signalerJeuTermine("roue"); // roue tirée et choix fait : jeu terminé dans le parcours Fil Rouge
                   }}
                   disabled={!modePasEnParler && raisonPersonnalisee.trim() === ""}

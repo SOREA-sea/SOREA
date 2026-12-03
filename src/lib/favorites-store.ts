@@ -1,4 +1,5 @@
 import { pousserFilRouge } from "./filRougeServeur";
+import { pousserWS } from "./wheelSpinnerServeur";
 
 export interface Feature {
   key: string;
@@ -163,5 +164,6 @@ export function getFavoriWheel(): WheelCategory {
 export function setFavoriWheel(category: WheelCategory) {
   if (typeof window !== "undefined") {
     localStorage.setItem(WHEEL_STORAGE_KEY, category);
+    pousserWS("favori", { favori: category }); // enregistrée sur le compte
   }
 }

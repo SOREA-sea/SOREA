@@ -53,6 +53,17 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
     };
   }, []);
 
+  // « Se déconnecter » : la fenêtre bloque tout le reste de la page, on doit pouvoir quitter son compte d'ici
+  const [deconnexion, setDeconnexion] = useState(false);
+  const seDeconnecter = async () => {
+    setDeconnexion(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } finally {
+      window.location.href = "/"; // rechargement complet : plus aucune page ne se croit connectée
+    }
+  };
+
   // « Choisir mon abonnement » : on ouvre la page de paiement Stripe pour la formule choisie
   const choisirAbonnement = async () => {
     if (!formule) {
@@ -335,6 +346,26 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
             className="absolute"
             style={{ left: 378, top: 1722, width: 260, height: 90, objectFit: "contain" }}
           />
+
+          {/* Se déconnecter */}
+          <button
+            type="button"
+            onClick={seDeconnecter}
+            disabled={deconnexion}
+            className="absolute underline underline-offset-4"
+            style={{
+              left: 0,
+              width: LARGEUR,
+              top: 1838,
+              fontSize: 24,
+              letterSpacing: "0.06em",
+              color: VIOLET,
+              background: "transparent",
+              cursor: deconnexion ? "wait" : "pointer",
+            }}
+          >
+            {deconnexion ? "Déconnexion…" : "Se déconnecter"}
+          </button>
         </div>
       </div>
     </div>

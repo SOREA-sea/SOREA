@@ -325,12 +325,21 @@ export function arreterSerie() {
   prevenir();
 }
 
-// Fil Rouge engagé : ni supprimé ni modifié pendant l'engagement (sinon la série serait faussée ou perdue).
-// Renvoie true si bloqué (l'avertissement s'affiche). Seul « Abandonner » dans le témoin arrête l'engagement.
-export function filRougeProtege(id: string, action: "supprimer" | "modifier"): boolean {
+// Ce Fil Rouge est-il celui de l'engagement en cours ?
+export function filRougeEngage(id: string): boolean {
   const e = etatEngagement();
-  if (e?.statut !== "actif" || e.filRougeId !== id) return false;
-  window.dispatchEvent(new CustomEvent(EVENEMENT_FIL_ROUGE_PROTEGE, { detail: { titre: e.titre, action } }));
+  return e?.statut === "actif" && e.filRougeId === id;
+}
+
+// Fil Rouge engagé, pendant l'engagement :
+// - « supprimer » : bloqué (seul « Abandonner » dans le témoin arrête l'engagement) ;
+// - « modifier » : un avertissement prévient que l'enregistrement d'une modification annule tout (engagement,
+//   Fil Rouge du jour : la série repart de zéro). « Modifier quand même » appelle `suite` (ouvre la modification).
+// Renvoie true si l'avertissement s'affiche (l'action est alors suspendue).
+export function filRougeProtege(id: string, action: "supprimer" | "modifier", suite?: () => void): boolean {
+  if (!filRougeEngage(id)) return false;
+  const titre = etatEngagement()?.titre ?? "";
+  window.dispatchEvent(new CustomEvent(EVENEMENT_FIL_ROUGE_PROTEGE, { detail: { titre, action, suite } }));
   return true;
 }
 

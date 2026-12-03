@@ -53,7 +53,14 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
-      name: "Reconnexion à soi",
+      name: "Inspiration",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Inspiration.svg",
+      desc: "Phase Folliculaire : Énergie montante et renouveau.",
+      objectifs: ["Explore de nouvelles idées et projets."],
+      defis: ["Note trois objectifs pour le cycle qui commence."]
+    },
+    {
+      name: "Se retrouver",
       iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Reconnexion_à_soi.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
@@ -119,7 +126,14 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
-      name: "Reconnexion à soi",
+      name: "Inspiration",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Inspiration.svg",
+      desc: "Phase Folliculaire : Énergie montante et renouveau.",
+      objectifs: ["Explore de nouvelles idées et projets."],
+      defis: ["Note trois objectifs pour le cycle qui commence."]
+    },
+    {
+      name: "Se retrouver",
       iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Reconnexion_à_soi.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
@@ -185,7 +199,14 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
-      name: "Reconnexion à soi",
+      name: "Inspiration",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Inspiration.svg",
+      desc: "Phase Folliculaire : Énergie montante et renouveau.",
+      objectifs: ["Explore de nouvelles idées et projets."],
+      defis: ["Note trois objectifs pour le cycle qui commence."]
+    },
+    {
+      name: "Se retrouver",
       iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Reconnexion_à_soi.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
@@ -251,7 +272,14 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
-      name: "Reconnexion à soi",
+      name: "Inspiration",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Inspiration.svg",
+      desc: "Phase Folliculaire : Énergie montante et renouveau.",
+      objectifs: ["Explore de nouvelles idées et projets."],
+      defis: ["Note trois objectifs pour le cycle qui commence."]
+    },
+    {
+      name: "Se retrouver",
       iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Reconnexion_à_soi.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],

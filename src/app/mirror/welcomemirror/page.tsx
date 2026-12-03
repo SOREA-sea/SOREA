@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import DailyEncouragement from "@/components/DailyEncouragement";
 import AffirmationTable from "@/components/AffirmationTable";
 import AffirmationGallery from "@/components/AffirmationGallery";
+import ZoneReservee from "@/components/ZoneReservee";
 
 export default function MiroirLandingPage() {
     const [isLoaded, setIsLoaded] = useState(false);// 1. Témoin de chargement
@@ -99,7 +100,10 @@ export default function MiroirLandingPage() {
           </div>
 
           {/* Colonne de droite : Le composant tout-en-un */}
-          <AffirmationGallery />
+          {/* Sans compte : seuls les onglets Galerie, Boutique et Corbeille s'utilisent ; le reste demande de se connecter */}
+          <ZoneReservee>
+            <AffirmationGallery />
+          </ZoneReservee>
 
         </section>
 <Link href="miroir">

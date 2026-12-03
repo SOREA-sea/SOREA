@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { getFavoriFilRouge, FilRougeItem, getFavoriWheel, WheelCategory } from "../../lib/favorites-store";
 import FilRougeVedette from "../../components/FilRougeVedette";
 import AuthRequiredModal from "@/components/AuthRequiredModal";
+import ZoneReservee from "@/components/ZoneReservee";
 
 const wheelDataConfig = {
   "bien-etre": {
@@ -92,6 +93,7 @@ const wheelDataConfig = {
       ),
       btnLabel: <>Affirmer ma<br />lumière intérieure</>,
       href: "mirror/welcomemirror",
+      decouverte: true, // ouvert sans compte : on découvre la page, les fonctionnalités demandent un compte
     },
 
     {
@@ -107,6 +109,7 @@ const wheelDataConfig = {
       ),
       btnLabel: <>Visualisation<br />de mon idéal</>,
       href: "visualization/welcomevisualization",
+      decouverte: true, // ouvert sans compte : on découvre la page, les fonctionnalités demandent un compte
     },
     {
       img: "/image_Design-SOREA/Courrier.svg",
@@ -258,7 +261,7 @@ const wheelDataConfig = {
                     e.preventDefault();
                     return;
                   }
-                  protegerClic(e);
+                  if (!section.decouverte) protegerClic(e);
                 }}
                 className={`group relative grid grid-cols-[96px_minmax(0,1fr)] lg:grid-cols-[120px_minmax(0,1fr)] items-center gap-4 bg-white/60 px-4 py-4 shadow-sm border border-[#8B47FF]/20 transition-all duration-300 ${
                   section.locked ? "cursor-default" : "hover:scale-105 hover:shadow-xl hover:border-[#7F4DC5]/55"
@@ -298,7 +301,10 @@ const wheelDataConfig = {
             favori ? (
               <div className="flex flex-col gap-6">
                 {/* Fil Rouge favori mis en avant (design « VOTRE FIL ROUGE SOREA ») */}
-                <FilRougeVedette item={favori} />
+                {/* Sans compte : lancer le Fil Rouge affiche « Connecte-toi pour continuer » */}
+                <ZoneReservee>
+                  <FilRougeVedette item={favori} />
+                </ZoneReservee>
                 <button
                   onClick={() => router.push("/fil_rouge")}
                   className="mx-auto flex items-center gap-2 text-[#7d53b2] font-semibold hover:text-[#592592] transition-colors"

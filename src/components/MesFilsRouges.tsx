@@ -335,7 +335,7 @@ export default function MesFilsRouges({
                 {`Faire de « ${engagement.title || "Sans titre"} » ton favori ?`}
               </h3>
               <p className="text-sm text-gray-700 mt-4 leading-relaxed">
-                Ton favori est mis en avant sur la page Challenges et en tête de « Mon programme ».
+                Ton favori est mis en avant sur la page Challenges et en tête de « Ma Routine ».
               </p>
               <p className="text-xs text-gray-500 mt-3 leading-relaxed">
                 Ton engagement de 7 jours commencera quand tu cliqueras sur « Je m&apos;engage » sur sa carte : sa tâche

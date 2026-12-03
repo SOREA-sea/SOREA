@@ -12,8 +12,8 @@ const NAV_LINKS = [
   { label: "Challenges", href: "/challenge" },
   //{ label: "Mon Carnet", href: "/carnet" },
   //{ label: "Vibe", href: "/vibe" },
-  { label: "Mon suivi", href: "/suivi" },
-  { label: "Mon programme", href: "/fil_rouge" },
+  { label: "Mon Suivi", href: "/suivi" },
+  { label: "Ma Routine", href: "/fil_rouge" },
   //{ label: "Ambassadeur", href: "/ambassador" }
 ];
 

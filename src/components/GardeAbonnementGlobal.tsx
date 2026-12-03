@@ -22,6 +22,30 @@ const PAGES_PROTEGEES = [
 export default function GardeAbonnementGlobal() {
   const pathname = usePathname();
   const [essaiTermine, setEssaiTermine] = useState(false);
+  // Abonnement confirmé au retour du paiement : on revérifie l'accès (la fenêtre d'abonnement disparaît)
+  const [verification, setVerification] = useState(0);
+
+  // Retour du paiement Stripe (?abonnement=ok&session_id=...) : on confirme l'abonnement directement auprès
+  // de Stripe (sans attendre le webhook), puis on nettoie l'adresse
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const idPaiement = params.get("session_id");
+    if (params.get("abonnement") !== "ok" || !idPaiement) return;
+    fetch("/api/billing/confirmer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ sessionId: idPaiement }),
+    })
+      .catch(() => {})
+      .finally(() => {
+        params.delete("abonnement");
+        params.delete("session_id");
+        const reste = params.toString();
+        window.history.replaceState({}, "", window.location.pathname + (reste ? `?${reste}` : ""));
+        setVerification((v) => v + 1);
+      });
+  }, []);
 
   const protegee = PAGES_PROTEGEES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
@@ -43,7 +67,7 @@ export default function GardeAbonnementGlobal() {
     return () => {
       annule = true;
     };
-  }, [protegee, pathname]);
+  }, [protegee, pathname, verification]);
 
   if (!protegee || !essaiTermine) return null;
   return <FrameAbonnement />;

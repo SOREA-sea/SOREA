@@ -5,6 +5,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import VisualisationGallery from "@/components/VisualisationGallery";
+import ZoneReservee from "@/components/ZoneReservee";
 import VisualisationPayment from "@/components/VisualisationPayment";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -147,30 +148,43 @@ export default function Page() {
     const query = new URLSearchParams(window.location.search);
     if (query.get("success") === "true") {
       const itemId = query.get("itemId") || query.get("id");
-      if (itemId) {
-        const purchased = JSON.parse(localStorage.getItem("sorea_purchased_items") || "[]");
-        if (!purchased.includes(itemId)) {
-          purchased.push(itemId);
-          localStorage.setItem("sorea_purchased_items", JSON.stringify(purchased));
-        }
-
-        // Transfert automatique de la boutique vers l'album de visualisation
-        const savedBoutique = JSON.parse(localStorage.getItem("sorea_visualisation_boutique") || "[]");
-        const savedPellicules = JSON.parse(localStorage.getItem("sorea_visualisation_pellicules") || "[]");
-        const itemToMove = savedBoutique.find((item: any) => item.id === itemId);
-        if (itemToMove) {
-          const updatedBoutique = savedBoutique.filter((item: any) => item.id !== itemId);
-          const updatedPellicules = [...savedPellicules, itemToMove];
-          localStorage.setItem("sorea_visualisation_boutique", JSON.stringify(updatedBoutique));
-          localStorage.setItem("sorea_visualisation_pellicules", JSON.stringify(updatedPellicules));
-          window.dispatchEvent(new Event("storage"));
-          localStorage.setItem("sorea_visualisation_purchase_notification", "true");
-          setHasPurchaseNotif(true);
-          window.dispatchEvent(new Event("sorea_visualisation_purchase_notification_update"));
-        }
-      }
-      alert("Paiement réussi ! Ta pellicule a été transférée dans ton album.");
+      const sessionId = query.get("session_id");
       window.history.replaceState({}, "", window.location.pathname);
+      // L'article n'est rangé que si le serveur confirme auprès de Stripe que CE paiement est réglé, pour CE produit
+      fetch("/api/checkout/confirmer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .then((data) => {
+          if (!itemId || String(data?.produitId) !== itemId) {
+            alert("Ton paiement n'a pas pu être confirmé : rien n'a été ajouté. Si tu as été débitée, contacte-nous.");
+            return;
+          }
+          const purchased = JSON.parse(localStorage.getItem("sorea_purchased_items") || "[]");
+          if (!purchased.includes(itemId)) {
+            purchased.push(itemId);
+            localStorage.setItem("sorea_purchased_items", JSON.stringify(purchased));
+          }
+
+          // Transfert automatique de la boutique vers l'album de visualisation
+          const savedBoutique = JSON.parse(localStorage.getItem("sorea_visualisation_boutique") || "[]");
+          const savedPellicules = JSON.parse(localStorage.getItem("sorea_visualisation_pellicules") || "[]");
+          const itemToMove = savedBoutique.find((item: any) => item.id === itemId);
+          if (itemToMove) {
+            const updatedBoutique = savedBoutique.filter((item: any) => item.id !== itemId);
+            const updatedPellicules = [...savedPellicules, itemToMove];
+            localStorage.setItem("sorea_visualisation_boutique", JSON.stringify(updatedBoutique));
+            localStorage.setItem("sorea_visualisation_pellicules", JSON.stringify(updatedPellicules));
+            window.dispatchEvent(new Event("storage"));
+            localStorage.setItem("sorea_visualisation_purchase_notification", "true");
+            setHasPurchaseNotif(true);
+            window.dispatchEvent(new Event("sorea_visualisation_purchase_notification_update"));
+          }
+          alert("Paiement réussi ! Ta pellicule a été transférée dans ton album.");
+        });
     }
   }, []);
 
@@ -333,6 +347,8 @@ return (
                 Favoris
               </button>
 
+              {/* Sans compte : « Album » et le bouton play affichent « Connecte-toi pour continuer » */}
+              <ZoneReservee>
               <button
                 type="button"
                 onClick={() => {
@@ -351,6 +367,7 @@ return (
                  <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
                )}
               </button>
+              </ZoneReservee>
             </div>
           </div>
           
@@ -388,6 +405,7 @@ return (
 
           {/* Bouton Play unique sans state (changement au survol CSS) */}
           <div className="flex items-center justify-center z-20">
+            <ZoneReservee>
             <button
               onClick={() => {
                 if (activeMode === "favoris" && activeFavoriteCard) {
@@ -414,6 +432,7 @@ return (
                 className="w-full h-full drop-shadow-md hidden group-hover:block"
               />
             </button>
+            </ZoneReservee>
           </div>
 
         </div>

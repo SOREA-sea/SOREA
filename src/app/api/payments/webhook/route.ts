@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import prisma from '@/lib/prisma';
+import { enregistrerAchatProduit } from '@/lib/achatsJeux';
 
 export const runtime = 'nodejs';
 
@@ -55,7 +56,12 @@ export async function POST(req: Request) {
       // Abonnement : le paiement d'essai (0 €) est validé, la carte est enregistrée
       case 'checkout.session.completed': {
         const checkout = event.data.object as Stripe.Checkout.Session;
-        if (checkout.mode !== 'subscription') break; // achats uniques : pas concernés
+        if (checkout.mode === 'payment') {
+          // Affirmation ou pellicule payée : enregistrée comme achetée (même si la personne ne revient pas sur le site)
+          await enregistrerAchatProduit(checkout);
+          break;
+        }
+        if (checkout.mode !== 'subscription') break;
         const userId = Number(checkout.metadata?.userId);
         if (!userId) break;
 

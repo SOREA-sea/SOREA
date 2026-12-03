@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Trash2, Pencil, Star, Play } from "lucide-react";
 import { FilRougeItem, getFeature } from "../lib/favorites-store";
 import { lancerLibre, sEngager } from "../lib/parcoursFilRouge";
+import ZoneReservee from "./ZoneReservee";
 
 interface Props {
   item: FilRougeItem;
@@ -102,13 +103,16 @@ export default function FilRougeCard({ item, readOnly = false, onDelete, onEdit,
       <div className="flex items-center justify-between mt-8 min-h-[40px]">
         <div className="text-sm text-gray-500 italic">{item.objectif ? `Objectif : ${item.objectif}` : ""}</div>
         {/* Tous les Fils Rouges se jouent ; seul le favori, avec « Je m'engage », fait avancer le streak */}
+        {/* « Je m'engage » / « Je me lance ! » : réservés aux comptes (sinon « Connecte-toi pour continuer ») */}
         {item.steps.length > 0 && (
-          <button
-            onClick={handlePlayDirect}
-            className="flex items-center gap-2 bg-[#7F4DC5] text-white font-bold text-sm px-5 py-2 rounded-full shadow hover:-translate-y-0.5 transition-transform z-20 ml-auto"
-          >
-            <Play size={14} /> {libelle}
-          </button>
+          <ZoneReservee>
+            <button
+              onClick={handlePlayDirect}
+              className="flex items-center gap-2 bg-[#7F4DC5] text-white font-bold text-sm px-5 py-2 rounded-full shadow hover:-translate-y-0.5 transition-transform z-20 ml-auto"
+            >
+              <Play size={14} /> {libelle}
+            </button>
+          </ZoneReservee>
         )}
       </div>
     </div>

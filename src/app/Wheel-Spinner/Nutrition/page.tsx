@@ -11,6 +11,8 @@ import WheelSpinnerNutritionPayment from "@/components/WheelSpinnerNutritionPaym
 // Ajout des imports pour la gestion de la phase
 import { fetchCurrentPhase } from "@/lib/cyclePhase";
 import { Phase } from "@/lib/affirmations";
+import { EVENEMENT_SYNC_WS } from "@/lib/wheelSpinnerServeur";
+import { lireModeDiscret, nomPhase } from "@/lib/modeDiscret";
 
 export default function PageNutrition() {
  const [showInstruction, setShowInstructionsNutrition] = useState(true);
@@ -18,6 +20,12 @@ export default function PageNutrition() {
  const [activeMode, setActiveMode] = useState<"default" | "cycle">("default");
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [wheelKey, setWheelKey] = useState(0);
+  // État de la roue relu depuis le compte (autre appareil, roue déjà jouée aujourd'hui…) : la roue se réaffiche
+  useEffect(() => {
+    const relire = () => setWheelKey((k) => k + 1);
+    window.addEventListener(EVENEMENT_SYNC_WS, relire);
+    return () => window.removeEventListener(EVENEMENT_SYNC_WS, relire);
+  }, []);
   // État pour vérifier si le calendrier menstruel est actif (ON/OFF)
   const [isCalendarActive, setIsCalendarActive] = useState<boolean>(true);
   // État pour afficher l'infobulle au survol si désactivé
@@ -25,6 +33,8 @@ export default function PageNutrition() {
 
 // Ajout de l'état pour stocker la phase actuelle du cycle
  const [currentPhase, setCurrentPhase] = useState<Phase>("Printemps");
+ // Calendrier en mode « Saison » (flocon) : les phases s'appellent Printemps, Été, Automne, Hiver
+ const [isSnowflakeMode, setIsSnowflakeMode] = useState(false);
 
  // Récupération de la phase et du profil menstruel au chargement de la page
  useEffect(() => {
@@ -34,6 +44,8 @@ export default function PageNutrition() {
      .then((data) => {
        if (data?.profile) {
          setIsCalendarActive(data.profile.isActive);
+         // Mode du calendrier : « Phase » (Phase Lutéale…) ou « Saison » (Automne…)
+         setIsSnowflakeMode(lireModeDiscret(data.profile.discreetMode));
        }
      })
      .catch((err) => console.error("Erreur chargement profil", err));
@@ -102,21 +114,21 @@ const hideInstructionsNutrition = () => {
           <div className="w-full max-w-[1200px] flex flex-row items-center justify-center gap-20 mt-12 z-10 pointer-events-auto">
             
             {/* Bloc de gauche : Titre et boutons de sélection */}
-            <div className="relative flex flex-col items-center text-center gap-8 shrink-0">
-              <div className="flex flex-col items-center text-center gap-3">
-                <h1 className="text-3xl md:text-4xl font-serif font-light text-[#212121] tracking-wider whitespace-nowrap translate-x-[80px] -mt-[40px]">
+            <div className="relative flex flex-col items-center text-center gap-8 shrink-0 translate-x-[80px] -mt-[40px]">
+              <div className="flex flex-col items-center text-center gap-4">
+                <h1 className="text-3xl md:text-4xl font-serif font-light text-[#212121] tracking-wider whitespace-nowrap">
                   Défis<br />Nutrition
                 </h1>
                 {/* Affichage dynamique de la phase si le mode "cycle" est actif */}
                 {activeMode === "cycle" && (
-                  <h2 className="text-3xl font-semibold text-[#7F4DC5] italic translate-x-[80px] -mt-[40px]">
-                    {currentPhase}
+                  <h2 className="text-3xl font-semibold text-[#7F4DC5] italic">
+                    {nomPhase(currentPhase, isSnowflakeMode)}
                   </h2>
                 )}
               </div>
 
               {/* Conteneur global avec le décalage pour garder l'infobulle libre */}
-              <div className="relative translate-x-[80px] -mt-[40px]">
+              <div className="relative">
                 {/* Les boutons de sélection de mode (forme pilule avec bordure/stroke intacte) */}
                 <div className="flex w-[350px] h-[55px] bg-white border border-[#9b6fd9] rounded-xl overflow-hidden shadow-sm">
                   <button 

@@ -24,6 +24,7 @@ import {
   annulerParcoursLibre,
   etatEngagement,
   etoileBloquee,
+  filRougeEngage,
   filRougeProtege,
   type EtatEngagement,
 } from "../../lib/parcoursFilRouge";
@@ -140,6 +141,13 @@ export default function FilRougeDiscoverPage() {
   };
 
   const handleSave = (item: FilRougeItem) => {
+    // Fil Rouge engagé réellement modifié : tout est annulé (engagement, Fil Rouge du jour), la série repart de zéro
+    const avant = filRouges.find((f) => f.id === item.id);
+    const contenu = (f: FilRougeItem) => JSON.stringify([f.title, f.objectif ?? "", f.steps]);
+    if (avant && contenu(avant) !== contenu(item) && filRougeEngage(item.id)) {
+      annulerParcours(item.id);
+      annulerParcoursLibre(item.id);
+    }
     upsertFilRouge(item);
     refresh();
     setEditingId(null);
@@ -179,7 +187,7 @@ export default function FilRougeDiscoverPage() {
               {`Faire de « ${engagement.title || "Sans titre"} » ton favori ?`}
             </h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
-              Ton favori est mis en avant sur la page Challenges et en tête de « Mon programme ».
+              Ton favori est mis en avant sur la page Challenges et en tête de « Ma Routine ».
             </p>
             <p className="text-xs text-gray-500 mt-3 leading-relaxed">
               Ton engagement de 7 jours commencera quand tu cliqueras sur « Je m&apos;engage » sur sa carte : sa tâche
@@ -279,16 +287,21 @@ export default function FilRougeDiscoverPage() {
                     <FilRougeCard
                       item={item}
                       onDelete={() => handleDelete(item.id)}
-                      onEdit={() => !filRougeProtege(item.id, "modifier") && setEditingId(item.id)}
+                      onEdit={() => !filRougeProtege(item.id, "modifier", () => setEditingId(item.id)) && setEditingId(item.id)}
                       onToggleFavori={() => handleToggleFavori(item.id)}
                       engage={engagementFR?.statut === "actif" && engagementFR.filRougeId === item.id}
                     />
                   )}
                 </div>
                 {index === 0 && item.favori && liste.length > 1 && (
-                  // Fil séparateur, plus large et aplati (le SVG s'étire : preserveAspectRatio="none")
+                  // Fil séparateur, plus large et aplati (le SVG s'étire : preserveAspectRatio="none") ;
+                  // il change pendant un engagement (série en cours)
                   <img
-                    src="/image_Design-SOREA/FilRougeSOREA2.svg"
+                    src={
+                      engagementFR?.statut === "actif"
+                        ? "/image_Design-SOREA/FilRougeSOREA2.svg"
+                        : "/image_Design-SOREA/FilRougeSOREA.svg"
+                    }
                     alt=""
                     aria-hidden="true"
                     className="mx-auto"

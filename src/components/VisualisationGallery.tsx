@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { 
   X, 
   Plus, 
@@ -67,6 +68,7 @@ export default function VisualisationGallery({
   externalIsOpen,
   setExternalIsOpen,
 }: VisualisationGalleryProps) {
+  const router = useRouter();
   const [pellicules, setPellicules] = useState<VisualisationCard[]>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("sorea_visualisation_pellicules");
@@ -274,7 +276,9 @@ export default function VisualisationGallery({
     localStorage.setItem("sorea_active_visualisation_pellicule", JSON.stringify(card));
     window.dispatchEvent(new Event("visualisationPelliculeChanged"));
     setActiveMenuId(null);
-    if (setExternalIsOpen) setExternalIsOpen(false);
+    setIsOpen(false); // la fenêtre de l'album se ferme (sur cette page comme sur l'accueil de la Visualisation)
+    // Projetée depuis une autre page (ex. l'accueil de la Visualisation) : on va directement à la projection
+    if (window.location.pathname !== "/visualization/visualisation") router.push("/visualization/visualisation");
   };
 
   const deleteCard = (id: string) => {
@@ -350,6 +354,7 @@ export default function VisualisationGallery({
             <div className="flex gap-6 border-b border-purple-100 pb-3 text-sm">
               <button
                 type="button"
+                data-sans-compte // onglet utilisable sans compte
                 onClick={() => { setPreviewTab("album"); clearPurchaseNotif(); }}
                 className={`relative font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${
                   previewTab === "album"
@@ -364,6 +369,7 @@ export default function VisualisationGallery({
               </button>
               <button
                 type="button"
+                data-sans-compte // onglet utilisable sans compte
                 onClick={() => setPreviewTab("boutique")}
                 className={`font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${
                   previewTab === "boutique"
@@ -375,6 +381,7 @@ export default function VisualisationGallery({
               </button>
               <button
                 type="button"
+                data-sans-compte // onglet utilisable sans compte
                 onClick={() => setPreviewTab("corbeille")}
                 className={`font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${
                   previewTab === "corbeille"
@@ -569,6 +576,7 @@ export default function VisualisationGallery({
               <div className="flex gap-6 text-sm z-10 relative">
                 <button
                   type="button"
+                  data-sans-compte // onglet utilisable sans compte
                   onClick={() => { setActiveTab("album"); clearPurchaseNotif(); }}
                   className={`relative font-bold pb-1 cursor-pointer transition-colors ${
                     activeTab === "album"
@@ -583,6 +591,7 @@ export default function VisualisationGallery({
                 </button>
                 <button
                   type="button"
+                  data-sans-compte // onglet utilisable sans compte
                   onClick={() => setActiveTab("boutique")}
                   className={`font-bold pb-1 cursor-pointer transition-colors ${
                     activeTab === "boutique"
@@ -594,6 +603,7 @@ export default function VisualisationGallery({
                 </button>
                 <button
                   type="button"
+                  data-sans-compte // onglet utilisable sans compte
                   onClick={() => setActiveTab("corbeille")}
                   className={`font-bold pb-1 cursor-pointer transition-colors ${
                     activeTab === "corbeille"

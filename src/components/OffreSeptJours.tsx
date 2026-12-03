@@ -56,7 +56,7 @@ export default function OffreSeptJours({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-[99999] overflow-y-auto bg-black/40 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label="Offre 7 jours"
+      aria-label="Offre 5 jours"
     >
       <div className="mx-auto my-4" style={{ width: LARGEUR * echelle, height: HAUTEUR * echelle }}>
         <div
@@ -72,7 +72,7 @@ export default function OffreSeptJours({ onClose }: { onClose: () => void }) {
             fontFamily: "var(--font-inria-sans), sans-serif",
           }}
         >
-          {/* Croix : ferme la fenêtre (l'essai de 7 jours est déjà actif) */}
+          {/* Croix : ferme la fenêtre (l'essai de 5 jours est déjà actif) */}
           <button
             type="button"
             onClick={onClose}
@@ -108,7 +108,7 @@ export default function OffreSeptJours({ onClose }: { onClose: () => void }) {
           >
             Nous vous offrons
             <br />
-            7 jours !
+            5 jours !
           </h2>
 
           {/* Bandeau */}
@@ -220,7 +220,7 @@ export default function OffreSeptJours({ onClose }: { onClose: () => void }) {
             className="absolute text-center"
             style={{ left: 0, top: 1392, width: 1016, fontSize: 18, lineHeight: "24px", letterSpacing: "0.05em", color: erreur ? "#C0392B" : "#7F6674" }}
           >
-            {erreur ?? "Tu peux aussi fermer cette fenêtre : tes 7 jours offerts démarrent dans tous les cas."}
+            {erreur ?? "Tu peux aussi fermer cette fenêtre : tes 5 jours offerts démarrent dans tous les cas."}
           </div>
 
           {/* Tampon en bas */}

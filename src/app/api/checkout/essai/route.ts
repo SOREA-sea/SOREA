@@ -32,7 +32,7 @@ export async function POST() {
 
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
-    // Abonnement avec 7 jours d'essai : 0 € aujourd'hui, la carte est enregistrée
+    // Abonnement avec 5 jours d'essai : 0 € aujourd'hui, la carte est enregistrée
     const checkout = await stripe.checkout.sessions.create({
       mode: "subscription",
       payment_method_types: ["card"],
@@ -40,11 +40,12 @@ export async function POST() {
       customer_email: user.email,
       line_items: [{ price: priceId, quantity: 1 }],
       subscription_data: {
-        trial_period_days: 7,
+        trial_period_days: 5,
         metadata: { userId: String(user.id) },
       },
       metadata: { userId: String(user.id) },
-      success_url: `${baseUrl}/dashboard?essai=ok`,
+      // Retour sur la page d'accueil ; la référence du paiement sert à confirmer l'abonnement auprès de Stripe
+      success_url: `${baseUrl}/?abonnement=ok&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/dashboard/dossierperso`,
     });
 

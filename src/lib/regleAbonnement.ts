@@ -9,7 +9,7 @@
 // Rôles :
 // - admin et ambassadrice (« ambassador ») : jamais soumis à l'abonnement
 // - coach : soumis à l'abonnement seulement pour les jeux, comme une membre
-// - membre (« user ») : soumise partout, une fois l'essai de 7 jours terminé
+// - membre (« user ») : soumise partout, une fois l'essai de 5 jours terminé
 
 export type ZoneAbonnement = "espace" | "suivi" | "jeux";
 
@@ -19,7 +19,7 @@ interface UtilisateurAbonnement {
   subscriptionStatus?: string | null;
 }
 
-// Essai de 7 jours terminé et pas d'abonnement en cours
+// Essai de 5 jours terminé et pas d'abonnement en cours
 export function essaiTermine(user: UtilisateurAbonnement): boolean {
   return (
     !!user.trialEndsAt &&

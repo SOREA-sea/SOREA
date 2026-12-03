@@ -28,6 +28,7 @@ import {
 import { NOM_JEU } from "@/components/FilRougeVedette";
 import { getAllFilRouges } from "@/lib/favorites-store";
 import { synchroniserFilRouge } from "@/lib/syncFilRouge";
+import { synchroniserWS } from "@/lib/wheelSpinnerServeur";
 
 const VIOLET = "#7F4DC5";
 const nomJeu = (cle: string) => NOM_JEU[cle] ?? cle;
@@ -49,7 +50,7 @@ export default function ParcoursFilRouge() {
   const [engagement, setEngagement] = useState<EtatEngagement | null>(null);
   const [etoile, setEtoile] = useState<string | null>(null); // titre du Fil Rouge engagé (étoile bloquée)
   // Suppression ou modification du Fil Rouge engagé tentée pendant l'engagement
-  const [protege, setProtege] = useState<{ titre: string; action: "supprimer" | "modifier" } | null>(null);
+  const [protege, setProtege] = useState<{ titre: string; action: "supprimer" | "modifier"; suite?: () => void } | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
   const [departVers, setDepartVers] = useState<string | null>(null); // lien cliqué pendant un jeu en cours
   // Dernier état connu de chaque parcours (pour ne féliciter qu'une fois par jeu terminé)
@@ -91,7 +92,11 @@ export default function ParcoursFilRouge() {
     lire(true);
     // Fil Rouge enregistré en base (connectée) : relu au chargement, au retour sur l'onglet et au retour
     // d'internet (les changements faits hors connexion partent alors en premier)
-    const synchro = () => void synchroniserFilRouge();
+    // (le Wheel-Spinner aussi : roue bloquée du jour, défi en attente et tirages suivent le compte)
+    const synchro = () => {
+      void synchroniserFilRouge();
+      void synchroniserWS();
+    };
     synchro();
     window.addEventListener("focus", synchro);
     window.addEventListener("online", synchro);
@@ -347,16 +352,41 @@ export default function ParcoursFilRouge() {
           () => setEtoile(null)
         )}
 
-      {/* Fil Rouge engagé : ni supprimé ni modifié pendant l'engagement (petit rappel en douceur) */}
-      {protege &&
+      {/* Fil Rouge engagé modifié pendant l'engagement : la modification enregistrée annule tout */}
+      {protege?.action === "modifier" &&
+        fenetre(
+          <>
+            <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
+            <h2 className="text-2xl font-bold text-[#592592]">Modifier ton Fil Rouge ?</h2>
+            <p className="text-sm text-gray-700 mt-4 leading-relaxed">
+              {`« ${protege.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours. Si tu enregistres une modification, tout est annulé : ton engagement et ton Fil Rouge du jour s'arrêtent, et ta série repart de zéro.`}
+            </p>
+            <p className="text-xs text-gray-500 mt-3 leading-relaxed">
+              Tant que tu n&apos;enregistres pas, rien n&apos;est annulé.
+            </p>
+            {boutons(
+              { texte: "Garder mon Fil Rouge", action: () => setProtege(null) },
+              {
+                texte: "Modifier quand même",
+                action: () => {
+                  const suite = protege.suite;
+                  setProtege(null);
+                  suite?.();
+                },
+              }
+            )}
+          </>,
+          () => setProtege(null)
+        )}
+
+      {/* Fil Rouge engagé : pas supprimé pendant l'engagement (petit rappel en douceur) */}
+      {protege?.action === "supprimer" &&
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
             <h2 className="text-2xl font-bold text-[#592592]">Ton Fil Rouge t&apos;accompagne 💜</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
-              {protege.action === "supprimer"
-                ? `« ${protege.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours : il ne se supprime pas pendant ton engagement.`
-                : `« ${protege.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours : ses jeux ne changent pas pendant ton engagement, pour que ta série reste juste.`}
+              {`« ${protege.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours : il ne se supprime pas pendant ton engagement.`}
             </p>
             <p className="text-xs text-gray-500 mt-3 leading-relaxed">
               Pour arrêter ton Fil Rouge, utilise « Abandonner » dans le témoin en haut à droite (le symbole 123).
@@ -406,7 +436,7 @@ export default function ParcoursFilRouge() {
             </p>
             {boutons(
               {
-                texte: "Mon programme",
+                texte: "Ma Routine",
                 action: () => {
                   setMessage(null);
                   router.push("/fil_rouge");

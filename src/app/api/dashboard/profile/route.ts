@@ -81,6 +81,15 @@ export async function PATCH(request: Request) {
     if (email) updateData.email = email;
     if (timezone) updateData.timezone = timezone;
 
+    // Nouveau pays (nouveau minuit) : la série du Fil Rouge repart de zéro. L'engagement de 7 jours et le
+    // Fil Rouge du jour s'arrêtent (les médailles et les jours déjà validés restent). Prévenue sur la page avant.
+    if (timezone && timezone !== user.timezone) {
+      await prisma.$transaction([
+        prisma.filRougeEngagement.deleteMany({ where: { userId: user.id } }),
+        prisma.filRougeParcours.deleteMany({ where: { userId: user.id } }),
+      ]);
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: updateData,

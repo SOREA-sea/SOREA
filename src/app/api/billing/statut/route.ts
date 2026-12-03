@@ -10,7 +10,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 /**
  * GET /api/billing/statut : état de l'abonnement de l'utilisatrice connectée, pour la rubrique « Mon abonnement ».
  * - statut : celui enregistré par le webhook Stripe (trialing, active, past_due, canceled...) ou null
- * - essaiFin : fin des 7 jours offerts à l'inscription
+ * - essaiFin : fin des 5 jours offerts à l'inscription
  * - formule, prochaineEcheance, resiliationPrevue : lus chez Stripe quand un abonnement existe
  *   (si Stripe ne répond pas, ces champs restent vides et la page affiche quand même le statut)
  * - gerable : un client Stripe existe, le portail (résilier, changer de carte) peut s'ouvrir

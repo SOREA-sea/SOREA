@@ -3364,6 +3364,7 @@ return (
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           e.preventDefault();
+                          if (!customMood.trim()) return; // rien d'écrit : pas de validation
                           handleAddCustomMood();
                           setIsMoodValidated(true);
                         }
@@ -3372,13 +3373,14 @@ return (
                     />
                     <button
                       type="button"
-                      disabled={isMoodValidated}
+                      // « Ok » inactif tant que rien n'est écrit dans « Autre... »
+                      disabled={isMoodValidated || !customMood.trim()}
                       onClick={() => {
                         handleAddCustomMood();
                         setIsMoodValidated(true);
                       }}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition-all ${
-                        isMoodValidated ? 'bg-[#C4B5FD] text-white shadow-sm cursor' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+                        isMoodValidated || !customMood.trim() ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
                       }`}
                     >
                       Ok
@@ -3562,6 +3564,7 @@ return (
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
                             e.preventDefault();
+                            if (!customPhysical.trim()) return; // rien d'écrit : pas de validation
                             handleAddCustomPhysical();
                             setIsPhysicalValidated(true);
                           }
@@ -3570,13 +3573,14 @@ return (
                       />
                       <button
                         type="button"
-                        disabled={isPhysicalValidated}
+                        // « Ok » inactif tant que rien n'est écrit dans « Autre... »
+                        disabled={isPhysicalValidated || !customPhysical.trim()}
                         onClick={() => {
                           handleAddCustomPhysical();
                           setIsPhysicalValidated(true);
                         }}
                         className={`px-4 py-2 text-xs font-bold rounded-xl transition-all ${
-                          isPhysicalValidated ? 'bg-[#C4B5FD] text-white shadow-sm cursor' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+                          isPhysicalValidated || !customPhysical.trim() ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
                         }`}
                       >
                         Ok

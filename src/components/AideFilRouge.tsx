@@ -141,6 +141,10 @@ export default function AideFilRouge() {
                     Si minuit arrive avant la fin de ton Fil Rouge, la journée n&apos;est pas validée : ta série repart de
                     zéro, ton engagement s&apos;arrête et tu pourras en recommencer un.
                   </li>
+                  <li>
+                    Si tu modifies ton Fil Rouge pendant ton engagement, tout est annulé dès que tu enregistres : ton
+                    engagement s&apos;arrête et ta série repart de zéro.
+                  </li>
                   <li>Pas de joker : chaque jour compte.</li>
                 </ul>
               )}

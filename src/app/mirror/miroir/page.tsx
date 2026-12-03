@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from '@/components/Navbar';
 import Footer from "@/components/Footer";
+import ZoneReservee from "@/components/ZoneReservee";
 import AffirmationGallery from "@/components/AffirmationGallery";
 import AffirmationPayment from "@/components/AffirmationPayment";
 import { pickAffirmation, Phase } from "@/lib/affirmations";
@@ -164,30 +165,43 @@ export default function NouvellePage() {
     const query = new URLSearchParams(window.location.search);
     if (query.get("success") === "true") {
       const itemId = query.get("itemId") || query.get("id");
-      if (itemId) {
-        const purchased = JSON.parse(localStorage.getItem("sorea_purchased_items") || "[]");
-        if (!purchased.includes(itemId)) {
-          purchased.push(itemId);
-          localStorage.setItem("sorea_purchased_items", JSON.stringify(purchased));
-        }
-
-        // Transfert automatique de la boutique vers la galerie
-        const savedBoutique = JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]");
-        const savedAff = JSON.parse(localStorage.getItem("sorea_affirmations") || "[]");
-        const itemToMove = savedBoutique.find((item: any) => item.id === itemId);
-        if (itemToMove) {
-          const updatedBoutique = savedBoutique.filter((item: any) => item.id !== itemId);
-          const updatedAff = [...savedAff, itemToMove];
-          localStorage.setItem("sorea_affirmations_boutique", JSON.stringify(updatedBoutique));
-          localStorage.setItem("sorea_affirmations", JSON.stringify(updatedAff));
-          window.dispatchEvent(new Event("storage"));
-          localStorage.setItem("sorea_affirmation_purchase_notification", "true");
-          setHasPurchaseNotif(true);
-          window.dispatchEvent(new Event("sorea_purchase_notification_update"));
-        }
-      }
-      alert("Paiement réussi ! Ton article a été transféré dans ta galerie.");
+      const sessionId = query.get("session_id");
       window.history.replaceState({}, "", window.location.pathname);
+      // L'article n'est rangé que si le serveur confirme auprès de Stripe que CE paiement est réglé, pour CE produit
+      fetch("/api/checkout/confirmer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .then((data) => {
+          if (!itemId || String(data?.produitId) !== itemId) {
+            alert("Ton paiement n'a pas pu être confirmé : rien n'a été ajouté. Si tu as été débitée, contacte-nous.");
+            return;
+          }
+          const purchased = JSON.parse(localStorage.getItem("sorea_purchased_items") || "[]");
+          if (!purchased.includes(itemId)) {
+            purchased.push(itemId);
+            localStorage.setItem("sorea_purchased_items", JSON.stringify(purchased));
+          }
+
+          // Transfert automatique de la boutique vers la galerie
+          const savedBoutique = JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]");
+          const savedAff = JSON.parse(localStorage.getItem("sorea_affirmations") || "[]");
+          const itemToMove = savedBoutique.find((item: any) => item.id === itemId);
+          if (itemToMove) {
+            const updatedBoutique = savedBoutique.filter((item: any) => item.id !== itemId);
+            const updatedAff = [...savedAff, itemToMove];
+            localStorage.setItem("sorea_affirmations_boutique", JSON.stringify(updatedBoutique));
+            localStorage.setItem("sorea_affirmations", JSON.stringify(updatedAff));
+            window.dispatchEvent(new Event("storage"));
+            localStorage.setItem("sorea_affirmation_purchase_notification", "true");
+            setHasPurchaseNotif(true);
+            window.dispatchEvent(new Event("sorea_purchase_notification_update"));
+          }
+          alert("Paiement réussi ! Ton article a été transféré dans ta galerie.");
+        });
     }
   }, []);
 
@@ -482,12 +496,15 @@ export default function NouvellePage() {
       </div>
 
       {/* CONTENU */}
+      {/* Sans compte : seuls « Retour », « Par défaut », « Favoris » et la caméra s'utilisent ;
+          tout le reste affiche « Connecte-toi pour continuer » */}
+      <ZoneReservee>
       <main className="flex-1 w-full flex flex-col items-center relative">
         
         {/* Bouton "Retour" et test positionnés en mode flottant sous la Navbar avec les mêmes marges (px-[96px]) */}
         <div className="w-full max-w-[1440px] mx-auto px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
           <div className="flex flex-col items-start gap-2 pointer-events-auto w-fit">
-            <Link href="welcomemirror">
+            <Link href="welcomemirror" data-sans-compte>
               <button className="flex items-center gap-2 bg-white text-[#8B47FF] font-bold px-6 py-3 rounded-xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border border-[#8B47FF]">
                 ← Retour
               </button>
@@ -548,6 +565,7 @@ export default function NouvellePage() {
   {/* Les 3 boutons de sélection de mode (changement de mode sans déclenchement automatique) */}
   <div className="flex w-[350px] h-[55px] bg-white border border-[#9b6fd9] rounded-[10px] overflow-hidden shadow-sm">
     <button 
+      data-sans-compte
       onClick={() => {
         setActiveMode("cycle");
         setAffirmation("");
@@ -561,13 +579,21 @@ export default function NouvellePage() {
       {profile?.isActive ? "Cycles menstruels" : "Par défaut"}
     </button>
 <button 
+      data-sans-compte
       onClick={() => {
         setActiveMode("default");
         setAffirmation("");
         setCustomIndex(0);
         setFavoriteIndex(0);
-        setActiveFavoriteCard(null);
         setIsPlaying(false);
+        // Comme « Cycles menstruels » : le titre s'affiche dès le clic, sans attendre le bouton play.
+        // C'est la première carte favorite (Galerie + Boutique), celle par laquelle le jeu commencera.
+        const favIds: string[] = JSON.parse(localStorage.getItem("sorea_affirmations_favorites") || "[]");
+        const cartes: { id: string; title?: string; text: string }[] = [
+          ...JSON.parse(localStorage.getItem("sorea_affirmations") || "[]"),
+          ...JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]"),
+        ];
+        setActiveFavoriteCard(cartes.find((c) => favIds.includes(c.id)) ?? null);
       }}
       className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
         activeMode === "default" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
@@ -631,6 +657,7 @@ export default function NouvellePage() {
                 <div className="w-full flex flex-col items-end">
                   <div className="w-full flex justify-end items-center gap-8 px-5 pt-4 pb-3">
                     <button 
+                      data-sans-compte
                       onClick={toggleCamera}
                       className="transition-transform duration-300 hover:scale-110 cursor-pointer"
                     >
@@ -759,6 +786,7 @@ export default function NouvellePage() {
         </div>
         
       </main>
+      </ZoneReservee>
 
       {/* FOOTER */}
       <Footer />

@@ -96,6 +96,10 @@ model User {
   filRougeEngagement FilRougeEngagement?
   filRougeMedailles  FilRougeMedaille[]
   filRougeParcours   FilRougeParcours?
+
+  // Wheel-Spinner : état de chaque roue (défi en attente, roue bloquée du jour, tirages) et préférences
+  wheelSpinnerRoues      WheelSpinnerRoue[]
+  wheelSpinnerPreference WheelSpinnerPreference?
 }
 
 model VibeNews {
@@ -725,6 +729,36 @@ model FilRougeParcours {
   termines          Int      @default(0)
   dernierJeuTermine String?
   updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ── WHEEL-SPINNER ─────────────────────────────────────────────────────────────
+// État d'une roue (bienetre, sport, nutrition) pour une utilisatrice
+model WheelSpinnerRoue {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  roue              String // "bienetre" | "sport" | "nutrition"
+  attente           String? // défi tiré, en attente de « C'est parti ! » ou « Je ne peux pas le faire » (JSON)
+  verrouJour        String? // AAAA-MM-JJ : roue jouée ce jour-là, bloquée jusqu'à minuit
+  verrouResultat    String? // défi du jour validé (JSON), réaffiché tant que la roue est bloquée
+  themesSortis      String   @default("{}") // thèmes déjà tombés, par mode : { "default": [...], "cycle": [...] }
+  couleur           String? // "pastel" | "pop"
+  paiementsUtilises String   @default("[]") // paiements Stripe « Rejouer » déjà utilisés (un paiement = un seul déblocage)
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roue])
+}
+
+// Préférences Wheel-Spinner : roue favorite et défis déjà tirés (par thème)
+model WheelSpinnerPreference {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  favori      String? // "bien-etre" | "sport" | "nutrition"
+  defisSortis String   @default("{}") // { "Nom du thème": [indices des défis déjà tirés] }
+  updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

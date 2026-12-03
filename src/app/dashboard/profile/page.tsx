@@ -1,11 +1,15 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import BoutonGererAbonnement from "@/components/BoutonGererAbonnement";
 import FrameAbonnement from "@/components/FrameAbonnement";
 import RubriqueMonSuivi from "@/components/RubriqueMonSuivi";
 import RubriqueMesDonnees from "@/components/MesDonnees";
 import { CarteMotDePasse, CarteConnexions } from "@/components/SecuriteCompte";
+import { PAYS, FUSEAU_PAR_DEFAUT, nomPays } from "@/lib/pays";
+import { annulerParcours } from "@/lib/parcoursFilRouge";
+import { synchroniserWS } from "@/lib/wheelSpinnerServeur";
 
 // Rubriques des paramètres du compte (sommaire en haut de page, ancres #profil, #securite, #abonnement)
 const RUBRIQUES = [
@@ -18,7 +22,7 @@ const RUBRIQUES = [
 
 interface StatutAbonnement {
   statut: string | null; // trialing, active, past_due, canceled... (webhook Stripe)
-  essaiFin: string | null; // fin des 7 jours offerts à l'inscription
+  essaiFin: string | null; // fin des 5 jours offerts à l'inscription
   formule: "mensuel" | "annuel" | null;
   prochaineEcheance: string | null;
   resiliationPrevue: boolean;
@@ -61,11 +65,11 @@ function decrireAbonnement(a: StatutAbonnement) {
   if (a.statut === "canceled" || a.statut === "incomplete_expired") {
     return { badge: "Résilié", couleur: "bg-gray-100 text-gray-500", formule: null, detail: "Tu n'as plus d'abonnement en cours." };
   }
-  // Pas d'abonnement Stripe : 7 jours offerts à l'inscription, puis abonnement requis
+  // Pas d'abonnement Stripe : 5 jours offerts à l'inscription, puis abonnement requis
   if (a.essaiFin && new Date(a.essaiFin) > maintenant) {
     return {
       badge: "Essai gratuit", couleur: "bg-purple-100 text-purple-700", formule: null,
-      detail: `Tes 7 jours offerts se terminent le ${dateLongue(a.essaiFin)}. Choisis ton abonnement pour continuer ensuite.`,
+      detail: `Tes 5 jours offerts se terminent le ${dateLongue(a.essaiFin)}. Choisis ton abonnement pour continuer ensuite.`,
     };
   }
   return { badge: "Aucun abonnement", couleur: "bg-gray-100 text-gray-500", formule: null, detail: "Tu n'as pas d'abonnement en cours." };
@@ -89,6 +93,8 @@ export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Changement de pays : avertissement avant d'enregistrer (la série du Fil Rouge repart de zéro)
+  const [confirmerPays, setConfirmerPays] = useState(false);
 
   // Avatar
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -136,8 +142,17 @@ export default function ProfilePage() {
 
   useEffect(() => { fetchProfile(); fetchAbonnement(); }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const paysChange = !!profile && formData.timezone !== (profile.timezone || FUSEAU_PAR_DEFAUT);
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (paysChange) setConfirmerPays(true); // avertissement d'abord
+    else void enregistrer();
+  };
+
+  const enregistrer = async () => {
+    setConfirmerPays(false);
+    const changementDePays = paysChange;
     setIsSaving(true);
     setMessage(null);
     try {
@@ -150,6 +165,12 @@ export default function ProfilePage() {
       if (!res.ok) throw new Error(data.error || "Erreur");
       setProfile((prev) => (prev ? { ...prev, ...data.user } : data.user));
       setFormData({ firstName: data.user.firstName, lastName: data.user.lastName, email: data.user.email, timezone: data.user.timezone || "Europe/Paris" });
+      if (changementDePays) {
+        // Nouveau minuit : l'engagement et le Fil Rouge du jour s'arrêtent (déjà effacés en base), et la roue
+        // relit le fuseau du compte
+        annulerParcours();
+        void synchroniserWS();
+      }
       setMessage({ type: "success", text: "Profil mis à jour avec succès !" });
       setTimeout(() => setMessage(null), 4000);
     } catch (err: any) {
@@ -354,18 +375,21 @@ export default function ProfilePage() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium ml-1">Fuseau horaire</label>
+          <label className="text-sm font-medium ml-1">Pays actuel</label>
           <select name="timezone" value={formData.timezone}
             onChange={(e) => setFormData((p) => ({ ...p, timezone: e.target.value }))}
             className="w-full p-4 rounded-full border border-white/80 bg-white/75 outline-none focus:ring-2 focus:ring-purple-300 transition-all">
-            <option value="Europe/Paris">Heure d'Europe Centrale (Paris, Bruxelles, etc.)</option>
-            <option value="America/Montreal">Heure de l'Est (Montréal, New York, etc.)</option>
-            <option value="Europe/London">Heure de Greenwich (Londres, etc.)</option>
-            <option value="Indian/Reunion">Heure de La Réunion</option>
-            <option value="America/Guadeloupe">Heure de la Guadeloupe / Martinique</option>
-            <option value="Pacific/Noumea">Heure de Nouvelle-Calédonie</option>
-            <option value="Pacific/Tahiti">Heure de Tahiti</option>
+            {/* Fuseau enregistré hors de la liste : gardé tel quel */}
+            {!PAYS.some((p) => p.fuseau === formData.timezone) && (
+              <option value={formData.timezone}>{formData.timezone}</option>
+            )}
+            {PAYS.map((p) => (
+              <option key={p.fuseau} value={p.fuseau}>{p.nom}</option>
+            ))}
           </select>
+          <p className="text-xs text-foreground/50 ml-1">
+            Ta journée change à minuit dans ce pays (la roue, ton Fil Rouge…). Si tu en changes, ta série repart de zéro.
+          </p>
         </div>
 
         <div className="flex justify-end">
@@ -383,6 +407,49 @@ export default function ProfilePage() {
           </button>
         </div>
       </form>
+
+      {/* Changement de pays : la série du Fil Rouge repart de zéro (prévenue avant d'enregistrer) */}
+      {confirmerPays &&
+        createPortal(
+          <div
+            className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            style={{ zIndex: 100001 }}
+            onClick={() => setConfirmerPays(false)}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div
+              className="bg-white w-full max-w-md rounded-3xl border border-purple-100 shadow-2xl p-8 text-center relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 className="text-2xl font-bold text-[#592592]">Changer de pays ?</h2>
+              <p className="text-sm text-gray-700 mt-4 leading-relaxed">
+                {`Ta journée suivra l'heure de « ${nomPays(formData.timezone)} » : la roue et ton Fil Rouge changeront à minuit dans ce pays.`}
+              </p>
+              <p className="text-sm text-gray-700 mt-3 leading-relaxed">
+                Pour que ta série reste juste, elle repart de zéro : ton engagement et ton Fil Rouge du jour s&apos;arrêtent.
+                Tes médailles sont gardées.
+              </p>
+              <div className="flex gap-3 mt-7">
+                <button
+                  type="button"
+                  onClick={() => setConfirmerPays(false)}
+                  className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+                >
+                  Garder mon pays
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void enregistrer()}
+                  className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+                >
+                  Changer quand même
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
       </section>
 
       {/* ── Rubrique 2 : Sécurité ── */}
@@ -489,7 +556,7 @@ export default function ProfilePage() {
           ) : (() => {
             const d = decrireAbonnement(abonnement);
             // Abonnement en cours (même résilié pour la fin de période, ou en échec de paiement) : géré dans le portail Stripe.
-            // Sinon (essai des 7 jours, résilié, jamais abonné) : on propose de choisir une formule.
+            // Sinon (essai des 5 jours, résilié, jamais abonné) : on propose de choisir une formule.
             const enCours = ["active", "trialing", "past_due", "unpaid", "incomplete"].includes(abonnement.statut ?? "");
             return (
               <>

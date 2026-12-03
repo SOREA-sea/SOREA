@@ -287,6 +287,7 @@ export default function AffirmationGallery({
             <div className="flex gap-6 border-b border-purple-100 pb-3 text-sm">
               <button 
                 type="button"
+                data-sans-compte // onglet utilisable sans compte
                 onClick={() => { setPreviewTab("galerie"); clearPurchaseNotif(); }}
                 className={`relative font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${previewTab === "galerie" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
               >
@@ -298,6 +299,7 @@ export default function AffirmationGallery({
               {/* POINT DE REPÈRE 2 : Ajout de l'onglet Boutique dans l'aperçu */}
               <button 
                 type="button"
+                data-sans-compte // onglet utilisable sans compte
                 onClick={() => setPreviewTab("boutique")}
                 className={`font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${previewTab === "boutique" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
               >
@@ -305,6 +307,7 @@ export default function AffirmationGallery({
               </button>
               <button 
                 type="button"
+                data-sans-compte // onglet utilisable sans compte
                 onClick={() => setPreviewTab("corbeille")}
                 className={`font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${previewTab === "corbeille" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
               >
@@ -450,6 +453,7 @@ export default function AffirmationGallery({
               <div className="flex gap-6 text-sm z-10 relative">
                 <button 
                   type="button"
+                  data-sans-compte // onglet utilisable sans compte
                   onClick={() => { setActiveTab("galerie"); clearPurchaseNotif(); }}
                   className={`relative font-bold pb-1 cursor-pointer transition-colors ${activeTab === "galerie" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
                 >
@@ -461,6 +465,7 @@ export default function AffirmationGallery({
                 {/* POINT DE REPÈRE 4 : Ajout de l'onglet Boutique dans la modale */}
                 <button 
                   type="button"
+                  data-sans-compte // onglet utilisable sans compte
                   onClick={() => setActiveTab("boutique")}
                   className={`font-bold pb-1 cursor-pointer transition-colors ${activeTab === "boutique" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
                 >
@@ -468,6 +473,7 @@ export default function AffirmationGallery({
                 </button>
                 <button 
                   type="button"
+                  data-sans-compte // onglet utilisable sans compte
                   onClick={() => setActiveTab("corbeille")}
                   className={`font-bold pb-1 cursor-pointer transition-colors ${activeTab === "corbeille" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
                 >

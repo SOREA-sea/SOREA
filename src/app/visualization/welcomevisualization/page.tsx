@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import DailyEncouragement from "@/components/DailyEncouragement";
 import AffirmationGallery from "@/components/AffirmationGallery";
 import VisualisationGallery from "@/components/VisualisationGallery";
+import ZoneReservee from "@/components/ZoneReservee";
 import VisualisationPellicule from "@/components/VisualisationPellicule";
 import VisualisationSlide from "@/components/VisualisationSlide";
 
@@ -65,7 +66,10 @@ export default function VisualisationPage() {
 
           {/* Galerie de Visualisation */}
           <div className="flex-1 w-full max-w-[550px] flex justify-center">
-            <VisualisationGallery />
+            {/* Sans compte : seuls les onglets Album, Boutique et Corbeille s'utilisent ; le reste demande de se connecter */}
+            <ZoneReservee>
+              <VisualisationGallery />
+            </ZoneReservee>
           </div>
 
         </section>

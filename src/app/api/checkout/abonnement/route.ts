@@ -45,7 +45,8 @@ export async function POST(req: NextRequest) {
       line_items: [{ price: priceId, quantity: 1 }],
       subscription_data: { metadata: { userId: String(user.id) } },
       metadata: { userId: String(user.id) },
-      success_url: `${baseUrl}/dashboard?abonnement=ok`,
+      // Retour sur la page d'accueil ; la référence du paiement sert à confirmer l'abonnement auprès de Stripe
+      success_url: `${baseUrl}/?abonnement=ok&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/dashboard/dossierperso`,
     });
 

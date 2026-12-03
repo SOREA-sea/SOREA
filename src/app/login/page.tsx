@@ -27,7 +27,7 @@ function LoginContent() {
     const [registerError, setRegisterError] = useState<string | null>(null);
     const [registerLoading, setRegisterLoading] = useState(false);
     const [registerLoadingType, setRegisterLoadingType] = useState<"member" | "coach" | null>(null);
-    const [showOffre, setShowOffre] = useState(false); // fenêtre « Offre 7 jours » après l'inscription
+    const [showOffre, setShowOffre] = useState(false); // fenêtre « Offre 5 jours » après l'inscription
     
     // 2FA states
     const [show2FALogin, setShow2FALogin] = useState(false);
@@ -69,7 +69,7 @@ function LoginContent() {
             }
             
             if (!res.ok) throw new Error(data.error || "Une erreur est survenue");
-            router.push("/app");
+            router.push("/"); // page d'accueil (src/app/page.tsx)
             router.refresh();
         } catch (err) {
             setLoginError(err instanceof Error ? err.message : "Une erreur est survenue");
@@ -135,7 +135,7 @@ const submitRegister = async (asCoach: boolean) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Une erreur est survenue");
 
-        // inscription terminée : on affiche l'offre de 7 jours avant la redirection
+        // inscription terminée : on affiche l'offre de 5 jours avant la redirection
         // (pas de router.refresh() ici : le layout du dossier login renverrait tout de suite vers /dashboard)
         setShowOffre(true);
 
@@ -444,7 +444,7 @@ const confirm2FALogin = async () => {
             {showOffre && (
                 <OffreSeptJours
                     onClose={() => {
-                        router.push("/dashboard/dossierperso");
+                        router.push("/"); // page d'accueil
                         router.refresh();
                     }}
                 />

@@ -2,6 +2,8 @@
 // Enregistré en base dans le profil menstruel, propre au compte (plus dans le navigateur).
 // Utilisé côté navigateur par le calendrier, /dashboard/suivi et le miroir.
 
+import type { Phase } from "./affirmations";
+
 const ANCIENNE_CLE = "sorea_snowflake_mode";
 
 export async function enregistrerModeDiscret(actif: boolean): Promise<boolean> {
@@ -35,3 +37,13 @@ export function lireModeDiscret(valeurEnBase: boolean | null | undefined): boole
   }
   return false;
 }
+
+// Nom d'une phase tel que le calendrier l'affiche : en mode « Phase » (ex. « Phase Lutéale »),
+// en mode discret « Saison » (ex. « Automne »). Sert aux titres des Wheel-Spinner en mode « Cycles menstruels ».
+const NOM_PHASE: Record<Phase, string> = {
+  Printemps: "Phase Folliculaire",
+  "Été": "Phase Ovulatoire",
+  Automne: "Phase Lutéale",
+  Hiver: "Phase Menstruelle",
+};
+export const nomPhase = (phase: Phase, discret: boolean) => (discret ? phase : NOM_PHASE[phase]);
