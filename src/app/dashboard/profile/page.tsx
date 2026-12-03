@@ -7,6 +7,8 @@ import FrameAbonnement from "@/components/FrameAbonnement";
 import RubriqueMonSuivi from "@/components/RubriqueMonSuivi";
 import RubriqueMesDonnees from "@/components/MesDonnees";
 import { CarteMotDePasse, CarteConnexions } from "@/components/SecuriteCompte";
+import RognagePhoto from "@/components/RognagePhoto";
+import { EVENEMENT_AVATAR } from "@/components/DashboardSidebar";
 import { PAYS, FUSEAU_PAR_DEFAUT, nomPays } from "@/lib/pays";
 import { annulerParcours } from "@/lib/parcoursFilRouge";
 import { synchroniserWS } from "@/lib/wheelSpinnerServeur";
@@ -99,6 +101,7 @@ export default function ProfilePage() {
   // Avatar
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [photoARogner, setPhotoARogner] = useState<File | null>(null); // photo choisie, rognée avant l'envoi
 
   // 2FA
   const [twoFASetup, setTwoFASetup] = useState<{ secret?: string; qrCode?: string } | null>(null);
@@ -180,17 +183,31 @@ export default function ProfilePage() {
     }
   };
 
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Photo choisie : elle s'ouvre d'abord dans la fenêtre de rognage
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ""; // la même photo pourra être choisie à nouveau
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setMessage({ type: "error", text: "Choisis une image (JPG, PNG, WebP ou GIF)." });
+      return;
+    }
+    setPhotoARogner(file);
+  };
+
+  // Photo rognée (carré de 512 px) : envoyée comme photo de profil
+  const envoyerAvatar = async (image: Blob) => {
+    setPhotoARogner(null);
     setAvatarUploading(true);
     try {
       const fd = new FormData();
-      fd.append("avatar", file);
+      const extension = image.type === "image/png" ? "png" : image.type === "image/jpeg" ? "jpg" : "webp";
+      fd.append("avatar", image, `avatar.${extension}`);
       const res = await fetch("/api/dashboard/avatar", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur upload");
       setProfile((prev) => prev ? { ...prev, avatarUrl: data.avatarUrl } : prev);
+      window.dispatchEvent(new CustomEvent(EVENEMENT_AVATAR, { detail: data.avatarUrl })); // barre de gauche
     } catch (err: any) {
       setMessage({ type: "error", text: err.message });
     } finally {
@@ -407,6 +424,10 @@ export default function ProfilePage() {
           </button>
         </div>
       </form>
+
+      {photoARogner && (
+        <RognagePhoto fichier={photoARogner} onAnnuler={() => setPhotoARogner(null)} onValider={(image) => void envoyerAvatar(image)} />
+      )}
 
       {/* Changement de pays : la série du Fil Rouge repart de zéro (prévenue avant d'enregistrer) */}
       {confirmerPays &&

@@ -7,6 +7,9 @@ import { useEffect, useMemo, useState } from "react";
 import { CLE_NOTIF_SUIVI, EVENEMENT_NOTIF_SUIVI, effacerNotif, lireNotif } from "@/lib/notificationSuivi";
 import { Settings } from "lucide-react";
 
+// Nouvelle photo de profil enregistrée (detail : son adresse) : la barre l'affiche sans recharger la page
+export const EVENEMENT_AVATAR = "sorea_avatar_change";
+
 interface DashboardSidebarProps {
   user: {
     firstName: string;
@@ -180,6 +183,18 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
   const displayName = user.pseudo || user.firstName;
   const avatarSeed = useMemo(() => user.email || user.firstName, [user.email, user.firstName]);
 
+  // Photo changée depuis « Mon compte » : affichée tout de suite (sinon, celle reçue au chargement)
+  const [avatarRecent, setAvatarRecent] = useState<string | null>(null);
+  const avatarUrl = avatarRecent ?? user.avatarUrl;
+  useEffect(() => {
+    const surChangement = (e: Event) => {
+      const url = (e as CustomEvent<string>).detail;
+      if (typeof url === "string" && url) setAvatarRecent(url);
+    };
+    window.addEventListener(EVENEMENT_AVATAR, surChangement);
+    return () => window.removeEventListener(EVENEMENT_AVATAR, surChangement);
+  }, []);
+
   // Badge turquoise de « Suivi » (synthèse du calendrier enregistrée) : disparaît à l'ouverture de « Suivi »
   const [notifSuivi, setNotifSuivi] = useState(false);
   useEffect(() => {
@@ -265,9 +280,9 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
       <div className="flex flex-col items-center text-center pb-6 border-b border-white/30">
         <div className="relative mb-3 group">
           <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-200 shadow-lg ring-2 ring-white/60">
-            {user.avatarUrl ? (
+            {avatarUrl ? (
               <Image
-                src={user.avatarUrl}
+                src={avatarUrl}
                 alt={displayName}
                 width={80}
                 height={80}
