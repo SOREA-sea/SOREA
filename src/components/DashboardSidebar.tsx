@@ -292,20 +292,34 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
               <DefaultAvatar seed={avatarSeed} size={80} />
             )}
           </div>
+        </div>
 
-          <button
-            onClick={() => router.push("/dashboard/profile?tab=photo")}
-            className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center text-purple-600 hover:bg-purple-50 transition-all"
+        {/* Prénom (ou pseudo), centré sous la photo ; l'adresse mail n'est pas affichée */}
+        <h3 className="font-bold text-lg text-foreground stroke-none leading-tight mt-1">{displayName}</h3>
+
+        <span
+          className={`mt-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+            isAdmin
+              ? "bg-red-100 text-red-700"
+              : isCoach
+                ? "bg-blue-100 text-blue-700"
+                : "bg-purple-100 text-purple-700"
+          }`}
+        >
+          {isAdmin ? "Administratrice" : isCoach ? "Coach" : "Membre"}
+        </span>
+
+        {/* Paramètres du compte, messagerie et notifications, alignés sous le statut */}
+        <div className="flex items-center gap-2 justify-center mt-3">
+          <Link
+            href="/dashboard/profile?tab=photo"
+            className="w-7 h-7 rounded-full flex items-center justify-center bg-white/60 hover:bg-purple-50 text-foreground/40 hover:text-purple-600 transition-all shadow-sm"
             title="Paramètres de mon compte"
             aria-label="Paramètres de mon compte"
           >
             {/* Roue dentée : ouvre les paramètres du compte (/dashboard/profile) */}
-            <Settings className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2 justify-center mt-1">
-          <h3 className="font-bold text-lg text-foreground stroke-none leading-tight">{displayName}</h3>
+            <Settings className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+          </Link>
 
           <Link
             href="/mot-a-moi"
@@ -334,20 +348,6 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
             )}
           </Link>
         </div>
-
-        <p className="text-foreground/50 text-xs mt-1">{user.email}</p>
-
-        <span
-          className={`mt-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-            isAdmin
-              ? "bg-red-100 text-red-700"
-              : isCoach
-                ? "bg-blue-100 text-blue-700"
-                : "bg-purple-100 text-purple-700"
-          }`}
-        >
-          {isAdmin ? "Administrateur" : isCoach ? "Coach" : "Membre"}
-        </span>
       </div>
 
       {/* ── NAVIGATION ── */}
