@@ -14,23 +14,22 @@ import { lireModeDiscret } from "@/lib/modeDiscret";
 import { signalerJeuTermine } from "@/lib/parcoursFilRouge";
 
 // --- Karaoké du micro intelligent ---
-// L'affirmation affichée est découpée en lettres et en mots. Les mots reconnus à voix haute, dans l'ordre, allument
-// les lettres une à une en turquoise ; le ✓ du début s'allume en dernier, puis l'affirmation suivante arrive.
+// L'affirmation affichée est découpée en mots. Chaque mot reconnu à voix haute, dans l'ordre, passe en turquoise
+// d'un coup, avec un petit « pop » ; le ✓ du début s'allume en dernier, puis l'affirmation suivante arrive.
 const COULEUR_KARAOKE = "#00CEC9";
-const DELAI_LETTRE = 10; // ms entre deux lettres qui s'allument pour rattraper la voix (mots déjà reconnus)
-const DELAI_LETTRE_VOIX = 30; // ms entre deux lettres pendant qu'elle parle (un peu plus vite que la parole)
-const SEUIL_VOIX = 0.012; // volume du micro au-delà duquel on considère qu'elle parle (plus bas = plus sensible)
-const MOTS_D_AVANCE = 2; // mots que les lettres peuvent allumer avant que la reconnaissance les confirme
-const SILENCE_VOIX = 400; // ms de silence avant de considérer qu'elle s'est arrêtée de parler
+const DUREE_POP = 100; // ms : durée du « pop » d'un mot qui s'allume (et du ✓)
+const PAUSE_APRES_CHECK = 350; // ms entre le ✓ allumé et le passage à l'affirmation suivante
+const DELAI_SUIVANTE_VOIX = 300; // ms pour afficher l'affirmation suivante quand c'est la voix qui fait avancer
+const DELAI_SUIVANTE_BOUTON = 300; // ms pour afficher l'affirmation suivante avec le bouton « Suivant » (et au Play)
 const MOTS_SAUTABLES = 3; // mots que la reconnaissance peut manquer sans bloquer la suite
 
 // Mot sans accents, ni majuscules, ni apostrophes ou parenthèses (« M’accepte » → « maccepte », « tel(le) » → « telle »)
 const normaliserMot = (mot: string) =>
   mot.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 
-type Decoupage = { check: string; lettres: string[]; mots: { norm: string; fin: number }[] };
+type Decoupage = { check: string; lettres: string[]; mots: { norm: string; debut: number; fin: number }[] };
 
-// Sépare le ✓ du début, puis repère chaque mot (et la lettre où il se termine)
+// Sépare le ✓ du début, puis repère chaque mot (la lettre où il commence et celle où il se termine)
 function decouperAffirmation(texte: string): Decoupage {
   const debut = texte.match(/^\s*✓\s*/);
   const check = debut ? debut[0] : "";
@@ -40,11 +39,12 @@ function decouperAffirmation(texte: string): Decoupage {
   lettres.forEach((c, i) => {
     if (/[\p{L}\p{N}'’()]/u.test(c)) mot += c;
     else if (mot) {
-      if (normaliserMot(mot)) mots.push({ norm: normaliserMot(mot), fin: i });
+      if (normaliserMot(mot)) mots.push({ norm: normaliserMot(mot), debut: i - Array.from(mot).length, fin: i });
       mot = "";
     }
   });
-  if (mot && normaliserMot(mot)) mots.push({ norm: normaliserMot(mot), fin: lettres.length });
+  if (mot && normaliserMot(mot))
+    mots.push({ norm: normaliserMot(mot), debut: lettres.length - Array.from(mot).length, fin: lettres.length });
   return { check, lettres, mots };
 }
 
@@ -127,12 +127,9 @@ export default function NouvellePage() {
   const [isListening, setIsListening] = useState<boolean>(false);
   const recognitionRef = useRef<any>(null);
 
-  // --- Karaoké (lettres allumées au fil de la voix) ---
-  const [motsLus, setMotsLus] = useState(0); // mots de l'affirmation reconnus, dans l'ordre
-  const [lettresAllumees, setLettresAllumees] = useState(0); // lettres déjà en turquoise (elles s'allument une à une)
-  const motsLusRef = useRef(0); // copies à jour, lues par l'écoute et l'animation
-  const lettresRef = useRef(0);
-  const parleRef = useRef(false); // elle est en train de parler (volume du micro)
+  // --- Karaoké (mots allumés au fil de la voix) ---
+  const [motsLus, setMotsLus] = useState(0); // mots de l'affirmation reconnus, dans l'ordre (allumés en turquoise)
+  const motsLusRef = useRef(0); // copie à jour, lue par l'écoute
   const isPlayingRef = useRef(false);
   const [lectureFinie, setLectureFinie] = useState(false); // toute l'affirmation a été dite
   const [checkAllume, setCheckAllume] = useState(false); // le ✓, allumé en dernier
@@ -393,7 +390,11 @@ export default function NouvellePage() {
   };
 
  // --- Génère la prochaine affirmation avec un délai de transition de 3s pour "Reflet suivant..." ---
-  const genererAffirmationMiroir = () => {
+  // L'affirmation suivante arrive presque aussitôt, sans message de transition : après DELAI_SUIVANTE_VOIX avec la
+  // voix (rapide === true), après DELAI_SUIVANTE_BOUTON avec « Suivant » ou au Play.
+  // (rapide n'est vrai que si on passe true : le clic sur « Suivant » transmet l'événement du clic)
+  const genererAffirmationMiroir = (rapide?: unknown) => {
+    const viaVoix = rapide === true;
     const today = new Date().toISOString().split("T")[0];
 
     if (!loggedUser) {
@@ -406,9 +407,7 @@ export default function NouvellePage() {
     setShowLoadingText(false); // Réinitialisation au départ
 
     // 1. Après 3 secondes d'attente, on affiche le message "✨ Reflet suivant..."
-    const showTimer = setTimeout(() => {
-      setShowLoadingText(true);
-    }, 3000);
+    // (plus de message « ✨ Une affirmation arrive... » : la suivante arrive tout de suite)
 
     // 2. Le message reste affiché pendant 3 secondes supplémentaires (soit au total 6 secondes avant le changement de phrase)
     const hideTimer = setTimeout(() => {
@@ -474,13 +473,12 @@ export default function NouvellePage() {
       }
 
       setAffirmation(chosenText);
-      // Nouvelle affirmation : le karaoké repart de la première lettre
+      // Nouvelle affirmation : le karaoké repart du premier mot
       motsLusRef.current = 0;
-      lettresRef.current = 0;
       setMotsLus(0);
-      setLettresAllumees(0);
       setLectureFinie(false);
       setCheckAllume(false);
+      viaBoutonRef.current = false;
 
       const nextUsed = [...usedAffirmationIds, chosenId];
       setUsedAffirmationIds(nextUsed);
@@ -491,7 +489,7 @@ export default function NouvellePage() {
       localStorage.setItem(`sorea_affirmations_${today}`, nextCount.toString());
 
       setLoading(false);
-    }, 6000); // 3 secondes d'attente + 3 secondes d'affichage du message de transition
+    }, viaVoix ? DELAI_SUIVANTE_VOIX : DELAI_SUIVANTE_BOUTON);
   };
 
 // --- Reconnaissance vocale du navigateur (Chrome, Edge), gratuite et tolérante. Attention : la voix est envoyée
@@ -575,94 +573,53 @@ export default function NouvellePage() {
     }
   };
 
+  // Clic sur « Suivant » : toute l'affirmation passe en turquoise en même temps que le ✓, puis la suivante arrive
+  // (voir l'effet toutAllume plus bas). Pas encore d'affirmation : la première arrive directement.
+  const cliquerSuivant = () => {
+    if (!affirmation) {
+      genererAffirmationMiroir();
+      return;
+    }
+    if (lectureFinie) return; // déjà en train de passer à la suivante
+    viaBoutonRef.current = true;
+    setCheckAllume(true);
+    setLectureFinie(true);
+  };
+
   // « Suivant » et les lèvres : utilisables quand le jeu tourne et que le micro est coupé
   const suivantActif = isPlaying && !loading && !microActive;
   const voixAffichee = voixActive && suivantActif;
 
-  // Karaoké : les lettres s'allument une à une jusqu'au dernier mot reconnu (jusqu'au bout une fois l'affirmation
-  // entièrement dite)
+  // Karaoké : mots allumés (tous une fois l'affirmation entièrement dite)
   const decoupage = decouperAffirmation(affirmation);
-  const cibleLettres = lectureFinie
-    ? decoupage.lettres.length
-    : motsLus > 0
-      ? decoupage.mots[Math.min(motsLus, decoupage.mots.length) - 1].fin
-      : 0;
-  // Les lettres suivent la voix en direct : pendant qu'elle parle, elles s'allument au rythme de la parole, en
-  // avance de MOTS_D_AVANCE mots au plus sur ce que la reconnaissance a confirmé (la reconnaissance a toujours un petit retard) ;
-  // les mots confirmés sont rattrapés aussitôt.
-  const motSuivant = decoupage.mots[Math.min(motsLus + MOTS_D_AVANCE - 1, decoupage.mots.length - 1)];
-  const ciblesRef = useRef({ confirme: 0, anticipe: 0, ecoute: false });
-  useEffect(() => {
-    ciblesRef.current = {
-      confirme: cibleLettres,
-      anticipe: lectureFinie || !motSuivant ? decoupage.lettres.length : Math.max(cibleLettres, motSuivant.fin),
-      ecoute: isListening && isPlaying,
-    };
-  });
-  useEffect(() => {
-    if (!affirmation) return;
-    let attente = 0;
-    const boucle = setInterval(() => {
-      const { confirme, anticipe, ecoute } = ciblesRef.current;
-      let n = lettresRef.current;
-      if (n < confirme) n++;
-      else if (ecoute && parleRef.current && n < anticipe) {
-        attente += DELAI_LETTRE;
-        if (attente >= DELAI_LETTRE_VOIX) {
-          attente = 0;
-          n++;
-        }
-      }
-      if (n !== lettresRef.current) {
-        lettresRef.current = n;
-        setLettresAllumees(n);
-      }
-    }, DELAI_LETTRE);
-    return () => clearInterval(boucle);
-  }, [affirmation]);
+  const motsAllumes = lectureFinie ? decoupage.mots.length : motsLus;
 
-  // Elle parle-t-elle ? (volume du micro, mesuré en continu tant que le micro est allumé)
-  useEffect(() => {
-    const flux = audioStreamRef.current;
-    if (!microActive || !flux) return;
-    const contexte = new AudioContext();
-    const analyse = contexte.createAnalyser();
-    analyse.fftSize = 512;
-    contexte.createMediaStreamSource(flux).connect(analyse);
-    const echantillons = new Uint8Array(analyse.fftSize);
-    let dernierSon = 0;
-    let image = 0;
-    const mesurer = () => {
-      analyse.getByteTimeDomainData(echantillons);
-      let somme = 0;
-      for (const v of echantillons) somme += ((v - 128) / 128) ** 2;
-      const maintenant = performance.now();
-      if (Math.sqrt(somme / echantillons.length) > SEUIL_VOIX) dernierSon = maintenant;
-      parleRef.current = maintenant - dernierSon < SILENCE_VOIX; // courtes pauses entre les mots comprises
-      image = requestAnimationFrame(mesurer);
-    };
-    mesurer();
-    return () => {
-      cancelAnimationFrame(image);
-      parleRef.current = false;
-      void contexte.close();
-    };
-  }, [microActive]);
-
-  // Toutes les lettres allumées : le ✓ s'allume en dernier, puis l'affirmation suivante arrive
+  // Affirmation entièrement dite : le dernier mot fait son « pop », puis le ✓ s'allume, puis l'affirmation suivante arrive
   const suiteRef = useRef<() => void>(() => {});
+  const viaBoutonRef = useRef(false); // l'affirmation a été allumée par le bouton « Suivant » (pas par la voix)
   useEffect(() => {
     suiteRef.current = () => {
+      if (viaBoutonRef.current) {
+        // « Suivant » : pas de Fil Rouge (l'affirmation n'a pas été récitée)
+        viaBoutonRef.current = false;
+        genererAffirmationMiroir();
+        return;
+      }
       // Affirmation récitée : le Miroir compte comme terminé dans le parcours Fil Rouge du jour
       signalerJeuTermine("miroire");
-      genererAffirmationMiroir();
+      genererAffirmationMiroir(true); // tout de suite : c'est la voix qui fait avancer
     };
   });
-  const toutAllume = lectureFinie && lettresAllumees >= decoupage.lettres.length;
+  const toutAllume = lectureFinie;
   useEffect(() => {
     if (!toutAllume) return;
-    const allumerCheck = setTimeout(() => setCheckAllume(true), 150);
-    const suivante = setTimeout(() => suiteRef.current(), 1300);
+    // Avec la voix : le dernier mot, puis le ✓. Avec « Suivant » : tout (✓ compris) s'est allumé en même temps.
+    const viaBouton = viaBoutonRef.current;
+    const allumerCheck = setTimeout(() => setCheckAllume(true), viaBouton ? 0 : DUREE_POP);
+    const suivante = setTimeout(
+      () => suiteRef.current(),
+      viaBouton ? DUREE_POP + PAUSE_APRES_CHECK : 2 * DUREE_POP + PAUSE_APRES_CHECK
+    );
     return () => {
       clearTimeout(allumerCheck);
       clearTimeout(suivante);
@@ -675,7 +632,7 @@ export default function NouvellePage() {
     if (affirmation && microActive && isPlaying && !lectureFinie) {
       const timer = setTimeout(() => {
         startSpeechRecognition(affirmation);
-      }, 300);
+      }, 50);
       return () => clearTimeout(timer);
     }
   }, [affirmation, microActive, isPlaying, lectureFinie]);
@@ -923,7 +880,7 @@ export default function NouvellePage() {
                     (lèvres en VoiceOFF). */}
                 <div className="w-full px-6 pb-4 flex items-center gap-3">
                   <button
-                    onClick={genererAffirmationMiroir}
+                    onClick={cliquerSuivant}
                     disabled={!suivantActif}
                     className={`flex-1 bg-[#8B47FF] text-white font-bold py-3 rounded-xl shadow-lg transition-all duration-300 text-center ${
                       !suivantActif ? "opacity-40 cursor-default" : "hover:scale-105 hover:shadow-xl cursor-pointer"
@@ -984,20 +941,60 @@ export default function NouvellePage() {
                     padding: "10px 25px",
                   }}
                 >
-                  {/* Karaoké : lettres dites en turquoise, une à une ; le ✓ en dernier */}
+                  {/* Karaoké : chaque mot dit passe en turquoise avec un « pop » ; le ✓ en dernier */}
+                  <style>{`@keyframes soreaKaraokePop {
+                    0% { transform: scale(1); text-shadow: none; }
+                    40% { transform: scale(1.18); text-shadow: 0 0 10px ${COULEUR_KARAOKE}; }
+                    100% { transform: scale(1); text-shadow: 0 0 4px ${COULEUR_KARAOKE}80; }
+                  }`}</style>
                   {decoupage.check && (
-                    <span style={{ color: checkAllume ? COULEUR_KARAOKE : undefined, transition: "color 0.4s" }}>
+                    <span
+                      className="inline-block"
+                      style={{
+                        color: checkAllume ? COULEUR_KARAOKE : undefined,
+                        transition: `color ${DUREE_POP}ms ease-out`,
+                        animation: checkAllume ? `soreaKaraokePop ${DUREE_POP}ms ease-out both` : undefined,
+                      }}
+                    >
                       {decoupage.check}
                     </span>
                   )}
-                  {decoupage.lettres.map((lettre, i) => (
-                    <span
-                      key={i}
-                      style={{ color: i < lettresAllumees ? COULEUR_KARAOKE : undefined, transition: "color 0.2s" }}
-                    >
-                      {lettre}
-                    </span>
-                  ))}
+                  {decoupage.mots.map((m, k) => {
+                    const allume = k < motsAllumes;
+                    // Espaces et ponctuation avant le mot : de la couleur du mot précédent
+                    const avant = decoupage.lettres.slice(k === 0 ? 0 : decoupage.mots[k - 1].fin, m.debut).join("");
+                    return (
+                      <span key={k}>
+                        <span
+                          style={{
+                            color: k > 0 && k - 1 < motsAllumes ? COULEUR_KARAOKE : undefined,
+                            transition: `color ${DUREE_POP}ms ease-out`,
+                          }}
+                        >
+                          {avant}
+                        </span>
+                        <span
+                          className="inline-block"
+                          style={{
+                            color: allume ? COULEUR_KARAOKE : undefined,
+                            transition: `color ${DUREE_POP}ms ease-out`,
+                            animation: allume ? `soreaKaraokePop ${DUREE_POP}ms ease-out both` : undefined,
+                          }}
+                        >
+                          {decoupage.lettres.slice(m.debut, m.fin).join("")}
+                        </span>
+                      </span>
+                    );
+                  })}
+                  {/* Ponctuation finale (point…) : allumée avec le dernier mot */}
+                  <span
+                    style={{
+                      color: decoupage.mots.length > 0 && motsAllumes >= decoupage.mots.length ? COULEUR_KARAOKE : undefined,
+                      transition: `color ${DUREE_POP}ms ease-out`,
+                    }}
+                  >
+                    {decoupage.lettres.slice(decoupage.mots.length ? decoupage.mots[decoupage.mots.length - 1].fin : 0).join("")}
+                  </span>
                 </div>
               )}
 
