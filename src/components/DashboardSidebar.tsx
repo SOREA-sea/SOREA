@@ -295,7 +295,7 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
         </div>
 
         {/* Prénom (ou pseudo), centré sous la photo ; l'adresse mail n'est pas affichée */}
-        <h3 className="font-bold text-lg text-foreground stroke-none leading-tight mt-1">{displayName}</h3>
+        <h3 className="font-bold text-xl text-foreground stroke-none leading-tight -mt-2">{displayName}</h3>
 
         <span
           className={`mt-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${

@@ -13,6 +13,63 @@ import { fetchCurrentPhase } from "@/lib/cyclePhase";
 import { lireModeDiscret } from "@/lib/modeDiscret";
 import { signalerJeuTermine } from "@/lib/parcoursFilRouge";
 
+// --- Karaoké du micro intelligent ---
+// L'affirmation affichée est découpée en lettres et en mots. Les mots reconnus à voix haute, dans l'ordre, allument
+// les lettres une à une en turquoise ; le ✓ du début s'allume en dernier, puis l'affirmation suivante arrive.
+const COULEUR_KARAOKE = "#00CEC9";
+const DELAI_LETTRE = 30; // ms entre deux lettres qui s'allument
+const MOTS_SAUTABLES = 3; // mots que la reconnaissance peut manquer sans bloquer la suite
+
+// Mot sans accents, ni majuscules, ni apostrophes ou parenthèses (« M’accepte » → « maccepte », « tel(le) » → « telle »)
+const normaliserMot = (mot: string) =>
+  mot.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+
+type Decoupage = { check: string; lettres: string[]; mots: { norm: string; fin: number }[] };
+
+// Sépare le ✓ du début, puis repère chaque mot (et la lettre où il se termine)
+function decouperAffirmation(texte: string): Decoupage {
+  const debut = texte.match(/^\s*✓\s*/);
+  const check = debut ? debut[0] : "";
+  const lettres = Array.from(texte.slice(check.length));
+  const mots: Decoupage["mots"] = [];
+  let mot = "";
+  lettres.forEach((c, i) => {
+    if (/[\p{L}\p{N}'’()]/u.test(c)) mot += c;
+    else if (mot) {
+      if (normaliserMot(mot)) mots.push({ norm: normaliserMot(mot), fin: i });
+      mot = "";
+    }
+  });
+  if (mot && normaliserMot(mot)) mots.push({ norm: normaliserMot(mot), fin: lettres.length });
+  return { check, lettres, mots };
+}
+
+// Deux mots se ressemblent-ils assez ? (« tel » / « telle », une lettre mal reconnue…)
+function motsProches(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a.length >= 3 && b.length >= 3 && (a.startsWith(b) || b.startsWith(a))) return true;
+  if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+  // Une seule lettre de différence (distance d'édition 1)
+  let i = 0;
+  let j = 0;
+  let ecarts = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+      continue;
+    }
+    if (++ecarts > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else {
+      i++;
+      j++;
+    }
+  }
+  return ecarts + (a.length - i) + (b.length - j) <= 1;
+}
+
 export default function NouvellePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [cameraActive, setCameraActive] = useState(true);
@@ -26,6 +83,11 @@ export default function NouvellePage() {
 
   const audioStreamRef = useRef<MediaStream | null>(null);
   const [microActive, setMicroActive] = useState(false); // Désactivé par défaut pour ne pas bloquer les utilisateurs sans micro
+  // Copie toujours à jour de microActive, lue par la reconnaissance vocale (ses fonctions gardent sinon l'ancienne valeur)
+  const microActiveRef = useRef(false);
+  const demandeMicroRef = useRef(0); // numéro de la dernière demande d'accès au micro (seule la dernière compte)
+  // Micro impossible à activer : explication affichée sous le miroir
+  const [erreurMicro, setErreurMicro] = useState<string | null>(null);
   // État du mode d'affirmation sélectionné ('default' par défaut)
   const [activeMode, setActiveMode] = useState<"default" | "cycle" | "custom">("default");
 
@@ -57,6 +119,15 @@ export default function NouvellePage() {
   // --- RECONNAISSANCE VOCALE ---
   const [isListening, setIsListening] = useState<boolean>(false);
   const recognitionRef = useRef<any>(null);
+
+  // --- Karaoké (lettres allumées au fil de la voix) ---
+  const [motsLus, setMotsLus] = useState(0); // mots de l'affirmation reconnus, dans l'ordre
+  const [lettresAllumees, setLettresAllumees] = useState(0); // lettres déjà en turquoise (elles s'allument une à une)
+  const [lectureFinie, setLectureFinie] = useState(false); // toute l'affirmation a été dite
+  const [checkAllume, setCheckAllume] = useState(false); // le ✓, allumé en dernier
+
+  // Icône Voix, à droite du bouton « Suivant » (VoiceOFF / VoiceON)
+  const [voixActive, setVoixActive] = useState(false);
 
   // --- Simulation du blocage multi-appareils (maquette, sans backend) ---
   const [blockedByOtherDevice, setBlockedByOtherDevice] = useState<boolean>(false);
@@ -119,22 +190,59 @@ export default function NouvellePage() {
   };
 
   const startMicro = async () => {
+    const demande = ++demandeMicroRef.current;
+    setErreurMicro(null);
+    // Navigateur sans reconnaissance vocale (Firefox, souvent Safari) : le micro intelligent ne peut pas marcher
+    const fenetre = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+    if (!fenetre.SpeechRecognition && !fenetre.webkitSpeechRecognition) {
+      setErreurMicro("Ton navigateur ne reconnaît pas la voix. Utilise Chrome ou Edge, ou le bouton « Suivant ».");
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setErreurMicro("Ton navigateur ne donne pas accès au micro. Utilise le bouton « Suivant ».");
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Une demande plus récente (ou l'arrêt du micro) est passée entre-temps : ce micro-ci est refermé
+      if (demande !== demandeMicroRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      audioStreamRef.current?.getTracks().forEach((track) => track.stop());
       audioStreamRef.current = stream;
+      microActiveRef.current = true;
       setMicroActive(true);
     } catch (err) {
+      if (demande !== demandeMicroRef.current) return;
       console.error("Erreur d'accès au micro :", err);
+      const nom = (err as { name?: string })?.name;
+      setErreurMicro(
+        nom === "NotAllowedError" || nom === "SecurityError"
+          ? "Le micro est bloqué : clique sur le cadenas à gauche de l'adresse du site, autorise le micro, puis réessaie."
+          : nom === "NotFoundError" || nom === "OverconstrainedError"
+            ? "Aucun micro n'a été trouvé. Branche un micro, puis réessaie."
+            : nom === "NotReadableError"
+              ? "Ton micro est déjà utilisé par une autre application. Ferme-la, puis réessaie."
+              : "Impossible d'activer le micro. Réessaie, ou utilise le bouton « Suivant »."
+      );
     }
   };
 
   const stopMicro = () => {
+    demandeMicroRef.current++; // une demande d'accès encore en cours ne rallumera pas le micro
+    microActiveRef.current = false;
     if (audioStreamRef.current) {
       audioStreamRef.current.getTracks().forEach((track) => track.stop());
       audioStreamRef.current = null;
     }
     setMicroActive(false);
-    if (recognitionRef.current) recognitionRef.current.stop();
+    setIsListening(false);
+    if (recognitionRef.current) {
+      recognitionRef.current.onend = null; // pas de relance automatique : l'écoute s'arrête vraiment
+      recognitionRef.current.abort();
+      recognitionRef.current = null;
+    }
   };
 
   const toggleMicro = () => {
@@ -343,6 +451,11 @@ export default function NouvellePage() {
       }
 
       setAffirmation(chosenText);
+      // Nouvelle affirmation : le karaoké repart de la première lettre
+      setMotsLus(0);
+      setLettresAllumees(0);
+      setLectureFinie(false);
+      setCheckAllume(false);
 
       const nextUsed = [...usedAffirmationIds, chosenId];
       setUsedAffirmationIds(nextUsed);
@@ -358,12 +471,13 @@ export default function NouvellePage() {
 
 // --- Reconnaissance vocale 100% locale, gratuite et ultra-tolérante ---
   const startSpeechRecognition = (textToMatch: string) => {
-    if (!microActive || !textToMatch) return;
+    if (!microActiveRef.current || !textToMatch) return;
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) return;
 
     if (recognitionRef.current) {
+      recognitionRef.current.onend = null;
       recognitionRef.current.abort();
     }
 
@@ -372,71 +486,52 @@ export default function NouvellePage() {
     recognition.continuous = true;
     recognition.interimResults = true;
 
-    // Variable globale pour accumuler tout ce qui est dit pendant toute la session de l'affirmation
-    let fullSessionTranscript = "";
+    // Karaoké : les mots dits sont suivis dans l'ordre de l'affirmation. La progression ne recule jamais, et
+    // continue après une relance de l'écoute (le navigateur coupe parfois l'écoute en cours de phrase).
+    const motsCibles = decouperAffirmation(textToMatch).mots.map((m) => m.norm);
+    let progression = 0; // mots de l'affirmation déjà reconnus
+    let depart = 0; // progression au (re)démarrage de l'écoute
 
-    recognition.onstart = () => setIsListening(true);
+    recognition.onstart = () => {
+      depart = progression;
+      setIsListening(true);
+    };
 
     recognition.onresult = (event: any) => {
-      let currentIntervalTranscript = "";
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        currentIntervalTranscript += event.results[i][0].transcript;
+      // Tout ce qui a été dit depuis le (re)démarrage de l'écoute (résultats provisoires compris)
+      let transcription = "";
+      for (let i = 0; i < event.results.length; ++i) transcription += " " + event.results[i][0].transcript;
+      const motsDits = transcription.split(/\s+/).map(normaliserMot).filter(Boolean);
+
+      // Chaque mot dit fait avancer jusqu'au mot de l'affirmation qui lui correspond, en tolérant quelques mots
+      // manqués par la reconnaissance
+      let position = depart;
+      for (const dit of motsDits) {
+        for (let k = position; k < Math.min(motsCibles.length, position + MOTS_SAUTABLES + 1); k++) {
+          if (motsProches(dit, motsCibles[k])) {
+            position = k + 1;
+            break;
+          }
+        }
       }
+      if (position <= progression) return;
+      progression = position;
+      setMotsLus(progression);
 
-      // On accumule au fil de l'eau pour ne jamais perdre ce qui a été dit
-      fullSessionTranscript += " " + currentIntervalTranscript;
-
-      // Nettoyage complet (suppression des symboles, puces, accents, mise en minuscules)
-      const normalize = (str: string) => 
-        str
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[✓●•\*.,\/#!$%\^&\*;:{}=\-_`~()?"']/g, "")
-          .trim();
-
-      const spokenClean = normalize(fullSessionTranscript);
-      const targetClean = normalize(textToMatch);
-
-      const stopWords = new Set(["le", "la", "les", "un", "une", "des", "de", "du", "et", "à", "en", "que", "qui", "ce"]);
-      const targetWords = targetClean.split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
-      const spokenWords = new Set(spokenClean.split(/\s+/));
-
-      // 1. Correspondance directe globale
-      const isDirectMatch = targetClean.includes(spokenClean) && spokenClean.length > 3;
-
-      // 2. Calcul du ratio de mots-clés
-      let matchedCount = 0;
-      if (targetWords.length > 0) {
-        targetWords.forEach(word => {
-          if (spokenWords.has(word)) matchedCount++;
-        });
-      }
-      const matchRatio = targetWords.length > 0 ? matchedCount / targetWords.length : 0;
-
-      // 3. Vérification du premier ou du dernier mot significatif
-      const cleanWords = targetClean.split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
-      const firstWord = cleanWords[0] || "";
-      const lastWord = cleanWords[cleanWords.length - 1] || "";
-
-      const spokenWordsArray = spokenClean.split(/\s+/);
-      const hasFirstWord = firstWord && spokenWordsArray.includes(firstWord);
-      const hasLastWord = lastWord && spokenWordsArray.includes(lastWord);
-
-      // Validation immédiate dès qu'une condition de succès est remplie
-      if (isDirectMatch || hasFirstWord || hasLastWord || (targetWords.length > 0 && matchRatio >= 0.45)) {
+      // Affirmation dite jusqu'au bout : les dernières lettres puis le ✓ s'allument, et l'affirmation suivante
+      // arrive (voir l'effet du karaoké)
+      if (progression >= motsCibles.length) {
         recognition.onend = null;
         recognition.stop();
-        // Affirmation récitée : le Miroir compte comme terminé dans le parcours Fil Rouge du jour
-        signalerJeuTermine("miroire");
-        genererAffirmationMiroir();
+        setIsListening(false);
+        setLectureFinie(true);
       }
     };
 
     // Relance automatique immédiate si le navigateur coupe l'écoute par inadvertance
     recognition.onend = () => {
       setIsListening(false);
-      if (microActive && textToMatch) {
+      if (microActiveRef.current && textToMatch && recognitionRef.current === recognition) {
         try {
           recognition.start();
         } catch (e) {
@@ -452,6 +547,44 @@ export default function NouvellePage() {
       console.error("Erreur de démarrage de la reconnaissance vocale :", e);
     }
   };
+
+  // « Suivant » et les lèvres : utilisables quand le jeu tourne et que le micro est coupé
+  const suivantActif = isPlaying && !loading && !microActive;
+  const voixAffichee = voixActive && suivantActif;
+
+  // Karaoké : les lettres s'allument une à une jusqu'au dernier mot reconnu (jusqu'au bout une fois l'affirmation
+  // entièrement dite)
+  const decoupage = decouperAffirmation(affirmation);
+  const cibleLettres = lectureFinie
+    ? decoupage.lettres.length
+    : motsLus > 0
+      ? decoupage.mots[Math.min(motsLus, decoupage.mots.length) - 1].fin
+      : 0;
+  useEffect(() => {
+    if (lettresAllumees >= cibleLettres) return;
+    const t = setTimeout(() => setLettresAllumees((n) => Math.min(cibleLettres, n + 1)), DELAI_LETTRE);
+    return () => clearTimeout(t);
+  }, [lettresAllumees, cibleLettres]);
+
+  // Toutes les lettres allumées : le ✓ s'allume en dernier, puis l'affirmation suivante arrive
+  const suiteRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    suiteRef.current = () => {
+      // Affirmation récitée : le Miroir compte comme terminé dans le parcours Fil Rouge du jour
+      signalerJeuTermine("miroire");
+      genererAffirmationMiroir();
+    };
+  });
+  const toutAllume = lectureFinie && lettresAllumees >= decoupage.lettres.length;
+  useEffect(() => {
+    if (!toutAllume) return;
+    const allumerCheck = setTimeout(() => setCheckAllume(true), 150);
+    const suivante = setTimeout(() => suiteRef.current(), 1300);
+    return () => {
+      clearTimeout(allumerCheck);
+      clearTimeout(suivante);
+    };
+  }, [toutAllume]);
 
   // Relance l'écoute dès qu'une nouvelle affirmation arrive
   useEffect(() => {
@@ -699,17 +832,43 @@ export default function NouvellePage() {
                   </button>
                 </div>
 
-                {/* Bouton Suivant : actif dès que le jeu est en cours (isPlaying) */}
-                <div className="w-full px-6 pb-4">
+                {/* Bouton Suivant et lèvres (icône Voix), reliés : utilisables quand le jeu est en cours et que le micro
+                    est coupé. Micro activé : c'est la voix qui fait passer à la suivante, les deux sont désactivés
+                    (lèvres en VoiceOFF). */}
+                <div className="w-full px-6 pb-4 flex items-center gap-3">
                   <button
                     onClick={genererAffirmationMiroir}
-                    disabled={loading || !isPlaying}
-                    className={`w-full bg-[#8B47FF] text-white font-bold py-3 rounded-xl shadow-lg transition-all duration-300 text-center ${
-                      !isPlaying || loading ? "opacity-40 cursor-default" : "hover:scale-105 hover:shadow-xl cursor-pointer"
+                    disabled={!suivantActif}
+                    className={`flex-1 bg-[#8B47FF] text-white font-bold py-3 rounded-xl shadow-lg transition-all duration-300 text-center ${
+                      !suivantActif ? "opacity-40 cursor-default" : "hover:scale-105 hover:shadow-xl cursor-pointer"
                     }`}
-                    title={!isPlaying ? "Mettez lecture pour utiliser le bouton Suivant" : "Affirmation suivante"}
+                    title={
+                      !isPlaying
+                        ? "Mettez lecture pour utiliser le bouton Suivant"
+                        : microActive
+                          ? "Micro activé : récite l'affirmation à voix haute (coupe le micro pour utiliser Suivant)"
+                          : "Affirmation suivante"
+                    }
                   >
                     Suivant
+                  </button>
+
+                  {/* Lèvres : VoiceOFF, deviennent VoiceON au clic (et inversement) ; VoiceOFF quand Suivant est désactivé */}
+                  <button
+                    type="button"
+                    onClick={() => setVoixActive((v) => !v)}
+                    disabled={!suivantActif}
+                    className={`shrink-0 transition-transform duration-300 ${
+                      suivantActif ? "hover:scale-110 cursor-pointer" : "opacity-40 cursor-default"
+                    }`}
+                    title={voixAffichee ? "Voix activée" : "Voix désactivée"}
+                    aria-pressed={voixAffichee}
+                  >
+                    <img
+                      src={voixAffichee ? "/image_icone/VoiceON.svg" : "/image_icone/VoiceOFF.svg"}
+                      alt={voixAffichee ? "Voix activée" : "Voix désactivée"}
+                      className="h-10 w-auto"
+                    />
                   </button>
                 </div>
 
@@ -739,7 +898,20 @@ export default function NouvellePage() {
                     padding: "10px 25px",
                   }}
                 >
-                  {affirmation}
+                  {/* Karaoké : lettres dites en turquoise, une à une ; le ✓ en dernier */}
+                  {decoupage.check && (
+                    <span style={{ color: checkAllume ? COULEUR_KARAOKE : undefined, transition: "color 0.4s" }}>
+                      {decoupage.check}
+                    </span>
+                  )}
+                  {decoupage.lettres.map((lettre, i) => (
+                    <span
+                      key={i}
+                      style={{ color: i < lettresAllumees ? COULEUR_KARAOKE : undefined, transition: "color 0.2s" }}
+                    >
+                      {lettre}
+                    </span>
+                  ))}
                 </div>
               )}
 
@@ -766,6 +938,13 @@ export default function NouvellePage() {
             {blockedByOtherDevice && (
               <div className="max-w-[400px] text-center bg-red-50 border border-red-300 text-red-600 text-sm font-medium px-4 py-3 rounded-2xl">
                 Ton miroir est déjà actif sur un autre appareil. Ferme-le là-bas pour l'activer ici.
+              </div>
+            )}
+
+            {/* Micro impossible à activer : explication */}
+            {erreurMicro && (
+              <div className="max-w-[400px] text-center bg-red-50 border border-red-300 text-red-600 text-sm font-medium px-4 py-3 rounded-2xl">
+                {erreurMicro}
               </div>
             )}
 
