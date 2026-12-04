@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, Plus, Edit2, Trash2 } from "lucide-react";
 import AffirmationPayment from "@/components/AffirmationPayment";
 import { getBoutiqueAffirmationsAction } from "@/app/dashboard/admin/products/actions";
+import { CLE_FAVORI_AFFIRMATIONS, favoriValide } from "@/lib/favoriUnique";
 
 export interface AffirmationCard {
   id: string;
@@ -100,16 +101,10 @@ export default function AffirmationGallery({
     localStorage.setItem("sorea_affirmations_trash", JSON.stringify(trash));
     localStorage.setItem("sorea_affirmations_boutique", JSON.stringify(boutiqueCards));
 
-    // Si aucun favori n'est défini mais qu'il y a des cartes (galerie ou boutique), on met la première en favori
-    if (!favoriteId) {
-      if (affirmations.length > 0) {
-        setFavoriteId(affirmations[0].id);
-        localStorage.setItem("sorea_affirmations_favorites", JSON.stringify([affirmations[0].id]));
-      } else if (boutiqueCards.length > 0) {
-        setFavoriteId(boutiqueCards[0].id);
-        localStorage.setItem("sorea_affirmations_favorites", JSON.stringify([boutiqueCards[0].id]));
-      }
-    }
+    // Toujours un favori tant qu'il y a des cartes (galerie ou boutique) : favori supprimé ou galerie vide puis
+    // remplie, la première carte devient favorite
+    const valide = favoriValide(CLE_FAVORI_AFFIRMATIONS, [...affirmations, ...boutiqueCards]);
+    if (valide !== favoriteId) setFavoriteId(valide);
   }, [affirmations, trash, boutiqueCards, favoriteId]);
 
   React.useEffect(() => {

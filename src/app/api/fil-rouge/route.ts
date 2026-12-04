@@ -14,6 +14,7 @@ import prisma from "@/lib/prisma";
  *   - "engagement"  : engagement en cours (ou null : terminé, abandonné, rompu) ;
  *   - "parcours"    : progression du jour du Fil Rouge engagé (ou null) ;
  *   - "validerJour" : jour validé, accepté seulement si tous les jeux du Fil Rouge engagé sont faits ce jour-là ;
+ *   - "devaliderJour" : jour du jour retiré de la série (un jeu ne compte plus : tâche du Wheel-Spinner décochée) ;
  *   - "medaille"    : médaille, acceptée seulement si les 7 jours de l'engagement sont validés.
  */
 
@@ -271,6 +272,16 @@ export async function POST(request: Request) {
           update: {},
           create: { filRougeId: filRouge.id, jour },
         });
+        return NextResponse.json({ ok: true }, { status: 200 });
+      }
+
+      // Jour retiré de la série : seulement le jour même (un jeu du Fil Rouge ne compte plus comme terminé)
+      case "devaliderJour": {
+        const cle = typeof body.filRougeId === "string" ? body.filRougeId : "";
+        const jour = typeof body.jour === "string" && JOUR.test(body.jour) ? body.jour : "";
+        if (!CLE.test(cle) || !jour || !procheDe(jour, aujourdhui)) return refus("Jour invalide");
+        const filRouge = await prisma.filRouge.findUnique({ where: { userId_cle: { userId, cle } } });
+        if (filRouge) await prisma.filRougeJour.deleteMany({ where: { filRougeId: filRouge.id, jour } });
         return NextResponse.json({ ok: true }, { status: 200 });
       }
 

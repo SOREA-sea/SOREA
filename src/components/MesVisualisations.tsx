@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, ListChecks, Repeat, Check } from "lucide-react";
 import { PELLICULES_PAR_DEFAUT, type VisualisationCard } from "@/components/VisualisationGallery";
+import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
 
 // Pellicules de l'album au moment de l'ouverture
 const lirePellicules = (): VisualisationCard[] => {
@@ -31,15 +32,12 @@ export default function MesVisualisations({
   const [pellicules] = useState<VisualisationCard[]>(lirePellicules);
 
   // Favori unique, partagé avec la galerie (par défaut : la première pellicule)
-  const [favoriteId, setFavoriteId] = useState<string | null>(() => {
-    const saved = localStorage.getItem("sorea_visualisation_favorites");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed[0]) return parsed[0];
-      if (parsed) return parsed;
-    }
-    return lirePellicules()[0]?.id ?? null;
-  });
+  const [favoriteId, setFavoriteId] = useState<string | null>(() =>
+    favoriValide(CLE_FAVORI_VISUALISATION, [
+      ...lirePellicules(),
+      ...JSON.parse(localStorage.getItem("sorea_visualisation_boutique") || "[]"),
+    ])
+  );
 
   const choisirFavori = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();

@@ -9,6 +9,7 @@ import CarteDefi from "./CarteDefi";
 import AuthRequiredModal from "./AuthRequiredModal";
 import { createPortal } from "react-dom";
 import { signalerJeuTermine } from "../lib/parcoursFilRouge";
+import { jeuAFaireDansFilRouge } from "../lib/boucleJeu";
 import { compteWS, jourWS, pousserWS, verrouDuJour } from "../lib/wheelSpinnerServeur";
 
 interface WheelSpinnerBienEtreProps {
@@ -585,6 +586,8 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
     defiDuJour: string;
   } | null>(null);
   const [choixUtilisateur, setChoixUtilisateur] = useState<'attente' | 'oui' | 'non'>('attente');
+  // « C'est parti ! » pendant un Fil Rouge : rappel de cocher la tâche du défi (c'est elle qui termine le jeu)
+  const [rappelCocherDefi, setRappelCocherDefi] = useState(false);
   const [raisonSelectionnee, setRaisonSelectionnee] = useState("");
   const [raisonPersonnalisee, setRaisonPersonnalisee] = useState("");
   const [modePasEnParler, setModePasEnParler] = useState(false);
@@ -1091,7 +1094,9 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                           themeName: resultatGagnant.name, 
                           text: texteFormaté, 
                           completed: false, 
-                          category: 'bien-etre' 
+                          category: 'bien-etre',
+                          // Fil Rouge : le jeu de la roue compte comme terminé tant que cette tâche est cochée (le jour même)
+                          defiRoueFilRouge: true
                         }
                       ];
                       localStorage.setItem(targetKey, JSON.stringify(todosObj));
@@ -1117,9 +1122,10 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                       );
                     }
                   }
+                  // Fil Rouge : le jeu ne compte comme terminé qu'une fois la tâche du défi cochée dans la Todo-List
+                  setRappelCocherDefi(jeuAFaireDansFilRouge("roue"));
                   setChoixUtilisateur('oui');
                   pousserWS("choix", { roue: "bienetre" }); // roue bloquée jusqu'à minuit sur le compte
-                  signalerJeuTermine("roue"); // roue tirée et choix fait : jeu terminé dans le parcours Fil Rouge
                 }}
                 className="p-[16px] text-white rounded-[8px] text-[15px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
                 style={{ backgroundColor: theme.btnPrimary }}
@@ -1137,6 +1143,11 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
             </>
           )}
 
+          {choixUtilisateur === 'oui' && rappelCocherDefi && (
+            <p className="text-sm text-center text-[#592592] bg-purple-50 border border-purple-200 rounded-[8px] p-3 leading-relaxed">
+              Ton défi est dans ta Todo-List. Coche-le une fois réalisé : ton jeu du Fil Rouge sera alors accompli.
+            </p>
+          )}
           {choixUtilisateur === 'oui' && (
             <button
               onClick={async () => {

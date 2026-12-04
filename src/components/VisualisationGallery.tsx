@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import VisualisationPayment from "@/components/VisualisationPayment";
 import { getBoutiqueVisualisationsAction } from "@/app/dashboard/admin/products/actions";
+import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
 
 export interface CropTransform {
   scale: number;
@@ -161,16 +162,10 @@ export default function VisualisationGallery({
       console.error("Stockage plein : pellicules non sauvegardées", e);
     }
 
-    // Si aucun favori n'est défini mais qu'il y a des pellicules (album ou boutique), on met la première en favori
-    if (!favoriteId) {
-      if (pellicules.length > 0) {
-        setFavoriteId(pellicules[0].id);
-        localStorage.setItem("sorea_visualisation_favorites", JSON.stringify([pellicules[0].id]));
-      } else if (boutiqueCards.length > 0) {
-        setFavoriteId(boutiqueCards[0].id);
-        localStorage.setItem("sorea_visualisation_favorites", JSON.stringify([boutiqueCards[0].id]));
-      }
-    }
+    // Toujours un favori tant qu'il y a des pellicules (album ou boutique) : favori supprimé ou album vide puis
+    // rempli, la première pellicule devient favorite
+    const valide = favoriValide(CLE_FAVORI_VISUALISATION, [...pellicules, ...boutiqueCards]);
+    if (valide !== favoriteId) setFavoriteId(valide);
   }, [pellicules, trash, boutiqueCards, favoriteId]);
 
   const [isAdjustMode, setIsAdjustMode] = useState(false);

@@ -1,0 +1,14 @@
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="boucle_off_degrade" x1="22" y1="12" x2="2" y2="12" gradientUnits="userSpaceOnUse">
+<stop stop-color="#8B47FF"/>
+<stop offset="1" stop-color="#F498C5"/>
+</linearGradient>
+</defs>
+<g stroke-opacity="0.35" stroke="url(#boucle_off_degrade)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M17 2.5l3.5 3.5L17 9.5"/>
+<path d="M3.5 11.5V10a4 4 0 0 1 4-4h13"/>
+<path d="M7 21.5L3.5 18 7 14.5"/>
+<path d="M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>
+</g>
+</svg>

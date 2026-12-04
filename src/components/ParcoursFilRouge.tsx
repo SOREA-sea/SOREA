@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import {
   EVENEMENT_PARCOURS,
+  EVENEMENT_RECOMMENCER_JEU,
   EVENEMENT_ETOILE_BLOQUEE,
   EVENEMENT_FIL_ROUGE_PROTEGE,
   EtatEngagement,
@@ -28,14 +29,15 @@ import {
 import { NOM_JEU } from "@/components/FilRougeVedette";
 import { getAllFilRouges } from "@/lib/favorites-store";
 import { synchroniserFilRouge } from "@/lib/syncFilRouge";
-import { synchroniserWS } from "@/lib/wheelSpinnerServeur";
+import { synchroniserWS, verrouDuJour } from "@/lib/wheelSpinnerServeur";
 
 const VIOLET = "#7F4DC5";
 const nomJeu = (cle: string) => NOM_JEU[cle] ?? cle;
 
 // libre : parcours joué librement (« Je me lance ! ») : pas de série, pas de journée validée
+// « Jeu accompli » : à chaque jeu compté comme terminé (prochain : jeu suivant, absent pour le dernier jeu)
 type Message =
-  | { type: "suivant"; prochain: string; termines: number; total: number; libre: boolean }
+  | { type: "accompli"; jeu: string; prochain?: string; termines: number; total: number; titre: string; libre: boolean }
   | { type: "fin"; titre: string; libre: boolean };
 
 // Parcours Fil Rouge, sur toutes les pages (layout) :
@@ -80,11 +82,15 @@ export default function ParcoursFilRouge() {
         const libre = mode === "libre";
         const avance = !premiereLecture && q && etat !== dejaVu.current[mode] && q.dernierJeuTermine && q.termines > 0;
         if (avance && !(!libre && demander && parcoursTermine(q))) {
-          setMessage(
-            parcoursTermine(q)
-              ? { type: "fin", titre: q.titre, libre }
-              : { type: "suivant", prochain: q.etapes[q.termines], termines: q.termines, total: q.etapes.length, libre }
-          );
+          setMessage({
+            type: "accompli",
+            jeu: q.dernierJeuTermine!,
+            prochain: parcoursTermine(q) ? undefined : q.etapes[q.termines],
+            termines: q.termines,
+            total: q.etapes.length,
+            titre: q.titre,
+            libre,
+          });
         }
         dejaVu.current[mode] = etat;
       });
@@ -126,10 +132,20 @@ export default function ParcoursFilRouge() {
   const jourValide = !!parcoursEngage && parcoursTermine(parcoursEngage);
 
   // « En plein dans le jeu » de son Fil Rouge engagé : sur la page du jeu à faire (pas en jeu libre)
+  const etapeEnCours = parcoursEngage?.etapes[parcoursEngage.termines];
+  const defiRoueAccepte = (() => {
+    if (etapeEnCours !== "roue" || typeof window === "undefined") return false;
+    try {
+      return verrouDuJour(JSON.parse(localStorage.getItem("sorea_ws_bienetre_lock") || "null"));
+    } catch {
+      return false;
+    }
+  })();
   const dansLeJeu =
     !!parcoursEngage &&
     !jourValide &&
     courant === "engage" &&
+    !defiRoueAccepte &&
     pathname === cheminJeu(parcoursEngage.etapes[parcoursEngage.termines]);
 
   // Quitter la page du jeu en cours : avertissement (liens du site, puis fermeture ou rechargement de l'onglet)
@@ -191,6 +207,14 @@ export default function ParcoursFilRouge() {
     setMessage(null);
     choisirCourant(libre ? "libre" : "engage");
     router.push(lienJeu(cle));
+  };
+
+  // « Recommencer » : le même jeu repart du début (sur sa page : le jeu est prévenu ; ailleurs : on y va)
+  const recommencer = (cle: string, libre: boolean) => {
+    setMessage(null);
+    choisirCourant(libre ? "libre" : "engage");
+    if (pathname === cheminJeu(cle)) window.dispatchEvent(new CustomEvent(EVENEMENT_RECOMMENCER_JEU, { detail: cle }));
+    else router.push(lienJeu(cle));
   };
 
   const fenetre = (contenu: React.ReactNode, onFermer: () => void) =>
@@ -403,23 +427,37 @@ export default function ParcoursFilRouge() {
         )}
 
       {/* Félicitations : jeu suivant, ou Fil Rouge terminé */}
-      {message?.type === "suivant" &&
+      {message?.type === "accompli" &&
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-            <h2 className="text-2xl font-bold text-[#592592]">Bravo, jeu terminé ! ✨</h2>
+            <h2 className="text-2xl font-bold text-[#592592]">Jeu accompli ✨</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
-              {`${message.termines} jeu${message.termines > 1 ? "x" : ""} sur ${message.total} de ton Fil Rouge. Ta progression est enregistrée : prochain jeu, `}
-              <strong style={{ color: VIOLET }}>{nomJeu(message.prochain)}</strong>.
+              <strong style={{ color: VIOLET }}>{nomJeu(message.jeu)}</strong>
+              {` : ${message.termines} jeu${message.termines > 1 ? "x" : ""} sur ${message.total} de ton Fil Rouge.`}
+              {message.prochain ? (
+                <>
+                  {" Prochain jeu : "}
+                  <strong style={{ color: VIOLET }}>{nomJeu(message.prochain)}</strong>.
+                </>
+              ) : (
+                " C'était le dernier jeu !"
+              )}
             </p>
-            {!message.libre && (
+            {!message.libre && message.prochain && (
               <p className="text-xs text-gray-500 mt-3 leading-relaxed">
                 Termine tout ton Fil Rouge avant minuit pour valider ta journée et garder ta série.
               </p>
             )}
             {boutons(
-              { texte: "Continuer", action: () => continuer(message.prochain, message.libre) },
-              { texte: "Plus tard", action: () => setMessage(null) }
+              {
+                texte: "Suivant",
+                action: () =>
+                  message.prochain
+                    ? continuer(message.prochain, message.libre)
+                    : setMessage({ type: "fin", titre: message.titre, libre: message.libre }),
+              },
+              { texte: "Recommencer", action: () => recommencer(message.jeu, message.libre) }
             )}
           </>,
           () => setMessage(null)

@@ -118,7 +118,11 @@ export default function FilRougeDiscoverPage() {
   // Le streak compte le Fil Rouge de l'engagement en cours (ou qui vient de se terminer) ; sinon, le favori
   const favoriActuel = filRouges.find((f) => f.favori) ?? null;
   const filRougeSerie = (engagementFR && filRouges.find((f) => f.id === engagementFR.filRougeId)) || favoriActuel;
-  const joursSerie = [...new Set(filRougeSerie?.datesValides ?? [])];
+  // Seuls les jours validés de l'engagement en cours comptent : abandonné (ou sans engagement), plus de série,
+  // même si l'historique des jours validés reste gardé
+  const joursSerie = engagementFR
+    ? [...new Set(filRougeSerie?.datesValides ?? [])].filter((d) => d >= engagementFR.debut && d <= engagementFR.fin)
+    : [];
 
   // Dépôt d'un Fil Rouge sur un autre : les deux échangent leur place (le favori, en tête, n'est jamais concerné)
   const deposerSur = (cibleId: string, ordreAffiche: FilRougeItem[]) => {
@@ -229,7 +233,11 @@ export default function FilRougeDiscoverPage() {
         aria-label="Streak du Fil Rouge"
         aria-hidden={streakCache || undefined}
       >
-        <StreakTracker vertical datesValides={joursSerie} />
+        <StreakTracker
+          vertical
+          datesValides={joursSerie}
+          debutSerie={engagementFR && filRougeSerie?.id === engagementFR.filRougeId ? engagementFR.debut : undefined}
+        />
       </aside>
 
       {/* Le contenu commence sous la navbar fixe (78 px) : le titre est visible tout en haut de la page */}

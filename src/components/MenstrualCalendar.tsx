@@ -20,6 +20,8 @@ import {
   lireParcours,
   type ParcoursFilRouge,
   aujourdhuiTexte,
+  annulerJeuTermine,
+  signalerJeuTermine,
   type EtatEngagement,
 } from "@/lib/parcoursFilRouge";
 import CarteDefiRoue from "./CarteDefiRoue";
@@ -67,7 +69,16 @@ interface TodoItem {
   defi?: string;
   // Tâche du Quotidien ajoutée par l'engagement Fil Rouge (id du Fil Rouge) : ni supprimée ni retirée pendant 7 jours
   engagementFilRouge?: string;
+  // Défi accepté (« C'est parti ! ») de la roue Bien-être : dans un Fil Rouge, le jeu de la roue compte comme terminé
+  // tant que cette tâche est cochée, le jour du tirage seulement (id : « AAAA-MM-JJ-… »)
+  defiRoueFilRouge?: boolean;
+  // Jour du tirage de ce défi, gardé quand il passe au Quotidien (sinon : début de son id)
+  jourDefiRoue?: string;
 }
+
+// Jour du tirage d'un défi de roue accepté (null : pas un défi qui compte pour le Fil Rouge)
+const jourDuDefiRoue = (t: { id: string; defiRoueFilRouge?: boolean; jourDefiRoue?: string }) =>
+  !t.defiRoueFilRouge ? null : t.jourDefiRoue ?? (/^\d{4}-\d{2}-\d{2}-/.test(t.id) ? t.id.slice(0, 10) : null);
 
 // Défi refusé avec « Je ne peux pas le faire » (les plus anciens n'ont pas la marque : reconnus à leur texte par défaut)
 const estDefiImpossible = (t: TodoItem) =>
@@ -916,7 +927,7 @@ export default function MenstrualCalendar() {
   const [parcoursFR, setParcoursFR] = useState<ParcoursFilRouge | null>(null); // jeux du Fil Rouge faits aujourd'hui
   // Numérotation de la tâche du Fil Rouge engagé, comme dans le témoin : jeux terminés / jeux du Fil Rouge, ce jour-là
   // (aujourd'hui : progression en cours ; jours passés de l'engagement : validés ; jours à venir : 0)
-  const progressionFilRouge = (t: TodoItem, jour: string | null): string | null => {
+  const compteFilRouge = (t: TodoItem, jour: string | null): { faits: number; total: number } | null => {
     const e = engagementActif(engagementFR);
     if (!jour || !e || t.engagementFilRouge !== e.filRougeId || jour < e.debut || jour > e.fin) return null;
     const parcoursDuFil = parcoursFR?.filRougeId === e.filRougeId ? parcoursFR : null;
@@ -924,9 +935,19 @@ export default function MenstrualCalendar() {
     if (total === 0) return null;
     const aujourdhui = aujourdhuiTexte();
     const faits = jour < aujourdhui ? total : jour > aujourdhui ? 0 : Math.min(parcoursDuFil?.termines ?? 0, total);
-    return `${faits}/${total}`;
+    return { faits, total };
   };
-  const [avertissementFR, setAvertissementFR] = useState<'supprimer' | 'retirer' | 'doublon' | null>(null);
+  const progressionFilRouge = (t: TodoItem, jour: string | null): string | null => {
+    const c = compteFilRouge(t, jour);
+    return c ? `${c.faits}/${c.total}` : null;
+  };
+  // Tâche du Fil Rouge en série dont les jeux du jour ne sont pas tous faits : sa case ne se coche pas encore
+  const filRougeIncomplet = (t: TodoItem, jour: string | null) => {
+    const c = compteFilRouge(t, jour);
+    return !!c && c.faits < c.total;
+  };
+  const [avertissementFR, setAvertissementFR] = useState<'supprimer' | 'retirer' | 'doublon' | 'incomplet' | null>(null);
+  const [jeuxRestantsFR, setJeuxRestantsFR] = useState<{ faits: number; total: number } | null>(null); // pour 'incomplet'
   const tacheVerrouillee = (t?: TodoItem) => {
     const e = engagementActif(engagementFR);
     return !!t?.engagementFilRouge && !!e && t.engagementFilRouge === e.filRougeId;
@@ -1559,6 +1580,21 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       );
     } else {
       if (!selectedTodoDate) return;
+      // Fil Rouge en série : la tâche ne se coche qu'une fois tous les jeux du jour terminés
+      const tache =
+        (todosByDate[selectedTodoDate] || []).find((t) => t.id === todoId) ?? quotidienTodos.find((q) => q.id === todoId);
+      if (tache && !tache.completed && filRougeIncomplet(tache, selectedTodoDate)) {
+        setJeuxRestantsFR(compteFilRouge(tache, selectedTodoDate));
+        setAvertissementFR('incomplet');
+        return;
+      }
+      // Défi de la roue du jour coché : jeu de la roue accompli dans le Fil Rouge ; décoché : il ne compte plus
+      // (placé au Quotidien, il ne compte que le jour du tirage)
+      const aujourdhui = aujourdhuiTexte();
+      if (tache && selectedTodoDate === aujourdhui && jourDuDefiRoue(tache) === aujourdhui) {
+        if (tache.completed) annulerJeuTermine("roue");
+        else signalerJeuTermine("roue");
+      }
       setTodosByDate((prev) => {
         const current = prev[selectedTodoDate] || [];
         // Tâche du Quotidien jamais cochée ce jour-là : elle n'est pas encore enregistrée dans le jour, on l'ajoute cochée
@@ -1605,7 +1641,18 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       setQuotidienTodos((prev) =>
         prev.some((t) => t.text === defi.text)
           ? prev
-          : [...prev, { id: `q-${Date.now()}`, text: defi.text, completed: false, category: categorie, quotidienDepuis: localDay(new Date()) }]
+          : [
+              ...prev,
+              {
+                id: `q-${Date.now()}`,
+                text: defi.text,
+                completed: false,
+                category: categorie,
+                quotidienDepuis: localDay(new Date()),
+                // Défi accepté de la roue : il compte pour le Fil Rouge le jour du tirage seulement
+                ...(jourDuDefiRoue(defi) ? { defiRoueFilRouge: true, jourDefiRoue: jourDuDefiRoue(defi)! } : {}),
+              },
+            ]
       );
     } else {
       retirerDuQuotidien([defi.id]);
@@ -1614,7 +1661,16 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         if (current.some((t) => t.text === defi.text && !t.id.startsWith('q-'))) return prev;
         return {
           ...prev,
-          [selectedTodoDate]: [...current, { id: `${selectedTodoDate}-${Date.now()}`, text: defi.text, completed: false, category: categorie }],
+          [selectedTodoDate]: [
+            ...current,
+            {
+              id: `${selectedTodoDate}-${Date.now()}`,
+              text: defi.text,
+              completed: false,
+              category: categorie,
+              ...(jourDuDefiRoue(defi) ? { defiRoueFilRouge: true, jourDefiRoue: jourDuDefiRoue(defi)! } : {}),
+            },
+          ],
         };
       });
     }
@@ -2048,16 +2104,22 @@ return (
             >
               <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-3 object-contain" style={{ width: 62, height: 40 }} />
               <h2 className="text-xl font-bold text-[#592592]">
-                {avertissementFR === 'doublon' ? 'Déjà dans ton Quotidien 💜' : 'Ton Fil Rouge t\'accompagne 💜'}
+                {avertissementFR === 'doublon'
+                  ? 'Déjà dans ton Quotidien 💜'
+                  : avertissementFR === 'incomplet'
+                    ? 'Encore un peu de chemin 💜'
+                    : 'Ton Fil Rouge t\'accompagne 💜'}
               </h2>
               <p className="text-sm text-gray-700 mt-3 leading-relaxed">
-                {avertissementFR === 'doublon'
+                {avertissementFR === 'incomplet'
+                  ? `Tu as fait ${jeuxRestantsFR?.faits ?? 0} jeu${(jeuxRestantsFR?.faits ?? 0) > 1 ? 'x' : ''} sur ${jeuxRestantsFR?.total ?? 0} de « ${engagementFR.titre} » aujourd'hui. Tu pourras cocher cette tâche une fois tous tes jeux terminés.`
+                  : avertissementFR === 'doublon'
                   ? `« ${engagementFR.titre} » a été ajouté tout seul à ton Quotidien quand tu t'es engagée : pas besoin de l'ajouter une deuxième fois.`
                   : avertissementFR === 'retirer'
                     ? `Pendant les ${JOURS_ENGAGEMENT} jours de ton engagement, « ${engagementFR.titre} » reste dans ta Todo-List chaque jour : c'est ce qui fait grandir ta série.`
                     : `« ${engagementFR.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours : cette tâche ne se supprime pas.`}
               </p>
-              {avertissementFR !== 'doublon' && (
+              {avertissementFR !== 'doublon' && avertissementFR !== 'incomplet' && (
                 <p className="text-xs text-gray-500 mt-3 leading-relaxed">
                   Pour arrêter ton Fil Rouge, utilise « Abandonner » dans le témoin en haut à droite (le symbole 123).
                 </p>
@@ -2879,6 +2941,11 @@ return (
                               checked={todo.completed}
                               onChange={() => toggleTodo(todo.id)}
                               className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                              title={
+                                !todo.completed && filRougeIncomplet(todo, selectedTodoDate)
+                                  ? "Termine d'abord tous les jeux de ton Fil Rouge pour cocher cette tâche"
+                                  : undefined
+                              }
                             />
                             {todo.completed && (
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 text-white">

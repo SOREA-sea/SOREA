@@ -8,22 +8,44 @@ interface StreakTrackerProps {
   datesValides?: string[];
   floating?: boolean;
   vertical?: boolean; // semaine présentée de haut en bas (streak global de /fil_rouge)
+  // Premier jour de la série (AAAA-MM-JJ) : la « semaine de série » part de ce jour (1er cercle en bas),
+  // pas du lundi. Absent : la série en cours (ou aujourd'hui si aucune)
+  debutSerie?: string;
 }
 
 // Date du jour en AAAA-MM-JJ, à l'heure locale (toISOString donnait la date UTC : décalage d'un jour vers minuit)
 const dateLocale = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-export default function StreakTracker({ datesValides = [], floating = false, vertical = false }: StreakTrackerProps) {
-  const joursSemaineBase = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sa', 'Di'];
+export default function StreakTracker({ datesValides = [], floating = false, vertical = false, debutSerie }: StreakTrackerProps) {
+  const NOMS_JOURS = ['Di', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sa']; // index de getDay()
 
   // 1. Obtenir la date du jour actuel
   const aujourdhui = new Date();
-  const jourActuelIndex = aujourdhui.getDay() === 0 ? 6 : aujourdhui.getDay() - 1; // Ajustement (0 = Lundi, 6 = Dimanche)
+  aujourdhui.setHours(0, 0, 0, 0);
 
-  // 2. Récupérer les dates des jours de la semaine en cours (du Lundi au Dimanche)
-  const debutSemaine = new Date(aujourdhui);
-  debutSemaine.setDate(aujourdhui.getDate() - jourActuelIndex);
+  // 2. « Semaine de série » : 7 jours à partir du premier jour de la série (un mercredi si elle a commencé un
+  // mercredi). Sans début connu : début de la série en cours, ou aujourd'hui. Passé 7 jours, nouvelle semaine.
+  const valides0 = new Set(datesValides);
+  const debutSemaine = (() => {
+    if (debutSerie && /^\d{4}-\d{2}-\d{2}$/.test(debutSerie)) {
+      const [a, m, j] = debutSerie.split("-").map(Number);
+      return new Date(a, m - 1, j);
+    }
+    const d = new Date(aujourdhui);
+    if (!valides0.has(dateLocale(d))) d.setDate(d.getDate() - 1);
+    if (!valides0.has(dateLocale(d))) return new Date(aujourdhui);
+    while (valides0.has(dateLocale(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)))) d.setDate(d.getDate() - 1);
+    return d;
+  })();
+  // Série plus longue que 7 jours : on montre la semaine (de 7 jours) en cours
+  const ecart = Math.round((aujourdhui.getTime() - debutSemaine.getTime()) / 86400000);
+  if (ecart >= 7) debutSemaine.setDate(debutSemaine.getDate() + Math.floor(ecart / 7) * 7);
+  const joursSemaineBase = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(debutSemaine);
+    d.setDate(debutSemaine.getDate() + i);
+    return NOMS_JOURS[d.getDay()];
+  });
 
   // Version verticale (streak global de /fil_rouge) : design « Série actuel ».
   // Mêmes données : les 7 jours de la semaine en cours, une fleur ouverte pour un jour validé.
@@ -68,8 +90,8 @@ export default function StreakTracker({ datesValides = [], floating = false, ver
           </span>
         </div>
 
-        {/* Les 7 jours de la semaine (Lun en haut, Di en bas), reliés par la ligne en dégradé */}
-        <div className="relative flex flex-col items-center" style={{ margin: "clamp(10px, 2.6vh, 28px) 0", gap: ESPACE }}>
+        {/* Les 7 jours de la semaine de série (1er jour en bas, 7e en haut : on monte au fil de la progression), reliés par la ligne en dégradé */}
+        <div className="relative flex flex-col-reverse items-center" style={{ margin: "clamp(10px, 2.6vh, 28px) 0", gap: ESPACE }}>
           <span
             aria-hidden="true"
             className="absolute"
@@ -89,7 +111,7 @@ export default function StreakTracker({ datesValides = [], floating = false, ver
             const estComplete = valides.has(versTexte(dateJour));
             return (
               <span
-                key={jour}
+                key={index}
                 title={`${jour} : ${estComplete ? "jour validé" : "pas encore validé"}`}
                 aria-label={`${jour} : ${estComplete ? "jour validé" : "pas encore validé"}`}
                 className="relative z-10 flex items-center justify-center rounded-full"

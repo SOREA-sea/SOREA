@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, ListChecks, Repeat, Check } from "lucide-react";
 import { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "@/components/AffirmationGallery";
+import { CLE_FAVORI_AFFIRMATIONS, favoriValide } from "@/lib/favoriUnique";
 
 // Fenêtre « Mes affirmations » (onglet Bien-être de la to-do du calendrier, clic sur le miroir).
 // Mêmes affirmations et même favori que la galerie du Miroir (AffirmationGallery) : mêmes clés du navigateur.
@@ -28,15 +29,12 @@ export default function MesAffirmations({
   });
 
   // Favori unique, partagé avec la galerie (par défaut : la première carte)
-  const [favoriteId, setFavoriteId] = useState<string | null>(() => {
-    const saved = localStorage.getItem("sorea_affirmations_favorites");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed[0]) return parsed[0];
-      if (parsed) return parsed;
-    }
-    return affirmationsInitiales()[0]?.id ?? null;
-  });
+  const [favoriteId, setFavoriteId] = useState<string | null>(() =>
+    favoriValide(CLE_FAVORI_AFFIRMATIONS, [
+      ...affirmationsInitiales(),
+      ...JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]"),
+    ])
+  );
 
   const choisirFavori = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();

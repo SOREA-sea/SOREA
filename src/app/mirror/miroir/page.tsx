@@ -1,17 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Navbar from '@/components/Navbar';
 import Footer from "@/components/Footer";
 import ZoneReservee from "@/components/ZoneReservee";
 import AffirmationGallery from "@/components/AffirmationGallery";
 import AffirmationPayment from "@/components/AffirmationPayment";
-import { pickAffirmation, Phase } from "@/lib/affirmations";
-import { pickDefaultAffirmation } from "@/lib/defaultAffirmations";
+import { AFFIRMATIONS, pickAffirmation, Phase } from "@/lib/affirmations";
+import { defaultAffirmationsList, pickDefaultAffirmation } from "@/lib/defaultAffirmations";
 import { fetchCurrentPhase } from "@/lib/cyclePhase";
 import { lireModeDiscret } from "@/lib/modeDiscret";
-import { signalerJeuTermine } from "@/lib/parcoursFilRouge";
+import { CLE_FAVORI_AFFIRMATIONS, favoriValide } from "@/lib/favoriUnique";
+import { EVENEMENT_RECOMMENCER_JEU, signalerJeuTermine } from "@/lib/parcoursFilRouge";
+import {
+  CLE_BOUCLE_MIROIR,
+  ecrireBoucle,
+  enFilRougeEnSerie,
+  jeuAFaireDansFilRouge,
+  lireBoucle,
+  suivreBoucle,
+} from "@/lib/boucleJeu";
+import BulleBoucle from "@/components/BulleBoucle";
 
 // --- Karaoké du micro intelligent ---
 // L'affirmation affichée est découpée en mots. Chaque mot reconnu à voix haute, dans l'ordre, passe en turquoise
@@ -30,7 +40,7 @@ const normaliserMot = (mot: string) =>
 type Decoupage = { check: string; lettres: string[]; mots: { norm: string; debut: number; fin: number }[] };
 
 // Sépare le ✓ du début, puis repère chaque mot (la lettre où il commence et celle où il se termine)
-// Voix de lecture (lèvres en VoiceON) : la synthèse vocale du navigateur, gratuite. On prend une voix française
+// Voix de lecture (haut-parleur activé) : la synthèse vocale du navigateur, gratuite. On prend une voix française
 // féminine, par ordre de préférence (Eloise, voix jeune d'Edge, en premier), sinon n'importe quelle voix française.
 const VOIX_PREFEREES = [
   "eloise", "denise", "vivienne", "coralie", "brigitte", "yvette", "jacqueline", "google français",
@@ -38,6 +48,10 @@ const VOIX_PREFEREES = [
 ];
 const VOIX_TONALITE = 1.15; // un peu plus aiguë que la voix d'origine (moins adulte) ; 1 = voix d'origine
 const VOIX_VITESSE = 0.85; // 1 = vitesse normale ; plus petit = plus lent (ex. 0.8), plus grand = plus rapide
+
+// Boucle du Miroir (règles dans lib/boucleJeu.ts)
+const lireBoucleMiroir = () => lireBoucle(CLE_BOUCLE_MIROIR);
+const ecrireBoucleMiroir = (active: boolean) => ecrireBoucle(CLE_BOUCLE_MIROIR, active);
 
 function choisirVoix(): SpeechSynthesisVoice | null {
   const francaises = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("fr"));
@@ -152,8 +166,24 @@ export default function NouvellePage() {
   const [lectureFinie, setLectureFinie] = useState(false); // toute l'affirmation a été dite
   const [checkAllume, setCheckAllume] = useState(false); // le ✓, allumé en dernier
 
-  // Icône Voix, à droite du bouton « Suivant » (VoiceOFF / VoiceON)
+  // Icône Voix (haut-parleur), à droite du bouton « Suivant » : coupé (clair, barré) / activé (dégradé, ondes)
   const [voixActive, setVoixActive] = useState(false);
+
+  // Boucle (icône en haut à gauche) : activée, les affirmations continuent sans fin ;
+  // désactivée, la séance s'arrête après la dernière affirmation de la liste (fenêtre de félicitations).
+  const boucleActive = useSyncExternalStore(suivreBoucle, lireBoucleMiroir, () => false);
+  const setBoucle = ecrireBoucleMiroir;
+  // Arrivée sur le Miroir pendant un Fil Rouge en série : la boucle repart désactivée
+  useLayoutEffect(() => {
+    if (enFilRougeEnSerie() && lireBoucleMiroir()) ecrireBoucleMiroir(false);
+  }, []);
+  // Petite fenêtre à l'activation de la boucle (filRouge : le Miroir est l'étape à faire d'un Fil Rouge)
+  const [bulleBoucle, setBulleBoucle] = useState<{ filRouge: boolean } | null>(null);
+  // Tour de la liste en cours : affirmations déjà montrées (ids) et taille de la liste du mode choisi
+  const tourRef = useRef<{ ids: string[]; total: number }>({ ids: [], total: 0 });
+  const faitesRef = useRef(0); // affirmations terminées (voix ou « Suivant ») depuis le début de la séance
+  const timerSuivanteRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [felicitations, setFelicitations] = useState<number | null>(null); // fenêtre de fin (nombre d'affirmations)
 
   // --- Simulation du blocage multi-appareils (maquette, sans backend) ---
   const [blockedByOtherDevice, setBlockedByOtherDevice] = useState<boolean>(false);
@@ -192,9 +222,9 @@ export default function NouvellePage() {
     if (!isPlaying) {
       // Si on est en mode "default" (Favoris), on vérifie si le favori actif est un article de la boutique
       if (activeMode === "default") {
-        const favIds: string[] = JSON.parse(localStorage.getItem("sorea_affirmations_favorites") || "[]");
         const boutiqueCards: any[] = JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]");
-        const currentFavId = favIds[0]; // Le favori actif principal
+        const galerie: { id: string }[] = JSON.parse(localStorage.getItem("sorea_affirmations") || "[]");
+        const currentFavId = favoriValide(CLE_FAVORI_AFFIRMATIONS, [...galerie, ...boutiqueCards]); // Le favori actif
         const foundBoutiqueCard = boutiqueCards.find((c) => c.id === currentFavId);
 
         if (foundBoutiqueCard) {
@@ -423,6 +453,11 @@ export default function NouvellePage() {
 
     setLoading(true);
     setShowLoadingText(false); // Réinitialisation au départ
+    // Début d'une séance (aucune affirmation affichée) : nouveau tour de la liste
+    if (!affirmation) {
+      tourRef.current = { ids: [], total: 0 };
+      faitesRef.current = 0;
+    }
 
     // 1. Après 3 secondes d'attente, on affiche le message "✨ Reflet suivant..."
     // (plus de message « ✨ Une affirmation arrive... » : la suivante arrive tout de suite)
@@ -433,18 +468,31 @@ export default function NouvellePage() {
 
       let chosenText = "";
       let chosenId = "";
+      // Listes tirées au hasard : pas deux fois la même affirmation dans un tour (et si possible pas déjà vue
+      // aujourd'hui), pour que le tour couvre toute la liste
+      const tour = tourRef.current;
+      const exclusTour = (pool: { id: string }[]) => {
+        tour.total = pool.length;
+        const libres = pool.filter((a) => !usedAffirmationIds.includes(a.id) && !tour.ids.includes(a.id));
+        return libres.length > 0 ? [...usedAffirmationIds, ...tour.ids] : tour.ids;
+      };
 
       if (activeMode === "default") {
         // Mode Favoris : utilise exclusivement le système de favoris de AffirmationGallery
-        const favIds: string[] = JSON.parse(localStorage.getItem("sorea_affirmations_favorites") || "[]");
         const allCards: any[] = JSON.parse(localStorage.getItem("sorea_affirmations") || "[]");
         const boutiqueCards: any[] = JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]");
-        
-        // Regrouper toutes les cartes (Galerie + Boutique)
+
+        // Regrouper toutes les cartes (Galerie + Boutique) ; toujours un favori tant qu'il y a des cartes
         const combined = [...allCards, ...boutiqueCards];
-        const favoriteCards = combined.filter((c) => favIds.includes(c.id));
+        const favori = favoriValide(CLE_FAVORI_AFFIRMATIONS, combined);
+        const favoriteCards = combined.filter((c) => c.id === favori);
 
         if (favoriteCards.length > 0) {
+          // La liste : toutes les lignes de toutes les cartes favorites
+          tour.total = favoriteCards.reduce(
+            (n: number, c: { text: string }) => n + c.text.split("\n").filter((l: string) => l.trim().length > 0).length,
+            0
+          );
           const currentFavCard = favoriteCards[favoriteIndex % favoriteCards.length];
           setActiveFavoriteCard(currentFavCard);
           const lines = currentFavCard.text
@@ -465,11 +513,12 @@ export default function NouvellePage() {
           }
         } else {
           chosenText = "Veuillez sélectionner au moins un favori dans votre galerie.";
+          tour.total = 0;
           chosenId = "empty_fav";
         }
       } else if (activeMode === "cycle" && !profile?.isActive) {
         // Mode Par défaut : utilise exclusivement le fichier defaultAffirmations.ts
-        const chosen = pickDefaultAffirmation(usedAffirmationIds);
+        const chosen = pickDefaultAffirmation(exclusTour(defaultAffirmationsList));
         chosenText = chosen.text;
         chosenId = chosen.id;
       } else if (activeMode === "custom" && activeCustomCard) {
@@ -478,6 +527,7 @@ export default function NouvellePage() {
           .map((l: string) => l.trim())
           .filter((l: string) => l.length > 0);
 
+        tour.total = lines.length;
         const currentIndex = customIndex % lines.length;
         chosenText = lines[currentIndex];
         chosenId = `${activeCustomCard.id}_${currentIndex}`;
@@ -485,12 +535,13 @@ export default function NouvellePage() {
         const nextIndex = (currentIndex + 1) % lines.length;
         setCustomIndex(nextIndex);
       } else {
-        const chosen = pickAffirmation(currentPhase, usedAffirmationIds);
+        const chosen = pickAffirmation(currentPhase, exclusTour(AFFIRMATIONS.filter((a) => a.phase === currentPhase)));
         chosenText = chosen.text;
         chosenId = chosen.id;
       }
 
       setAffirmation(chosenText);
+      tour.ids.push(chosenId);
       // Nouvelle affirmation : le karaoké repart du premier mot
       motsLusRef.current = 0;
       setMotsLus(0);
@@ -508,7 +559,64 @@ export default function NouvellePage() {
 
       setLoading(false);
     }, viaVoix ? DELAI_SUIVANTE_VOIX : DELAI_SUIVANTE_BOUTON);
+    timerSuivanteRef.current = hideTimer;
   };
+
+  // Fin de la séance (dernière affirmation de la liste, sans boucle) : tout s'arrête et la fenêtre de
+  // félicitations s'ouvre (si au moins une affirmation a été faite)
+  const terminerSeance = (avecFelicitations = true) => {
+    if (timerSuivanteRef.current) clearTimeout(timerSuivanteRef.current);
+    timerSuivanteRef.current = null;
+    setLoading(false);
+    setIsPlaying(false);
+    isPlayingRef.current = false;
+    arreterEcoute();
+    setAffirmation("");
+    motsLusRef.current = 0;
+    setMotsLus(0);
+    setLectureFinie(false);
+    setCheckAllume(false);
+    viaBoutonRef.current = false;
+    setBoucle(false);
+    tourRef.current = { ids: [], total: 0 };
+    const faites = faitesRef.current;
+    faitesRef.current = 0;
+    if (faites > 0 && avecFelicitations) setFelicitations(faites);
+  };
+
+  // Icône Boucle
+  const cliquerBoucle = () => {
+    // Activée : les affirmations continuent sans fin. Désactivée : la séance s'arrêtera après la dernière
+    // affirmation de la liste.
+    if (!boucleActive) {
+      setBoucle(true);
+      setBulleBoucle({ filRouge: jeuAFaireDansFilRouge("miroire") });
+      return;
+    }
+    setBoucle(false);
+    setBulleBoucle(null);
+    // Fil Rouge : boucle arrêtée après au moins une affirmation, le jeu est accompli (fenêtre « Jeu accompli »)
+    if (faitesRef.current > 0 && jeuAFaireDansFilRouge("miroire")) {
+      terminerSeance(false);
+      signalerJeuTermine("miroire");
+    }
+  };
+
+  // « Recommencer » dans la fenêtre « Jeu accompli » du Fil Rouge : nouvelle séance depuis le début
+  const recommencerRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    recommencerRef.current = () => {
+      setFelicitations(null);
+      if (!isPlayingRef.current) togglePlayPause();
+    };
+  });
+  useEffect(() => {
+    const surRecommencer = (e: Event) => {
+      if ((e as CustomEvent).detail === "miroire") recommencerRef.current();
+    };
+    window.addEventListener(EVENEMENT_RECOMMENCER_JEU, surRecommencer);
+    return () => window.removeEventListener(EVENEMENT_RECOMMENCER_JEU, surRecommencer);
+  }, []);
 
 // --- Reconnaissance vocale du navigateur (Chrome, Edge), gratuite et tolérante. Attention : la voix est envoyée
 // au service de reconnaissance du navigateur (Google pour Chrome, Microsoft pour Edge), il faut internet ---
@@ -604,14 +712,14 @@ export default function NouvellePage() {
     setLectureFinie(true);
   };
 
-  // « Suivant » et les lèvres : utilisables quand le jeu tourne et que le micro est coupé
+  // « Suivant » et le haut-parleur : utilisables quand le jeu tourne et que le micro est coupé
   const suivantActif = isPlaying && !loading && !microActive;
   const voixAffichee = voixActive && suivantActif;
 
   // Karaoké : mots allumés (tous une fois l'affirmation entièrement dite)
   const decoupage = decouperAffirmation(affirmation);
 
-  // Lèvres en VoiceON : la voix lit l'affirmation affichée (sans le ✓). Elle se tait quand on coupe la voix,
+  // Haut-parleur activé : la voix lit l'affirmation affichée (sans le ✓). Elle se tait quand on coupe la voix,
   // au clic sur « Suivant », à la Pause, en quittant l'onglet ou la page.
   const texteALire = decoupage.lettres.join("").trim();
   useEffect(() => {
@@ -652,15 +760,24 @@ export default function NouvellePage() {
   const viaBoutonRef = useRef(false); // l'affirmation a été allumée par le bouton « Suivant » (pas par la voix)
   useEffect(() => {
     suiteRef.current = () => {
-      if (viaBoutonRef.current) {
-        // « Suivant » : pas de Fil Rouge (l'affirmation n'a pas été récitée)
-        viaBoutonRef.current = false;
-        genererAffirmationMiroir();
-        return;
+      const viaBouton = viaBoutonRef.current;
+      viaBoutonRef.current = false;
+      faitesRef.current += 1;
+      // Dernière affirmation de la liste (voix ou « Suivant ») : fin de la séance, ou nouveau tour avec la boucle.
+      // Pendant un Fil Rouge, le jeu est alors accompli : la fenêtre « Jeu accompli » remplace celle du Miroir.
+      // (avec la boucle, le jeu est accompli quand elle l'arrête : voir cliquerBoucle)
+      const tour = tourRef.current;
+      if (tour.total > 0 && tour.ids.length >= tour.total) {
+        if (!boucleActive) {
+          const filRouge = jeuAFaireDansFilRouge("miroire");
+          terminerSeance(!filRouge);
+          if (filRouge) signalerJeuTermine("miroire");
+          return;
+        }
+        tour.ids = [];
       }
-      // Affirmation récitée : le Miroir compte comme terminé dans le parcours Fil Rouge du jour
-      signalerJeuTermine("miroire");
-      genererAffirmationMiroir(true); // tout de suite : c'est la voix qui fait avancer
+      if (viaBouton) genererAffirmationMiroir();
+      else genererAffirmationMiroir(true); // tout de suite : c'est la voix qui fait avancer
     };
   });
   const toutAllume = lectureFinie;
@@ -817,12 +934,12 @@ export default function NouvellePage() {
         setIsPlaying(false);
         // Comme « Cycles menstruels » : le titre s'affiche dès le clic, sans attendre le bouton play.
         // C'est la première carte favorite (Galerie + Boutique), celle par laquelle le jeu commencera.
-        const favIds: string[] = JSON.parse(localStorage.getItem("sorea_affirmations_favorites") || "[]");
         const cartes: { id: string; title?: string; text: string }[] = [
           ...JSON.parse(localStorage.getItem("sorea_affirmations") || "[]"),
           ...JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]"),
         ];
-        setActiveFavoriteCard(cartes.find((c) => favIds.includes(c.id)) ?? null);
+        const favori = favoriValide(CLE_FAVORI_AFFIRMATIONS, cartes);
+        setActiveFavoriteCard(cartes.find((c) => c.id === favori) ?? null);
       }}
       className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
         activeMode === "default" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
@@ -884,7 +1001,23 @@ export default function NouvellePage() {
                 
                 {/* Ligne du haut avec les icônes réduites caméra et micro + le trait séparateur sur toute la largeur */}
                 <div className="w-full flex flex-col items-end">
-                  <div className="w-full flex justify-end items-center gap-8 px-5 pt-4 pb-3">
+                  <div className="w-full flex justify-between items-center px-5 pt-4 pb-3">
+                    {/* Boucle : colorée (dégradé) quand elle est activée, claire quand elle est désactivée */}
+                    <button
+                      type="button"
+                      onClick={cliquerBoucle}
+                      aria-pressed={boucleActive}
+                      className="transition-transform duration-300 hover:scale-110 cursor-pointer"
+                      title={boucleActive ? "Boucle activée : les affirmations continuent sans fin" : "Boucle désactivée"}
+                    >
+                      <img
+                        src={boucleActive ? "/image_icone/Boucle.svg" : "/image_icone/Boucle_desactive.svg"}
+                        alt={boucleActive ? "Boucle activée" : "Boucle désactivée"}
+                        className="w-9 h-9"
+                      />
+                    </button>
+
+                    <div className="flex items-center gap-8">
                     <button 
                       data-sans-compte
                       onClick={toggleCamera}
@@ -907,6 +1040,7 @@ export default function NouvellePage() {
                         className="w-9 h-9"
                       />
                     </button>
+                    </div>
                   </div>
                   {/* Trait horizontal séparateur */}
                   <div className="w-full border-b border-[#7F4DC5]/50" />
@@ -928,9 +1062,9 @@ export default function NouvellePage() {
                   </button>
                 </div>
 
-                {/* Bouton Suivant et lèvres (icône Voix), reliés : utilisables quand le jeu est en cours et que le micro
+                {/* Bouton Suivant et haut-parleur (icône Voix), reliés : utilisables quand le jeu est en cours et que le micro
                     est coupé. Micro activé : c'est la voix qui fait passer à la suivante, les deux sont désactivés
-                    (lèvres en VoiceOFF). */}
+                    (haut-parleur coupé). */}
                 <div className="w-full px-6 pb-4 flex items-center gap-3">
                   <button
                     onClick={cliquerSuivant}
@@ -949,26 +1083,37 @@ export default function NouvellePage() {
                     Suivant
                   </button>
 
-                  {/* Lèvres : VoiceOFF, deviennent VoiceON au clic (et inversement) ; VoiceOFF quand Suivant est désactivé */}
+                  {/* Haut-parleur : coupé, s'active au clic (et inversement) ; coupé quand Suivant est désactivé */}
                   <button
                     type="button"
                     onClick={() => setVoixActive((v) => !v)}
                     disabled={!suivantActif}
                     className={`shrink-0 transition-transform duration-300 ${
-                      suivantActif ? "hover:scale-110 cursor-pointer" : "opacity-40 cursor-default"
+                      suivantActif ? "hover:scale-110 cursor-pointer" : "opacity-70 cursor-default"
                     }`}
-                    title={voixAffichee ? "Voix activée" : "Voix désactivée"}
+                    title={voixAffichee ? "Lecture à voix haute activée" : "Lecture à voix haute coupée"}
                     aria-pressed={voixAffichee}
                   >
                     <img
-                      src={voixAffichee ? "/image_icone/VoiceON.svg" : "/image_icone/VoiceOFF.svg"}
+                      src={voixAffichee ? "/image_icone/HautParleur_active.svg" : "/image_icone/HautParleur_desactive.svg"}
                       alt={voixAffichee ? "Voix activée" : "Voix désactivée"}
-                      className="h-10 w-auto"
+                      className="w-9 h-9"
                     />
                   </button>
                 </div>
 
               </div>
+
+              {/* Boucle activée : petite fenêtre au-dessus de la carte de contrôle */}
+              {bulleBoucle && (
+                <div className="absolute left-[440px] w-[300px] z-40" style={{ bottom: "calc(50% + 162px)" }}>
+                  <BulleBoucle
+                    quoi="tes affirmations"
+                    filRouge={bulleBoucle.filRouge}
+                    onFermer={() => setBulleBoucle(null)}
+                  />
+                </div>
+              )}
 
               {/* Mention de protection des données, placée sous la carte de contrôle, visible dès que la caméra est active */}
               {cameraActive && (
@@ -1107,6 +1252,46 @@ export default function NouvellePage() {
       <Footer />
       {/* Composant pour afficher la modale au clic sur "Personnalisées" */}
       <AffirmationGallery externalIsOpen={isCustomModalOpen} setExternalIsOpen={setIsCustomModalOpen} />
+
+      {/* Fin de la séance (sans boucle, après la dernière affirmation) */}
+      {felicitations !== null && (
+        <div
+          className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+          style={{ zIndex: 100001 }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="miroir-fin-titre"
+        >
+          <div className="bg-white w-full max-w-md rounded-3xl border border-purple-100 shadow-2xl p-6 sm:p-8 text-center">
+            <h2 id="miroir-fin-titre" className="text-2xl font-bold text-[#592592]">
+              Liste complétée
+            </h2>
+            <p className="text-gray-700 mt-3">
+              Tu as parcouru {felicitations} affirmation{felicitations > 1 ? "s" : ""}. Prends un instant pour
+              ressentir ce que ces mots t&apos;apportent, puis recommence quand tu veux.
+            </p>
+            <div className="flex gap-3 mt-6">
+              <button
+                type="button"
+                onClick={() => setFelicitations(null)}
+                className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+              >
+                Fermer
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFelicitations(null);
+                  togglePlayPause();
+                }}
+                className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+              >
+                Recommencer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODALE DE PAIEMENT DE LA BOUTIQUE SI UN FAVORI BOUTIQUE EST LANCÉ */}
       {selectedBoutiqueCard && (

@@ -16,7 +16,7 @@
 // Les jeux signalent leur fin avec signalerJeuTermine(cle) ; le composant ParcoursFilRouge (layout) réagit
 // à l'événement EVENEMENT_PARCOURS (témoin, avertissement, félicitations).
 
-import { FilRougeItem, getAllFilRouges, getFeature, validerJourFilRouge } from "./favorites-store";
+import { FilRougeItem, devaliderJourFilRouge, getAllFilRouges, getFeature, validerJourFilRouge } from "./favorites-store";
 import { pousserFilRouge } from "./filRougeServeur";
 
 const CLE_PARCOURS = "sorea_parcours_fil_rouge"; // parcours engagé du jour
@@ -25,6 +25,8 @@ const CLE_PARCOURS_COURANT = "sorea_parcours_fil_rouge_courant"; // le dernier l
 export type ModeParcours = "engage" | "libre";
 const CLE_MODE: Record<ModeParcours, string> = { engage: CLE_PARCOURS, libre: CLE_PARCOURS_LIBRE };
 export const EVENEMENT_PARCOURS = "sorea_parcours_update";
+// « Recommencer » dans la fenêtre « Jeu accompli », sur la page du jeu (detail : clé du jeu) : le jeu repart du début
+export const EVENEMENT_RECOMMENCER_JEU = "sorea_recommencer_jeu";
 // Étoile (favori) touchée pendant un engagement (detail : titre du Fil Rouge engagé)
 export const EVENEMENT_ETOILE_BLOQUEE = "sorea_etoile_bloquee";
 // Suppression ou modification du Fil Rouge engagé tentée pendant l'engagement (detail : { titre, action })
@@ -184,6 +186,23 @@ export function signalerJeuTermine(cle: string) {
     if (valider) validerJourFilRouge(p.filRougeId, p.date);
     enregistrer(suivant, mode);
     if (valider) pousserFilRouge("validerJour", { filRougeId: p.filRougeId, jour: p.date });
+    return;
+  }
+}
+
+// Jeu dé-compté : il ne compte plus comme terminé (tâche du défi du Wheel-Spinner décochée). Seulement s'il est le
+// dernier jeu terminé du parcours (les jeux se font dans l'ordre). Journée déjà validée : elle ne l'est plus.
+export function annulerJeuTermine(cle: string) {
+  if (typeof window === "undefined") return;
+  const courant = lireCourant();
+  const ordre: ModeParcours[] = courant === "libre" ? ["libre", "engage"] : ["engage", "libre"];
+  for (const mode of ordre) {
+    const p = lireParcours(mode);
+    if (!p || p.termines === 0 || p.etapes[p.termines - 1] !== cle) continue;
+    const devalider = mode === "engage" && parcoursTermine(p) && estEngage(p.filRougeId);
+    if (devalider) devaliderJourFilRouge(p.filRougeId, p.date);
+    enregistrer({ ...p, termines: p.termines - 1, dernierJeuTermine: undefined }, mode);
+    if (devalider) pousserFilRouge("devaliderJour", { filRougeId: p.filRougeId, jour: p.date });
     return;
   }
 }

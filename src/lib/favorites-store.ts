@@ -146,6 +146,14 @@ export function validerJourFilRouge(id: string, jour: string) {
   save(items);
 }
 
+// Jour retiré de la série (jeu dé-compté : tâche du Wheel-Spinner décochée le jour même)
+export function devaliderJourFilRouge(id: string, jour: string) {
+  const items = lireFilRouges().map((f) =>
+    f.id === id ? { ...f, datesValides: (f.datesValides ?? []).filter((d) => d !== jour) } : f
+  );
+  save(items);
+}
+
 export function upsertFilRouge(item: FilRougeItem) {
   let items = lireFilRouges();
   const exists = items.some((f) => f.id === item.id);

@@ -9,7 +9,21 @@ import ZoneReservee from "@/components/ZoneReservee";
 import VisualisationPayment from "@/components/VisualisationPayment";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { signalerJeuTermine } from "@/lib/parcoursFilRouge";
+import { EVENEMENT_RECOMMENCER_JEU, signalerJeuTermine } from "@/lib/parcoursFilRouge";
+import {
+  CLE_BOUCLE_VISUALISATION,
+  ecrireBoucle,
+  enFilRougeEnSerie,
+  jeuAFaireDansFilRouge,
+  lireBoucle,
+  suivreBoucle,
+} from "@/lib/boucleJeu";
+import BulleBoucle from "@/components/BulleBoucle";
+
+// Boucle de la Visualisation (règles dans lib/boucleJeu.ts)
+const lireBoucleVisu = () => lireBoucle(CLE_BOUCLE_VISUALISATION);
+const ecrireBoucleVisu = (active: boolean) => ecrireBoucle(CLE_BOUCLE_VISUALISATION, active);
+import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
 
 
 interface CropTransform {
@@ -46,31 +60,21 @@ export default function Page() {
     if (typeof window !== "undefined") {
       const savedGallery = localStorage.getItem("sorea_visualisation_pellicules");
       const savedBoutique = localStorage.getItem("sorea_visualisation_boutique");
-      const savedFavs = localStorage.getItem("sorea_visualisation_favorites");
-      
-      if (savedFavs) {
-        try {
-          const gallery: VisualisationCard[] = savedGallery ? JSON.parse(savedGallery) : [];
-          const boutique: VisualisationCard[] = savedBoutique ? JSON.parse(savedBoutique) : [];
-          const combined = [...gallery, ...boutique];
-          const favIds: string[] = JSON.parse(savedFavs);
-          
-          const favCards = combined.filter((p) => favIds.includes(p.id));
-          if (favCards.length > 0) {
-            setActiveFavoriteCard(favCards[0]);
-          } else {
-            setActiveFavoriteCard(null);
-          }
+      // Toujours un favori tant qu'il y a des pellicules (album ou boutique)
+      try {
+        const gallery: VisualisationCard[] = savedGallery ? JSON.parse(savedGallery) : [];
+        const boutique: VisualisationCard[] = savedBoutique ? JSON.parse(savedBoutique) : [];
+        const combined = [...gallery, ...boutique];
+        const favori = favoriValide(CLE_FAVORI_VISUALISATION, combined);
 
-          const allFavImages = favCards.flatMap((p) => p.images || []);
-          setFavoriteImages(allFavImages);
-          setCurrentIndex(allFavImages.length);
-        } catch (e) {
-          console.error("Erreur de chargement des favoris de visualisation", e);
-        }
-      } else {
-        setFavoriteImages([]);
-        setActiveFavoriteCard(null);
+        const favCards = combined.filter((p) => p.id === favori);
+        setActiveFavoriteCard(favCards[0] ?? null);
+
+        const allFavImages = favCards.flatMap((p) => p.images || []);
+        setFavoriteImages(allFavImages);
+        setCurrentIndex(allFavImages.length);
+      } catch (e) {
+        console.error("Erreur de chargement des favoris de visualisation", e);
       }
     }
   };
@@ -221,6 +225,18 @@ const [noTransition, setNoTransition] = useState(false);
     ? favoriteImages 
     : randomImages;
   const totalReal = rawImages.length;
+  // Position dans la pellicule (0 = première image)
+  const position = totalReal > 0 ? ((currentIndex % totalReal) + totalReal) % totalReal : 0;
+
+  // Boucle (icône à gauche de la croix) : activée, les images défilent sans fin ; désactivée, la projection
+  // s'arrête après la dernière image (fenêtre de félicitations) et on ne remonte pas avant la première.
+  const boucleActive = React.useSyncExternalStore(suivreBoucle, lireBoucleVisu, () => false);
+  // Arrivée sur la Visualisation pendant un Fil Rouge en série : la boucle repart désactivée
+  React.useLayoutEffect(() => {
+    if (enFilRougeEnSerie() && lireBoucleVisu()) ecrireBoucleVisu(false);
+  }, []);
+  const [bulleBoucle, setBulleBoucle] = useState<{ filRouge: boolean } | null>(null);
+  const [felicitations, setFelicitations] = useState<number | null>(null); // fenêtre de fin (nombre d'images)
   // On répète la liste 3 fois pour permettre une boucle infinie et fluide indéfiniment à chaque clic
   const images = totalReal > 0 ? [...rawImages, ...rawImages, ...rawImages] : [];
 
@@ -236,10 +252,57 @@ const [noTransition, setNoTransition] = useState(false);
       imagesVuesRef.current = new Set();
     }
     imagesVuesRef.current.add(((currentIndex % totalReal) + totalReal) % totalReal);
-    if (imagesVuesRef.current.size >= totalReal) signalerJeuTermine("appareil");
   }, [currentIndex, totalReal, cleProjection]);
 
+  // Fin de la projection (après la dernière image, sans boucle) : retour à la première image et félicitations
+  const terminerProjection = (avecFelicitations = true) => {
+    setIsFullscreen(false);
+    setBulleBoucle(null);
+    setCurrentIndex(totalReal);
+    if (avecFelicitations && totalReal > 0) setFelicitations(totalReal);
+  };
+
+  const cliquerBoucle = () => {
+    if (!boucleActive) {
+      ecrireBoucleVisu(true);
+      setBulleBoucle({ filRouge: jeuAFaireDansFilRouge("appareil") });
+      return;
+    }
+    ecrireBoucleVisu(false);
+    setBulleBoucle(null);
+    // Fil Rouge : boucle arrêtée après avoir vu toutes les images, le jeu est accompli (fenêtre « Jeu accompli »)
+    if (totalReal > 0 && imagesVuesRef.current.size >= totalReal && jeuAFaireDansFilRouge("appareil")) {
+      terminerProjection(false);
+      signalerJeuTermine("appareil");
+    }
+  };
+
+  // « Recommencer » dans la fenêtre « Jeu accompli » du Fil Rouge : la projection repart de la première image
+  useEffect(() => {
+    const surRecommencer = (e: Event) => {
+      if ((e as CustomEvent).detail !== "appareil") return;
+      setFelicitations(null);
+      imagesVuesRef.current = new Set();
+      setCurrentIndex(totalReal);
+      setIsFullscreen(true);
+    };
+    window.addEventListener(EVENEMENT_RECOMMENCER_JEU, surRecommencer);
+    return () => window.removeEventListener(EVENEMENT_RECOMMENCER_JEU, surRecommencer);
+  }, [totalReal]);
+
  const changeSlide = (direction: -1 | 1) => {
+    if (totalReal === 0) return;
+    // Sans boucle : pas avant la première image, et après la dernière la projection se termine
+    if (!boucleActive) {
+      if (direction === -1 && position === 0) return;
+      if (direction === 1 && position === totalReal - 1) {
+        // Pendant un Fil Rouge, le jeu est accompli : la fenêtre « Jeu accompli » remplace « Pellicule complétée »
+        const filRouge = jeuAFaireDansFilRouge("appareil");
+        terminerProjection(!filRouge);
+        if (filRouge) signalerJeuTermine("appareil");
+        return;
+      }
+    }
     if (totalReal <= 1) return;
 
     // Si on atteint les extrémités de la liste triplée, on glisse d'abord normalement, puis on réinitialise l'index en arrière-plan sans transition une fois l'animation finie (500ms)
@@ -454,6 +517,26 @@ return (
                     <X className="w-[4vh] h-[4vh]" />
                 </button>
 
+          {/* Boucle, à gauche de la croix : claire quand elle est désactivée, en dégradé quand elle est activée */}
+          <button
+            type="button"
+            onClick={cliquerBoucle}
+            aria-pressed={boucleActive}
+            className="absolute top-[3vh] right-[calc(3vw+9vh)] p-[1vh] rounded-full bg-white/90 hover:scale-110 transition-transform cursor-pointer z-[100000] flex items-center justify-center"
+            title={boucleActive ? "Boucle activée : les images défilent sans fin" : "Boucle désactivée"}
+          >
+            <img
+              src={boucleActive ? "/image_icone/Boucle.svg" : "/image_icone/Boucle_desactive.svg"}
+              alt={boucleActive ? "Boucle activée" : "Boucle désactivée"}
+              className="w-[4.4vh] h-[4.4vh]"
+            />
+          </button>
+          {bulleBoucle && (
+            <div className="absolute top-[11vh] right-[3vw] w-[300px] z-[100000]">
+              <BulleBoucle quoi="tes images" filRouge={bulleBoucle.filRouge} onFermer={() => setBulleBoucle(null)} />
+            </div>
+          )}
+
           <div className="flex items-center justify-center gap-8 md:gap-14 w-full h-full px-6 pl-[120px]">
             
             {/* Conteneur Géant de la Pellicule en mode Glissement Vertical (Duplication) */}
@@ -511,7 +594,7 @@ return (
 <div className="flex flex-col gap-[3vh] z-20">
   <button
     onClick={() => changeSlide(-1)}
-    disabled={images.length <= 1}
+    disabled={totalReal <= 1 || (!boucleActive && position === 0)}
     className="hover:scale-110 active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer bg-white/90 p-[1.5vh] rounded-[2vh] shadow-lg border border-purple-100 flex items-center justify-center"
     title="Image précédente"
   >
@@ -524,9 +607,9 @@ return (
 
   <button
     onClick={() => changeSlide(1)}
-    disabled={images.length <= 1}
+    disabled={totalReal === 0 || (boucleActive && totalReal <= 1)}
     className="hover:scale-110 active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer bg-white/90 p-[1.5vh] rounded-[2vh] shadow-lg border border-purple-100 flex items-center justify-center"
-    title="Image suivante"
+    title={!boucleActive && position === totalReal - 1 ? "Terminer la projection" : "Image suivante"}
   >
     <img
       src="/image_icone/ArrowCarousel.svg"
@@ -536,6 +619,47 @@ return (
   </button>
 </div>
 
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Fin de la projection (sans boucle, après la dernière image) */}
+      {felicitations !== null && typeof window !== "undefined" && createPortal(
+        <div
+          className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+          style={{ zIndex: 100001 }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="visualisation-fin-titre"
+        >
+          <div className="bg-white w-full max-w-md rounded-3xl border border-purple-100 shadow-2xl p-6 sm:p-8 text-center">
+            <h2 id="visualisation-fin-titre" className="text-2xl font-bold text-[#592592]">
+              Pellicule complétée
+            </h2>
+            <p className="text-gray-700 mt-3">
+              Tu as visualisé {felicitations} image{felicitations > 1 ? "s" : ""}. Garde-les un instant en tête,
+              puis recommence quand tu veux.
+            </p>
+            <div className="flex gap-3 mt-6">
+              <button
+                type="button"
+                onClick={() => setFelicitations(null)}
+                className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+              >
+                Fermer
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFelicitations(null);
+                  setIsFullscreen(true);
+                }}
+                className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+              >
+                Recommencer
+              </button>
+            </div>
           </div>
         </div>,
         document.body
