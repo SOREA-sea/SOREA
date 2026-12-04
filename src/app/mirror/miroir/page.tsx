@@ -17,7 +17,11 @@ import { signalerJeuTermine } from "@/lib/parcoursFilRouge";
 // L'affirmation affichée est découpée en lettres et en mots. Les mots reconnus à voix haute, dans l'ordre, allument
 // les lettres une à une en turquoise ; le ✓ du début s'allume en dernier, puis l'affirmation suivante arrive.
 const COULEUR_KARAOKE = "#00CEC9";
-const DELAI_LETTRE = 30; // ms entre deux lettres qui s'allument
+const DELAI_LETTRE = 10; // ms entre deux lettres qui s'allument pour rattraper la voix (mots déjà reconnus)
+const DELAI_LETTRE_VOIX = 30; // ms entre deux lettres pendant qu'elle parle (un peu plus vite que la parole)
+const SEUIL_VOIX = 0.012; // volume du micro au-delà duquel on considère qu'elle parle (plus bas = plus sensible)
+const MOTS_D_AVANCE = 2; // mots que les lettres peuvent allumer avant que la reconnaissance les confirme
+const SILENCE_VOIX = 400; // ms de silence avant de considérer qu'elle s'est arrêtée de parler
 const MOTS_SAUTABLES = 3; // mots que la reconnaissance peut manquer sans bloquer la suite
 
 // Mot sans accents, ni majuscules, ni apostrophes ou parenthèses (« M’accepte » → « maccepte », « tel(le) » → « telle »)
@@ -85,6 +89,9 @@ export default function NouvellePage() {
   const [microActive, setMicroActive] = useState(false); // Désactivé par défaut pour ne pas bloquer les utilisateurs sans micro
   // Copie toujours à jour de microActive, lue par la reconnaissance vocale (ses fonctions gardent sinon l'ancienne valeur)
   const microActiveRef = useRef(false);
+  // Micro choisi par l'utilisatrice (icône du micro) : éteint à l'arrivée, il reste ensuite allumé (Pause, Play,
+  // retour sur l'onglet) tant qu'elle ne l'a pas coupé elle-même
+  const microVouluRef = useRef(false);
   const demandeMicroRef = useRef(0); // numéro de la dernière demande d'accès au micro (seule la dernière compte)
   // Micro impossible à activer : explication affichée sous le miroir
   const [erreurMicro, setErreurMicro] = useState<string | null>(null);
@@ -123,6 +130,10 @@ export default function NouvellePage() {
   // --- Karaoké (lettres allumées au fil de la voix) ---
   const [motsLus, setMotsLus] = useState(0); // mots de l'affirmation reconnus, dans l'ordre
   const [lettresAllumees, setLettresAllumees] = useState(0); // lettres déjà en turquoise (elles s'allument une à une)
+  const motsLusRef = useRef(0); // copies à jour, lues par l'écoute et l'animation
+  const lettresRef = useRef(0);
+  const parleRef = useRef(false); // elle est en train de parler (volume du micro)
+  const isPlayingRef = useRef(false);
   const [lectureFinie, setLectureFinie] = useState(false); // toute l'affirmation a été dite
   const [checkAllume, setCheckAllume] = useState(false); // le ✓, allumé en dernier
 
@@ -179,13 +190,15 @@ export default function NouvellePage() {
       }
 
       setIsPlaying(true);
+      isPlayingRef.current = true;
       if (!affirmation) {
         genererAffirmationMiroir();
       }
     } else {
       setIsPlaying(false);
-      // Dès que l'on clique sur pause, on désactive le micro et on stoppe la reconnaissance vocale
-      stopMicro();
+      isPlayingRef.current = false;
+      // Pause : l'écoute s'arrête, mais le micro reste allumé (il resservira dès Play)
+      arreterEcoute();
     }
   };
 
@@ -195,6 +208,7 @@ export default function NouvellePage() {
     // Navigateur sans reconnaissance vocale (Firefox, souvent Safari) : le micro intelligent ne peut pas marcher
     const fenetre = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
     if (!fenetre.SpeechRecognition && !fenetre.webkitSpeechRecognition) {
+      microVouluRef.current = false;
       setErreurMicro("Ton navigateur ne reconnaît pas la voix. Utilise Chrome ou Edge, ou le bouton « Suivant ».");
       return;
     }
@@ -216,6 +230,7 @@ export default function NouvellePage() {
     } catch (err) {
       if (demande !== demandeMicroRef.current) return;
       console.error("Erreur d'accès au micro :", err);
+      microVouluRef.current = false; // micro impossible : elle le rallumera elle-même une fois le problème réglé
       const nom = (err as { name?: string })?.name;
       setErreurMicro(
         nom === "NotAllowedError" || nom === "SecurityError"
@@ -237,19 +252,27 @@ export default function NouvellePage() {
       audioStreamRef.current = null;
     }
     setMicroActive(false);
+    arreterEcoute();
+  };
+
+  // Arrête la reconnaissance vocale (sans relance automatique), sans toucher au micro
+  const arreterEcoute = () => {
     setIsListening(false);
     if (recognitionRef.current) {
-      recognitionRef.current.onend = null; // pas de relance automatique : l'écoute s'arrête vraiment
+      recognitionRef.current.onend = null;
       recognitionRef.current.abort();
       recognitionRef.current = null;
     }
   };
 
+  // Icône du micro : c'est l'utilisatrice qui l'allume et le coupe
   const toggleMicro = () => {
     if (blockedByOtherDevice) return;
     if (microActive) {
+      microVouluRef.current = false;
       stopMicro();
     } else {
+      microVouluRef.current = true;
       startMicro();
     }
   };
@@ -452,6 +475,8 @@ export default function NouvellePage() {
 
       setAffirmation(chosenText);
       // Nouvelle affirmation : le karaoké repart de la première lettre
+      motsLusRef.current = 0;
+      lettresRef.current = 0;
       setMotsLus(0);
       setLettresAllumees(0);
       setLectureFinie(false);
@@ -469,9 +494,10 @@ export default function NouvellePage() {
     }, 6000); // 3 secondes d'attente + 3 secondes d'affichage du message de transition
   };
 
-// --- Reconnaissance vocale 100% locale, gratuite et ultra-tolérante ---
+// --- Reconnaissance vocale du navigateur (Chrome, Edge), gratuite et tolérante. Attention : la voix est envoyée
+// au service de reconnaissance du navigateur (Google pour Chrome, Microsoft pour Edge), il faut internet ---
   const startSpeechRecognition = (textToMatch: string) => {
-    if (!microActiveRef.current || !textToMatch) return;
+    if (!microActiveRef.current || !isPlayingRef.current || !textToMatch) return;
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) return;
@@ -489,7 +515,7 @@ export default function NouvellePage() {
     // Karaoké : les mots dits sont suivis dans l'ordre de l'affirmation. La progression ne recule jamais, et
     // continue après une relance de l'écoute (le navigateur coupe parfois l'écoute en cours de phrase).
     const motsCibles = decouperAffirmation(textToMatch).mots.map((m) => m.norm);
-    let progression = 0; // mots de l'affirmation déjà reconnus
+    let progression = motsLusRef.current; // mots déjà reconnus (après une pause, on reprend où elle en était)
     let depart = 0; // progression au (re)démarrage de l'écoute
 
     recognition.onstart = () => {
@@ -516,6 +542,7 @@ export default function NouvellePage() {
       }
       if (position <= progression) return;
       progression = position;
+      motsLusRef.current = progression;
       setMotsLus(progression);
 
       // Affirmation dite jusqu'au bout : les dernières lettres puis le ✓ s'allument, et l'affirmation suivante
@@ -531,7 +558,7 @@ export default function NouvellePage() {
     // Relance automatique immédiate si le navigateur coupe l'écoute par inadvertance
     recognition.onend = () => {
       setIsListening(false);
-      if (microActiveRef.current && textToMatch && recognitionRef.current === recognition) {
+      if (microActiveRef.current && isPlayingRef.current && textToMatch && recognitionRef.current === recognition) {
         try {
           recognition.start();
         } catch (e) {
@@ -560,11 +587,67 @@ export default function NouvellePage() {
     : motsLus > 0
       ? decoupage.mots[Math.min(motsLus, decoupage.mots.length) - 1].fin
       : 0;
+  // Les lettres suivent la voix en direct : pendant qu'elle parle, elles s'allument au rythme de la parole, en
+  // avance de MOTS_D_AVANCE mots au plus sur ce que la reconnaissance a confirmé (la reconnaissance a toujours un petit retard) ;
+  // les mots confirmés sont rattrapés aussitôt.
+  const motSuivant = decoupage.mots[Math.min(motsLus + MOTS_D_AVANCE - 1, decoupage.mots.length - 1)];
+  const ciblesRef = useRef({ confirme: 0, anticipe: 0, ecoute: false });
   useEffect(() => {
-    if (lettresAllumees >= cibleLettres) return;
-    const t = setTimeout(() => setLettresAllumees((n) => Math.min(cibleLettres, n + 1)), DELAI_LETTRE);
-    return () => clearTimeout(t);
-  }, [lettresAllumees, cibleLettres]);
+    ciblesRef.current = {
+      confirme: cibleLettres,
+      anticipe: lectureFinie || !motSuivant ? decoupage.lettres.length : Math.max(cibleLettres, motSuivant.fin),
+      ecoute: isListening && isPlaying,
+    };
+  });
+  useEffect(() => {
+    if (!affirmation) return;
+    let attente = 0;
+    const boucle = setInterval(() => {
+      const { confirme, anticipe, ecoute } = ciblesRef.current;
+      let n = lettresRef.current;
+      if (n < confirme) n++;
+      else if (ecoute && parleRef.current && n < anticipe) {
+        attente += DELAI_LETTRE;
+        if (attente >= DELAI_LETTRE_VOIX) {
+          attente = 0;
+          n++;
+        }
+      }
+      if (n !== lettresRef.current) {
+        lettresRef.current = n;
+        setLettresAllumees(n);
+      }
+    }, DELAI_LETTRE);
+    return () => clearInterval(boucle);
+  }, [affirmation]);
+
+  // Elle parle-t-elle ? (volume du micro, mesuré en continu tant que le micro est allumé)
+  useEffect(() => {
+    const flux = audioStreamRef.current;
+    if (!microActive || !flux) return;
+    const contexte = new AudioContext();
+    const analyse = contexte.createAnalyser();
+    analyse.fftSize = 512;
+    contexte.createMediaStreamSource(flux).connect(analyse);
+    const echantillons = new Uint8Array(analyse.fftSize);
+    let dernierSon = 0;
+    let image = 0;
+    const mesurer = () => {
+      analyse.getByteTimeDomainData(echantillons);
+      let somme = 0;
+      for (const v of echantillons) somme += ((v - 128) / 128) ** 2;
+      const maintenant = performance.now();
+      if (Math.sqrt(somme / echantillons.length) > SEUIL_VOIX) dernierSon = maintenant;
+      parleRef.current = maintenant - dernierSon < SILENCE_VOIX; // courtes pauses entre les mots comprises
+      image = requestAnimationFrame(mesurer);
+    };
+    mesurer();
+    return () => {
+      cancelAnimationFrame(image);
+      parleRef.current = false;
+      void contexte.close();
+    };
+  }, [microActive]);
 
   // Toutes les lettres allumées : le ✓ s'allume en dernier, puis l'affirmation suivante arrive
   const suiteRef = useRef<() => void>(() => {});
@@ -586,32 +669,35 @@ export default function NouvellePage() {
     };
   }, [toutAllume]);
 
-  // Relance l'écoute dès qu'une nouvelle affirmation arrive
+  // Écoute dès qu'une affirmation est affichée, le jeu en cours et le micro allumé (nouvelle affirmation, Play
+  // après une Pause, micro rallumé…) ; pas pendant le passage à l'affirmation suivante
   useEffect(() => {
-    if (affirmation && microActive) {
+    if (affirmation && microActive && isPlaying && !lectureFinie) {
       const timer = setTimeout(() => {
         startSpeechRecognition(affirmation);
-      }, 500);
+      }, 300);
       return () => clearTimeout(timer);
     }
-  }, [affirmation, microActive]);
+  }, [affirmation, microActive, isPlaying, lectureFinie]);
 
-  // Démarre caméra/micro à l'arrivée sur la page, coupe tout au départ
+  // Démarre la caméra à l'arrivée sur la page (le micro, c'est l'utilisatrice qui l'allume), coupe tout au départ
   useEffect(() => {
     startCamera();
-    startMicro();
     return () => {
       stopCamera();
       stopMicro();
     };
   }, []);
 
-  // Coupe caméra/micro si l'utilisatrice change d'onglet ou minimise la fenêtre
+  // Coupe caméra/micro si l'utilisatrice change d'onglet ou minimise la fenêtre ; à son retour, le micro se
+  // rallume s'il était allumé (elle ne l'avait pas coupé)
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
         stopCamera();
         stopMicro();
+      } else if (microVouluRef.current) {
+        startMicro();
       }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
