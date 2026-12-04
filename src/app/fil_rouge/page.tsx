@@ -237,7 +237,7 @@ export default function FilRougeDiscoverPage() {
       <main className="flex-1 mx-auto w-full max-w-[1200px] px-4 xl:px-[240px] pb-10" style={{ paddingTop: 110 }} /* sous la navbar fixe (78 px) */>
       {/* Titre et icône d'aide (explication du Fil Rouge) à sa droite */}
       <div className="flex items-center justify-center mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold" style={{ color: "#212121" }}>Découvrir un Fil Rouge</h1>
+        <h1 className="text-3xl md:text-4xl font-bold" style={{ color: "#212121" }}>Ta Routine, ton Fil Rouge</h1>
         <AideFilRouge />
       </div>
 
@@ -444,14 +444,14 @@ function FilRougeEditor({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Titre du Fil Rouge"
-          className="border border-purple-100 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200"
+          className="border border-purple-300 bg-white text-gray-800 placeholder:text-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:border-[#8B47FF] focus:ring-2 focus:ring-purple-200"
         />
         <input
           type="text"
           value={objectif}
           onChange={(e) => setObjectif(e.target.value)}
           placeholder="Objectif souhaité (optionnel)"
-          className="border border-purple-100 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-200"
+          className="border border-purple-300 bg-white text-gray-800 placeholder:text-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:border-[#8B47FF] focus:ring-2 focus:ring-purple-200"
         />
       </div>
 

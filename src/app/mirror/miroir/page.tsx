@@ -30,6 +30,24 @@ const normaliserMot = (mot: string) =>
 type Decoupage = { check: string; lettres: string[]; mots: { norm: string; debut: number; fin: number }[] };
 
 // Sépare le ✓ du début, puis repère chaque mot (la lettre où il commence et celle où il se termine)
+// Voix de lecture (lèvres en VoiceON) : la synthèse vocale du navigateur, gratuite. On prend une voix française
+// féminine, par ordre de préférence (Eloise, voix jeune d'Edge, en premier), sinon n'importe quelle voix française.
+const VOIX_PREFEREES = [
+  "eloise", "denise", "vivienne", "coralie", "brigitte", "yvette", "jacqueline", "google français",
+  "amélie", "amelie", "audrey", "aurélie", "aurelie", "marie", "julie", "hortense", "virginie",
+];
+const VOIX_TONALITE = 1.15; // un peu plus aiguë que la voix d'origine (moins adulte) ; 1 = voix d'origine
+const VOIX_VITESSE = 0.85; // 1 = vitesse normale ; plus petit = plus lent (ex. 0.8), plus grand = plus rapide
+
+function choisirVoix(): SpeechSynthesisVoice | null {
+  const francaises = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("fr"));
+  for (const nom of VOIX_PREFEREES) {
+    const trouvee = francaises.find((v) => v.name.toLowerCase().includes(nom));
+    if (trouvee) return trouvee;
+  }
+  return francaises[0] ?? null;
+}
+
 function decouperAffirmation(texte: string): Decoupage {
   const debut = texte.match(/^\s*✓\s*/);
   const check = debut ? debut[0] : "";
@@ -592,6 +610,41 @@ export default function NouvellePage() {
 
   // Karaoké : mots allumés (tous une fois l'affirmation entièrement dite)
   const decoupage = decouperAffirmation(affirmation);
+
+  // Lèvres en VoiceON : la voix lit l'affirmation affichée (sans le ✓). Elle se tait quand on coupe la voix,
+  // au clic sur « Suivant », à la Pause, en quittant l'onglet ou la page.
+  const texteALire = decoupage.lettres.join("").trim();
+  useEffect(() => {
+    if (!voixAffichee || !texteALire || lectureFinie) return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const synthese = window.speechSynthesis;
+    let lancee = false;
+    const lire = () => {
+      if (lancee) return;
+      lancee = true;
+      const phrase = new SpeechSynthesisUtterance(texteALire);
+      const voix = choisirVoix();
+      if (voix) phrase.voice = voix;
+      phrase.lang = voix?.lang ?? "fr-FR";
+      // Eloise est déjà une voix jeune : on ne la monte pas
+      phrase.pitch = voix?.name.toLowerCase().includes("eloise") ? 1 : VOIX_TONALITE;
+      phrase.rate = VOIX_VITESSE;
+      synthese.cancel();
+      synthese.speak(phrase);
+    };
+    // Les voix arrivent parfois un peu après l'ouverture de la page
+    if (synthese.getVoices().length > 0) lire();
+    else synthese.addEventListener("voiceschanged", lire, { once: true });
+    const surVisibilite = () => {
+      if (document.hidden) synthese.cancel();
+    };
+    document.addEventListener("visibilitychange", surVisibilite);
+    return () => {
+      synthese.removeEventListener("voiceschanged", lire);
+      document.removeEventListener("visibilitychange", surVisibilite);
+      synthese.cancel();
+    };
+  }, [voixAffichee, texteALire, lectureFinie]);
   const motsAllumes = lectureFinie ? decoupage.mots.length : motsLus;
 
   // Affirmation entièrement dite : le dernier mot fait son « pop », puis le ✓ s'allume, puis l'affirmation suivante arrive
