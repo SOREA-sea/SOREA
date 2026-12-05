@@ -24,6 +24,7 @@ import BulleBoucle from "@/components/BulleBoucle";
 const lireBoucleVisu = () => lireBoucle(CLE_BOUCLE_VISUALISATION);
 const ecrireBoucleVisu = (active: boolean) => ecrireBoucle(CLE_BOUCLE_VISUALISATION, active);
 import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
+import { EVENEMENT_SYNC_GALERIES } from "@/lib/galeriesServeur";
 
 
 interface CropTransform {
@@ -201,8 +202,11 @@ export default function Page() {
     };
 
     window.addEventListener("visualisationPelliculeChanged", handlePelliculeChange);
+    // Album relu en base (navigateur vidé…) : la pellicule affichée suit
+    window.addEventListener(EVENEMENT_SYNC_GALERIES, handlePelliculeChange);
     return () => {
       window.removeEventListener("visualisationPelliculeChanged", handlePelliculeChange);
+      window.removeEventListener(EVENEMENT_SYNC_GALERIES, handlePelliculeChange);
     };
   }, []);
 

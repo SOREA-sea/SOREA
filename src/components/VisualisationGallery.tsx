@@ -19,6 +19,7 @@ import {
 import VisualisationPayment from "@/components/VisualisationPayment";
 import { getBoutiqueVisualisationsAction } from "@/app/dashboard/admin/products/actions";
 import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
+import { EVENEMENT_SYNC_GALERIES, synchroniserGaleries } from "@/lib/galeriesServeur";
 
 export interface CropTransform {
   scale: number;
@@ -129,8 +130,9 @@ export default function VisualisationGallery({
       if (savedPell) setPellicules(JSON.parse(savedPell));
     };
 
-    // Chargement initial au montage ou à l'ouverture de la modale
+    // Chargement initial au montage ou à l'ouverture de la modale ; l'album du compte est relu en base
     handleStorageChange();
+    void synchroniserGaleries();
 
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("visualisationSentToBoutique", handleStorageChange);
@@ -139,6 +141,26 @@ export default function VisualisationGallery({
       window.removeEventListener("visualisationSentToBoutique", handleStorageChange);
     };
   }, [externalIsOpen]);
+
+  // Album relu en base (navigateur vidé, autre appareil, autre compte) : pellicules, Corbeille et favori
+  useEffect(() => {
+    const relire = () => {
+      const lire = <T,>(cle: string, defaut: T): T => {
+        try {
+          const v = localStorage.getItem(cle);
+          return v ? (JSON.parse(v) as T) : defaut;
+        } catch {
+          return defaut;
+        }
+      };
+      setPellicules(lire<VisualisationCard[]>("sorea_visualisation_pellicules", PELLICULES_PAR_DEFAUT));
+      setTrash(lire<VisualisationCard[]>("sorea_visualisation_trash", []));
+      const fav = lire<unknown>(CLE_FAVORI_VISUALISATION, null);
+      setFavoriteId(Array.isArray(fav) ? (fav[0] ?? null) : typeof fav === "string" ? fav : null);
+    };
+    window.addEventListener(EVENEMENT_SYNC_GALERIES, relire);
+    return () => window.removeEventListener(EVENEMENT_SYNC_GALERIES, relire);
+  }, []);
 
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();

@@ -100,6 +100,9 @@ model User {
   // Wheel-Spinner : état de chaque roue (défi en attente, roue bloquée du jour, tirages) et préférences
   wheelSpinnerRoues      WheelSpinnerRoue[]
   wheelSpinnerPreference WheelSpinnerPreference?
+
+  // Galeries du Miroir (affirmations) et de la Visualisation (pellicules) : cartes, corbeille et favori
+  galeries Galerie[]
 }
 
 model VibeNews {
@@ -761,4 +764,20 @@ model WheelSpinnerPreference {
   updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Galerie d'un compte : "miroir" (affirmations) ou "visualisation" (pellicules). Le navigateur en garde une copie ;
+// une carte ne disparaît d'ici que par « Supprimer définitivement » dans la Corbeille.
+model Galerie {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  nom       String // "miroir" | "visualisation"
+  cartes    String   @default("[]") // JSON : cartes de la galerie
+  corbeille String   @default("[]") // JSON : cartes dans la Corbeille
+  favori    String? // id de la carte favorite
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, nom])
 }

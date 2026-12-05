@@ -2,8 +2,11 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import { Compass, Play, Star } from "lucide-react";
 import { FilRougeItem, getFeature } from "../lib/favorites-store";
 import { estEngage, sEngager } from "../lib/parcoursFilRouge";
+import { CLASSE_CHOIX, MenuFilRouge, TitreFilRouge } from "./MenuFilRouge";
+import ZoneReservee from "./ZoneReservee";
 
 // Nom affiché sous chaque jeu du Fil Rouge (aussi utilisé par les cartes de « Mon fil rouge » dans /suivi)
 export const NOM_JEU: Record<string, string> = {
@@ -27,12 +30,24 @@ const IMAGE_NUMEROS: Record<number, string> = {
 const BLANC_TITRE = "#FBFAFF";
 const BLANC_TEXTE = "#FEF0F9";
 
-// Fil Rouge mis en favori, mis en avant sur /challenge (design « VOTRE FIL ROUGE SOREA ») :
-// partie gauche en verre (titre, nom du Fil Rouge, « pour », objectif), partie droite violette
-// (numéros manuscrits au-dessus des jeux, dans l'ordre du parcours) et « SOREA » à la verticale.
-// Toute la carte lance le parcours (première étape), comme « Jouer directement ».
-export default function FilRougeVedette({ item }: { item: FilRougeItem }) {
+// Fil Rouge mis en favori, mis en avant sur /challenge et en tête de /fil_rouge (même carte, mêmes règles) :
+// partie gauche en verre (nom du Fil Rouge en gros titre, image « pour » centrée sous lui, objectif dans la
+// même police), partie droite violette (numéros manuscrits au-dessus des jeux, dans l'ordre du parcours) et
+// « SOREA » à la verticale.
+// - Sans menu (/challenge) : un clic sur la carte ouvre un volet, à l'endroit cliqué, avec deux choix :
+//   « Je m'engage » (ou « Continuer mon Fil Rouge », réservé aux comptes) et « Explorer les Fils Rouges »
+//   (/fil_rouge, ouvert à toutes).
+// - Avec menu (/fil_rouge : onEdit / onDelete donnés) : la carte ne se lance plus d'un clic ; « Je m'engage »
+//   (ou « Continuer mon Fil Rouge »), « Modifier » et « Supprimer » s'ouvrent depuis le bouton « … ».
+type Props = {
+  item: FilRougeItem;
+  onEdit?: () => void;
+  onDelete?: () => void;
+};
+
+export default function FilRougeVedette({ item, onEdit, onDelete }: Props) {
   const router = useRouter();
+  const avecMenu = !!(onEdit || onDelete);
 
   // Le favori : « Je m'engage » (engagement de 7 jours), puis « Continuer mon Fil Rouge »
   const lancer = () => {
@@ -49,17 +64,89 @@ export default function FilRougeVedette({ item }: { item: FilRougeItem }) {
   }, [item.id]);
   const libelle = engage ? "Continuer mon Fil Rouge" : "Je m'engage";
 
+  // /challenge : volet des deux choix, placé là où on a cliqué (sans dépasser de la carte). Fermé par un clic
+  // ailleurs ou par Échap.
+  const carteRef = React.useRef<HTMLDivElement>(null);
+  const voletRef = React.useRef<HTMLDivElement>(null);
+  const [volet, setVolet] = React.useState<{ x: number; y: number } | null>(null);
+  const ouvrirVolet = (clientX?: number, clientY?: number) => {
+    const carte = carteRef.current?.getBoundingClientRect();
+    if (!carte) return;
+    const x = clientX === undefined ? carte.width / 2 - 120 : clientX - carte.left;
+    const y = clientY === undefined ? carte.height / 2 - 60 : clientY - carte.top;
+    setVolet({
+      x: Math.max(12, Math.min(x, carte.width - 252)), // volet de 240 px de large
+      y: Math.max(12, Math.min(y, carte.height - 140)),
+    });
+  };
+  React.useEffect(() => {
+    if (!volet) return;
+    const clic = (e: MouseEvent) => {
+      if (!voletRef.current?.contains(e.target as Node)) setVolet(null);
+    };
+    const touche = (e: KeyboardEvent) => e.key === "Escape" && setVolet(null);
+    document.addEventListener("mousedown", clic);
+    document.addEventListener("keydown", touche);
+    return () => {
+      document.removeEventListener("mousedown", clic);
+      document.removeEventListener("keydown", touche);
+    };
+  }, [volet]);
+
   return (
     <div
-      role="button"
-      tabIndex={0}
-      onClick={lancer}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), lancer())}
-      title={libelle}
-      aria-label={`${libelle} : ${item.title}`}
-      className="relative w-full flex flex-col md:flex-row overflow-hidden cursor-pointer transition-transform hover:-translate-y-0.5"
+      ref={carteRef}
+      role={avecMenu ? undefined : "button"}
+      tabIndex={avecMenu ? undefined : 0}
+      onClick={avecMenu ? undefined : (e) => (volet ? setVolet(null) : ouvrirVolet(e.clientX, e.clientY))}
+      onKeyDown={
+        avecMenu ? undefined : (e) => e.target === e.currentTarget && (e.key === "Enter" || e.key === " ") && (e.preventDefault(), ouvrirVolet())
+      }
+      aria-haspopup={avecMenu ? undefined : "menu"}
+      aria-expanded={avecMenu ? undefined : !!volet}
+      aria-label={`Fil Rouge favori : ${item.title}`}
+      className={`relative w-full flex flex-col md:flex-row overflow-hidden ${avecMenu ? "" : "cursor-pointer transition-transform hover:-translate-y-0.5"}`}
       style={{ backgroundColor: "#7F4DC5", borderRadius: 20, minHeight: 300 }}
     >
+      {/* /challenge : volet des deux choix */}
+      {volet && (
+        <div
+          ref={voletRef}
+          role="menu"
+          onClick={(e) => e.stopPropagation()}
+          className="absolute z-30 bg-white rounded-2xl shadow-xl border border-purple-100 p-2 flex flex-col gap-1 w-60 animate-scale-up cursor-default"
+          style={{ left: volet.x, top: volet.y }}
+        >
+          {item.steps.length > 0 && (
+            // Réservé aux comptes (sinon « Connecte-toi pour continuer »)
+            <ZoneReservee>
+              <button
+                type="button"
+                role="menuitem"
+                autoFocus
+                onClick={() => {
+                  setVolet(null);
+                  lancer();
+                }}
+                className={CLASSE_CHOIX}
+              >
+                <Play size={18} /> {libelle}
+              </button>
+            </ZoneReservee>
+          )}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setVolet(null);
+              router.push("/fil_rouge");
+            }}
+            className={CLASSE_CHOIX}
+          >
+            <Compass size={18} /> Explorer les Fils Rouges
+          </button>
+        </div>
+      )}
       {/* Reflets doux derrière le verre, pour que l'effet de verre se voie */}
       <span
         aria-hidden="true"
@@ -76,7 +163,7 @@ export default function FilRougeVedette({ item }: { item: FilRougeItem }) {
       <div
         className="relative flex flex-col justify-center md:shrink-0"
         style={{
-          padding: "36px 32px",
+          padding: avecMenu ? "56px 32px 36px" : "36px 32px", // /fil_rouge : place pour l'étoile et le « … »
           background: "linear-gradient(135deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.10) 45%, rgba(255,255,255,0.06) 100%)",
           backdropFilter: "blur(14px) saturate(140%)",
           WebkitBackdropFilter: "blur(14px) saturate(140%)",
@@ -87,27 +174,38 @@ export default function FilRougeVedette({ item }: { item: FilRougeItem }) {
           flexBasis: "min(424px, 42%)", // 424 px comme le design, moins sur les écrans étroits
         }}
       >
-        <h2
-          className="uppercase"
-          style={{
-            fontFamily: "var(--font-boska), serif",
-            fontWeight: 700,
-            fontSize: 44,
-            lineHeight: 1.12,
-            letterSpacing: "0.02em",
-            color: BLANC_TITRE,
-            margin: 0,
-          }}
-        >
-          Votre fil rouge SOREA
-        </h2>
+        {/* /fil_rouge : étoile du favori en haut à gauche (même couleur que dans /suivi) */}
+        {avecMenu && (
+          <span
+            title="Fil Rouge favori"
+            aria-label="Fil Rouge favori"
+            className="absolute flex items-center justify-center"
+            style={{ top: 12, left: 12, width: 36, height: 36 }}
+          >
+            <Star size={20} style={{ color: BLANC_TITRE, fill: BLANC_TITRE }} />
+          </span>
+        )}
+        <TitreFilRouge
+          titre={item.title}
+          objectif={item.objectif}
+          imagePour="/image_Design-SOREA/PourFilRougeFavoris.svg"
+          taille={44}
+          couleurTitre={BLANC_TITRE}
+          couleurObjectif={BLANC_TEXTE}
+        />
 
-        {/* Bloc à la largeur de la phrase la plus longue : « pour » centré par rapport aux deux phrases */}
-        <div className="mt-5 flex flex-col gap-1 self-start" style={{ color: BLANC_TEXTE }}>
-          <p className="text-lg font-semibold" style={{ margin: 0 }}>{item.title || "Sans titre"}</p>
-          <p className="text-sm italic self-center" style={{ margin: 0, color: "#CEFFFD" }}>pour</p>
-          <p className="text-base" style={{ margin: 0 }}>{item.objectif || "—"}</p>
-        </div>
+        {/* /fil_rouge : bouton « … » en haut à droite du verre, menu des actions */}
+        {avecMenu && (
+          <MenuFilRouge
+            libelleLancer={item.steps.length > 0 ? libelle : undefined}
+            onLancer={lancer}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            fondBouton="rgba(255,255,255,0.18)"
+            couleurBouton={BLANC_TITRE}
+            style={{ top: 14, right: 14 }}
+          />
+        )}
       </div>
 
       {/* PARTIE DROITE : numéros manuscrits, puis les jeux dans l'ordre du Fil Rouge */}

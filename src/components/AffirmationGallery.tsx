@@ -5,6 +5,7 @@ import { X, Plus, Edit2, Trash2 } from "lucide-react";
 import AffirmationPayment from "@/components/AffirmationPayment";
 import { getBoutiqueAffirmationsAction } from "@/app/dashboard/admin/products/actions";
 import { CLE_FAVORI_AFFIRMATIONS, favoriValide } from "@/lib/favoriUnique";
+import { EVENEMENT_SYNC_GALERIES, synchroniserGaleries } from "@/lib/galeriesServeur";
 
 export interface AffirmationCard {
   id: string;
@@ -117,8 +118,9 @@ export default function AffirmationGallery({
       });
     };
 
-    // Chargement initial au montage ou à l'ouverture de la modale
+    // Chargement initial au montage ou à l'ouverture de la modale ; la galerie du compte est relue en base
     handleStorageChange();
+    void synchroniserGaleries();
 
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("affirmationSentToBoutique", handleStorageChange);
@@ -127,6 +129,26 @@ export default function AffirmationGallery({
       window.removeEventListener("affirmationSentToBoutique", handleStorageChange);
     };
   }, [externalIsOpen]);
+
+  // Galerie relue en base (navigateur vidé, autre appareil, autre compte) : cartes, Corbeille et favori
+  React.useEffect(() => {
+    const relire = () => {
+      const lire = <T,>(cle: string, defaut: T): T => {
+        try {
+          const v = localStorage.getItem(cle);
+          return v ? (JSON.parse(v) as T) : defaut;
+        } catch {
+          return defaut;
+        }
+      };
+      setAffirmations(lire<AffirmationCard[]>("sorea_affirmations", AFFIRMATIONS_PAR_DEFAUT));
+      setTrash(lire<AffirmationCard[]>("sorea_affirmations_trash", []));
+      const fav = lire<unknown>(CLE_FAVORI_AFFIRMATIONS, null);
+      setFavoriteId(Array.isArray(fav) ? (fav[0] ?? null) : typeof fav === "string" ? fav : null);
+    };
+    window.addEventListener(EVENEMENT_SYNC_GALERIES, relire);
+    return () => window.removeEventListener(EVENEMENT_SYNC_GALERIES, relire);
+  }, []);
 
   const [hasPurchaseNotif, setHasPurchaseNotif] = useState(false);
 

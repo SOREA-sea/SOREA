@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Plus, X } from "lucide-react";
 import { createAffirmationAction, createVisualisationAction, retirerAffirmationBoutiqueAction, retirerVisualisationBoutiqueAction } from "./actions";
+import { EVENEMENT_SYNC_GALERIES, synchroniserGaleries } from "@/lib/galeriesServeur";
 
 interface ProductData {
   id: number;
@@ -116,6 +117,27 @@ export default function AdminProductsPage() {
   useEffect(() => {
     localStorage.setItem("sorea_admin_product_trash", JSON.stringify(productTrash));
   }, [productTrash]);
+
+  // Cartes « Vente » (affirmations, visualisations et leurs corbeilles) enregistrées en base pour ce compte :
+  // relues à l'arrivée (navigateur vidé, autre navigateur…), elles ne disparaissent que par « Supprimer définitivement »
+  useEffect(() => {
+    const relire = () => {
+      const lire = <T,>(cle: string): T[] => {
+        try {
+          return JSON.parse(localStorage.getItem(cle) || "[]") as T[];
+        } catch {
+          return [];
+        }
+      };
+      setAffirmations(lire<AffirmationCard>("sorea_admin_vente_affirmations"));
+      setTrash(lire<AffirmationCard>("sorea_admin_vente_trash"));
+      setVisualisationCards(lire("sorea_admin_vente_visualisations"));
+      setVisualisationTrash(lire("sorea_admin_vente_visualisation_trash"));
+    };
+    window.addEventListener(EVENEMENT_SYNC_GALERIES, relire);
+    void synchroniserGaleries();
+    return () => window.removeEventListener(EVENEMENT_SYNC_GALERIES, relire);
+  }, []);
 
   useEffect(() => {
     // Seuls les éléments ayant explicitement cliqué sur "Envoyer" synchronisent les composants/galeries externes

@@ -10,7 +10,6 @@ import { useRouter } from "next/navigation";
 import { getFavoriFilRouge, FilRougeItem, getFavoriWheel, WheelCategory } from "../../lib/favorites-store";
 import FilRougeVedette from "../../components/FilRougeVedette";
 import AuthRequiredModal from "@/components/AuthRequiredModal";
-import ZoneReservee from "@/components/ZoneReservee";
 
 const wheelDataConfig = {
   "bien-etre": {
@@ -301,16 +300,9 @@ const wheelDataConfig = {
             favori ? (
               <div className="flex flex-col gap-6">
                 {/* Fil Rouge favori mis en avant (design « VOTRE FIL ROUGE SOREA ») */}
-                {/* Sans compte : lancer le Fil Rouge affiche « Connecte-toi pour continuer » */}
-                <ZoneReservee>
-                  <FilRougeVedette item={favori} />
-                </ZoneReservee>
-                <button
-                  onClick={() => router.push("/fil_rouge")}
-                  className="mx-auto flex items-center gap-2 text-[#7d53b2] font-semibold hover:text-[#592592] transition-colors"
-                >
-                  <Sparkles size={18} /> Découvrir d&apos;autres Fils Rouges
-                </button>
+                {/* Un clic ouvre le volet : « Je m'engage / Continuer mon Fil Rouge » (sans compte : « Connecte-toi
+                    pour continuer ») et « Explorer les Fils Rouges » (/fil_rouge) */}
+                <FilRougeVedette item={favori} />
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center gap-6 py-10">

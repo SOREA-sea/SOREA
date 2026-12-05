@@ -5,13 +5,14 @@ import Link from "next/link";
 import Navbar from '@/components/Navbar';
 import Footer from "@/components/Footer";
 import ZoneReservee from "@/components/ZoneReservee";
-import AffirmationGallery from "@/components/AffirmationGallery";
+import AffirmationGallery, { AFFIRMATIONS_PAR_DEFAUT } from "@/components/AffirmationGallery";
 import AffirmationPayment from "@/components/AffirmationPayment";
 import { AFFIRMATIONS, pickAffirmation, Phase } from "@/lib/affirmations";
 import { defaultAffirmationsList, pickDefaultAffirmation } from "@/lib/defaultAffirmations";
 import { fetchCurrentPhase } from "@/lib/cyclePhase";
 import { lireModeDiscret } from "@/lib/modeDiscret";
 import { CLE_FAVORI_AFFIRMATIONS, favoriValide } from "@/lib/favoriUnique";
+import { EVENEMENT_SYNC_GALERIES } from "@/lib/galeriesServeur";
 import { EVENEMENT_RECOMMENCER_JEU, signalerJeuTermine } from "@/lib/parcoursFilRouge";
 import {
   CLE_BOUCLE_MIROIR,
@@ -131,6 +132,34 @@ export default function NouvellePage() {
   const [activeMode, setActiveMode] = useState<"default" | "cycle" | "custom">("default");
 
   const [activeFavoriteCard, setActiveFavoriteCard] = useState<any>(null);
+
+  // Carte favorite (Galerie + Boutique), celle par laquelle le jeu « Favoris » commencera. Galerie jamais encore
+  // enregistrée (première visite) : ses cartes de départ. Galerie et Boutique vides : pas de favori, pas de titre.
+  const lireCarteFavorite = () => {
+    const galerie = localStorage.getItem("sorea_affirmations");
+    const cartes: { id: string; title?: string; text: string }[] = [
+      ...(galerie ? JSON.parse(galerie) : AFFIRMATIONS_PAR_DEFAUT),
+      ...JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]"),
+    ];
+    const favori = favoriValide(CLE_FAVORI_AFFIRMATIONS, cartes);
+    return cartes.find((c) => c.id === favori) ?? null;
+  };
+
+  // Titre du favori affiché dès l'arrivée sur la page (mode « Favoris » par défaut), et remis à jour à la fermeture
+  // de la galerie (le favori a pu changer)
+  useEffect(() => {
+    if (isCustomModalOpen) return;
+    const t = setTimeout(() => setActiveFavoriteCard(lireCarteFavorite()), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isCustomModalOpen]);
+
+  // Galerie relue en base (navigateur vidé, autre appareil) : le titre du favori suit
+  useEffect(() => {
+    const relire = () => setActiveFavoriteCard(lireCarteFavorite());
+    window.addEventListener(EVENEMENT_SYNC_GALERIES, relire);
+    return () => window.removeEventListener(EVENEMENT_SYNC_GALERIES, relire);
+  }, []);
   const [favoriteIndex, setFavoriteIndex] = useState<number>(0);
   const [activeCustomCard, setActiveCustomCard] = useState<any>(null);
   const [customIndex, setCustomIndex] = useState<number>(0);
@@ -933,13 +962,7 @@ export default function NouvellePage() {
         setFavoriteIndex(0);
         setIsPlaying(false);
         // Comme « Cycles menstruels » : le titre s'affiche dès le clic, sans attendre le bouton play.
-        // C'est la première carte favorite (Galerie + Boutique), celle par laquelle le jeu commencera.
-        const cartes: { id: string; title?: string; text: string }[] = [
-          ...JSON.parse(localStorage.getItem("sorea_affirmations") || "[]"),
-          ...JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]"),
-        ];
-        const favori = favoriValide(CLE_FAVORI_AFFIRMATIONS, cartes);
-        setActiveFavoriteCard(cartes.find((c) => c.id === favori) ?? null);
+        setActiveFavoriteCard(lireCarteFavorite());
       }}
       className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
         activeMode === "default" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"

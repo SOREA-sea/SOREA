@@ -15,7 +15,9 @@ import {
   getFeature,
   FilRougeItem,
 } from "../../lib/favorites-store";
-import FilRougeCard from "../../components/FilRougeCard";
+import FilRougeClaire from "../../components/FilRougeClaire";
+import { MenuFilRouge } from "../../components/MenuFilRouge";
+import FilRougeVedette from "../../components/FilRougeVedette";
 import StreakTracker from "../../components/StreakTracker";
 import AideFilRouge from "../../components/AideFilRouge";
 import {
@@ -26,6 +28,7 @@ import {
   etoileBloquee,
   filRougeEngage,
   filRougeProtege,
+  lancerLibre,
   type EtatEngagement,
 } from "../../lib/parcoursFilRouge";
 
@@ -291,13 +294,33 @@ export default function FilRougeDiscoverPage() {
                 >
                   {editingId === item.id ? (
                     <FilRougeEditor initial={item} onCancel={() => setEditingId(null)} onSave={handleSave} />
-                  ) : (
-                    <FilRougeCard
+                  ) : item.favori ? (
+                    // Le favori : même carte que sur /challenge, actions dans le menu « … »
+                    <FilRougeVedette
                       item={item}
                       onDelete={() => handleDelete(item.id)}
                       onEdit={() => !filRougeProtege(item.id, "modifier", () => setEditingId(item.id)) && setEditingId(item.id)}
-                      onToggleFavori={() => handleToggleFavori(item.id)}
-                      engage={engagementFR?.statut === "actif" && engagementFR.filRougeId === item.id}
+                    />
+                  ) : (
+                    // Les autres : la carte claire (la même que dans /suivi), actions dans le menu « … » ;
+                    // « Je me lance ! » joue librement (sans tâche, sans témoin, sans série)
+                    <FilRougeClaire
+                      item={item}
+                      onFavori={() => handleToggleFavori(item.id)}
+                      coinHautDroit={
+                        <MenuFilRouge
+                          libelleLancer={item.steps.length > 0 ? "Je me lance !" : undefined}
+                          onLancer={() => {
+                            const lien = lancerLibre(item);
+                            if (lien) router.push(lien);
+                          }}
+                          onDelete={() => handleDelete(item.id)}
+                          onEdit={() => !filRougeProtege(item.id, "modifier", () => setEditingId(item.id)) && setEditingId(item.id)}
+                          fondBouton="rgba(255,255,255,0.75)"
+                          couleurBouton="#7F4DC5"
+                          style={{ top: 14, right: 14 }}
+                        />
+                      }
                     />
                   )}
                 </div>

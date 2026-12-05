@@ -2,27 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Star, ListChecks, Repeat, Check } from "lucide-react";
-import { FilRougeItem, getAllFilRouges, getFeature, toggleFavori } from "@/lib/favorites-store";
-import { NOM_JEU } from "@/components/FilRougeVedette";
+import { X, ListChecks, Repeat, Check } from "lucide-react";
+import { FilRougeItem, getAllFilRouges, toggleFavori } from "@/lib/favorites-store";
+import FilRougeClaire, { VIOLET } from "@/components/FilRougeClaire";
 import { etoileBloquee } from "@/lib/parcoursFilRouge";
-
-const VIOLET = "#7F4DC5";
-
-// Numéros manuscrits rouges au-dessus des jeux, selon le nombre de jeux du Fil Rouge
-const IMAGE_NUMEROS_ROUGES: Record<number, string> = {
-  1: "/image_Design-SOREA/FilRougeRed1.svg",
-  2: "/image_Design-SOREA/FilRougeRed2.svg",
-  3: "/image_Design-SOREA/FilRougeRed3.svg",
-  4: "/image_Design-SOREA/FilRougeRed4.svg",
-  5: "/image_Design-SOREA/FilRougeRed5.svg",
-};
 
 type Rubrique = "todo" | "quotidien";
 
-// Carte d'un Fil Rouge, version claire de la carte de /challenge :
-// partie gauche en verre violet (#7F4DC5 à 20 %) avec le titre du Fil Rouge et son objectif,
-// partie droite #FBFAFF avec les numéros manuscrits rouges au-dessus des jeux, et « SOREA » à la verticale.
+// Carte d'un Fil Rouge : la carte claire, la même que dans /fil_rouge (favori compris, même couleur).
 // Un clic sur la carte ouvre le choix Todo-List / Quotidien (comme les affirmations et les pellicules) ;
 // l'étiquette en haut à droite de la zone violette indique où se trouve déjà sa tâche. L'étoile le met en favori.
 function CarteFilRouge({
@@ -48,148 +35,27 @@ function CarteFilRouge({
   ];
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={(e) => {
-        e.stopPropagation();
-        onBasculerMenu();
+    <FilRougeClaire
+      item={item}
+      onFavori={onFavori}
+      cliquable={{
+        onClick: onBasculerMenu,
+        title: "Ajouter ce Fil Rouge à la Todo-List ou au Quotidien",
+        ariaLabel: `Fil Rouge ${item.title} : choisir Todo-List ou Quotidien`,
+        ariaExpanded: menuOuvert,
       }}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onBasculerMenu())}
-      title="Ajouter ce Fil Rouge à la Todo-List ou au Quotidien"
-      aria-label={`Fil Rouge ${item.title} : choisir Todo-List ou Quotidien`}
-      aria-expanded={menuOuvert}
-      className="relative w-full flex flex-col md:flex-row cursor-pointer transition-transform hover:-translate-y-0.5 shrink-0"
-      style={{ backgroundColor: "#FBFAFF", borderRadius: 20, minHeight: 260, border: `1px solid ${VIOLET}` }}
-    >
-      {/* Étoile : favori (le favori fait avancer la série) */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onFavori();
-        }}
-        disabled={item.favori}
-        title={item.favori ? "Fil Rouge favori" : "Mettre en favori"}
-        aria-label={item.favori ? "Fil Rouge favori" : `Mettre « ${item.title} » en favori`}
-        className="absolute z-10 flex items-center justify-center rounded-full transition-colors enabled:hover:bg-white/60 enabled:cursor-pointer"
-        style={{ top: 12, left: 12, width: 36, height: 36 }}
-      >
-        <Star size={20} style={{ color: VIOLET, fill: item.favori ? VIOLET : "transparent" }} />
-      </button>
-
-      {/* Reflets doux derrière le verre, pour que l'effet de verre se voie (rognés aux coins de la carte) */}
-      <span aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none" style={{ borderRadius: 20 }}>
-      <span
-        aria-hidden="true"
-        className="absolute pointer-events-none"
-        style={{ left: -70, top: -80, width: 280, height: 280, borderRadius: "50%", background: "radial-gradient(circle, rgba(226,86,179,0.16) 0%, rgba(226,86,179,0) 70%)" }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute pointer-events-none"
-        style={{ left: 200, bottom: -110, width: 260, height: 260, borderRadius: "50%", background: "radial-gradient(circle, rgba(127,77,197,0.22) 0%, rgba(127,77,197,0) 70%)" }}
-      />
-      </span>
-
-      {/* PARTIE GAUCHE : verre violet (#7F4DC5 à 20 %, lumière -45°, givre, réfraction) */}
-      <div
-        className="relative flex flex-col justify-center md:shrink-0"
-        style={{
-          padding: "44px 28px 28px",
-          background: "linear-gradient(135deg, rgba(127,77,197,0.26) 0%, rgba(127,77,197,0.2) 45%, rgba(127,77,197,0.16) 100%)",
-          backdropFilter: "blur(14px) saturate(140%)",
-          WebkitBackdropFilter: "blur(14px) saturate(140%)",
-          borderRight: "1px solid rgba(127,77,197,0.25)",
-          boxShadow:
-            "inset 1px 1px 0 rgba(255,255,255,0.7), inset -1px -1px 0 rgba(127,77,197,0.08), inset 0 0 40px rgba(255,255,255,0.25)",
-          flexBasis: "min(390px, 42%)",
-          borderRadius: "20px 0 0 20px",
-        }}
-      >
-        {/* Rubrique où se trouve déjà la tâche de ce Fil Rouge (en haut à droite de la zone violette) */}
-        {rubrique && (
+      coinHautDroit={
+        // Rubrique où se trouve déjà la tâche de ce Fil Rouge (en haut à droite de la zone violette)
+        rubrique && (
           <span
             className="absolute rounded-full bg-white px-3 py-1 text-xs font-semibold shadow-sm"
             style={{ top: 14, right: 14, color: rubrique === "quotidien" ? couleurQuotidien : VIOLET }}
           >
             {rubrique === "quotidien" ? "Quotidien" : "Todo-List"}
           </span>
-        )}
-        <h3
-          className="uppercase"
-          style={{
-            fontFamily: "var(--font-boska), serif",
-            fontWeight: 700,
-            fontSize: 38,
-            lineHeight: 1.12,
-            letterSpacing: "0.02em",
-            color: VIOLET,
-            margin: 0,
-            overflowWrap: "anywhere",
-          }}
-        >
-          {item.title || "Sans titre"}
-        </h3>
-        <p className="mt-4 text-base" style={{ color: VIOLET, margin: "16px 0 0" }}>
-          {item.objectif || "—"}
-        </p>
-      </div>
-
-      {/* PARTIE DROITE : numéros manuscrits rouges, puis les jeux dans l'ordre du Fil Rouge */}
-      <div className="relative flex-1 flex flex-col items-center justify-center" style={{ padding: "24px 52px 24px 20px" }}>
-        <span
-          aria-hidden="true"
-          className="absolute uppercase"
-          style={{
-            top: 20,
-            right: 16,
-            writingMode: "vertical-rl",
-            transform: "rotate(180deg)",
-            letterSpacing: "0.35em",
-            fontSize: 16,
-            color: VIOLET,
-            opacity: 0.85,
-          }}
-        >
-          SOREA
-        </span>
-
-        <div className="w-full flex flex-col items-center" style={{ maxWidth: 500 }}>
-          {IMAGE_NUMEROS_ROUGES[item.steps.length] && (
-            <img src={IMAGE_NUMEROS_ROUGES[item.steps.length]} alt="" className="object-contain" style={{ width: "82%", maxHeight: 64 }} />
-          )}
-
-          <div
-            className="w-full grid items-end gap-x-2 mt-2"
-            style={{ gridTemplateColumns: `repeat(${Math.max(item.steps.length, 1)}, minmax(0, 1fr))` }}
-          >
-            {item.steps.map((cle) => {
-              const jeu = getFeature(cle);
-              return (
-                <div key={cle} className="flex flex-col items-center gap-2">
-                  <div className="flex items-end justify-center" style={{ height: 76 }}>
-                    <img
-                      src={jeu.src}
-                      alt=""
-                      className="object-contain drop-shadow-md"
-                      style={{ maxWidth: "min(80px, 100%)", maxHeight: 76, width: "auto", height: "auto" }}
-                      draggable={false}
-                    />
-                  </div>
-                  <span className="text-sm text-center leading-tight" style={{ color: VIOLET }}>
-                    {NOM_JEU[cle] ?? jeu.alt}
-                  </span>
-                </div>
-              );
-            })}
-            {item.steps.length === 0 && (
-              <span className="text-sm italic text-center" style={{ color: VIOLET }}>Aucune étape définie</span>
-            )}
-          </div>
-        </div>
-      </div>
-
+        )
+      }
+    >
       {/* Choix Todo-List / Quotidien : la rubrique où se trouve déjà la tâche est sélectionnée */}
       {menuOuvert && (
         <div
@@ -216,7 +82,7 @@ function CarteFilRouge({
           })}
         </div>
       )}
-    </div>
+    </FilRougeClaire>
   );
 }
 
