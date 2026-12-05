@@ -103,6 +103,7 @@ model User {
 
   // Galeries du Miroir (affirmations) et de la Visualisation (pellicules) : cartes, corbeille et favori
   galeries Galerie[]
+  galeriePhotos GaleriePhoto[] // photos des pellicules de la Visualisation
 }
 
 model VibeNews {
@@ -780,4 +781,18 @@ model Galerie {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, nom])
+}
+
+// Photo d'une pellicule de la Visualisation, gardée en base (lisible seulement par sa propriétaire, via
+// /api/galeries/photos/[id]) : la galerie ne garde que son adresse, le navigateur n'est plus limité en place.
+model GaleriePhoto {
+  id        String   @id // identifiant aléatoire (UUID)
+  userId    Int
+  type      String // image/jpeg…
+  donnees   Bytes
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

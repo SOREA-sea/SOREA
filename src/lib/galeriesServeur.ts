@@ -55,8 +55,8 @@ function oublierLocal(nom: NomGalerie) {
   for (const k of Object.values(CLES[nom])) localStorage.removeItem(k);
 }
 
-// Données venues de la base : elles remplacent la copie du navigateur
-function appliquer(nom: NomGalerie, g: Galerie) {
+// Données venues de la base : elles remplacent la copie du navigateur. false : navigateur plein, copie ratée
+function appliquer(nom: NomGalerie, g: Galerie): boolean {
   const cles = CLES[nom];
   try {
     localStorage.setItem(cles.cartes, JSON.stringify(g.cartes));
@@ -65,9 +65,12 @@ function appliquer(nom: NomGalerie, g: Galerie) {
       if (g.favori) localStorage.setItem(cles.favori, JSON.stringify([g.favori]));
       else localStorage.removeItem(cles.favori);
     }
+    return true;
   } catch (e) {
     // Navigateur plein (photos trop lourdes) : la galerie reste en base, elle n'est simplement pas gardée ici
     console.error("Stockage du navigateur plein : galerie non copiée", e);
+    oublierLocal(nom); // pas de copie à moitié écrite
+    return false;
   }
 }
 
@@ -208,11 +211,12 @@ async function synchroniser() {
   gerees = NOMS.filter((nom) => etat[nom] !== undefined);
   // Galeries qui ne concernent pas ce compte : celles d'un autre compte connu de ce navigateur sont effacées
   if (connu && connu !== compte) NOMS.filter((nom) => !gerees.includes(nom)).forEach(oublierLocal);
-  for (const nom of gerees) {
+  for (const nom of [...gerees]) {
     const g = etat[nom];
     if (g) {
-      appliquer(nom, g);
-      dernierePhoto[nom] = photo(nom);
+      if (appliquer(nom, g)) dernierePhoto[nom] = photo(nom);
+      // Copie ratée : ce que la galerie affichera ici (cartes de départ…) ne doit pas remplacer celle de la base
+      else gerees = gerees.filter((n) => n !== nom);
     } else {
       // Rien encore en base : la galerie du navigateur y part (première fois), sauf si elle appartient à un autre
       // compte connu de ce navigateur (la galerie repart alors de zéro)

@@ -20,6 +20,8 @@ import VisualisationPayment from "@/components/VisualisationPayment";
 import { getBoutiqueVisualisationsAction } from "@/app/dashboard/admin/products/actions";
 import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
 import { EVENEMENT_SYNC_GALERIES, synchroniserGaleries } from "@/lib/galeriesServeur";
+import { preparerPhoto } from "@/lib/compresserImage";
+import ConfirmerSortieAjustement, { reglageModifie } from "@/components/ConfirmerSortieAjustement";
 
 export interface CropTransform {
   scale: number;
@@ -176,12 +178,16 @@ export default function VisualisationGallery({
     });
   };
 
+  // Navigateur plein (environ 5 Mo pour tout le site) : la dernière modification n'a pas pu être enregistrée
+  const [stockagePlein, setStockagePlein] = useState(false);
   useEffect(() => {
     try {
       localStorage.setItem("sorea_visualisation_pellicules", JSON.stringify(pellicules));
       localStorage.setItem("sorea_visualisation_trash", JSON.stringify(trash));
+      setStockagePlein(false);
     } catch (e) {
       console.error("Stockage plein : pellicules non sauvegardées", e);
+      setStockagePlein(true);
     }
 
     // Toujours un favori tant qu'il y a des pellicules (album ou boutique) : favori supprimé ou album vide puis
@@ -194,21 +200,35 @@ export default function VisualisationGallery({
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [cropScale, setCropScale] = useState(1);
   const [cropPos, setCropPos] = useState({ x: 0, y: 0 });
+
+  // Réglage de l'image à l'ouverture de l'ajustement : la croix ou Échap demandent confirmation s'il a changé
+  // sans être validé
+  const [reglageOuvert, setReglageOuvert] = useState({ scale: 1, x: 0, y: 0 });
+  const [confirmerSortie, setConfirmerSortie] = useState(false);
+  const fermerAjustement = () => {
+    setConfirmerSortie(false);
+    setSelectedImageIndex(null);
+    setCropScale(1);
+    setCropPos({ x: 0, y: 0 });
+  };
+  const demanderFermeture = () => {
+    if (reglageModifie(reglageOuvert, { scale: cropScale, ...cropPos })) setConfirmerSortie(true);
+    else fermerAjustement();
+  };
+  // Échap : comme la croix (et referme la confirmation si elle est ouverte)
+  useEffect(() => {
+    if (selectedImageIndex === null) return;
+    const touche = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (confirmerSortie) setConfirmerSortie(false);
+      else demanderFermeture();
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  });
   const [isDraggingImage, setIsDraggingImage] = useState(false);
   const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
 
-  // Gestion de la fermeture du rognage avec Échap
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && selectedImageIndex !== null) {
-        setSelectedImageIndex(null);
-        setCropScale(1);
-        setCropPos({ x: 0, y: 0 });
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedImageIndex]);
 
   const [hasPurchaseNotif, setHasPurchaseNotif] = useState(false);
 
@@ -321,18 +341,13 @@ export default function VisualisationGallery({
     setActiveMenuId(null);
   };
 
-  // Gestion de l'importation de plusieurs fichiers convertis en Base64 pour persister au rafraîchissement
+  // Photos ajoutées : réduites (1280 px, JPEG) puis gardées sur le serveur ; la pellicule ne garde que leur adresse
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       Array.from(e.target.files).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (uploadEvent) => {
-          const base64Url = uploadEvent.target?.result as string;
-          if (base64Url) {
-            setCurrentImages((prev) => [...prev, { url: base64Url }]);
-          }
-        };
-        reader.readAsDataURL(file);
+        preparerPhoto(file).then((url) => {
+          if (url) setCurrentImages((prev) => [...prev, { url }]);
+        });
       });
       e.target.value = "";
     }
@@ -590,6 +605,13 @@ export default function VisualisationGallery({
                 </button>
               </div>
 
+              {stockagePlein && (
+                <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-2xl px-4 py-3">
+                  Il n&apos;y a plus de place dans ce navigateur : ta dernière modification n&apos;est pas enregistrée.
+                  Supprime définitivement des pellicules de la Corbeille ou retire quelques photos, puis réessaie.
+                </p>
+              )}
+
               <div className="flex gap-6 text-sm z-10 relative">
                 <button
                   type="button"
@@ -712,8 +734,12 @@ export default function VisualisationGallery({
           draggable={!isAdjustMode}
           onClick={() => {
             if (isAdjustMode) {
+              // Reprend le zoom et la position déjà validés pour cette image (sinon : image entière, centrée)
+              const reglage = typeof img === "string" ? undefined : img.transform;
               setSelectedImageIndex(idx);
-              setCropScale(1);
+              setCropScale(reglage?.scale ?? 1);
+              setCropPos({ x: reglage?.x ?? 0, y: reglage?.y ?? 0 });
+              setReglageOuvert({ scale: reglage?.scale ?? 1, x: reglage?.x ?? 0, y: reglage?.y ?? 0 });
             }
           }}
           onDragStart={() => setDraggedImageIndex(idx)}
@@ -783,16 +809,15 @@ export default function VisualisationGallery({
           {/* Bouton Croix pour fermer en haut à droite */}
           <button
             type="button"
-            onClick={() => {
-              setSelectedImageIndex(null);
-              setCropScale(1);
-              setCropPos({ x: 0, y: 0 });
-            }}
+            onClick={demanderFermeture}
             className="absolute top-[3vh] right-[3vw] text-white hover:text-purple-300 p-[1.2vh] rounded-full bg-black/20 hover:bg-black/40 transition-all cursor-pointer z-[100000] flex items-center justify-center"
             title="Quitter (Échap)"
           >
             <X className="w-[4vh] h-[4vh]" />
           </button>
+          {confirmerSortie && (
+            <ConfirmerSortieAjustement onRester={() => setConfirmerSortie(false)} onQuitter={fermerAjustement} />
+          )}
 
           <div className="flex items-center justify-center w-full h-full px-6 gap-8">
             

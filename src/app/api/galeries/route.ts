@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
+import { supprimerPhotosOrphelines } from "@/lib/galeriePhotosServeur";
 
 /**
  * Galeries de l'utilisatrice connectée, enregistrées en base : « miroir » (affirmations du Miroir) et
@@ -101,5 +102,8 @@ export async function PUT(request: Request) {
     VALUES (${userId}, ${nom}, ${JSON.stringify(cartes)}, ${JSON.stringify(corbeille)}, ${favori}, ${Date.now()})
     ON CONFLICT(userId, nom) DO UPDATE SET
       cartes = excluded.cartes, corbeille = excluded.corbeille, favori = excluded.favori, updatedAt = excluded.updatedAt`;
+  // Album de la Visualisation : les photos qui ne sont plus dans aucune pellicule (album ou Corbeille) sont
+  // supprimées de la base (« Supprimer définitivement », photo retirée d'une pellicule)
+  if (nom === "visualisation") await supprimerPhotosOrphelines(userId, JSON.stringify(cartes), JSON.stringify(corbeille));
   return NextResponse.json({ ok: true });
 }

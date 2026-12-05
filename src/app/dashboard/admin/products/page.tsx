@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Plus, X } from "lucide-react";
 import { createAffirmationAction, createVisualisationAction, retirerAffirmationBoutiqueAction, retirerVisualisationBoutiqueAction } from "./actions";
 import { EVENEMENT_SYNC_GALERIES, synchroniserGaleries } from "@/lib/galeriesServeur";
+import ConfirmerSortieAjustement, { reglageModifie } from "@/components/ConfirmerSortieAjustement";
 
 interface ProductData {
   id: number;
@@ -168,6 +169,32 @@ export default function AdminProductsPage() {
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [cropScale, setCropScale] = useState(1);
   const [cropPos, setCropPos] = useState({ x: 0, y: 0 });
+
+  // Réglage de l'image à l'ouverture de l'ajustement : la croix ou Échap demandent confirmation s'il a changé
+  // sans être validé
+  const [reglageOuvert, setReglageOuvert] = useState({ scale: 1, x: 0, y: 0 });
+  const [confirmerSortie, setConfirmerSortie] = useState(false);
+  const fermerAjustement = () => {
+    setConfirmerSortie(false);
+    setSelectedImageIndex(null);
+    setCropScale(1);
+    setCropPos({ x: 0, y: 0 });
+  };
+  const demanderFermeture = () => {
+    if (reglageModifie(reglageOuvert, { scale: cropScale, ...cropPos })) setConfirmerSortie(true);
+    else fermerAjustement();
+  };
+  // Échap : comme la croix (et referme la confirmation si elle est ouverte)
+  useEffect(() => {
+    if (selectedImageIndex === null) return;
+    const touche = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (confirmerSortie) setConfirmerSortie(false);
+      else demanderFermeture();
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  });
   const [isDraggingImage, setIsDraggingImage] = useState(false);
   const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
   const [draggedImageIndex, setDraggedImageIndex] = useState<number | null>(null);
@@ -1197,8 +1224,12 @@ export default function AdminProductsPage() {
                             draggable={!isAdjustMode}
                             onClick={() => {
                               if (isAdjustMode) {
+                                // Reprend le zoom et la position déjà validés pour cette image (sinon : image entière, centrée)
+                                const reglage = typeof img === "string" ? undefined : img.transform;
                                 setSelectedImageIndex(idx);
-                                setCropScale(1);
+                                setCropScale(reglage?.scale ?? 1);
+                                setCropPos({ x: reglage?.x ?? 0, y: reglage?.y ?? 0 });
+                                setReglageOuvert({ scale: reglage?.scale ?? 1, x: reglage?.x ?? 0, y: reglage?.y ?? 0 });
                               }
                             }}
                             onDragStart={() => setDraggedImageIndex(idx)}
@@ -1293,16 +1324,15 @@ export default function AdminProductsPage() {
 
                       <button
                         type="button"
-                        onClick={() => {
-                          setSelectedImageIndex(null);
-                          setCropScale(1);
-                          setCropPos({ x: 0, y: 0 });
-                        }}
+                        onClick={demanderFermeture}
                         className="absolute top-[3vh] right-[3vw] text-white hover:text-purple-300 p-[1.2vh] rounded-full bg-black/20 hover:bg-black/40 transition-all cursor-pointer z-[100000] flex items-center justify-center"
                         title="Quitter (Échap)"
                       >
                         <X className="w-[4vh] h-[4vh]" />
                       </button>
+                      {confirmerSortie && (
+                        <ConfirmerSortieAjustement onRester={() => setConfirmerSortie(false)} onQuitter={fermerAjustement} />
+                      )}
 
                       <div className="flex items-center justify-center w-full h-full px-6 gap-8">
                         

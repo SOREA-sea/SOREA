@@ -223,6 +223,9 @@ export default function Page() {
 
 const [noTransition, setNoTransition] = useState(false);
 
+  // Plein écran : nombre d'images préparées avant et après celle affichée (glissement et images suivantes prêtes)
+  const IMAGES_AUTOUR = 2;
+
   const rawImages = activeMode === "album" 
     ? (activePellicule?.images || []) 
     : activeMode === "favoris" 
@@ -552,8 +555,10 @@ return (
       }`}
       style={{ transform: `translateY(calc(-${currentIndex} * 100%))` }}
     >
-      {images.map((imgSrc, idx) => (
-        <div key={idx} className="w-full h-full flex-shrink-0 relative flex items-center justify-center">
+      {/* Seules les images autour de celle affichée sont préparées (la projection reste fluide même avec des
+          milliers de photos, en Aléatoire par exemple) ; chacune est placée à sa hauteur dans la pellicule */}
+      {images.map((imgSrc, idx) => ({ imgSrc, idx })).slice(Math.max(0, currentIndex - IMAGES_AUTOUR), currentIndex + IMAGES_AUTOUR + 1).map(({ imgSrc, idx }) => (
+        <div key={idx} className="absolute left-0 w-full h-full flex items-center justify-center" style={{ top: `${idx * 100}%` }}>
           {/* Fond de la pellicule pour chaque slide dupliqué */}
           <img
             src="/image_Design-SOREA/Pellicule.svg"
