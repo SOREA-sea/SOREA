@@ -6,11 +6,12 @@ import React from "react";
 // changement de zoom ou de position non validé demande d'abord confirmation. « Continuer l'ajustement » (choix mis
 // en avant, aussi par Échap) garde la fenêtre ouverte ; « Quitter sans enregistrer » abandonne les changements.
 
-// Le réglage a-t-il changé depuis l'ouverture ? (petite tolérance : le curseur et le glisser donnent des décimales)
+// Le réglage a-t-il changé depuis l'ouverture ? (petite tolérance : le curseur et le glisser donnent des décimales ;
+// x et y sont en part du cadre, 0,002 ≈ 1 pixel)
 export const reglageModifie = (
   avant: { scale: number; x: number; y: number },
   apres: { scale: number; x: number; y: number }
-) => Math.abs(avant.scale - apres.scale) > 0.001 || Math.abs(avant.x - apres.x) > 0.5 || Math.abs(avant.y - apres.y) > 0.5;
+) => Math.abs(avant.scale - apres.scale) > 0.001 || Math.abs(avant.x - apres.x) > 0.002 || Math.abs(avant.y - apres.y) > 0.002;
 
 export default function ConfirmerSortieAjustement({ onRester, onQuitter }: { onRester: () => void; onQuitter: () => void }) {
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { cadrageCss, decalageRelatif } from "@/lib/cadrageImage";
 import { useState, useEffect, useRef } from "react";
 import { Plus, X } from "lucide-react";
 import { createAffirmationAction, createVisualisationAction, retirerAffirmationBoutiqueAction, retirerVisualisationBoutiqueAction } from "./actions";
@@ -196,7 +197,8 @@ export default function AdminProductsPage() {
     return () => window.removeEventListener("keydown", touche);
   });
   const [isDraggingImage, setIsDraggingImage] = useState(false);
-  const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
+  // Début du glisser : position de la souris, ramenée au cadrage de départ, et taille du cadre (déplacement en part du cadre)
+  const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0, largeur: 1, hauteur: 1 });
   const [draggedImageIndex, setDraggedImageIndex] = useState<number | null>(null);
   const [dragOverImageIndex, setDragOverImageIndex] = useState<number | null>(null);
 
@@ -1228,8 +1230,8 @@ export default function AdminProductsPage() {
                                 const reglage = typeof img === "string" ? undefined : img.transform;
                                 setSelectedImageIndex(idx);
                                 setCropScale(reglage?.scale ?? 1);
-                                setCropPos({ x: reglage?.x ?? 0, y: reglage?.y ?? 0 });
-                                setReglageOuvert({ scale: reglage?.scale ?? 1, x: reglage?.x ?? 0, y: reglage?.y ?? 0 });
+                                setCropPos(decalageRelatif(reglage));
+                                setReglageOuvert({ scale: reglage?.scale ?? 1, ...decalageRelatif(reglage) });
                               }
                             }}
                             onDragStart={() => setDraggedImageIndex(idx)}
@@ -1264,7 +1266,7 @@ export default function AdminProductsPage() {
                                 style={
                                   typeof img !== "string" && img.transform
                                     ? {
-                                        transform: `translate(${img.transform.x * 0.22}px, ${img.transform.y * 0.22}px) scale(${img.transform.scale})`,
+                                        transform: `${cadrageCss(img.transform)}`,
                                       }
                                     : undefined
                                 }
@@ -1365,7 +1367,7 @@ export default function AdminProductsPage() {
                                 
                                 updated[selectedImageIndex] = {
                                   url: urlStr,
-                                  transform: { scale: cropScale, x: cropPos.x, y: cropPos.y },
+                                  transform: { scale: cropScale, x: cropPos.x, y: cropPos.y, relatif: true },
                                 };
                                 setCurrentVisImages(updated);
                               }
@@ -1386,27 +1388,29 @@ export default function AdminProductsPage() {
                               alt="Cadre Pellicule Plein Écran"
                               className="absolute inset-0 w-full h-full object-contain z-10 pointer-events-none"
                             />
-                            <div className="relative z-20 w-[62%] h-[75%] border-2 border-dashed border-white/80 overflow-hidden flex items-center justify-center bg-black/20">
+                            <div className="relative z-20 w-[62%] aspect-square border-2 border-dashed border-white/80 overflow-hidden flex items-center justify-center bg-black/20">
                               <img
                                 src={typeof currentVisImages[selectedImageIndex] === "string" ? currentVisImages[selectedImageIndex] : currentVisImages[selectedImageIndex].url}
                                 alt="Ajustement"
                                 draggable={false}
                                 onMouseDown={(e) => {
                                   setIsDraggingImage(true);
-                                  setDragStartPos({ x: e.clientX - cropPos.x, y: e.clientY - cropPos.y });
+                                  const largeur = e.currentTarget.offsetWidth || 1;
+                          const hauteur = e.currentTarget.offsetHeight || 1;
+                          setDragStartPos({ x: e.clientX - cropPos.x * largeur, y: e.clientY - cropPos.y * hauteur, largeur, hauteur });
                                 }}
                                 onMouseMove={(e) => {
                                   if (!isDraggingImage) return;
                                   setCropPos({
-                                    x: e.clientX - dragStartPos.x,
-                                    y: e.clientY - dragStartPos.y,
+                                    x: (e.clientX - dragStartPos.x) / dragStartPos.largeur,
+                                    y: (e.clientY - dragStartPos.y) / dragStartPos.hauteur,
                                   });
                                 }}
                                 onMouseUp={() => setIsDraggingImage(false)}
                                 onMouseLeave={() => setIsDraggingImage(false)}
                                 className="w-full h-full object-contain transition-transform select-none cursor-grab active:cursor-grabbing"
                                 style={{
-                                  transform: `translate(${cropPos.x}px, ${cropPos.y}px) scale(${cropScale})`,
+                                  transform: `translate(${cropPos.x * 100}%, ${cropPos.y * 100}%) scale(${cropScale})`,
                                 }}
                               />
                             </div>
@@ -1458,7 +1462,7 @@ export default function AdminProductsPage() {
                             alt="Pellicule support"
                             className="absolute inset-0 w-full h-full object-contain z-10 drop-shadow-md"
                           />
-                          <div className="relative z-20 w-[62%] h-[75%] overflow-hidden flex items-center justify-center bg-black/10">
+                          <div className="relative z-20 w-[62%] aspect-square overflow-hidden flex items-center justify-center bg-black/10">
                             {card.images && card.images.length > 0 ? (
                               <img
                                 src={typeof card.images[0] === "string" ? card.images[0] : card.images[0].url}
@@ -1467,7 +1471,7 @@ export default function AdminProductsPage() {
                                 style={
                                   typeof card.images[0] !== "string" && card.images[0]?.transform
                                     ? {
-                                        transform: `translate(${card.images[0].transform.x * 0.3}px, ${card.images[0].transform.y * 0.3}px) scale(${card.images[0].transform.scale})`,
+                                        transform: `${cadrageCss(card.images[0].transform)}`,
                                       }
                                     : undefined
                                 }

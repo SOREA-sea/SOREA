@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { X, Plus, Edit2, Trash2 } from "lucide-react";
 import AffirmationPayment from "@/components/AffirmationPayment";
 import { getBoutiqueAffirmationsAction } from "@/app/dashboard/admin/products/actions";
+import BadgeAchete, { estAchetee } from "@/components/BadgeAchete";
+import MessageSorea, { type Message } from "@/components/MessageSorea";
 import { CLE_FAVORI_AFFIRMATIONS, favoriValide } from "@/lib/favoriUnique";
 import { EVENEMENT_SYNC_GALERIES, synchroniserGaleries } from "@/lib/galeriesServeur";
 
@@ -86,6 +88,23 @@ export default function AffirmationGallery({
   };
 
   // Une carte de la boutique n'est favorite que si son id ne se confond pas avec celui d'une carte de la galerie
+  // Carte de la Boutique déjà achetée : pas de second paiement, un message dit où la retrouver
+  const [messageAchat, setMessageAchat] = useState<Message | null>(null);
+  const ouvrirBoutique = (card: { id: string; title?: string }) => {
+    if (estAchetee(card, [...affirmations, ...trash])) {
+      const enCorbeille = estAchetee(card, trash) && !estAchetee(card, affirmations);
+      setMessageAchat({
+        titre: "Déjà achetée",
+        texte: enCorbeille
+          ? `Tu as déjà « ${card.title} » : elle est dans ta Corbeille, restaure-la pour la retrouver.`
+          : `Tu as déjà « ${card.title} » : elle est dans ta galerie (onglet Galerie).`,
+      });
+      return;
+    }
+    setSelectedBoutiqueCard(card);
+    setIsOpen(false);
+  };
+
   const isBoutiqueFavori = (id: string) =>
     favoriteId === id && !affirmations.some((a) => a.id === id);
 
@@ -166,15 +185,33 @@ export default function AffirmationGallery({
   }, []);
 
   // Éteint le badge (ici et sur le bouton Galerie de la page)
-  const clearPurchaseNotif = () => {
-    localStorage.removeItem("sorea_affirmation_purchase_notification");
-    setHasPurchaseNotif(false);
-    window.dispatchEvent(new Event("sorea_purchase_notification_update"));
-  };
 
   const [internalIsOpen, setInternalIsOpen] = useState(false);
 
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
+
+
+  // Badge d'achat : il s'éteint tout seul après 5 secondes de galerie ouverte en tout. Fermer puis rouvrir la galerie
+  // reprend le décompte là où il en était (temps déjà vu gardé dans le navigateur) ; un clic sur l'onglet ne l'éteint
+  // pas plus tôt.
+  React.useEffect(() => {
+    if (!isOpen || !hasPurchaseNotif) return;
+    const cleVu = "sorea_affirmation_purchase_notification_vu";
+    const deja = Number(localStorage.getItem(cleVu)) || 0;
+    const debut = Date.now();
+    const fin = setTimeout(() => {
+      localStorage.removeItem("sorea_affirmation_purchase_notification");
+      localStorage.removeItem(cleVu);
+      setHasPurchaseNotif(false);
+      window.dispatchEvent(new Event("sorea_purchase_notification_update"));
+    }, Math.max(0, 5000 - deja));
+    return () => {
+      clearTimeout(fin);
+      // Galerie fermée avant la fin : le temps vu est gardé ; badge déjà éteint : plus rien à garder
+      if (localStorage.getItem("sorea_affirmation_purchase_notification") === "true") localStorage.setItem(cleVu, String(deja + Date.now() - debut));
+      else localStorage.removeItem(cleVu);
+    };
+  }, [isOpen, hasPurchaseNotif]);
   const setIsOpen = (val: boolean | ((prev: boolean) => boolean)) => {
     const resolvedVal = typeof val === "function" ? val(isOpen) : val;
     if (setExternalIsOpen) {
@@ -305,7 +342,7 @@ export default function AffirmationGallery({
               <button 
                 type="button"
                 data-sans-compte // onglet utilisable sans compte
-                onClick={() => { setPreviewTab("galerie"); clearPurchaseNotif(); }}
+                onClick={() => setPreviewTab("galerie")}
                 className={`relative font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${previewTab === "galerie" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
               >
                 Galerie
@@ -383,35 +420,36 @@ export default function AffirmationGallery({
                   boutiqueCards.slice(0, 4).map((card) => (
                     <div 
                       key={card.id} 
-                      onClick={() => {
-                        setSelectedBoutiqueCard(card);
-                        setIsOpen(false);
-                      }}
+                      onClick={() => ouvrirBoutique(card)}
                       className="aspect-square rounded-2xl bg-purple-50 border border-purple-200 p-4 flex flex-col items-center justify-between text-center shadow-sm relative group cursor-pointer hover:scale-105 transition-transform"
                     >
                       <div className="w-full"></div>
                       <div className="flex flex-col items-center justify-center gap-1 w-full">
                         <div className="flex items-center justify-center gap-1.5">
                           <span className="text-xs font-bold text-purple-950">{card.title}</span>
-                          <button
-                            type="button"
-                            onClick={(e) => toggleFavorite(card.id, e)}
-                            className={`transition-opacity cursor-pointer ${
-                              isBoutiqueFavori(card.id)
-                                ? "opacity-100"
-                                : "opacity-0 group-hover:opacity-100"
-                            }`}
-                          >
-                            <img
-                              src={
+                          {estAchetee(card, [...affirmations, ...trash]) ? (
+                            <BadgeAchete />
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => toggleFavorite(card.id, e)}
+                              className={`transition-opacity cursor-pointer ${
                                 isBoutiqueFavori(card.id)
-                                  ? "/image_icone/FavoritesYes.svg"
-                                  : "/image_icone/FavoritesNo.svg"
-                              }
-                              alt="Favori"
-                              className="w-4 h-4 object-contain"
-                            />
-                          </button>
+                                  ? "opacity-100"
+                                  : "opacity-0 group-hover:opacity-100"
+                              }`}
+                            >
+                              <img
+                                src={
+                                  isBoutiqueFavori(card.id)
+                                    ? "/image_icone/FavoritesYes.svg"
+                                    : "/image_icone/FavoritesNo.svg"
+                                }
+                                alt="Favori"
+                                className="w-4 h-4 object-contain"
+                              />
+                            </button>
+                          )}
                         </div>
                         <span className="text-[10px] font-medium text-purple-800 italic line-clamp-3 whitespace-pre-line text-left w-full px-1">
                           &quot;{card.text}&quot;
@@ -471,7 +509,7 @@ export default function AffirmationGallery({
                 <button 
                   type="button"
                   data-sans-compte // onglet utilisable sans compte
-                  onClick={() => { setActiveTab("galerie"); clearPurchaseNotif(); }}
+                  onClick={() => setActiveTab("galerie")}
                   className={`relative font-bold pb-1 cursor-pointer transition-colors ${activeTab === "galerie" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
                 >
                   Galerie
@@ -658,35 +696,36 @@ export default function AffirmationGallery({
                   boutiqueCards.map((card: any) => (
                     <div 
                       key={card.id} 
-                      onClick={() => {
-                        setSelectedBoutiqueCard(card);
-                        setIsOpen(false);
-                      }}
+                      onClick={() => ouvrirBoutique(card)}
                       className="w-48 h-48 rounded-2xl bg-purple-50 border border-purple-200 p-4 flex flex-col items-center justify-between text-center shadow-sm relative group mx-auto cursor-pointer hover:scale-105 transition-transform"
                     >
                       <div className="w-full"></div>
                       <div className="flex flex-col items-center justify-center gap-1 w-full">
                         <div className="flex items-center justify-center gap-1.5">
                           <span className="text-sm font-bold text-purple-950">{card.title}</span>
-                          <button
-                            type="button"
-                            onClick={(e) => toggleFavorite(card.id, e)}
-                            className={`transition-opacity cursor-pointer ${
-                              isBoutiqueFavori(card.id)
-                                ? "opacity-100"
-                                : "opacity-0 group-hover:opacity-100"
-                            }`}
-                          >
-                            <img
-                              src={
+                          {estAchetee(card, [...affirmations, ...trash]) ? (
+                            <BadgeAchete grand />
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => toggleFavorite(card.id, e)}
+                              className={`transition-opacity cursor-pointer ${
                                 isBoutiqueFavori(card.id)
-                                  ? "/image_icone/FavoritesYes.svg"
-                                  : "/image_icone/FavoritesNo.svg"
-                              }
-                              alt="Favori"
-                              className="w-5 h-5 object-contain"
-                            />
-                          </button>
+                                  ? "opacity-100"
+                                  : "opacity-0 group-hover:opacity-100"
+                              }`}
+                            >
+                              <img
+                                src={
+                                  isBoutiqueFavori(card.id)
+                                    ? "/image_icone/FavoritesYes.svg"
+                                    : "/image_icone/FavoritesNo.svg"
+                                }
+                                alt="Favori"
+                                className="w-5 h-5 object-contain"
+                              />
+                            </button>
+                          )}
                         </div>
                         <span className="text-xs font-medium text-purple-800 italic line-clamp-3 whitespace-pre-line text-left w-full px-2">
                           &quot;{card.text}&quot;
@@ -740,6 +779,8 @@ export default function AffirmationGallery({
       )}
 
       {/* MODALE DE PAIEMENT DE LA BOUTIQUE */}
+      <MessageSorea message={messageAchat} onFermer={() => setMessageAchat(null)} />
+
       {selectedBoutiqueCard && (
         <AffirmationPayment
           isOpen={!!selectedBoutiqueCard}
@@ -752,7 +793,7 @@ export default function AffirmationGallery({
             title: selectedBoutiqueCard.title,
             quotes: selectedBoutiqueCard.text ? selectedBoutiqueCard.text.split("\n").filter((l: string) => l.trim().length > 0).slice(0, 3) : [],
             totalQuotesCount: selectedBoutiqueCard.text ? selectedBoutiqueCard.text.split("\n").filter((l: string) => l.trim().length > 0).length : 1,
-            description: selectedBoutiqueCard.description || "Un ensemble d'affirmations puissantes pour votre quotidien.",
+            description: selectedBoutiqueCard.description || "Un ensemble d'affirmations puissantes pour ton quotidien.",
             price: selectedBoutiqueCard.price || 0.95,
             imageUrl: selectedBoutiqueCard.imageUrl || "/image_Design-SOREA/PaiementAffirmation.svg",
             isFavorite: isBoutiqueFavori(selectedBoutiqueCard.id),

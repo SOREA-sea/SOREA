@@ -130,18 +130,8 @@ const hideInstructionsSport = () => {
               <div className="relative">
                 {/* Les boutons de sélection de mode (forme pilule avec bordure/stroke intacte) */}
                 <div className="flex w-[350px] h-[55px] bg-white border border-[#9b6fd9] rounded-xl overflow-hidden shadow-sm">
-                  <button 
-                    type="button"
-                    onClick={() => setActiveMode("default")}
-                    className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
-                      activeMode === "default" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
-                    }`}
-                  >
-                    Par défaut
-                  </button>
-
                   <div 
-                    className="flex-1 h-full flex items-center justify-center"
+                    className="flex-1 h-full flex items-center justify-center border-r border-[#9b6fd9]"
                     onMouseEnter={() => !isCalendarActive && setShowTooltip(true)}
                     onMouseLeave={() => setShowTooltip(false)}
                   >
@@ -158,14 +148,24 @@ const hideInstructionsSport = () => {
                           : "text-gray-800 hover:bg-purple-50 cursor-pointer"
                       }`}
                     >
-                      Cycles menstruels
+                      Mon rythme
                     </button>
                   </div>
+
+                  <button 
+                    type="button"
+                    onClick={() => setActiveMode("default")}
+                    className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors cursor-pointer text-center px-1 ${
+                      activeMode === "default" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
+                    }`}
+                  >
+                    Par défaut
+                  </button>
                 </div>
 
                 {/* Infobulle placée EN BAS et PLUS LARGE (300px) */}
                 {!isCalendarActive && showTooltip && (
-                  <div className="absolute top-full mt-3 right-0 w-[250px] p-3.5 bg-gray-800 text-white text-xs rounded-xl shadow-2xl z-50 pointer-events-none text-center animate-in fade-in duration-200 leading-relaxed">
+                  <div className="absolute top-full mt-3 left-0 w-[250px] p-3.5 bg-gray-800 text-white text-xs rounded-xl shadow-2xl z-50 pointer-events-none text-center animate-in fade-in duration-200 leading-relaxed">
                     Active ton calendrier de suivi pour <br/> découvrir les défis selon ton cycle.
                   </div>
                 )}

@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import ZoneReservee from "@/components/ZoneReservee";
 import AffirmationGallery, { AFFIRMATIONS_PAR_DEFAUT } from "@/components/AffirmationGallery";
 import AffirmationPayment from "@/components/AffirmationPayment";
+import MessageSorea, { MESSAGE_PAIEMENT_NON_CONFIRME, type Message } from "@/components/MessageSorea";
 import { AFFIRMATIONS, pickAffirmation, Phase } from "@/lib/affirmations";
 import { defaultAffirmationsList, pickDefaultAffirmation } from "@/lib/defaultAffirmations";
 import { fetchCurrentPhase } from "@/lib/cyclePhase";
@@ -168,6 +169,8 @@ export default function NouvellePage() {
   // État pour gérer la modale de paiement de la boutique
   const [selectedBoutiqueCard, setSelectedBoutiqueCard] = useState<any | null>(null);
   const [hasPurchaseNotif, setHasPurchaseNotif] = useState(false);
+  // Message du retour de paiement, dans le style de SOREA
+  const [message, setMessage] = useState<Message | null>(null);
 
   // État pour gérer la lecture / pause du bouton central
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -382,7 +385,7 @@ export default function NouvellePage() {
         .catch(() => null)
         .then((data) => {
           if (!itemId || String(data?.produitId) !== itemId) {
-            alert("Ton paiement n'a pas pu être confirmé : rien n'a été ajouté. Si tu as été débitée, contacte-nous.");
+            setMessage(MESSAGE_PAIEMENT_NON_CONFIRME);
             return;
           }
           const purchased = JSON.parse(localStorage.getItem("sorea_purchased_items") || "[]");
@@ -401,11 +404,16 @@ export default function NouvellePage() {
             localStorage.setItem("sorea_affirmations_boutique", JSON.stringify(updatedBoutique));
             localStorage.setItem("sorea_affirmations", JSON.stringify(updatedAff));
             window.dispatchEvent(new Event("storage"));
-            localStorage.setItem("sorea_affirmation_purchase_notification", "true");
+            localStorage.setItem("sorea_affirmation_purchase_notification", "true"); localStorage.removeItem("sorea_affirmation_purchase_notification_vu"); // nouvel achat : 5 secondes de badge entières
             setHasPurchaseNotif(true);
             window.dispatchEvent(new Event("sorea_purchase_notification_update"));
           }
-          alert("Paiement réussi ! Ton article a été transféré dans ta galerie.");
+          setMessage({
+            titre: "Paiement réussi",
+            texte: itemToMove?.title
+              ? `Ton affirmation « ${itemToMove.title} » est dans ta galerie. Belle séance devant ton miroir !`
+              : "Ton affirmation est dans ta galerie. Belle séance devant ton miroir !",
+          });
         });
     }
   }, []);
@@ -541,7 +549,7 @@ export default function NouvellePage() {
             setCustomIndex((prev) => prev + 1);
           }
         } else {
-          chosenText = "Veuillez sélectionner au moins un favori dans votre galerie.";
+          chosenText = "Choisis au moins un favori dans ta galerie.";
           tour.total = 0;
           chosenId = "empty_fav";
         }
@@ -951,7 +959,7 @@ export default function NouvellePage() {
         activeMode === "cycle" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
       }`}
     >
-      {profile?.isActive ? "Cycles menstruels" : "Par défaut"}
+      {profile?.isActive ? "Mon rythme" : "Par défaut"}
     </button>
 <button 
       data-sans-compte
@@ -961,7 +969,7 @@ export default function NouvellePage() {
         setCustomIndex(0);
         setFavoriteIndex(0);
         setIsPlaying(false);
-        // Comme « Cycles menstruels » : le titre s'affiche dès le clic, sans attendre le bouton play.
+        // Comme « Mon rythme » : le titre s'affiche dès le clic, sans attendre le bouton play.
         setActiveFavoriteCard(lireCarteFavorite());
       }}
       className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
@@ -1316,13 +1324,15 @@ export default function NouvellePage() {
         </div>
       )}
 
+      <MessageSorea message={message} onFermer={() => setMessage(null)} />
+
       {/* MODALE DE PAIEMENT DE LA BOUTIQUE SI UN FAVORI BOUTIQUE EST LANCÉ */}
       {selectedBoutiqueCard && (
         <AffirmationPayment
           isOpen={!!selectedBoutiqueCard}
           onClose={() => setSelectedBoutiqueCard(null)}
           onPaymentSuccess={() => {
-            alert(`Paiement réussi pour "${selectedBoutiqueCard.title}" !`);
+            setMessage({ titre: "Paiement réussi", texte: `Ton affirmation « ${selectedBoutiqueCard.title} » est dans ta galerie. Belle séance devant ton miroir !` });
             setSelectedBoutiqueCard(null);
             setIsPlaying(true);
             genererAffirmationMiroir();
@@ -1332,7 +1342,7 @@ export default function NouvellePage() {
             title: selectedBoutiqueCard.title,
             quotes: selectedBoutiqueCard.text ? selectedBoutiqueCard.text.split("\n").filter((l: string) => l.trim().length > 0).slice(0, 2) : [],
             totalQuotesCount: selectedBoutiqueCard.text ? selectedBoutiqueCard.text.split("\n").filter((l: string) => l.trim().length > 0).length : 1,
-            description: selectedBoutiqueCard.description || "Un ensemble d'affirmations puissantes pour votre quotidien.",
+            description: selectedBoutiqueCard.description || "Un ensemble d'affirmations puissantes pour ton quotidien.",
             price: selectedBoutiqueCard.price || 0.95,
             imageUrl: selectedBoutiqueCard.imageUrl || "/image_Design-SOREA/PaiementAffirmation.svg",
           }}

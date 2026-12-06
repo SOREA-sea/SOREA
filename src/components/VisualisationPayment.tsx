@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import MessageSorea, { type Message } from "@/components/MessageSorea";
 import { X, Lock } from "lucide-react";
 
 export interface VisualisationPaymentData {
@@ -11,7 +12,7 @@ export interface VisualisationPaymentData {
   price?: number | string;
   imageUrl?: string;
   isFavorite?: boolean;
-  images?: (string | { url: string; transform?: { scale: number; x: number; y: number } })[];
+  images?: (string | { url: string; transform?: { scale: number; x: number; y: number; relatif?: boolean } })[];
 }
 
 interface VisualisationPaymentProps {
@@ -47,10 +48,12 @@ export default function VisualisationPayment({
     title: "Titre de l'achat",
     imagesCount: 3,
     description:
-      "Une parenthèse en images pour conserver les instants qui vous font du bien et célébrer votre équilibre au quotidien.",
+      "Une parenthèse en images pour conserver les instants qui te font du bien et célébrer ton équilibre au quotidien.",
     price: "0.95",
   },
 }: VisualisationPaymentProps) {
+  // Paiement impossible à lancer : message dans le style de SOREA
+  const [message, setMessage] = useState<Message | null>(null);
   if (!isOpen) return null;
 
   const handleCheckout = async () => {
@@ -68,7 +71,7 @@ export default function VisualisationPayment({
 
       const { url, error } = await response.json();
       if (error) {
-        alert("Erreur : " + error);
+        setMessage({ titre: "Paiement impossible", texte: error });
         return;
       }
 
@@ -77,6 +80,7 @@ export default function VisualisationPayment({
       }
     } catch (err) {
       console.error("Erreur réseau", err);
+      setMessage({ titre: "Paiement impossible", texte: "La connexion a échoué. Vérifie ta connexion internet puis réessaie." });
     }
   };
 
@@ -87,7 +91,7 @@ export default function VisualisationPayment({
 
   const texteDescription =
     data.description ||
-    "Une parenthèse en images pour conserver les instants qui vous font du bien et célébrer votre équilibre au quotidien.";
+    "Une parenthèse en images pour conserver les instants qui te font du bien et célébrer ton équilibre au quotidien.";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-fade-in">
@@ -295,6 +299,7 @@ export default function VisualisationPayment({
         />
       </div>
       </div>
+      <MessageSorea message={message} onFermer={() => setMessage(null)} />
     </div>
   );
 }

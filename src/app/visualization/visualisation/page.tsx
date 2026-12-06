@@ -1,12 +1,14 @@
 "use client";
 
+import { cadrageCss } from "@/lib/cadrageImage";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import VisualisationGallery from "@/components/VisualisationGallery";
+import VisualisationGallery, { PELLICULES_PAR_DEFAUT } from "@/components/VisualisationGallery";
 import ZoneReservee from "@/components/ZoneReservee";
 import VisualisationPayment from "@/components/VisualisationPayment";
+import MessageSorea, { MESSAGE_PAIEMENT_NON_CONFIRME, type Message } from "@/components/MessageSorea";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { EVENEMENT_RECOMMENCER_JEU, signalerJeuTermine } from "@/lib/parcoursFilRouge";
@@ -24,13 +26,16 @@ import BulleBoucle from "@/components/BulleBoucle";
 const lireBoucleVisu = () => lireBoucle(CLE_BOUCLE_VISUALISATION);
 const ecrireBoucleVisu = (active: boolean) => ecrireBoucle(CLE_BOUCLE_VISUALISATION, active);
 import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
-import { EVENEMENT_SYNC_GALERIES } from "@/lib/galeriesServeur";
+import { EVENEMENT_SYNC_GALERIES, modifierGalerie } from "@/lib/galeriesServeur";
+import { lirePelliculeActive } from "@/lib/pelliculeActive";
+import { getBoutiqueVisualisationsAction } from "@/app/dashboard/admin/products/actions";
 
 
 interface CropTransform {
   scale: number;
   x: number;
   y: number;
+  relatif?: boolean; // x et y en part du cadre (sinon : anciens réglages en pixels)
 }
 
 interface VisualisationImage {
@@ -47,14 +52,23 @@ interface VisualisationCard {
 export default function Page() {
   const [activePellicule, setActivePellicule] = useState<VisualisationCard | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [activeMode, setActiveMode] = useState<"aleatoire" | "favoris" | "album">("album");
+  const [activeMode, setActiveMode] = useState<"aleatoire" | "favoris" | "album">("favoris"); // comme le Miroir : Favoris à l'arrivée
   const [randomImages, setRandomImages] = useState<(string | VisualisationImage)[]>([]);
   const [favoriteImages, setFavoriteImages] = useState<(string | VisualisationImage)[]>([]);
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
 
   const [activeFavoriteCard, setActiveFavoriteCard] = useState<VisualisationCard | null>(null);
+  // Le favori est une pellicule de la Boutique (pas encore achetée) : Play ouvre le paiement
+  const [favoriBoutique, setFavoriBoutique] = useState(false);
+  // Mode affiché, lu par les écouteurs d'événements (album, favori changés)
+  const modeRef = React.useRef(activeMode);
+  useEffect(() => {
+    modeRef.current = activeMode;
+  }, [activeMode]);
   const [selectedBoutiqueCard, setSelectedBoutiqueCard] = useState<any | null>(null);
   const [hasPurchaseNotif, setHasPurchaseNotif] = useState(false);
+  // Message du retour de paiement, dans le style de SOREA
+  const [message, setMessage] = useState<Message | null>(null);
 
   // Fonction pour récupérer les images favorites de la album ET de la boutique
   const loadFavoriteImages = () => {
@@ -63,15 +77,20 @@ export default function Page() {
       const savedBoutique = localStorage.getItem("sorea_visualisation_boutique");
       // Toujours un favori tant qu'il y a des pellicules (album ou boutique)
       try {
-        const gallery: VisualisationCard[] = savedGallery ? JSON.parse(savedGallery) : [];
+        // Album jamais encore enregistré (première visite) : ses pellicules de départ
+        const gallery: VisualisationCard[] = savedGallery ? JSON.parse(savedGallery) : PELLICULES_PAR_DEFAUT;
         const boutique: VisualisationCard[] = savedBoutique ? JSON.parse(savedBoutique) : [];
         const combined = [...gallery, ...boutique];
         const favori = favoriValide(CLE_FAVORI_VISUALISATION, combined);
 
-        const favCards = combined.filter((p) => p.id === favori);
-        setActiveFavoriteCard(favCards[0] ?? null);
+        // Une pellicule de l'album passe avant une pellicule de la Boutique qui aurait le même numéro (ex. « 1 ») :
+        // une seule pellicule favorite, jamais les images des deux mélangées
+        const dansAlbum = gallery.find((p) => p.id === favori);
+        const carte = dansAlbum ?? boutique.find((p) => p.id === favori) ?? null;
+        setActiveFavoriteCard(carte);
+        setFavoriBoutique(!dansAlbum && !!carte);
 
-        const allFavImages = favCards.flatMap((p) => p.images || []);
+        const allFavImages = carte?.images || [];
         setFavoriteImages(allFavImages);
         setCurrentIndex(allFavImages.length);
       } catch (e) {
@@ -104,33 +123,14 @@ export default function Page() {
   };
 
   // Charger la pellicule active depuis le localStorage
-  const loadActivePellicule = () => {
+  // positionner : la projection repart du début (seulement si c'est la pellicule affichée, en mode Album)
+  const loadActivePellicule = (positionner = modeRef.current === "album") => {
     if (typeof window !== "undefined") {
-      const savedActive = localStorage.getItem("sorea_active_visualisation_pellicule");
-      if (savedActive) {
-        try {
-          const parsed = JSON.parse(savedActive);
-          setActivePellicule(parsed);
-          setCurrentIndex(parsed.images?.length || 0);
-          return;
-        } catch (e) {
-          console.error("Erreur de lecture de la pellicule active", e);
-        }
-      }
-
-      // Si aucune pellicule active n'est sélectionnée, prendre la première de la album
-      const savedGallery = localStorage.getItem("sorea_visualisation_pellicules");
-      if (savedGallery) {
-        try {
-          const gallery = JSON.parse(savedGallery);
-          if (gallery.length > 0) {
-            setActivePellicule(gallery[0]);
-            setCurrentIndex(gallery[0].images?.length || 0);
-          }
-        } catch (e) {
-          console.error("Erreur de lecture de la album", e);
-        }
-      }
+      // Version actuelle de la pellicule dans l'album (modifiée, mise à la Corbeille ou supprimée : elle suit),
+      // sinon la première de l'album
+      const pellicule = lirePelliculeActive<VisualisationCard>(PELLICULES_PAR_DEFAUT);
+      setActivePellicule(pellicule);
+      if (positionner) setCurrentIndex(pellicule?.images?.length || 0);
     }
   };
 
@@ -165,7 +165,7 @@ export default function Page() {
         .catch(() => null)
         .then((data) => {
           if (!itemId || String(data?.produitId) !== itemId) {
-            alert("Ton paiement n'a pas pu être confirmé : rien n'a été ajouté. Si tu as été débitée, contacte-nous.");
+            setMessage(MESSAGE_PAIEMENT_NON_CONFIRME);
             return;
           }
           const purchased = JSON.parse(localStorage.getItem("sorea_purchased_items") || "[]");
@@ -174,21 +174,39 @@ export default function Page() {
             localStorage.setItem("sorea_purchased_items", JSON.stringify(purchased));
           }
 
-          // Transfert automatique de la boutique vers l'album de visualisation
-          const savedBoutique = JSON.parse(localStorage.getItem("sorea_visualisation_boutique") || "[]");
-          const savedPellicules = JSON.parse(localStorage.getItem("sorea_visualisation_pellicules") || "[]");
-          const itemToMove = savedBoutique.find((item: any) => item.id === itemId);
-          if (itemToMove) {
-            const updatedBoutique = savedBoutique.filter((item: any) => item.id !== itemId);
-            const updatedPellicules = [...savedPellicules, itemToMove];
-            localStorage.setItem("sorea_visualisation_boutique", JSON.stringify(updatedBoutique));
-            localStorage.setItem("sorea_visualisation_pellicules", JSON.stringify(updatedPellicules));
+          // Transfert de la boutique vers l'album : la pellicule achetée est ajoutée une fois l'album relu en base
+          // (sinon la relecture l'écraserait), puis l'album part en base. Boutique pas encore dans ce navigateur
+          // (navigateur vidé…) : elle est relue en base.
+          const ranger = async () => {
+            const locale: VisualisationCard[] = JSON.parse(localStorage.getItem("sorea_visualisation_boutique") || "[]");
+            let itemToMove = locale.find((item) => item.id === itemId);
+            if (!itemToMove) {
+              const res = await getBoutiqueVisualisationsAction();
+              itemToMove = res.success ? res.products.find((item) => item.id === itemId) : undefined;
+            }
+            if (!itemToMove) return null;
+            await modifierGalerie("visualisation", (album) => {
+              const pellicules = (album as VisualisationCard[] | null) ?? PELLICULES_PAR_DEFAUT;
+              return pellicules.some((p) => p.id === itemId) ? pellicules : [...pellicules, itemToMove];
+            });
+            localStorage.setItem("sorea_visualisation_boutique", JSON.stringify(locale.filter((item) => item.id !== itemId)));
             window.dispatchEvent(new Event("storage"));
-            localStorage.setItem("sorea_visualisation_purchase_notification", "true");
+            localStorage.setItem("sorea_visualisation_purchase_notification", "true"); localStorage.removeItem("sorea_visualisation_purchase_notification_vu"); // nouvel achat : 5 secondes de badge entières
             setHasPurchaseNotif(true);
             window.dispatchEvent(new Event("sorea_visualisation_purchase_notification_update"));
-          }
-          alert("Paiement réussi ! Ta pellicule a été transférée dans ton album.");
+            return itemToMove.title;
+          };
+          void ranger()
+            .catch((e) => {
+              console.error("Pellicule achetée non rangée dans l'album", e);
+              return null;
+            })
+            .then((titre) =>
+              setMessage({
+                titre: "Paiement réussi",
+                texte: titre ? `Ta pellicule « ${titre} » est dans ton album. Bonne visualisation !` : "Ta pellicule est dans ton album. Bonne visualisation !",
+              })
+            );
         });
     }
   }, []);
@@ -208,6 +226,25 @@ export default function Page() {
       window.removeEventListener("visualisationPelliculeChanged", handlePelliculeChange);
       window.removeEventListener(EVENEMENT_SYNC_GALERIES, handlePelliculeChange);
     };
+  }, []);
+
+  // Mode Favoris (celui de l'arrivée, comme le Miroir) : le favori est lu dès l'arrivée, puis relu quand il change
+  // dans l'Album (étoile, favori supprimé…), quand l'album change ou est relu en base
+  useEffect(() => {
+    const relire = () => {
+      if (modeRef.current === "favoris") loadFavoriteImages();
+    };
+    const t = setTimeout(relire, 0);
+    window.addEventListener("visualisationFavoriChanged", relire);
+    window.addEventListener("visualisationPelliculeChanged", relire);
+    window.addEventListener(EVENEMENT_SYNC_GALERIES, relire);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("visualisationFavoriChanged", relire);
+      window.removeEventListener("visualisationPelliculeChanged", relire);
+      window.removeEventListener(EVENEMENT_SYNC_GALERIES, relire);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 // Gestion de la fermeture du plein écran avec la touche Échap
@@ -243,6 +280,27 @@ const [noTransition, setNoTransition] = useState(false);
     if (enFilRougeEnSerie() && lireBoucleVisu()) ecrireBoucleVisu(false);
   }, []);
   const [bulleBoucle, setBulleBoucle] = useState<{ filRouge: boolean } | null>(null);
+
+  // Compteur du plein écran (« 5/11 », « ∞/11 » avec la Boucle) : centré dans l'espace à gauche de la pellicule.
+  // Bord gauche de la pellicule visible, mesuré (le cadre SVG fait 765 × 715 et s'adapte à son conteneur)
+  const conteneurPleinEcranRef = React.useRef<HTMLDivElement | null>(null);
+  const [bordPellicule, setBordPellicule] = useState<number | null>(null);
+  useEffect(() => {
+    const el = conteneurPleinEcranRef.current;
+    if (!isFullscreen || !el) return;
+    const mesurer = () => {
+      const r = el.getBoundingClientRect();
+      const largeurVisible = Math.min(r.width, (r.height * 765) / 715);
+      setBordPellicule(Math.max(0, r.left + (r.width - largeurVisible) / 2));
+    };
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(el);
+    window.addEventListener("resize", mesurer);
+    return () => {
+      observateur.disconnect();
+      window.removeEventListener("resize", mesurer);
+    };
+  }, [isFullscreen]);
   const [felicitations, setFelicitations] = useState<number | null>(null); // fenêtre de fin (nombre d'images)
   // On répète la liste 3 fois pour permettre une boucle infinie et fluide indéfiniment à chaque clic
   const images = totalReal > 0 ? [...rawImages, ...rawImages, ...rawImages] : [];
@@ -341,6 +399,25 @@ const [noTransition, setNoTransition] = useState(false);
     }, 500);
   };
 
+  // Plein écran : flèches du clavier ↓ (image suivante) et ↑ (précédente), comme les flèches à l'écran.
+  // Touche maintenue enfoncée : une seule image à la fois (pas de défilement en rafale)
+  const changeSlideRef = React.useRef(changeSlide);
+  useEffect(() => {
+    changeSlideRef.current = changeSlide;
+  });
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const touche = (e: KeyboardEvent) => {
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      const sens = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (!sens) return;
+      e.preventDefault(); // la page derrière ne défile pas
+      changeSlideRef.current(sens);
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, [isFullscreen]);
+
 return (
     <div className="min-h-screen flex flex-col w-full bg-gradient-to-b from-purple-50 to-[#f9f5fa] font-sans text-gray-800">
       
@@ -423,7 +500,7 @@ return (
                 type="button"
                 onClick={() => {
                   setActiveMode("album");
-                  loadActivePellicule();
+                  loadActivePellicule(true);
                   setIsGalleryModalOpen(true);
                 }}
                 className={`relative flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors cursor-pointer text-center px-2 ${
@@ -449,7 +526,7 @@ return (
               className="absolute inset-0 w-full h-full object-contain z-10 pointer-events-none"
             />
 
-            <div className="relative z-20 w-[58%] h-[65%] overflow-hidden flex items-center justify-center">
+            <div className="relative z-20 w-[58%] aspect-square overflow-hidden flex items-center justify-center">
               {images.length > 0 ? (
                 <img
                   src={typeof images[currentIndex] === "string" ? images[currentIndex] : images[currentIndex].url}
@@ -458,7 +535,7 @@ return (
                   style={
                     typeof images[currentIndex] !== "string" && images[currentIndex]?.transform
                       ? {
-                          transform: `translate(${images[currentIndex].transform.x}px, ${images[currentIndex].transform.y}px) scale(${images[currentIndex].transform.scale})`,
+                          transform: `${cadrageCss(images[currentIndex].transform)}`,
                         }
                       : undefined
                   }
@@ -478,13 +555,10 @@ return (
             <ZoneReservee>
             <button
               onClick={() => {
-                if (activeMode === "favoris" && activeFavoriteCard) {
-                  const boutiqueCards = JSON.parse(localStorage.getItem("sorea_visualisation_boutique") || "[]");
-                  const foundBoutique = boutiqueCards.find((c: any) => c.id === activeFavoriteCard.id);
-                  if (foundBoutique) {
-                    setSelectedBoutiqueCard(foundBoutique);
-                    return;
-                  }
+                // Favori pris dans la Boutique (pas encore achetée) : le paiement s'ouvre
+                if (activeMode === "favoris" && activeFavoriteCard && favoriBoutique) {
+                  setSelectedBoutiqueCard(activeFavoriteCard);
+                  return;
                 }
                 setIsFullscreen(true);
               }}
@@ -538,6 +612,17 @@ return (
               className="w-[4.4vh] h-[4.4vh]"
             />
           </button>
+          {/* Compteur : position dans la pellicule, ou ∞ quand la Boucle fait défiler les images sans fin */}
+          {totalReal > 0 && bordPellicule !== null && (
+            <div
+              className="absolute top-[3vh] -translate-x-1/2 z-[100000] font-boska font-bold text-[#B9ADB4] text-[3.6vh] leading-none h-[6.4vh] flex items-center select-none pointer-events-none whitespace-nowrap"
+              style={{ left: bordPellicule / 2 }}
+              aria-live="polite"
+              aria-label={boucleActive ? `Boucle : ${totalReal} images` : `Image ${position + 1} sur ${totalReal}`}
+            >
+              {boucleActive ? "∞" : position + 1}/{totalReal}
+            </div>
+          )}
           {bulleBoucle && (
             <div className="absolute top-[11vh] right-[3vw] w-[300px] z-[100000]">
               <BulleBoucle quoi="tes images" filRouge={bulleBoucle.filRouge} onFermer={() => setBulleBoucle(null)} />
@@ -547,7 +632,7 @@ return (
           <div className="flex items-center justify-center gap-8 md:gap-14 w-full h-full px-6 pl-[120px]">
             
             {/* Conteneur Géant de la Pellicule en mode Glissement Vertical (Duplication) */}
-<div className="w-[115vw] h-[105vh] max-w-[125vh] max-h-[110vw] overflow-hidden relative drop-shadow-2xl flex items-center justify-center">  
+<div ref={conteneurPleinEcranRef} className="w-[115vw] h-[105vh] max-w-[125vh] max-h-[110vw] overflow-hidden relative drop-shadow-2xl flex items-center justify-center">  
   {images.length > 0 ? (
     <div
       className={`absolute top-0 left-0 w-full h-full flex flex-col z-20 ${
@@ -566,7 +651,7 @@ return (
             className="absolute inset-0 w-full h-full object-contain z-10 pointer-events-none"
           />
           {/* Image interne dupliquée */}
-          <div className="relative z-20 w-[62%] h-[75%] overflow-hidden flex items-center justify-center">
+          <div className="relative z-20 w-[62%] aspect-square overflow-hidden flex items-center justify-center">
             <img
               src={typeof imgSrc === "string" ? imgSrc : imgSrc.url}
               alt={`Image ${idx + 1}`}
@@ -574,7 +659,7 @@ return (
               style={
                 typeof imgSrc !== "string" && imgSrc?.transform
                   ? {
-                      transform: `translate(${imgSrc.transform.x}px, ${imgSrc.transform.y}px) scale(${imgSrc.transform.scale})`,
+                      transform: `${cadrageCss(imgSrc.transform)}`,
                     }
                   : undefined
               }
@@ -674,6 +759,8 @@ return (
         document.body
       )}
 
+      <MessageSorea message={message} onFermer={() => setMessage(null)} />
+
       {/* Modale de l'Album */}
       <VisualisationGallery
         externalIsOpen={isGalleryModalOpen}
@@ -686,15 +773,16 @@ return (
           isOpen={!!selectedBoutiqueCard}
           onClose={() => setSelectedBoutiqueCard(null)}
           onPaymentSuccess={() => {
-            alert(`Paiement réussi pour la pellicule "${selectedBoutiqueCard.title}" !`);
+            setMessage({ titre: "Paiement réussi", texte: `Ta pellicule « ${selectedBoutiqueCard.title} » est dans ton album. Bonne visualisation !` });
             setSelectedBoutiqueCard(null);
             setIsFullscreen(true);
           }}
           data={{
             id: selectedBoutiqueCard.id,
             title: selectedBoutiqueCard.title,
-            imagesCount: selectedBoutiqueCard.images ? selectedBoutiqueCard.images.length : 3,
-            description: selectedBoutiqueCard.description || "Une parenthèse en images pour conserver les instants qui vous font du bien et célébrer votre équilibre au quotidien.",
+            // Vrai nombre d'images de la pellicule (la Boutique ne garde que 3 miniatures), comme dans l'Album
+            imagesCount: selectedBoutiqueCard.imagesCount ?? (selectedBoutiqueCard.images ? selectedBoutiqueCard.images.length : 3),
+            description: selectedBoutiqueCard.description || "Une parenthèse en images pour conserver les instants qui te font du bien et célébrer ton équilibre au quotidien.",
             price: selectedBoutiqueCard.price || 0.95,
             imageUrl: selectedBoutiqueCard.imageUrl || (selectedBoutiqueCard.images?.[0] ? (typeof selectedBoutiqueCard.images[0] === 'string' ? selectedBoutiqueCard.images[0] : selectedBoutiqueCard.images[0].url) : "/image_Design-SOREA/PelliculeTest.svg"),
           }}

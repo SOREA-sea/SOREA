@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import MessageSorea, { type Message } from "@/components/MessageSorea";
 import { Lock, Check } from "lucide-react";
 
 export interface AffirmationPaymentData {
@@ -37,10 +38,12 @@ export default function AffirmationPayment({
     quotes: ["Citation 1", "Citation 2..."],
     totalQuotesCount: 3,
     description:
-      "Un duo d'affirmations puissantes pour renforcer votre confiance en vous et célébrer votre beauté intérieure.",
+      "Un duo d'affirmations puissantes pour renforcer ta confiance en toi et célébrer ta beauté intérieure.",
     price: "0.95",
   },
 }: AffirmationPaymentProps) {
+  // Paiement impossible à lancer : message dans le style de SOREA
+  const [message, setMessage] = useState<Message | null>(null);
   if (!isOpen) return null;
 
   const handleCheckout = async () => {
@@ -58,7 +61,7 @@ export default function AffirmationPayment({
 
       const { url, error } = await response.json();
       if (error) {
-        alert("Erreur : " + error);
+        setMessage({ titre: "Paiement impossible", texte: error });
         return;
       }
 
@@ -67,6 +70,7 @@ export default function AffirmationPayment({
       }
     } catch (err) {
       console.error("Erreur réseau", err);
+      setMessage({ titre: "Paiement impossible", texte: "La connexion a échoué. Vérifie ta connexion internet puis réessaie." });
     }
   };
 
@@ -256,6 +260,7 @@ export default function AffirmationPayment({
 
       </div>
       </div>
+      <MessageSorea message={message} onFermer={() => setMessage(null)} />
     </div>
   );
 }

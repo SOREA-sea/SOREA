@@ -1,5 +1,6 @@
 "use client";
 
+import { cadrageCss } from "@/lib/cadrageImage";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, ListChecks, Repeat, Check } from "lucide-react";
@@ -143,7 +144,7 @@ export default function MesVisualisations({
                         alt=""
                         className="absolute inset-0 w-full h-full object-contain z-10 drop-shadow-md"
                       />
-                      <div className="relative z-20 w-[62%] h-[75%] overflow-hidden flex items-center justify-center bg-black/10">
+                      <div className="relative z-20 w-[62%] aspect-square overflow-hidden flex items-center justify-center bg-black/10">
                         {premiere ? (
                           <img
                             src={typeof premiere === "string" ? premiere : premiere.url}
@@ -152,7 +153,7 @@ export default function MesVisualisations({
                             style={
                               typeof premiere !== "string" && premiere.transform
                                 ? {
-                                    transform: `translate(${premiere.transform.x * 0.3}px, ${premiere.transform.y * 0.3}px) scale(${premiere.transform.scale})`,
+                                    transform: `${cadrageCss(premiere.transform)}`,
                                   }
                                 : undefined
                             }

@@ -1,21 +1,16 @@
 "use client";
 
+import { cadrageCss } from "@/lib/cadrageImage";
 import React, { useState, useEffect } from "react";
+import { lirePelliculeActive } from "@/lib/pelliculeActive";
+import { PELLICULES_PAR_DEFAUT } from "@/components/VisualisationGallery";
 
 export default function VisualisationSlide() {
   const [images, setImages] = useState<any[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("sorea_active_visualisation_pellicule");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.images && parsed.images.length > 0) {
-            return parsed.images;
-          }
-        } catch (e) {
-          console.error("Erreur de chargement initial", e);
-        }
-      }
+      // Version actuelle de la pellicule projetée dans l'album (modifiée, supprimée : elle suit)
+      const pellicule = lirePelliculeActive(PELLICULES_PAR_DEFAUT);
+      if (pellicule?.images && pellicule.images.length > 0) return pellicule.images;
     }
     return [
       "/image_photo/PelliculeAmitié.svg",
@@ -30,17 +25,10 @@ export default function VisualisationSlide() {
   // Écoute et mise à jour de la pellicule active
   useEffect(() => {
     const loadActivePellicule = () => {
-      const saved = localStorage.getItem("sorea_active_visualisation_pellicule");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.images && parsed.images.length > 0) {
-            setImages(parsed.images);
-            setCurrentIndex(0);
-          }
-        } catch (e) {
-          console.error("Erreur de chargement de la pellicule", e);
-        }
+      const pellicule = lirePelliculeActive(PELLICULES_PAR_DEFAUT);
+      if (pellicule?.images && pellicule.images.length > 0) {
+        setImages(pellicule.images);
+        setCurrentIndex(0);
       }
     };
 
@@ -92,7 +80,7 @@ export default function VisualisationSlide() {
             style={
               typeof images[currentIndex] !== "string" && images[currentIndex]?.transform
                 ? {
-                    transform: `translate(${images[currentIndex].transform.x * 0.3}px, ${images[currentIndex].transform.y * 0.3}px) scale(${images[currentIndex].transform.scale})`,
+                    transform: `${cadrageCss(images[currentIndex].transform)}`,
                   }
                 : undefined
             }

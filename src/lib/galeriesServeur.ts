@@ -180,6 +180,20 @@ export function synchroniserGaleries(): Promise<void> {
   return syncEnCours;
 }
 
+// Change une galerie en dehors de son affichage (achat à la Boutique au retour du paiement…). Le changement est
+// fait une fois la base relue (sinon la relecture l'écraserait) ; il est noté « à envoyer » (il part même si la
+// page est quittée tout de suite) et les galeries affichées relisent leurs cartes. changer reçoit null quand la
+// galerie n'a encore jamais été enregistrée dans ce navigateur.
+export async function modifierGalerie(nom: NomGalerie, changer: (cartes: unknown[] | null) => unknown[]) {
+  await synchroniserGaleries();
+  const cle = CLES[nom].cartes;
+  const avant = lire<unknown[] | null>(cle, null);
+  localStorage.setItem(cle, JSON.stringify(changer(Array.isArray(avant) ? avant : null)));
+  if (compteCourant && (gerees.includes(nom) || !pret)) marquer(nom, true);
+  window.dispatchEvent(new Event(EVENEMENT_SYNC_GALERIES));
+  verifier();
+}
+
 async function synchroniser() {
   const connu = localStorage.getItem(CLE_COMPTE);
   // Changements pas encore partis (hors connexion, page fermée trop tôt) : ils partent avant de relire la base,

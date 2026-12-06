@@ -1,5 +1,6 @@
 "use client";
 
+import { cadrageCss, decalageRelatif } from "@/lib/cadrageImage";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,6 +19,19 @@ import {
 } from "lucide-react";
 import VisualisationPayment from "@/components/VisualisationPayment";
 import { getBoutiqueVisualisationsAction } from "@/app/dashboard/admin/products/actions";
+import BadgeAchete, { estAchetee } from "@/components/BadgeAchete";
+import MessageSorea, { type Message } from "@/components/MessageSorea";
+
+// Même limite que le serveur (src/app/api/galeries/route.ts, MAX_CARTES)
+const MAX_PELLICULES = 300;
+const MESSAGE_ALBUM_PLEIN: Message = {
+  titre: "Album complet",
+  texte: `Tu as atteint le maximum de ${MAX_PELLICULES} pellicules. Supprime-en une pour faire de la place.`,
+};
+const MESSAGE_CORBEILLE_PLEINE: Message = {
+  titre: "Corbeille pleine",
+  texte: `Ta Corbeille contient déjà ${MAX_PELLICULES} pellicules. Supprime-en définitivement une avant d'en jeter une autre.`,
+};
 import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
 import { EVENEMENT_SYNC_GALERIES, synchroniserGaleries } from "@/lib/galeriesServeur";
 import { preparerPhoto } from "@/lib/compresserImage";
@@ -27,6 +41,7 @@ export interface CropTransform {
   scale: number;
   x: number;
   y: number;
+  relatif?: boolean; // x et y en part du cadre (sinon : anciens réglages en pixels)
 }
 
 export interface VisualisationImage {
@@ -164,6 +179,41 @@ export default function VisualisationGallery({
     return () => window.removeEventListener(EVENEMENT_SYNC_GALERIES, relire);
   }, []);
 
+  // Une pellicule de la Boutique n'est favorite que si son numéro ne se confond pas avec celui d'une pellicule de
+  // l'album (ex. « 1 ») : jamais deux étoiles à la fois (comme dans la galerie du Miroir)
+  // Carte de la Boutique déjà achetée : pas de second paiement, un message dit où la retrouver
+  const [messageAchat, setMessageAchat] = useState<Message | null>(null);
+  // Le serveur garde au plus MAX_PELLICULES pellicules par album et par Corbeille : au-delà, rien ne serait sauvegardé
+  const albumPlein = pellicules.length >= MAX_PELLICULES;
+  const ouvrirBoutique = (card: { id: string; title?: string }) => {
+    if (!estAchetee(card, [...pellicules, ...trash]) && albumPlein) {
+      setMessageAchat(MESSAGE_ALBUM_PLEIN); // avant le paiement : une pellicule payée doit pouvoir être rangée
+      return;
+    }
+    if (estAchetee(card, [...pellicules, ...trash])) {
+      const enCorbeille = estAchetee(card, trash) && !estAchetee(card, pellicules);
+      setMessageAchat({
+        titre: "Déjà achetée",
+        texte: enCorbeille
+          ? `Tu as déjà « ${card.title} » : elle est dans ta Corbeille, restaure-la pour la retrouver.`
+          : `Tu as déjà « ${card.title} » : elle est dans ton album (onglet Album).`,
+      });
+      return;
+    }
+    setSelectedBoutiqueCard(card);
+    setIsOpen(false);
+  };
+
+  const isBoutiqueFavori = (id: string) => favoriteId === id && !pellicules.some((p) => p.id === id);
+
+  // Favori changé (étoile, favori supprimé ou mis à la Corbeille…) : la page de la Visualisation relit son favori
+  const favoriPrecedent = useRef(favoriteId);
+  useEffect(() => {
+    if (favoriPrecedent.current === favoriteId) return;
+    favoriPrecedent.current = favoriteId;
+    window.dispatchEvent(new Event("visualisationFavoriChanged"));
+  }, [favoriteId]);
+
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setFavoriteId((prev) => {
@@ -196,6 +246,17 @@ export default function VisualisationGallery({
     if (valide !== favoriteId) setFavoriteId(valide);
   }, [pellicules, trash, boutiqueCards, favoriteId]);
 
+  // Album changé (pellicule modifiée, mise à la Corbeille, supprimée…) : la projection relit sa pellicule dans
+  // l'album, pour ne pas montrer une ancienne version ou une pellicule supprimée
+  const albumPrecedent = useRef<string | null>(null);
+  useEffect(() => {
+    const album = JSON.stringify(pellicules);
+    const avant = albumPrecedent.current;
+    albumPrecedent.current = album;
+    // Pas au premier affichage, ni quand l'album est simplement relu sans changement
+    if (avant !== null && avant !== album) window.dispatchEvent(new Event("visualisationPelliculeChanged"));
+  }, [pellicules]);
+
   const [isAdjustMode, setIsAdjustMode] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [cropScale, setCropScale] = useState(1);
@@ -227,8 +288,8 @@ export default function VisualisationGallery({
     return () => window.removeEventListener("keydown", touche);
   });
   const [isDraggingImage, setIsDraggingImage] = useState(false);
-  const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
-
+  // Début du glisser : position de la souris, ramenée au cadrage de départ, et taille du cadre (déplacement en part du cadre)
+  const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0, largeur: 1, hauteur: 1 });
 
   const [hasPurchaseNotif, setHasPurchaseNotif] = useState(false);
 
@@ -246,14 +307,32 @@ export default function VisualisationGallery({
   }, []);
 
   // Éteint le badge (ici et sur le bouton Album de la page)
-  const clearPurchaseNotif = () => {
-    localStorage.removeItem("sorea_visualisation_purchase_notification");
-    setHasPurchaseNotif(false);
-    window.dispatchEvent(new Event("sorea_visualisation_purchase_notification_update"));
-  };
 
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
+
+
+  // Badge d'achat : il s'éteint tout seul après 5 secondes de galerie ouverte en tout. Fermer puis rouvrir la galerie
+  // reprend le décompte là où il en était (temps déjà vu gardé dans le navigateur) ; un clic sur l'onglet ne l'éteint
+  // pas plus tôt.
+  useEffect(() => {
+    if (!isOpen || !hasPurchaseNotif) return;
+    const cleVu = "sorea_visualisation_purchase_notification_vu";
+    const deja = Number(localStorage.getItem(cleVu)) || 0;
+    const debut = Date.now();
+    const fin = setTimeout(() => {
+      localStorage.removeItem("sorea_visualisation_purchase_notification");
+      localStorage.removeItem(cleVu);
+      setHasPurchaseNotif(false);
+      window.dispatchEvent(new Event("sorea_visualisation_purchase_notification_update"));
+    }, Math.max(0, 5000 - deja));
+    return () => {
+      clearTimeout(fin);
+      // Galerie fermée avant la fin : le temps vu est gardé ; badge déjà éteint : plus rien à garder
+      if (localStorage.getItem("sorea_visualisation_purchase_notification") === "true") localStorage.setItem(cleVu, String(deja + Date.now() - debut));
+      else localStorage.removeItem(cleVu);
+    };
+  }, [isOpen, hasPurchaseNotif]);
   const setIsOpen = (val: boolean | ((prev: boolean) => boolean)) => {
     const resolvedVal = typeof val === "function" ? val(isOpen) : val;
     if (setExternalIsOpen) {
@@ -290,6 +369,10 @@ export default function VisualisationGallery({
       );
       setEditingId(null);
     } else {
+      if (albumPlein) {
+        setMessageAchat(MESSAGE_ALBUM_PLEIN);
+        return;
+      }
       setPellicules([
         ...pellicules,
         { id: Date.now().toString(), title: currentTitle, images: currentImages },
@@ -321,6 +404,11 @@ export default function VisualisationGallery({
   const deleteCard = (id: string) => {
     const cardToDelete = pellicules.find((card) => card.id === id);
     if (cardToDelete) {
+      if (trash.length >= MAX_PELLICULES) {
+        setMessageAchat(MESSAGE_CORBEILLE_PLEINE);
+        setActiveMenuId(null);
+        return;
+      }
       setTrash([...trash, cardToDelete]);
       setPellicules(pellicules.filter((card) => card.id !== id));
     }
@@ -330,6 +418,11 @@ export default function VisualisationGallery({
   const restoreCard = (id: string) => {
     const cardToRestore = trash.find((card) => card.id === id);
     if (cardToRestore) {
+      if (albumPlein) {
+        setMessageAchat(MESSAGE_ALBUM_PLEIN);
+        setActiveMenuId(null);
+        return;
+      }
       setPellicules([...pellicules, cardToRestore]);
       setTrash(trash.filter((card) => card.id !== id));
     }
@@ -387,7 +480,7 @@ export default function VisualisationGallery({
               <button
                 type="button"
                 data-sans-compte // onglet utilisable sans compte
-                onClick={() => { setPreviewTab("album"); clearPurchaseNotif(); }}
+                onClick={() => setPreviewTab("album")}
                 className={`relative font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${
                   previewTab === "album"
                     ? "text-[#8B47FF] border-b-2 border-[#8B47FF]"
@@ -468,7 +561,7 @@ export default function VisualisationGallery({
                           className="absolute inset-0 w-full h-full object-contain z-10"
                         />
                         {/* Photo au-dessus (z-20) */}
-                        <div className="relative z-20 w-[62%] h-[75%] overflow-hidden flex items-center justify-center bg-black/10">
+                        <div className="relative z-20 w-[62%] aspect-square overflow-hidden flex items-center justify-center bg-black/10">
                           {card.images.length > 0 && (
                             <img
                               src={typeof card.images[0] === "string" ? card.images[0] : card.images[0].url}
@@ -477,7 +570,7 @@ export default function VisualisationGallery({
                               style={
                                 typeof card.images[0] !== "string" && card.images[0]?.transform
                                   ? {
-                                      transform: `translate(${card.images[0].transform.x * 0.3}px, ${card.images[0].transform.y * 0.3}px) scale(${card.images[0].transform.scale})`,
+                                      transform: `${cadrageCss(card.images[0].transform)}`,
                                     }
                                   : undefined
                               }
@@ -504,10 +597,7 @@ export default function VisualisationGallery({
                   boutiqueCards.slice(0, 4).map((card) => (
                     <div
                       key={card.id}
-                      onClick={() => {
-                        setSelectedBoutiqueCard(card);
-                        setIsOpen(false);
-                      }}
+                      onClick={() => ouvrirBoutique(card)}
                       className="relative w-full h-40 flex flex-col items-center justify-start cursor-pointer hover:scale-105 transition-transform group"
                     >
                       {/* Titre au-dessus de la pellicule avec Icône Favori au survol */}
@@ -515,25 +605,29 @@ export default function VisualisationGallery({
                         <span className="text-xs font-bold text-purple-950 text-center">
                           {card.title}
                         </span>
-                        <button
-                          type="button"
-                          onClick={(e) => toggleFavorite(card.id, e)}
-                          className={`transition-opacity cursor-pointer ${
-                            favoriteId === card.id
-                              ? "opacity-100"
-                              : "opacity-0 group-hover:opacity-100"
-                          }`}
-                        >
-                          <img
-                            src={
-                              favoriteId === card.id
-                                ? "/image_icone/FavoritesYes.svg"
-                                : "/image_icone/FavoritesNo.svg"
-                            }
-                            alt="Favori"
-                            className="w-4 h-4 object-contain"
-                          />
-                        </button>
+                        {estAchetee(card, [...pellicules, ...trash]) ? (
+                          <BadgeAchete />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(e) => toggleFavorite(card.id, e)}
+                            className={`transition-opacity cursor-pointer ${
+                              isBoutiqueFavori(card.id)
+                                ? "opacity-100"
+                                : "opacity-0 group-hover:opacity-100"
+                            }`}
+                          >
+                            <img
+                              src={
+                                isBoutiqueFavori(card.id)
+                                  ? "/image_icone/FavoritesYes.svg"
+                                  : "/image_icone/FavoritesNo.svg"
+                              }
+                              alt="Favori"
+                              className="w-4 h-4 object-contain"
+                            />
+                          </button>
+                        )}
                       </div>
 
                       {/* Illustration Pellicule.svg avec aperçu de la photo */}
@@ -545,7 +639,7 @@ export default function VisualisationGallery({
                           className="absolute inset-0 w-full h-full object-contain z-10"
                         />
                         {/* Photo au-dessus (z-20) */}
-                        <div className="relative z-20 w-[68%] h-[68%] overflow-hidden flex items-center justify-center">
+                        <div className="relative z-20 w-[68%] aspect-square overflow-hidden flex items-center justify-center">
                           {card.images && card.images.length > 0 ? (
                             <img
                               src={typeof card.images[0] === "string" ? card.images[0] : card.images[0].url}
@@ -554,7 +648,7 @@ export default function VisualisationGallery({
                               style={
                                 typeof card.images[0] !== "string" && card.images[0]?.transform
                                   ? {
-                                      transform: `translate(${card.images[0].transform.x}px, ${card.images[0].transform.y}px) scale(${card.images[0].transform.scale})`,
+                                      transform: `${cadrageCss(card.images[0].transform)}`,
                                     }
                                   : undefined
                               }
@@ -616,7 +710,7 @@ export default function VisualisationGallery({
                 <button
                   type="button"
                   data-sans-compte // onglet utilisable sans compte
-                  onClick={() => { setActiveTab("album"); clearPurchaseNotif(); }}
+                  onClick={() => setActiveTab("album")}
                   className={`relative font-bold pb-1 cursor-pointer transition-colors ${
                     activeTab === "album"
                       ? "text-[#8B47FF] border-b-2 border-[#8B47FF]"
@@ -738,8 +832,8 @@ export default function VisualisationGallery({
               const reglage = typeof img === "string" ? undefined : img.transform;
               setSelectedImageIndex(idx);
               setCropScale(reglage?.scale ?? 1);
-              setCropPos({ x: reglage?.x ?? 0, y: reglage?.y ?? 0 });
-              setReglageOuvert({ scale: reglage?.scale ?? 1, x: reglage?.x ?? 0, y: reglage?.y ?? 0 });
+              setCropPos(decalageRelatif(reglage));
+              setReglageOuvert({ scale: reglage?.scale ?? 1, ...decalageRelatif(reglage) });
             }
           }}
           onDragStart={() => setDraggedImageIndex(idx)}
@@ -775,7 +869,7 @@ export default function VisualisationGallery({
               style={
                 typeof img !== "string" && img.transform
                   ? {
-                      transform: `translate(${img.transform.x * 0.22}px, ${img.transform.y * 0.22}px) scale(${img.transform.scale})`,
+                      transform: `${cadrageCss(img.transform)}`,
                     }
                   : undefined
               }
@@ -850,7 +944,7 @@ export default function VisualisationGallery({
                     
                     updated[selectedImageIndex] = {
                       url: urlStr,
-                      transform: { scale: cropScale, x: cropPos.x, y: cropPos.y },
+                      transform: { scale: cropScale, x: cropPos.x, y: cropPos.y, relatif: true },
                     };
                     setCurrentImages(updated);
                   }
@@ -874,28 +968,30 @@ export default function VisualisationGallery({
                   className="absolute inset-0 w-full h-full object-contain z-10 pointer-events-none"
                 />
 
-                {/* Carré de l'image interne avec les dimensions et règles exactes (w-[62%] h-[75%]) et bordure en pointillés */}
-                    <div className="relative z-20 w-[62%] h-[75%] border-2 border-dashed border-white/80 overflow-hidden flex items-center justify-center bg-black/20">
+                {/* Carré de l'image interne avec les dimensions et règles exactes (62 % de large, carré) et bordure en pointillés */}
+                    <div className="relative z-20 w-[62%] aspect-square border-2 border-dashed border-white/80 overflow-hidden flex items-center justify-center bg-black/20">
                       <img
                         src={typeof currentImages[selectedImageIndex] === "string" ? (currentImages[selectedImageIndex] as string) : (currentImages[selectedImageIndex] as VisualisationImage).url}
                         alt="Ajustement"
                         draggable={false}
                         onMouseDown={(e) => {
                           setIsDraggingImage(true);
-                          setDragStartPos({ x: e.clientX - cropPos.x, y: e.clientY - cropPos.y });
+                          const largeur = e.currentTarget.offsetWidth || 1;
+                          const hauteur = e.currentTarget.offsetHeight || 1;
+                          setDragStartPos({ x: e.clientX - cropPos.x * largeur, y: e.clientY - cropPos.y * hauteur, largeur, hauteur });
                         }}
                         onMouseMove={(e) => {
                           if (!isDraggingImage) return;
                           setCropPos({
-                            x: e.clientX - dragStartPos.x,
-                            y: e.clientY - dragStartPos.y,
+                            x: (e.clientX - dragStartPos.x) / dragStartPos.largeur,
+                            y: (e.clientY - dragStartPos.y) / dragStartPos.hauteur,
                           });
                         }}
                         onMouseUp={() => setIsDraggingImage(false)}
                         onMouseLeave={() => setIsDraggingImage(false)}
                         className="w-full h-full object-contain transition-transform select-none cursor-grab active:cursor-grabbing"
                         style={{
-                          transform: `translate(${cropPos.x}px, ${cropPos.y}px) scale(${cropScale})`,
+                          transform: `translate(${cropPos.x * 100}%, ${cropPos.y * 100}%) scale(${cropScale})`,
                         }}
                       />
                     </div>
@@ -1000,7 +1096,7 @@ export default function VisualisationGallery({
                           />
 
                           {/* 2. L'image miniature affichée PAR-DESSUS la pellicule avec prise en compte du scale d'ajustement (z-20) */}
-                          <div className="relative z-20 w-[62%] h-[75%] overflow-hidden flex items-center justify-center bg-black/10">
+                          <div className="relative z-20 w-[62%] aspect-square overflow-hidden flex items-center justify-center bg-black/10">
                             {card.images.length > 0 ? (
                               <img
                                 src={typeof card.images[0] === "string" ? card.images[0] : card.images[0].url}
@@ -1009,7 +1105,7 @@ export default function VisualisationGallery({
                                 style={
                                   typeof card.images[0] !== "string" && card.images[0]?.transform
                                     ? {
-                                        transform: `translate(${card.images[0].transform.x * 0.3}px, ${card.images[0].transform.y * 0.3}px) scale(${card.images[0].transform.scale})`,
+                                        transform: `${cadrageCss(card.images[0].transform)}`,
                                       }
                                     : undefined
                                 }
@@ -1055,6 +1151,10 @@ export default function VisualisationGallery({
 
                   <button
                     onClick={() => {
+                      if (albumPlein) {
+                        setMessageAchat(MESSAGE_ALBUM_PLEIN);
+                        return;
+                      }
                       setIsAdding(true);
                       setEditingId(null);
                       setCurrentTitle("");
@@ -1075,10 +1175,7 @@ export default function VisualisationGallery({
                   boutiqueCards.map((card: any) => (
                     <div
                       key={card.id}
-                      onClick={() => {
-                        setSelectedBoutiqueCard(card);
-                        setIsOpen(false);
-                      }}
+                      onClick={() => ouvrirBoutique(card)}
                       className="relative w-48 h-56 flex flex-col items-center justify-start cursor-pointer hover:scale-105 transition-transform group mx-auto"
                     >
                       {/* Titre au-dessus de la pellicule avec Icône Favori au survol */}
@@ -1086,25 +1183,29 @@ export default function VisualisationGallery({
                         <span className="text-sm font-bold text-purple-950 text-center">
                           {card.title}
                         </span>
-                        <button
-                          type="button"
-                          onClick={(e) => toggleFavorite(card.id, e)}
-                          className={`transition-opacity cursor-pointer ${
-                            favoriteId === card.id
-                                ? "opacity-100"
-                                : "opacity-0 group-hover:opacity-100"
-                          }`}
-                        >
-                          <img
-                            src={
-                              favoriteId === card.id
-                                ? "/image_icone/FavoritesYes.svg"
-                                : "/image_icone/FavoritesNo.svg"
-                            }
-                            alt="Favori"
-                            className="w-5 h-5 object-contain"
-                          />
-                        </button>
+                        {estAchetee(card, [...pellicules, ...trash]) ? (
+                          <BadgeAchete grand />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(e) => toggleFavorite(card.id, e)}
+                            className={`transition-opacity cursor-pointer ${
+                              isBoutiqueFavori(card.id)
+                                  ? "opacity-100"
+                                  : "opacity-0 group-hover:opacity-100"
+                            }`}
+                          >
+                            <img
+                              src={
+                                isBoutiqueFavori(card.id)
+                                  ? "/image_icone/FavoritesYes.svg"
+                                  : "/image_icone/FavoritesNo.svg"
+                              }
+                              alt="Favori"
+                              className="w-5 h-5 object-contain"
+                            />
+                          </button>
+                        )}
                       </div>
 
                       {/* Conteneur de la Pellicule SVG */}
@@ -1114,7 +1215,7 @@ export default function VisualisationGallery({
                           alt="Pellicule support"
                           className="absolute inset-0 w-full h-full object-contain z-10 drop-shadow-md"
                         />
-                        <div className="relative z-20 w-[62%] h-[75%] overflow-hidden flex items-center justify-center">
+                        <div className="relative z-20 w-[62%] aspect-square overflow-hidden flex items-center justify-center">
                           {card.images && card.images.length > 0 ? (
                             <img
                               src={typeof card.images[0] === "string" ? card.images[0] : card.images[0].url}
@@ -1123,7 +1224,7 @@ export default function VisualisationGallery({
                               style={
                                 typeof card.images[0] !== "string" && card.images[0]?.transform
                                   ? {
-                                      transform: `translate(${card.images[0].transform.x}px, ${card.images[0].transform.y}px) scale(${card.images[0].transform.scale})`,
+                                      transform: `${cadrageCss(card.images[0].transform)}`,
                                     }
                                   : undefined
                               }
@@ -1186,6 +1287,8 @@ export default function VisualisationGallery({
       )}
 
       {/* MODALE DE PAIEMENT DE LA BOUTIQUE VISUALISATION */}
+      <MessageSorea message={messageAchat} onFermer={() => setMessageAchat(null)} />
+
       {selectedBoutiqueCard && (
         <VisualisationPayment
           isOpen={!!selectedBoutiqueCard}
@@ -1197,10 +1300,10 @@ export default function VisualisationGallery({
             id: selectedBoutiqueCard.id,
             title: selectedBoutiqueCard.title,
             imagesCount: selectedBoutiqueCard.imagesCount ?? (selectedBoutiqueCard.images ? selectedBoutiqueCard.images.length : 3),
-            description: selectedBoutiqueCard.description || "Une parenthèse en images pour conserver les instants qui vous font du bien et célébrer votre équilibre au quotidien.",
+            description: selectedBoutiqueCard.description || "Une parenthèse en images pour conserver les instants qui te font du bien et célébrer ton équilibre au quotidien.",
             price: selectedBoutiqueCard.price || 0.95,
             // Favori uniquement si l'id ne se confond pas avec celui d'une pellicule de l'album (ex : "1", "2")
-            isFavorite: favoriteId === selectedBoutiqueCard.id && !pellicules.some((p) => p.id === selectedBoutiqueCard.id),
+            isFavorite: isBoutiqueFavori(selectedBoutiqueCard.id),
             images: (selectedBoutiqueCard.images || []).slice(0, 3),
             imageUrl: (() => {
               const candidate = selectedBoutiqueCard.imageUrl || (selectedBoutiqueCard.images?.[0] ? (typeof selectedBoutiqueCard.images[0] === 'string' ? selectedBoutiqueCard.images[0] : selectedBoutiqueCard.images[0].url) : "");
