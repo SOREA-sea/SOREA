@@ -4,7 +4,8 @@
 // chaque changement (carte ajoutée, modifiée, mise à la Corbeille, restaurée, supprimée définitivement, favori)
 // part en base. Au chargement, la base remplace la copie du navigateur : effacer les données du navigateur ne
 // fait donc rien disparaître, seule « Supprimer définitivement » retire une carte. Sans compte (visiteuse),
-// tout reste dans le navigateur.
+// tout reste dans le navigateur. L'affirmation lancée par « M'affirmer » (Miroir) et la pellicule projetée
+// (Visualisation) partent aussi en base : elles sont retrouvées sur un autre appareil.
 
 export type NomGalerie = "miroir" | "visualisation" | "admin_affirmations" | "admin_visualisations";
 const NOMS: NomGalerie[] = ["miroir", "visualisation", "admin_affirmations", "admin_visualisations"];
@@ -12,21 +13,29 @@ export const EVENEMENT_SYNC_GALERIES = "sorea_galeries_sync"; // les galeries re
 
 // Ce que chaque galerie garde dans le navigateur (la Boutique, elle, vient déjà de la base). Les cartes
 // « Vente » de l'admin n'ont pas de favori.
-const CLES: Record<NomGalerie, { cartes: string; corbeille: string; favori?: string }> = {
-  miroir: { cartes: "sorea_affirmations", corbeille: "sorea_affirmations_trash", favori: "sorea_affirmations_favorites" },
+const CLES: Record<NomGalerie, { cartes: string; corbeille: string; favori?: string; choisie?: string }> = {
+  miroir: {
+    cartes: "sorea_affirmations",
+    corbeille: "sorea_affirmations_trash",
+    favori: "sorea_affirmations_favorites",
+    choisie: "sorea_active_custom_affirmation", // carte lancée par « M'affirmer »
+  },
   visualisation: {
     cartes: "sorea_visualisation_pellicules",
     corbeille: "sorea_visualisation_trash",
     favori: "sorea_visualisation_favorites",
+    choisie: "sorea_active_visualisation_pellicule", // pellicule projetée (« Projeter »)
   },
   admin_affirmations: { cartes: "sorea_admin_vente_affirmations", corbeille: "sorea_admin_vente_trash" },
   admin_visualisations: { cartes: "sorea_admin_vente_visualisations", corbeille: "sorea_admin_vente_visualisation_trash" },
 };
+// « M'affirmer » ouvre le Miroir sur l'affirmation choisie (mode « custom », une fois) : effacé à la déconnexion
+const CLES_MODE_MIROIR = { mode: "sorea_active_mode", index: "sorea_custom_index" };
 const CLE_COMPTE = "sorea_galeries_compte"; // compte à qui appartient la copie du navigateur
 const CLE_ATTENTE = "sorea_galeries_en_attente"; // { compte, noms } : galeries modifiées pas encore parties
 const INTERVALLE = 1500; // ms entre deux vérifications des changements
 
-type Galerie = { cartes: unknown[]; corbeille: unknown[]; favori: string | null };
+type Galerie = { cartes: unknown[]; corbeille: unknown[]; favori: string | null; choisie?: unknown };
 // Galerie absente de la réponse : elle ne concerne pas ce compte (cartes « Vente » pour une non-admin)
 type EtatServeur = { userId: number } & Partial<Record<NomGalerie, Galerie | null>>;
 type Attente = { compte: string; noms: NomGalerie[] };
@@ -51,8 +60,19 @@ function favoriLocal(nom: NomGalerie): string | null {
   return typeof v === "string" && v ? v : null;
 }
 
+// Ce qui part en base du choix « M'affirmer » / « Projeter ». Pour une pellicule, seuls son numéro et son titre :
+// c'est toujours la version de l'album qui est projetée (src/lib/pelliculeActive.ts), photos comprises
+function choisieAEnvoyer(nom: NomGalerie): unknown {
+  const cle = CLES[nom].choisie;
+  if (!cle) return null;
+  const v = lire<{ id?: unknown; title?: unknown } | null>(cle, null);
+  if (!v || typeof v !== "object" || typeof v.id !== "string") return null;
+  return nom === "visualisation" ? { id: v.id, title: v.title } : v;
+}
+
 function oublierLocal(nom: NomGalerie) {
   for (const k of Object.values(CLES[nom])) localStorage.removeItem(k);
+  if (nom === "miroir") Object.values(CLES_MODE_MIROIR).forEach((k) => localStorage.removeItem(k));
 }
 
 // Données venues de la base : elles remplacent la copie du navigateur. false : navigateur plein, copie ratée
@@ -64,6 +84,12 @@ function appliquer(nom: NomGalerie, g: Galerie): boolean {
     if (cles.favori) {
       if (g.favori) localStorage.setItem(cles.favori, JSON.stringify([g.favori]));
       else localStorage.removeItem(cles.favori);
+    }
+    // Affirmation ou pellicule choisie en base : elle remplace celle du navigateur (le mode du jeu, lui, ne change
+    // pas : on arrive toujours sur Favoris). Rien en base : celle du navigateur est gardée (elle partira en base)
+    if (cles.choisie && g.choisie && JSON.stringify(g.choisie) !== JSON.stringify(choisieAEnvoyer(nom))) {
+      localStorage.setItem(cles.choisie, JSON.stringify(g.choisie));
+      if (nom === "miroir") window.dispatchEvent(new Event("customAffirmationChanged"));
     }
     return true;
   } catch (e) {
@@ -110,6 +136,7 @@ async function envoyer(nom: NomGalerie): Promise<boolean> {
         cartes: lire<unknown[]>(cles.cartes, []),
         corbeille: lire<unknown[]>(cles.corbeille, []),
         favori: favoriLocal(nom),
+        ...(cles.choisie && { choisie: choisieAEnvoyer(nom) }),
       }),
     });
     statut = r.status;
@@ -228,7 +255,11 @@ async function synchroniser() {
   for (const nom of [...gerees]) {
     const g = etat[nom];
     if (g) {
-      if (appliquer(nom, g)) dernierePhoto[nom] = photo(nom);
+      if (appliquer(nom, g)) {
+        dernierePhoto[nom] = photo(nom);
+        // Choix fait dans ce navigateur mais pas encore en base : il y part
+        if (!g.choisie && choisieAEnvoyer(nom) !== null) delete dernierePhoto[nom];
+      }
       // Copie ratée : ce que la galerie affichera ici (cartes de départ…) ne doit pas remplacer celle de la base
       else gerees = gerees.filter((n) => n !== nom);
     } else {

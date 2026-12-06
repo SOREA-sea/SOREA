@@ -5,15 +5,16 @@ import Link from "next/link";
 import Navbar from '@/components/Navbar';
 import Footer from "@/components/Footer";
 import ZoneReservee from "@/components/ZoneReservee";
-import AffirmationGallery, { AFFIRMATIONS_PAR_DEFAUT } from "@/components/AffirmationGallery";
+import AffirmationGallery, { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "@/components/AffirmationGallery";
 import AffirmationPayment from "@/components/AffirmationPayment";
 import MessageSorea, { MESSAGE_PAIEMENT_NON_CONFIRME, type Message } from "@/components/MessageSorea";
-import { AFFIRMATIONS, pickAffirmation, Phase } from "@/lib/affirmations";
-import { defaultAffirmationsList, pickDefaultAffirmation } from "@/lib/defaultAffirmations";
+import { AFFIRMATIONS, Phase } from "@/lib/affirmations";
+import { defaultAffirmationsList } from "@/lib/defaultAffirmations";
 import { fetchCurrentPhase } from "@/lib/cyclePhase";
 import { lireModeDiscret } from "@/lib/modeDiscret";
 import { CLE_FAVORI_AFFIRMATIONS, favoriValide } from "@/lib/favoriUnique";
-import { EVENEMENT_SYNC_GALERIES } from "@/lib/galeriesServeur";
+import { EVENEMENT_SYNC_GALERIES, modifierGalerie } from "@/lib/galeriesServeur";
+import { lireAffirmationChoisie } from "@/lib/affirmationChoisie";
 import { EVENEMENT_RECOMMENCER_JEU, signalerJeuTermine } from "@/lib/parcoursFilRouge";
 import {
   CLE_BOUCLE_MIROIR,
@@ -24,6 +25,7 @@ import {
   suivreBoucle,
 } from "@/lib/boucleJeu";
 import BulleBoucle from "@/components/BulleBoucle";
+import { useConsigne } from "@/lib/consignes";
 
 // --- Karaoké du micro intelligent ---
 // L'affirmation affichée est découpée en mots. Chaque mot reconnu à voix haute, dans l'ordre, passe en turquoise
@@ -32,6 +34,12 @@ const COULEUR_KARAOKE = "#00CEC9";
 const DUREE_POP = 100; // ms : durée du « pop » d'un mot qui s'allume (et du ✓)
 const PAUSE_APRES_CHECK = 350; // ms entre le ✓ allumé et le passage à l'affirmation suivante
 const DELAI_SUIVANTE_VOIX = 300; // ms pour afficher l'affirmation suivante quand c'est la voix qui fait avancer
+// Boutons « Par défaut » / « Mon rythme » (affirmations tirées au hasard) : une séance compte toujours exactement 7
+// affirmations, toutes différentes (sauf avec la boucle, sans fin). Les affirmations déjà présentées sont retenues
+// d'une séance à l'autre : aucune ne revient tant que toutes les autres de la liste n'ont pas été présentées. Quand le
+// tour de la liste se termine en cours de séance, un nouveau tour commence aussitôt pour compléter les 7.
+const MAX_PAR_SEANCE = 7;
+const CLE_DEJA_VUES = (liste: string) => `sorea_miroir_vues_${liste}`; // liste : « defaut » ou la saison du cycle
 const DELAI_SUIVANTE_BOUTON = 300; // ms pour afficher l'affirmation suivante avec le bouton « Suivant » (et au Play)
 const MOTS_SAUTABLES = 3; // mots que la reconnaissance peut manquer sans bloquer la suite
 
@@ -133,6 +141,7 @@ export default function NouvellePage() {
   const [activeMode, setActiveMode] = useState<"default" | "cycle" | "custom">("default");
 
   const [activeFavoriteCard, setActiveFavoriteCard] = useState<any>(null);
+  const [activeCustomCard, setActiveCustomCard] = useState<AffirmationCard | null>(null); // affirmation du mode Galerie
 
   // Carte favorite (Galerie + Boutique), celle par laquelle le jeu « Favoris » commencera. Galerie jamais encore
   // enregistrée (première visite) : ses cartes de départ. Galerie et Boutique vides : pas de favori, pas de titre.
@@ -147,22 +156,25 @@ export default function NouvellePage() {
   };
 
   // Titre du favori affiché dès l'arrivée sur la page (mode « Favoris » par défaut), et remis à jour à la fermeture
-  // de la galerie (le favori a pu changer)
+  // de la galerie (le favori a pu changer, l'affirmation de « M'affirmer » a pu être modifiée ou supprimée)
   useEffect(() => {
     if (isCustomModalOpen) return;
-    const t = setTimeout(() => setActiveFavoriteCard(lireCarteFavorite()), 0);
+    const t = setTimeout(() => {
+      setActiveFavoriteCard(lireCarteFavorite());
+      setActiveCustomCard(lireAffirmationChoisie(AFFIRMATIONS_PAR_DEFAUT));
+    }, 0);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCustomModalOpen]);
 
-  // Galerie relue en base (navigateur vidé, autre appareil) : le titre du favori suit
+  // Galerie relue en base (navigateur vidé, autre appareil) : le titre du favori et l'affirmation choisie suivent
   useEffect(() => {
-    const relire = () => setActiveFavoriteCard(lireCarteFavorite());
+    const relire = () => {
+      setActiveFavoriteCard(lireCarteFavorite());
+      setActiveCustomCard(lireAffirmationChoisie(AFFIRMATIONS_PAR_DEFAUT));
+    };
     window.addEventListener(EVENEMENT_SYNC_GALERIES, relire);
     return () => window.removeEventListener(EVENEMENT_SYNC_GALERIES, relire);
   }, []);
-  const [favoriteIndex, setFavoriteIndex] = useState<number>(0);
-  const [activeCustomCard, setActiveCustomCard] = useState<any>(null);
   const [customIndex, setCustomIndex] = useState<number>(0);
   const [profile, setProfile] = useState<any>(null);
 
@@ -178,14 +190,7 @@ export default function NouvellePage() {
   // --- États pour les affirmations (100% local, plus d'IA) ---
   const [affirmation, setAffirmation] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
-  const [showLoadingText, setShowLoadingText] = useState<boolean>(false); // État pour le délai de 3s avant l'affichage du texte "✨ Reflet suivant..."
-  const [affirmationCount, setAffirmationCount] = useState<number>(0);
-  const [usedAffirmationIds, setUsedAffirmationIds] = useState<string[]>([]);
   const [currentPhase, setCurrentPhase] = useState<Phase>("Printemps");
-
-  // Simulation de l'utilisateur (à remplacer par mes vrais states ou props globaux)
-  const [loggedUser, setLoggedUser] = useState<any>({ name: "Test" }); // Mettre null pour tester le cas "non-inscrit"
-  const [hasSubscription, setHasSubscription] = useState<boolean>(false);
 
   // --- RECONNAISSANCE VOCALE ---
   const [isListening, setIsListening] = useState<boolean>(false);
@@ -217,9 +222,6 @@ export default function NouvellePage() {
   const timerSuivanteRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [felicitations, setFelicitations] = useState<number | null>(null); // fenêtre de fin (nombre d'affirmations)
 
-  // --- Simulation du blocage multi-appareils (maquette, sans backend) ---
-  const [blockedByOtherDevice, setBlockedByOtherDevice] = useState<boolean>(false);
-
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
@@ -242,7 +244,6 @@ export default function NouvellePage() {
   };
 
   const toggleCamera = () => {
-    if (blockedByOtherDevice) return;
     if (cameraActive) {
       stopCamera();
     } else {
@@ -250,8 +251,26 @@ export default function NouvellePage() {
     }
   };
 
+  // Rien à jouer (Favoris ou Galerie avec galerie et boutique vides) : aucune séance ne démarre, un message l'explique
+  const MESSAGE_GALERIE_VIDE = {
+    titre: "Ta galerie est vide",
+    texte: "Ajoute au moins une affirmation dans ta galerie pour lancer ta séance devant ton miroir.",
+  };
+  const rienAJouer = () => {
+    if (activeMode === "custom") return !lireAffirmationChoisie(AFFIRMATIONS_PAR_DEFAUT);
+    if (activeMode !== "default") return false;
+    const galerie: unknown[] = JSON.parse(localStorage.getItem("sorea_affirmations") || "[]");
+    const boutique: unknown[] = JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]");
+    return galerie.length + boutique.length === 0;
+  };
+
   const togglePlayPause = () => {
     if (!isPlaying) {
+      if (!affirmation && rienAJouer()) {
+        setActiveFavoriteCard(null);
+        setMessage(MESSAGE_GALERIE_VIDE);
+        return;
+      }
       // Si on est en mode "default" (Favoris), on vérifie si le favori actif est un article de la boutique
       if (activeMode === "default") {
         const boutiqueCards: any[] = JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]");
@@ -344,7 +363,6 @@ export default function NouvellePage() {
 
   // Icône du micro : c'est l'utilisatrice qui l'allume et le coupe
   const toggleMicro = () => {
-    if (blockedByOtherDevice) return;
     if (microActive) {
       microVouluRef.current = false;
       stopMicro();
@@ -394,41 +412,46 @@ export default function NouvellePage() {
             localStorage.setItem("sorea_purchased_items", JSON.stringify(purchased));
           }
 
-          // Transfert automatique de la boutique vers la galerie
-          const savedBoutique = JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]");
-          const savedAff = JSON.parse(localStorage.getItem("sorea_affirmations") || "[]");
-          const itemToMove = savedBoutique.find((item: any) => item.id === itemId);
-          if (itemToMove) {
-            const updatedBoutique = savedBoutique.filter((item: any) => item.id !== itemId);
-            const updatedAff = [...savedAff, itemToMove];
-            localStorage.setItem("sorea_affirmations_boutique", JSON.stringify(updatedBoutique));
-            localStorage.setItem("sorea_affirmations", JSON.stringify(updatedAff));
+          // Transfert automatique de la boutique vers la galerie. La galerie est d'abord relue en base (modifierGalerie),
+          // sinon cette relecture effacerait l'affirmation achetée (comme dans la Visualisation)
+          const ranger = async (): Promise<string | null> => {
+            const savedBoutique: AffirmationCard[] = JSON.parse(localStorage.getItem("sorea_affirmations_boutique") || "[]");
+            const itemToMove = savedBoutique.find((item) => item.id === itemId);
+            if (!itemToMove) return null;
+            await modifierGalerie("miroir", (galerie) => {
+              const cartes = (galerie as AffirmationCard[] | null) ?? AFFIRMATIONS_PAR_DEFAUT;
+              return cartes.some((c) => c.id === itemId) ? cartes : [...cartes, itemToMove];
+            });
+            localStorage.setItem("sorea_affirmations_boutique", JSON.stringify(savedBoutique.filter((item) => item.id !== itemId)));
             window.dispatchEvent(new Event("storage"));
             localStorage.setItem("sorea_affirmation_purchase_notification", "true"); localStorage.removeItem("sorea_affirmation_purchase_notification_vu"); // nouvel achat : 5 secondes de badge entières
             setHasPurchaseNotif(true);
             window.dispatchEvent(new Event("sorea_purchase_notification_update"));
-          }
-          setMessage({
-            titre: "Paiement réussi",
-            texte: itemToMove?.title
-              ? `Ton affirmation « ${itemToMove.title} » est dans ta galerie. Belle séance devant ton miroir !`
-              : "Ton affirmation est dans ta galerie. Belle séance devant ton miroir !",
-          });
+            return itemToMove.title ?? null;
+          };
+          void ranger()
+            .catch((e) => {
+              console.error("Affirmation achetée non rangée dans la galerie", e);
+              return null;
+            })
+            .then((titre) =>
+              setMessage({
+                titre: "Paiement réussi",
+                texte: titre
+                  ? `Ton affirmation « ${titre} » est dans ta galerie. Belle séance devant ton miroir !`
+                  : "Ton affirmation est dans ta galerie. Belle séance devant ton miroir !",
+              })
+            );
         });
     }
   }, []);
 
-  // Charger le profil menstruel et les données du jour
+  // Charger le profil menstruel
   useEffect(() => {
-    const today = new Date().toISOString().split("T")[0];
-    const storedCount = localStorage.getItem(`sorea_affirmations_${today}`);
-    if (storedCount) {
-      setAffirmationCount(parseInt(storedCount, 10));
-    }
-    const storedUsed = localStorage.getItem(`sorea_affirmations_used_${today}`);
-    if (storedUsed) {
-      setUsedAffirmationIds(JSON.parse(storedUsed));
-    }
+    // Anciennes listes « déjà vues aujourd'hui » (remplacées par CLE_DEJA_VUES) : effacées
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith("sorea_affirmations_used_"))
+      .forEach((k) => localStorage.removeItem(k));
     // Détermine la phase réelle du cycle (remplace la phase codée en dur)
     fetchCurrentPhase().then(setCurrentPhase);
 
@@ -451,28 +474,26 @@ export default function NouvellePage() {
   }, []);
 
   useEffect(() => {
-    const loadCustom = () => {
-      const savedCard = localStorage.getItem("sorea_active_custom_affirmation");
-      if (savedCard) {
-        setActiveCustomCard(JSON.parse(savedCard));
-      }
-      const savedMode = localStorage.getItem("sorea_active_mode");
-      if (savedMode === "custom") {
+    // On arrive toujours sur Favoris (comme la Visualisation) ; seul un clic sur « M'affirmer » (galerie, tâche du
+    // calendrier) ouvre le Miroir sur la Galerie, une fois : la demande est effacée à l'arrivée, la visite suivante
+    // repart sur Favoris
+    const loadCustom = (arrivee: boolean) => {
+      setActiveCustomCard(lireAffirmationChoisie(AFFIRMATIONS_PAR_DEFAUT)); // version actuelle de la galerie
+      if (localStorage.getItem("sorea_active_mode") === "custom") {
+        if (arrivee) localStorage.removeItem("sorea_active_mode"); // pas avant : « M'affirmer » recharge la page
         setActiveMode("custom");
       }
     };
-    loadCustom();
-    window.addEventListener("customAffirmationChanged", loadCustom);
-    return () => window.removeEventListener("customAffirmationChanged", loadCustom);
+    loadCustom(true);
+    const changement = () => loadCustom(false); // aussi quand elle revient de la base (autre appareil)
+    window.addEventListener("customAffirmationChanged", changement);
+    return () => window.removeEventListener("customAffirmationChanged", changement);
   }, []);
 
-  // État pour la modale d'instructions du miroir (étape 1 puis étape 2)
-  const [showInstruction, setShowInstruction] = useState(true);
+  // Consigne du miroir (étape 1 puis étape 2) : « OK » la ferme pour cette visite, « Ne plus afficher » la masque pour
+  // toujours sur le compte (les deux étapes)
+  const consigne = useConsigne("miroir");
   const [instructionStep, setInstructionStep] = useState<1 | 2>(1);
-
-  const hideInstructionsMirror = () => {
-    setShowInstruction(false);
-  };
 
  // --- Génère la prochaine affirmation avec un délai de transition de 3s pour "Reflet suivant..." ---
   // L'affirmation suivante arrive presque aussitôt, sans message de transition : après DELAI_SUIVANTE_VOIX avec la
@@ -480,38 +501,43 @@ export default function NouvellePage() {
   // (rapide n'est vrai que si on passe true : le clic sur « Suivant » transmet l'événement du clic)
   const genererAffirmationMiroir = (rapide?: unknown) => {
     const viaVoix = rapide === true;
-    const today = new Date().toISOString().split("T")[0];
-
-    if (!loggedUser) {
-      alert("Vous devez être inscrit pour utiliser le miroir !✨");
-      return;
-    }
-    let maxLimit = 999; // Limite fixée à 999 pour tout le monde
 
     setLoading(true);
-    setShowLoadingText(false); // Réinitialisation au départ
     // Début d'une séance (aucune affirmation affichée) : nouveau tour de la liste
     if (!affirmation) {
       tourRef.current = { ids: [], total: 0 };
       faitesRef.current = 0;
     }
 
-    // 1. Après 3 secondes d'attente, on affiche le message "✨ Reflet suivant..."
-    // (plus de message « ✨ Une affirmation arrive... » : la suivante arrive tout de suite)
-
-    // 2. Le message reste affiché pendant 3 secondes supplémentaires (soit au total 6 secondes avant le changement de phrase)
     const hideTimer = setTimeout(() => {
-      setShowLoadingText(false);
 
       let chosenText = "";
       let chosenId = "";
-      // Listes tirées au hasard : pas deux fois la même affirmation dans un tour (et si possible pas déjà vue
-      // aujourd'hui), pour que le tour couvre toute la liste
       const tour = tourRef.current;
-      const exclusTour = (pool: { id: string }[]) => {
-        tour.total = pool.length;
-        const libres = pool.filter((a) => !usedAffirmationIds.includes(a.id) && !tour.ids.includes(a.id));
-        return libres.length > 0 ? [...usedAffirmationIds, ...tour.ids] : tour.ids;
+      // Listes tirées au hasard (« Par défaut », « Mon rythme ») : voir MAX_PAR_SEANCE
+      const tirerAuHasard = <T extends { id: string }>(liste: string, pool: T[]): T => {
+        const cle = CLE_DEJA_VUES(liste);
+        let vues: string[] = [];
+        try {
+          const v = JSON.parse(localStorage.getItem(cle) || "[]");
+          if (Array.isArray(v)) vues = v.filter((id) => pool.some((a) => a.id === id));
+        } catch {}
+        // Début de séance (ou nouveau tour avec la boucle) : toujours MAX_PAR_SEANCE affirmations (les listes en ont
+        // plus) ; tout a été présenté : nouveau tour de la liste
+        if (tour.ids.length === 0) {
+          if (vues.length >= pool.length) vues = [];
+          tour.total = Math.min(MAX_PAR_SEANCE, pool.length);
+        }
+        let libres = pool.filter((a) => !vues.includes(a.id) && !tour.ids.includes(a.id));
+        // Fin du tour de la liste en cours de séance : un nouveau tour la complète (sans reprendre celles de la séance)
+        if (libres.length === 0) {
+          vues = [];
+          libres = pool.filter((a) => !tour.ids.includes(a.id));
+        }
+        if (libres.length === 0) libres = pool;
+        const choisie = libres[Math.floor(Math.random() * libres.length)];
+        localStorage.setItem(cle, JSON.stringify([...vues, choisie.id]));
+        return choisie;
       };
 
       if (activeMode === "default") {
@@ -522,44 +548,45 @@ export default function NouvellePage() {
         // Regrouper toutes les cartes (Galerie + Boutique) ; toujours un favori tant qu'il y a des cartes
         const combined = [...allCards, ...boutiqueCards];
         const favori = favoriValide(CLE_FAVORI_AFFIRMATIONS, combined);
-        const favoriteCards = combined.filter((c) => c.id === favori);
+        const currentFavCard = combined.find((c) => c.id === favori); // un seul favori à la fois
 
-        if (favoriteCards.length > 0) {
-          // La liste : toutes les lignes de toutes les cartes favorites
-          tour.total = favoriteCards.reduce(
-            (n: number, c: { text: string }) => n + c.text.split("\n").filter((l: string) => l.trim().length > 0).length,
-            0
-          );
-          const currentFavCard = favoriteCards[favoriteIndex % favoriteCards.length];
-          setActiveFavoriteCard(currentFavCard);
+        if (currentFavCard) {
+          // La liste : toutes les lignes de la carte favorite
           const lines = currentFavCard.text
             .split("\n")
             .map((l: string) => l.trim())
             .filter((l: string) => l.length > 0);
+          tour.total = lines.length;
+          setActiveFavoriteCard(currentFavCard);
 
           const lineIdx = customIndex % lines.length;
           chosenText = lines[lineIdx];
           chosenId = `${currentFavCard.id}_${lineIdx}`;
-
-          // Si on arrive à la fin du texte de la carte courante, passer à la carte favorite suivante
-          if (lineIdx === lines.length - 1) {
-            setFavoriteIndex((prev) => prev + 1);
-            setCustomIndex(0);
-          } else {
-            setCustomIndex((prev) => prev + 1);
-          }
+          setCustomIndex((lineIdx + 1) % lines.length);
         } else {
-          chosenText = "Choisis au moins un favori dans ta galerie.";
-          tour.total = 0;
-          chosenId = "empty_fav";
+          // Galerie et boutique vidées pendant la séance : elle s'arrête (jamais un message joué comme une affirmation)
+          setActiveFavoriteCard(null);
+          arreterSeance();
+          setMessage(MESSAGE_GALERIE_VIDE);
+          return;
         }
       } else if (activeMode === "cycle" && !profile?.isActive) {
         // Mode Par défaut : utilise exclusivement le fichier defaultAffirmations.ts
-        const chosen = pickDefaultAffirmation(exclusTour(defaultAffirmationsList));
+        const chosen = tirerAuHasard("defaut", defaultAffirmationsList);
         chosenText = chosen.text;
         chosenId = chosen.id;
-      } else if (activeMode === "custom" && activeCustomCard) {
-        const lines = activeCustomCard.text
+      } else if (activeMode === "custom" && !lireAffirmationChoisie(AFFIRMATIONS_PAR_DEFAUT)) {
+        // Galerie vidée pendant la séance : elle s'arrête (comme Favoris), jamais la liste du cycle à la place
+        setActiveCustomCard(null);
+        arreterSeance();
+        setMessage(MESSAGE_GALERIE_VIDE);
+        return;
+      } else if (activeMode === "custom") {
+        // Relue dans la galerie à chaque affirmation : une carte modifiée pendant la séance est jouée à jour.
+        // Aucune choisie avec « M'affirmer » : la première de la galerie (comme l'Album de la Visualisation)
+        const carte = lireAffirmationChoisie(AFFIRMATIONS_PAR_DEFAUT)!;
+        setActiveCustomCard(carte);
+        const lines = carte.text
           .split("\n")
           .map((l: string) => l.trim())
           .filter((l: string) => l.length > 0);
@@ -567,12 +594,12 @@ export default function NouvellePage() {
         tour.total = lines.length;
         const currentIndex = customIndex % lines.length;
         chosenText = lines[currentIndex];
-        chosenId = `${activeCustomCard.id}_${currentIndex}`;
+        chosenId = `${carte.id}_${currentIndex}`;
 
         const nextIndex = (currentIndex + 1) % lines.length;
         setCustomIndex(nextIndex);
       } else {
-        const chosen = pickAffirmation(currentPhase, exclusTour(AFFIRMATIONS.filter((a) => a.phase === currentPhase)));
+        const chosen = tirerAuHasard(currentPhase, AFFIRMATIONS.filter((a) => a.phase === currentPhase));
         chosenText = chosen.text;
         chosenId = chosen.id;
       }
@@ -586,17 +613,34 @@ export default function NouvellePage() {
       setCheckAllume(false);
       viaBoutonRef.current = false;
 
-      const nextUsed = [...usedAffirmationIds, chosenId];
-      setUsedAffirmationIds(nextUsed);
-      localStorage.setItem(`sorea_affirmations_used_${today}`, JSON.stringify(nextUsed));
-
-      const nextCount = affirmationCount + 1;
-      setAffirmationCount(nextCount);
-      localStorage.setItem(`sorea_affirmations_${today}`, nextCount.toString());
-
       setLoading(false);
     }, viaVoix ? DELAI_SUIVANTE_VOIX : DELAI_SUIVANTE_BOUTON);
     timerSuivanteRef.current = hideTimer;
+  };
+
+  // Séance arrêtée net : affirmation demandée annulée, écoute coupée (le micro reste allumé), tour remis à zéro
+  const arreterSeance = () => {
+    if (timerSuivanteRef.current) clearTimeout(timerSuivanteRef.current);
+    timerSuivanteRef.current = null;
+    setLoading(false);
+    setIsPlaying(false);
+    isPlayingRef.current = false;
+    arreterEcoute();
+    setAffirmation("");
+    motsLusRef.current = 0;
+    setMotsLus(0);
+    setLectureFinie(false);
+    setCheckAllume(false);
+    viaBoutonRef.current = false;
+    tourRef.current = { ids: [], total: 0 };
+    faitesRef.current = 0;
+  };
+  // Changement de mode (Par défaut / Mon rythme, Favoris, Galerie) : la séance en cours s'arrête vraiment, sans
+  // fenêtre de fin ; elle repartira de zéro au prochain Play
+  const changerDeMode = (mode: "default" | "cycle" | "custom") => {
+    arreterSeance();
+    setActiveMode(mode);
+    setCustomIndex(0);
   };
 
   // Fin de la séance (dernière affirmation de la liste, sans boucle) : tout s'arrête et la fenêtre de
@@ -884,7 +928,7 @@ export default function NouvellePage() {
       <ZoneReservee>
       <main className="flex-1 w-full flex flex-col items-center relative">
         
-        {/* Bouton "Retour" et test positionnés en mode flottant sous la Navbar avec les mêmes marges (px-[96px]) */}
+        {/* Bouton "Retour" positionné en mode flottant sous la Navbar avec les mêmes marges (px-[96px]) */}
         <div className="w-full max-w-[1440px] mx-auto px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
           <div className="flex flex-col items-start gap-2 pointer-events-auto w-fit">
             <Link href="welcomemirror" data-sans-compte>
@@ -892,14 +936,6 @@ export default function NouvellePage() {
                 ← Retour
               </button>
             </Link>
-
-            {/* Bouton de test temporaire */}
-            <button
-              onClick={() => setBlockedByOtherDevice((prev) => !prev)}
-              className="text-xs text-gray-400 underline bg-white/80 px-2 py-0.5 rounded"
-            >
-              [Test] Simuler blocage multi-appareils
-            </button>
           </div>
         </div>
 
@@ -911,9 +947,7 @@ export default function NouvellePage() {
           <div className="flex-grow flex flex-col items-center justify-center w-full min-h-[300px] gap-8 relative z-10">
 
             <div
-              className={`relative flex justify-center items-center rounded-3xl transition-all duration-300 ${
-                blockedByOtherDevice ? "ring-4 ring-red-500" : ""
-              }`}
+              className="relative flex justify-center items-center rounded-3xl transition-all duration-300"
               style={{ width: "400px", height: "550px" }}
             >
 
@@ -949,12 +983,7 @@ export default function NouvellePage() {
   <div className="flex w-[350px] h-[55px] bg-white border border-[#9b6fd9] rounded-[10px] overflow-hidden shadow-sm">
     <button 
       data-sans-compte
-      onClick={() => {
-        setActiveMode("cycle");
-        setAffirmation("");
-        setCustomIndex(0);
-        setIsPlaying(false);
-      }}
+      onClick={() => changerDeMode("cycle")}
       className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
         activeMode === "cycle" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
       }`}
@@ -964,11 +993,7 @@ export default function NouvellePage() {
 <button 
       data-sans-compte
       onClick={() => {
-        setActiveMode("default");
-        setAffirmation("");
-        setCustomIndex(0);
-        setFavoriteIndex(0);
-        setIsPlaying(false);
+        changerDeMode("default");
         // Comme « Mon rythme » : le titre s'affiche dès le clic, sans attendre le bouton play.
         setActiveFavoriteCard(lireCarteFavorite());
       }}
@@ -980,10 +1005,9 @@ export default function NouvellePage() {
     </button>
     <button 
       onClick={() => {
-        setActiveMode("custom");
-        setAffirmation("");
-        setCustomIndex(0);
-        setIsPlaying(false);
+        changerDeMode("custom");
+        // Comme Favoris : le titre s'affiche dès le clic (celle de « M'affirmer », sinon la première de la galerie)
+        setActiveCustomCard(lireAffirmationChoisie(AFFIRMATIONS_PAR_DEFAUT));
         setIsCustomModalOpen(true);
       }}
       className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
@@ -1105,7 +1129,7 @@ export default function NouvellePage() {
                     }`}
                     title={
                       !isPlaying
-                        ? "Mettez lecture pour utiliser le bouton Suivant"
+                        ? "Lance la lecture pour utiliser le bouton Suivant"
                         : microActive
                           ? "Micro activé : récite l'affirmation à voix haute (coupe le micro pour utiliser Suivant)"
                           : "Affirmation suivante"
@@ -1226,32 +1250,7 @@ export default function NouvellePage() {
                   </span>
                 </div>
               )}
-
-              {/* Chargement indépendant positionné au centre du miroir */}
-              {/* Chargement indépendant : n'apparaît qu'après 3 secondes grâce à showLoadingText */}
-              {loading && showLoadingText && (
-                <div
-                  className="absolute z-30 text-center text-white text-sm font-semibold rounded-lg shadow-lg animate-pulse"
-                  style={{
-                    width: "190px",
-                    top: "35%",
-                    left: "49.5%",
-                    transform: "translate(-50%, -50%)",
-                    backgroundColor: "rgba(33, 33, 33, 0.8)",
-                    padding: "10px 20px",
-                  }}
-                >
-                  ✨ Une affirmation arrive...
-                </div>
-              )}
             </div>
-
-            {/* Message quand le miroir est bloqué (maquette, sans vraie détection multi-appareils) */}
-            {blockedByOtherDevice && (
-              <div className="max-w-[400px] text-center bg-red-50 border border-red-300 text-red-600 text-sm font-medium px-4 py-3 rounded-2xl">
-                Ton miroir est déjà actif sur un autre appareil. Ferme-le là-bas pour l'activer ici.
-              </div>
-            )}
 
             {/* Micro impossible à activer : explication */}
             {erreurMicro && (
@@ -1265,11 +1264,8 @@ export default function NouvellePage() {
               <div className="flex items-center gap-2 px-4 py-1.5 bg-purple-100 text-[#8B47FF] rounded-full text-sm font-semibold">
                 <span className="w-2 h-2 rounded-full bg-[#8B47FF]"></span>
                 {microActive 
-                  ? (isListening ? "Répétez à haute voix pour passer à la suivante..." : "Micro en attente...")
-                  : "Cliquez sur 'Suivant' pour passer à la phrase suivante"}
-                <span className="text-xs text-purple-400 font-normal ml-1">
-                  ({affirmationCount} utilisé{affirmationCount > 1 ? 's' : ''} aujourd'hui — phase {currentPhase})
-                </span>
+                  ? (isListening ? "Répète à haute voix pour passer à la suivante..." : "Micro en attente...")
+                  : "Clique sur « Suivant » pour passer à la phrase suivante"}
               </div>
             )}
 
@@ -1295,7 +1291,7 @@ export default function NouvellePage() {
         >
           <div className="bg-white w-full max-w-md rounded-3xl border border-purple-100 shadow-2xl p-6 sm:p-8 text-center">
             <h2 id="miroir-fin-titre" className="text-2xl font-bold text-[#592592]">
-              Liste complétée
+              Séance terminée
             </h2>
             <p className="text-gray-700 mt-3">
               Tu as parcouru {felicitations} affirmation{felicitations > 1 ? "s" : ""}. Prends un instant pour
@@ -1331,12 +1327,6 @@ export default function NouvellePage() {
         <AffirmationPayment
           isOpen={!!selectedBoutiqueCard}
           onClose={() => setSelectedBoutiqueCard(null)}
-          onPaymentSuccess={() => {
-            setMessage({ titre: "Paiement réussi", texte: `Ton affirmation « ${selectedBoutiqueCard.title} » est dans ta galerie. Belle séance devant ton miroir !` });
-            setSelectedBoutiqueCard(null);
-            setIsPlaying(true);
-            genererAffirmationMiroir();
-          }}
           data={{
             id: selectedBoutiqueCard.id,
             title: selectedBoutiqueCard.title,
@@ -1350,7 +1340,7 @@ export default function NouvellePage() {
       )}
 
 {/* MODALE DE CONSIGNES DU MIROIR */}
-      {showInstruction && (
+      {consigne.visible && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs animate-in fade-in duration-300">
           <div className="w-full max-w-lg mx-4 p-8 bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-purple-100 flex flex-col items-center relative animate-in zoom-in-95 duration-300">
             
@@ -1378,18 +1368,18 @@ export default function NouvellePage() {
                   Comment jouer ?
                 </p>
                 <p className="text-gray-600 text-base mb-8 mt-3 text-center">
-                  Cliquez sur <strong>Play</strong> pour démarrer l'expérience. Vous pouvez répeter vos affirmations grâce au <b>Micro intelligent</b> ou utiliser le bouton <b>Suivant</b> pour faire défiler vos reflets manuellement.
+                  Clique sur <strong>Play</strong> pour démarrer l'expérience. Tu peux répéter tes affirmations grâce au <b>Micro intelligent</b> ou utiliser le bouton <b>Suivant</b> pour faire défiler tes reflets manuellement.
                 </p>
                 
                 <div className="flex gap-4 w-full justify-center">
                   <button 
-                    onClick={hideInstructionsMirror}
+                    onClick={consigne.fermer}
                     className="px-8 py-2.5 bg-[#8B47FF] text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
                   >
                     OK
                   </button>
                   <button 
-                    onClick={hideInstructionsMirror}
+                    onClick={consigne.nePlusAfficher}
                     className="px-4 py-2.5 bg-transparent text-gray-400 font-medium hover:text-[#8B47FF] transition-colors text-sm underline underline-offset-2 cursor-pointer"
                   >
                     Ne plus afficher

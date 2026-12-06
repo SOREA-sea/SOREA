@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import MessageSorea, { type Message } from "@/components/MessageSorea";
-import { Lock, Check } from "lucide-react";
 
 export interface AffirmationPaymentData {
   id?: string;
@@ -18,7 +17,6 @@ export interface AffirmationPaymentData {
 interface AffirmationPaymentProps {
   isOpen?: boolean;
   onClose?: () => void;
-  onPaymentSuccess?: () => void;
   data?: AffirmationPaymentData;
 }
 
@@ -32,15 +30,7 @@ const POLICE = "Inter, ui-sans-serif, system-ui, sans-serif";
 export default function AffirmationPayment({
   isOpen = true,
   onClose,
-  onPaymentSuccess,
-  data = {
-    title: "Titre de l'achat",
-    quotes: ["Citation 1", "Citation 2..."],
-    totalQuotesCount: 3,
-    description:
-      "Un duo d'affirmations puissantes pour renforcer ta confiance en toi et célébrer ta beauté intérieure.",
-    price: "0.95",
-  },
+  data = {},
 }: AffirmationPaymentProps) {
   // Paiement impossible à lancer : message dans le style de SOREA
   const [message, setMessage] = useState<Message | null>(null);
@@ -74,7 +64,7 @@ export default function AffirmationPayment({
     }
   };
 
-  const quotesList = data.quotes || ["Citation 1", "Citation 2..."];
+  const quotesList = data.quotes || [];
   const displayPrice = typeof data.price === "number" ? data.price.toFixed(2) : data.price || "0.95";
 
   return (
@@ -152,7 +142,7 @@ export default function AffirmationPayment({
             className="font-bold text-black"
             style={{ marginTop: px(41), maxWidth: "100%", fontSize: px(50), lineHeight: px(60), letterSpacing: "0.07em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
           >
-            {data.title || "Titre de l'achat"}
+            {data.title}
           </h2>
 
           {/* Liste des citations / extraits (3 lignes visibles, une citation = une ligne, « … » si trop longue) */}

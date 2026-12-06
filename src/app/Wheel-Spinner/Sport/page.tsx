@@ -11,10 +11,12 @@ import { fetchCurrentPhase } from "@/lib/cyclePhase";
 import { Phase } from "@/lib/affirmations";
 import { EVENEMENT_SYNC_WS } from "@/lib/wheelSpinnerServeur";
 import { lireModeDiscret, nomPhase } from "@/lib/modeDiscret";
+import { useConsigne } from "@/lib/consignes";
 import WheelSpinnerSportPayment from "@/components/WheelSpinnerSportPayment";
 
 export default function PageSport() {
- const [showInstruction, setShowInstructionsSport] = useState(true);
+ // Consigne : « OK » la ferme pour cette visite, « Ne plus afficher » la masque pour toujours sur le compte
+ const consigne = useConsigne("ws_sport");
  // Ajout de l'état pour le mode actif
  const [activeMode, setActiveMode] = useState<"default" | "cycle">("default");
  const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -50,9 +52,6 @@ export default function PageSport() {
      .catch((err) => console.error("Erreur chargement profil", err));
  }, []);
 
-const hideInstructionsSport = () => {
-    setShowInstructionsSport(false);
-  };
 
 
   return (
@@ -65,7 +64,7 @@ const hideInstructionsSport = () => {
         </div>
       </div>
 
-{showInstruction && (
+{consigne.visible && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs animate-in fade-in duration-300">
               <div className="w-full max-w-lg mx-4 p-8 bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-purple-100 flex flex-col items-center relative animate-in zoom-in-95 duration-300">
                 <p className="text-center text-[#4b3b5c] text-xl font-bold mb-2">
@@ -77,13 +76,13 @@ const hideInstructionsSport = () => {
                 
                 <div className="flex gap-4 w-full justify-center">
                   <button 
-                    onClick={hideInstructionsSport}
+                    onClick={consigne.fermer}
                     className="px-8 py-2.5 bg-[#8B47FF] text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
                   >
                     OK
                   </button>
                   <button 
-                    onClick={hideInstructionsSport}
+                    onClick={consigne.nePlusAfficher}
                     className="px-4 py-2.5 bg-transparent text-gray-400 font-medium hover:text-[#8B47FF] transition-colors text-sm underline underline-offset-2 cursor-pointer"
                   >
                     Ne plus afficher

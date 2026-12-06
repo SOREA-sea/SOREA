@@ -11,13 +11,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { email, password } = body;
 
-    //code d'interdiction juste après la récupération de l'email
     const blockedEmails1 = [
       "rangassamysharmila@gmail.com",
       "sharmilabondy93@gmail.com",
     ];
     const blockedEmails2 = [
       "nchariffou@gmail.com",
+      "chariffoufarahna01@gmail.com",
     ];
 
     if (email && blockedEmails1.includes(email.toLowerCase().trim())) {

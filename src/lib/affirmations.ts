@@ -1,7 +1,6 @@
-// pour pas vous perdre je donne ici un rendu de ce qu'il y a 
-// lib/affirmations.ts
-// Base manuelle des affirmations du Miroir SOREA — plus d'appel API.
-// Classées par saison du cycle (Hiver / Printemps / Été / Automne).
+// Affirmations du bouton « Mon rythme » du Miroir (suivi du cycle activé) : 15 par saison du cycle
+// (Hiver / Printemps / Été / Automne), tirées au hasard dans la saison en cours, 7 au plus par séance, sans revoir
+// une affirmation tant que toutes les autres de la saison n'ont pas été présentées (voir la page du Miroir).
 // Tu peux librement modifier les textes ci-dessous par tes propres formulations.
 
 export type Phase = "Hiver" | "Printemps" | "Été" | "Automne";
@@ -22,11 +21,13 @@ export const AFFIRMATIONS: Affirmation[] = [
   { id: "hiv-06", phase: "Hiver", text: "Il est normal d'avoir besoin de calme aujourd'hui." },
   { id: "hiv-07", phase: "Hiver", text: "Je fais confiance au rythme de mon corps." },
   { id: "hiv-08", phase: "Hiver", text: "Je m'accorde le droit de dire non." },
-  { id: "hiv-09", phase: "Hiver", text: "Je me régénère à mon propre rythme." },
+  { id: "hiv-09", phase: "Hiver", text: "Je me régénère à mon propre rythme." },           
   { id: "hiv-10", phase: "Hiver", text: "Ma sensibilité est une force, pas une faiblesse." },
   { id: "hiv-11", phase: "Hiver", text: "Je choisis la bienveillance envers moi-même." },
   { id: "hiv-12", phase: "Hiver", text: "Je respire, je relâche, je me repose." },
   { id: "hiv-13", phase: "Hiver", text: "Aujourd'hui, prendre soin de moi est ma priorité." },
+  { id: "hiv-14", phase: "Hiver", text: "Je n'ai rien à prouver pour mériter du repos." },
+  { id: "hiv-15", phase: "Hiver", text: "Je m'enveloppe de chaleur et de tendresse." },
 
   // ------- PRINTEMPS (folliculaire) : renouveau, énergie montante -------
   { id: "pri-01", phase: "Printemps", text: "Je me sens pleine d'énergie nouvelle." },
@@ -42,6 +43,8 @@ export const AFFIRMATIONS: Affirmation[] = [
   { id: "pri-11", phase: "Printemps", text: "Je nourris mes projets avec joie." },
   { id: "pri-12", phase: "Printemps", text: "Je suis capable de transformer mes idées en réalité." },
   { id: "pri-13", phase: "Printemps", text: "Ma motivation revient naturellement." },
+  { id: "pri-14", phase: "Printemps", text: "J'accueille chaque nouveau départ avec enthousiasme." },
+  { id: "pri-15", phase: "Printemps", text: "Mes envies me guident vers ce qui me fait du bien." },
 
   // ------- ÉTÉ (ovulatoire) : rayonnement, confiance, connexion -------
   { id: "ete-01", phase: "Été", text: "Je rayonne de confiance aujourd'hui." },
@@ -56,6 +59,9 @@ export const AFFIRMATIONS: Affirmation[] = [
   { id: "ete-10", phase: "Été", text: "Je brille sans avoir besoin de me justifier." },
   { id: "ete-11", phase: "Été", text: "Ma présence a de la valeur." },
   { id: "ete-12", phase: "Été", text: "Je m'autorise à occuper de l'espace." },
+  { id: "ete-13", phase: "Été", text: "J'ose partager mes idées et mes envies." },
+  { id: "ete-14", phase: "Été", text: "Ma joie est sincère et contagieuse." },
+  { id: "ete-15", phase: "Été", text: "Je me sens vivante, forte et belle." },
 
   // ------- AUTOMNE (lutéale) : introspection, recentrage, limites -------
   { id: "aut-01", phase: "Automne", text: "Je m'accorde le droit de poser mes limites." },
@@ -70,17 +76,7 @@ export const AFFIRMATIONS: Affirmation[] = [
   { id: "aut-10", phase: "Automne", text: "Je me fais confiance, même dans le doute." },
   { id: "aut-11", phase: "Automne", text: "Je mérite douceur, même quand tout ralentit." },
   { id: "aut-12", phase: "Automne", text: "Je m'accepte pleinement, ici et maintenant." },
+  { id: "aut-13", phase: "Automne", text: "Je ralentis pour mieux m'entendre." },
+  { id: "aut-14", phase: "Automne", text: "Je simplifie, je range, je respire." },
+  { id: "aut-15", phase: "Automne", text: "Je suis fière de tout ce que j'ai accompli ce mois-ci." },
 ];
-
-/**
- * Tire une affirmation aléatoire pour une phase donnée,
- * en évitant de répéter celles déjà utilisées dans la session/jour en cours.
- * Si toutes les affirmations de la phase ont été utilisées, on relance le cycle.
- */
-export function pickAffirmation(phase: Phase, usedIds: string[]): Affirmation {
-  const pool = AFFIRMATIONS.filter((a) => a.phase === phase);
-  const unused = pool.filter((a) => !usedIds.includes(a.id));
-  const candidates = unused.length > 0 ? unused : pool;
-  const random = candidates[Math.floor(Math.random() * candidates.length)];
-  return random;
-}

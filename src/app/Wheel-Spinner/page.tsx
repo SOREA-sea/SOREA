@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import DailyEncouragement from "@/components/DailyEncouragement";
 import { getFavoriWheel, WheelCategory } from "@/lib/favorites-store";
 import AuthRequiredModal from "@/components/AuthRequiredModal";
+import { useConsigne } from "@/lib/consignes";
 
 // ── Décor de la carte Bien-être ─────────────────────────────────────────────
 // Decor_WS_BienEtre.svg (663 × 558, paysage) recomposé autour de la roue :
@@ -120,7 +121,8 @@ function DecorSport() {
 }
 
 export default function RouteDesDefis() {
-  const [showInstructions, setShowInstructions] = useState(true);
+  // Consigne : « OK » la ferme pour cette visite, « Ne plus afficher » la masque pour toujours sur le compte
+  const consigne = useConsigne("ws");
   const [survol, setSurvol] = useState<'nutrition' | 'bienetre' | 'sport' | null>(null);
 
   const isNutritionLocked = false; // Mets à false si tu souhaites déverrouiller la carte
@@ -211,9 +213,6 @@ export default function RouteDesDefis() {
     }
   }, []);
 
-  const hideInstructions = () => {
-    setShowInstructions(false);
-  };
 
   return (
     <div className="min-h-screen flex flex-col w-full bg-gradient-to-b from-purple-50 to-[#f9f5fa] font-sans text-gray-800">
@@ -233,7 +232,7 @@ export default function RouteDesDefis() {
             Relève tes défis bien-être avec SOREA
           </h1>
 
-          {showInstructions ? (
+          {consigne.visible ? (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs animate-in fade-in duration-300">
               <div className="w-full max-w-lg mx-4 p-8 bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-purple-100 flex flex-col items-center relative animate-in zoom-in-95 duration-300">
                 <p className="text-center text-[#4b3b5c] text-xl font-bold mb-2">
@@ -245,13 +244,13 @@ export default function RouteDesDefis() {
                 
                 <div className="flex gap-4 w-full justify-center">
                   <button 
-                    onClick={hideInstructions}
+                    onClick={consigne.fermer}
                     className="px-8 py-2.5 bg-[#8B47FF] text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
                   >
                     OK
                   </button>
                   <button 
-                    onClick={hideInstructions}
+                    onClick={consigne.nePlusAfficher}
                     className="px-4 py-2.5 bg-transparent text-gray-400 font-medium hover:text-[#8B47FF] transition-colors text-sm underline underline-offset-2 cursor-pointer"
                   >
                     Ne plus afficher

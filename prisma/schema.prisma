@@ -19,6 +19,8 @@ model User {
   avatarUrl String?
   role      String    @default("user")
   isActive  Boolean   @default(true)
+  consignesMasquees String @default("[]") // JSON : jeux dont la consigne est masquée (« Ne plus afficher »)
+  consignesVues     String @default("{}") // JSON : {jeu: "AAAA-MM-JJ"}, jour où la consigne a été affichée (une fois par jour)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   timezone  String    @default("Europe/Paris")
@@ -776,6 +778,7 @@ model Galerie {
   cartes    String   @default("[]") // JSON : cartes de la galerie
   corbeille String   @default("[]") // JSON : cartes dans la Corbeille
   favori    String? // id de la carte favorite
+  choisie   String? // JSON : affirmation lancée par « M'affirmer » ("miroir") ou pellicule projetée ("visualisation")
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
