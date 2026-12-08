@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { signalerSyntheseEnregistree } from "@/lib/notificationSuivi";
-import { Settings, ChevronLeft, ChevronRight, X, Trash2 } from "lucide-react";
+import { Settings, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, Trash2, MoreHorizontal, Pencil, ListPlus } from "lucide-react";
 import MenstrualFlux from "./MenstrualFlux";
 import MesAffirmations from "./MesAffirmations";
 import { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "./AffirmationGallery";
@@ -74,7 +74,20 @@ interface TodoItem {
   defiRoueFilRouge?: boolean;
   // Jour du tirage de ce défi, gardé quand il passe au Quotidien (sinon : début de son id)
   jourDefiRoue?: string;
+  // Sous-tâches (menu « … » de la tâche). Tâche du Quotidien : la liste se règle dans le Quotidien, et chaque jour de
+  // la Todo-List coche les siennes (cochées gardées dans la copie du jour de la tâche)
+  sousTaches?: SousTache[];
 }
+
+interface SousTache {
+  id: string;
+  text: string;
+  completed?: boolean;
+}
+
+// Sous-tâches d'une tâche du Quotidien, ce jour-là : la liste du Quotidien, cochées selon la copie du jour
+const sousTachesDuJour = (q: TodoItem, copieDuJour?: TodoItem): SousTache[] | undefined =>
+  q.sousTaches?.map((s) => ({ ...s, completed: !!copieDuJour?.sousTaches?.find((x) => x.id === s.id)?.completed }));
 
 // Jour du tirage d'un défi de roue accepté (null : pas un défi qui compte pour le Fil Rouge)
 const jourDuDefiRoue = (t: { id: string; defiRoueFilRouge?: boolean; jourDefiRoue?: string }) =>
@@ -919,6 +932,23 @@ export default function MenstrualCalendar() {
   const [todoInput, setTodoInput] = useState("");
   const [quotidienInput, setQuotidienInput] = useState("");
   const [draggedTodoId, setDraggedTodoId] = useState<string | null>(null);
+  // Menu « … » d'une tâche (Supprimer, Modifier, Sous-tâche) : tâche concernée et position du bouton à l'écran
+  // haut : ouvert sous le bouton ; bas : ouvert au-dessus (pas la place en dessous dans la fenêtre des tâches)
+  const [menuTache, setMenuTache] = useState<{ id: string; haut?: number; bas?: number; droite: number } | null>(null);
+  const [editionTache, setEditionTache] = useState<{ id: string; texte: string } | null>(null); // « Modifier »
+  // Tâches dont les sous-tâches sont pliées (flèche) ; par défaut elles sont dépliées.
+  // Gardé dans le navigateur comme les tâches : on retrouve le pliage laissé la dernière fois
+  const [sousTachesRepliees, setSousTachesRepliees] = useState<Set<string>>(() => new Set());
+  const basculerRepli = (todoId: string, replier: boolean) => {
+    if (sousTachesRepliees.has(todoId) === replier) return;
+    const next = new Set(sousTachesRepliees);
+    if (replier) next.add(todoId);
+    else next.delete(todoId);
+    setSousTachesRepliees(next);
+    if (loggedUser) localStorage.setItem(`sorea_sous_taches_pliees_${loggedUser.id}`, JSON.stringify([...next]));
+  };
+  const [editionSousTache, setEditionSousTache] = useState<{ tacheId: string; sousId: string; texte: string } | null>(null); // crayon d'une sous-tâche
+  const [ajoutSousTache, setAjoutSousTache] = useState<{ id: string; texte: string } | null>(null); // « Sous-tâche »
   const [todosByDate, setTodosByDate] = useState<Record<string, TodoItem[]>>({});
   const [quotidienTodos, setQuotidienTodos] = useState<TodoItem[]>([]); // Liste globale partagée pour le Quotidien
   // Engagement Fil Rouge (7 jours) : tâche verrouillée du Quotidien, médaille du 7e jour, avertissements en douceur
@@ -1095,6 +1125,13 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         const couleurEnregistree = localStorage.getItem(`sorea_quotidien_couleur_${user.id}`);
         if (estCouleurQuotidien(couleurEnregistree)) {
           setCouleurQuotidien(couleurEnregistree);
+        }
+        // Sous-tâches pliées la dernière fois
+        try {
+          const pliees: unknown = JSON.parse(localStorage.getItem(`sorea_sous_taches_pliees_${user.id}`) ?? "[]");
+          if (Array.isArray(pliees)) setSousTachesRepliees(new Set(pliees.filter((x): x is string => typeof x === "string")));
+        } catch {
+          // valeur illisible : tout reste déplié
         }
         // Défis de roue : au bout de 7 jours, ils ne sont plus visibles dans le Quotidien (visibleAuQuotidien)
         // et leur période s'arrête (estActifLe) ; les jours passés de la Todo-List gardent leur historique
@@ -1695,11 +1732,11 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     } else {
       if (!selectedTodoDate) return;
       
-      // Empêcher la suppression si c'est une tâche venant d'une roue WS (contient une catégorie ou un séparateur de défi)
+      // Empêcher la suppression si c'est une tâche venant d'une roue WS (elle porte toujours sa catégorie).
+      // Une tâche écrite à la main avec « : » (« Administratif : … ») se supprime normalement.
       const currentList = todosByDate[selectedTodoDate] || [];
       const targetTodo = currentList.find(t => t.id === todoId);
-      // (les tâches du Miroir et de la Visualisation ont aussi « : » dans leur texte, mais elles se suppriment)
-      if (targetTodo && (targetTodo.category || (targetTodo.text.includes(" : ") && !targetTodo.jeu))) {
+      if (targetTodo?.category) {
         return; // Bloque la suppression
       }
 
@@ -1723,6 +1760,113 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         );
       }
     }
+  };
+
+  // ── Menu « … » des tâches : Modifier, Sous-tâche ─────────────────────────────
+  // Rubrique Quotidien : la tâche du Quotidien (ses copies des jours passés gardent seulement leurs cases cochées) ;
+  // rubrique Todo-List : la tâche du jour ouvert.
+  const changerTache = (todoId: string, changer: (t: TodoItem) => TodoItem) => {
+    if (todoModalTab === 'quotidien') {
+      setQuotidienTodos((prev) => prev.map((t) => (t.id === todoId ? changer(t) : t)));
+      return;
+    }
+    if (!selectedTodoDate) return;
+    const jour = selectedTodoDate;
+    setTodosByDate((prev) => ({
+      ...prev,
+      [jour]: (prev[jour] || []).map((t) => (t.id === todoId ? changer(t) : t)),
+    }));
+  };
+
+  // « Modifier » : nouveau texte de la tâche (vide : rien ne change)
+  const modifierTache = (todoId: string, texte: string) => {
+    const nouveau = texte.trim();
+    setEditionTache(null);
+    if (!nouveau) return;
+    changerTache(todoId, (t) => ({ ...t, text: nouveau }));
+  };
+
+  // Case d'une tâche-maîtresse : elle ne se coche pas à la main, elle est cochée quand toutes ses sous-tâches le sont
+  // (sauf Fil Rouge aux jeux pas finis, qui reste à faire)
+  const cocheeParSesSousTaches = (t: TodoItem, liste: SousTache[], jour: string) =>
+    liste.length > 0 && liste.every((s) => s.completed)
+      ? t.completed || (!filRougeIncomplet(t, jour) && !estDefiImpossible(t))
+      : false;
+
+  // « Sous-tâche » : ajoutée à la fin de la liste de la tâche
+  // (Todo-List : une nouvelle sous-tâche à faire décoche la tâche)
+  const ajouterSousTache = (todoId: string, texte: string) => {
+    const nouvelle = texte.trim();
+    if (!nouvelle) return;
+    changerTache(todoId, (t) => ({
+      ...t,
+      ...(todoModalTab === 'todo' ? { completed: false } : {}),
+      sousTaches: [...(t.sousTaches ?? []), { id: `s-${Date.now()}`, text: nouvelle, completed: false }],
+    }));
+    // Tâche du Quotidien : elle se décoche aussi dans la Todo-List (jour ouvert, aujourd'hui et jours suivants ;
+    // les jours passés gardent leur historique)
+    if (todoModalTab === 'quotidien') {
+      const aujourdhui = aujourdhuiTexte();
+      setTodosByDate((prev) => {
+        let change = false;
+        const copy = { ...prev };
+        for (const [jour, liste] of Object.entries(prev)) {
+          if (jour < aujourdhui && jour !== selectedTodoDate) continue;
+          if (!liste.some((t) => t.id === todoId && t.completed)) continue;
+          copy[jour] = liste.map((t) => (t.id === todoId ? { ...t, completed: false } : t));
+          change = true;
+        }
+        return change ? copy : prev;
+      });
+    }
+  };
+
+  // Crayon d'une sous-tâche : nouveau texte (vide : rien ne change)
+  const modifierSousTache = (todoId: string, sousId: string, texte: string) => {
+    const nouveau = texte.trim();
+    setEditionSousTache(null);
+    if (!nouveau) return;
+    changerTache(todoId, (t) => ({
+      ...t,
+      sousTaches: (t.sousTaches ?? []).map((s) => (s.id === sousId ? { ...s, text: nouveau } : s)),
+    }));
+  };
+
+  const supprimerSousTache = (todoId: string, sousId: string) => {
+    changerTache(todoId, (t) => {
+      const reste = (t.sousTaches ?? []).filter((s) => s.id !== sousId);
+      // Todo-List : s'il ne reste que des sous-tâches cochées, la tâche se coche
+      // (plus aucune sous-tâche : la tâche garde sa case telle quelle, et redevient cochable à la main)
+      const completed =
+        todoModalTab === 'todo' && reste.length && selectedTodoDate
+          ? cocheeParSesSousTaches(t, reste, selectedTodoDate)
+          : t.completed;
+      return { ...t, completed, sousTaches: reste.length ? reste : undefined };
+    });
+  };
+
+  // Case d'une sous-tâche (Todo-List). Tâche du Quotidien : cochée pour ce jour seulement, dans la copie du jour
+  // (créée non cochée si la tâche n'était pas encore enregistrée ce jour-là, comme lorsqu'on la déplace)
+  const basculerSousTache = (todoId: string, sousId: string) => {
+    if (!selectedTodoDate) return;
+    const jour = selectedTodoDate;
+    const quotidienne = quotidienTodos.find((q) => q.id === todoId);
+    setTodosByDate((prev) => {
+      const current = prev[jour] || [];
+      const tache =
+        current.find((t) => t.id === todoId) ??
+        (quotidienne ? { ...quotidienne, periodes: undefined, exclus: undefined, completed: false, sousTaches: [] } : null);
+      if (!tache) return prev;
+      // Tâche du Quotidien : la liste vient du Quotidien (elle a pu changer depuis la copie du jour)
+      const liste = quotidienne ? sousTachesDuJour(quotidienne, tache) ?? [] : tache.sousTaches ?? [];
+      const nouvelles = liste.map((s) => (s.id === sousId ? { ...s, completed: !s.completed } : s));
+      // Toutes les sous-tâches cochées : la tâche se coche ; une sous-tâche décochée : la tâche se décoche
+      const maj = { ...tache, completed: cocheeParSesSousTaches(tache, nouvelles, jour), sousTaches: nouvelles };
+      return {
+        ...prev,
+        [jour]: current.some((t) => t.id === todoId) ? current.map((t) => (t.id === todoId ? maj : t)) : [...current, maj],
+      };
+    });
   };
 
   const handleSymptomChange = (field: keyof SymptomLog, value: string) => {
@@ -2594,7 +2738,7 @@ return (
 
       {loggedUser && showTodoModal && selectedTodoDate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-[#8B47FF] bg-white p-6 shadow-2xl relative">
+          <div data-cadre-taches className="w-full max-w-2xl rounded-3xl border border-[#8B47FF] bg-white p-6 shadow-2xl relative">
             {/* Bouton croix sans bordure (stroke), hover bg-[#C0ACFF] et icône blanche */}
             <button
               onClick={closeTodoModal}
@@ -2843,7 +2987,7 @@ return (
                   // Synchroniser l'état 'completed' des tâches quotidiennes depuis quotidienTodos global
                   const syncedQuotTodos = quotTodosForDate.map(q => {
                     const foundInDate = (todosByDate[selectedTodoDate] || []).find(t => t.id === q.id);
-                    return foundInDate ? { ...q, completed: foundInDate.completed } : { ...q, completed: false };
+                    return { ...q, completed: foundInDate?.completed ?? false, sousTaches: sousTachesDuJour(q, foundInDate) };
                   });
                   const dayList = todosByDate[selectedTodoDate] || [];
                   const dayListIds = dayList.map(t => t.id);
@@ -2866,7 +3010,7 @@ return (
                     const quotTodosForDate = quotidienTodos.filter(q => activeQuotIds.includes(q.id));
                     const syncedQuotTodos = quotTodosForDate.map(q => {
                       const foundInDate = (todosByDate[selectedTodoDate] || []).find(t => t.id === q.id);
-                      return foundInDate ? { ...q, completed: foundInDate.completed } : { ...q, completed: false };
+                      return { ...q, completed: foundInDate?.completed ?? false, sousTaches: sousTachesDuJour(q, foundInDate) };
                     });
                     const dayList = todosByDate[selectedTodoDate] || [];
                     const dayListIds = dayList.map(t => t.id);
@@ -2884,15 +3028,26 @@ return (
                   const isQuotidienTab = todoModalTab === 'quotidien';
                   const isQuotidienSelected = isQuotidienTab && estActifLe(todo, selectedTodoDate);
                   const isQuotidienInTodo = !isQuotidienTab && todo.id.startsWith('q-');
+                  // Les tâches des roues ne se suppriment pas ; celles du Miroir, de la Visualisation et du Fil Rouge, si
+                  const supprimable = !todo.category; // défi de roue : ni menu ni poubelle
+                  // Menu « … » (Supprimer, Modifier, Sous-tâche) : pour les tâches écrites à la main, sauf une tâche du
+                  // Quotidien affichée dans la Todo-List (elle garde sa poubelle : on la règle dans le Quotidien).
+                  // Tâches de jeu (Miroir, Visualisation, Fil Rouge) : pas de sous-tâches, seulement leur poubelle
+                  const avecMenu = supprimable && !isQuotidienInTodo && !todo.jeu;
+                  const enEdition = editionTache?.id === todo.id;
+                  const enAjoutSousTache = ajoutSousTache?.id === todo.id;
+                  const sousTaches = todo.jeu ? [] : todo.sousTaches ?? []; // jeu : sous-tâches d'avant ignorées
+                  const replie = sousTachesRepliees.has(todo.id) && !enAjoutSousTache;
 
                   return (
-                    <div 
-                      key={todo.id} 
-                      draggable
+                    <div
+                      key={todo.id}
+                      // Pas de glisser-déposer pendant la saisie (le texte du champ doit pouvoir se sélectionner)
+                      draggable={!enEdition && !enAjoutSousTache && editionSousTache?.tacheId !== todo.id}
                       onDragStart={() => handleDragStart(todo.id)}
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop(todo.id)}
-                      className="group flex items-center justify-between gap-4 rounded-3xl border px-4 py-3 min-h-[70px] transition cursor-grab active:cursor-grabbing"
+                      className="group flex flex-col justify-center rounded-3xl border px-4 py-3 min-h-[70px] transition cursor-grab active:cursor-grabbing"
                     style={{
                       backgroundColor: 
                         isQuotidienTab 
@@ -2904,9 +3059,10 @@ return (
                       minHeight: '70px'
                     }}
                     >
+                      <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3 flex-1">
-                        <img 
-                          src="/image_icone/DragHandle.svg" 
+                        <img
+                          src="/image_icone/DragHandle.svg"
                           alt="Déplacer" 
                           className="w-4 h-4 object-contain cursor-grab active:cursor-grabbing opacity-30 group-hover:opacity-100 transition-opacity shrink-0" 
                           title="Maintenir pour déplacer"
@@ -2939,10 +3095,14 @@ return (
                             <input
                               type="checkbox"
                               checked={todo.completed}
-                              onChange={() => toggleTodo(todo.id)}
-                              className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                              // Tâche-maîtresse : pas cochable à la main (elle se coche avec ses sous-tâches) ;
+                              // un clic déplie seulement ses sous-tâches
+                              onChange={() => (sousTaches.length > 0 ? basculerRepli(todo.id, false) : toggleTodo(todo.id))}
+                              className={`absolute inset-0 h-full w-full opacity-0 ${sousTaches.length > 0 ? "cursor-default" : "cursor-pointer"}`}
                               title={
-                                !todo.completed && filRougeIncomplet(todo, selectedTodoDate)
+                                sousTaches.length > 0
+                                  ? "Coche ses sous-tâches : cette case se cochera toute seule"
+                                  : !todo.completed && filRougeIncomplet(todo, selectedTodoDate)
                                   ? "Termine d'abord tous les jeux de ton Fil Rouge pour cocher cette tâche"
                                   : undefined
                               }
@@ -2955,6 +3115,23 @@ return (
                           </span>
                         )}
 
+                        {enEdition ? (
+                          // « Modifier » : le texte se change sur place (Entrée enregistre, Échap annule)
+                          <input
+                            autoFocus
+                            value={editionTache?.texte ?? ""}
+                            onChange={(e) => setEditionTache({ id: todo.id, texte: e.target.value })}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") modifierTache(todo.id, editionTache?.texte ?? "");
+                              if (e.key === "Escape") setEditionTache(null);
+                            }}
+                            onBlur={() => modifierTache(todo.id, editionTache?.texte ?? "")}
+                            aria-label="Modifier la tâche"
+                            className="flex-1 min-w-0 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-sm text-gray-900 outline-none focus:border-[#7F4DC5]"
+                          />
+                        ) : (
+                        // Texte de la tâche, suivi de la flèche des sous-tâches collée à sa droite
+                        <div className="flex flex-1 min-w-0 items-center gap-1">
                         {(() => {
                           // Détermination de l'URL de redirection selon la catégorie ou le texte de la tâche
                           let wheelUrl = "";
@@ -3000,15 +3177,6 @@ return (
                                       <span style={todo.completed ? undefined : { color: "#7F4DC5", fontWeight: 600 }}>{todo.jeu.titre}</span>
                                       {" pour "}
                                       {todo.jeu.objectif || "…"}
-                                      {/* Fil Rouge engagé : numérotation du témoin, en gras, tout à la fin */}
-                                      {progressionFilRouge(todo, selectedTodoDate) && (
-                                        <span
-                                          title="Jeux du Fil Rouge terminés ce jour-là"
-                                          style={{ marginLeft: 8, fontWeight: 700, color: todo.completed ? undefined : "#DD2F2F" }}
-                                        >
-                                          {progressionFilRouge(todo, selectedTodoDate)}
-                                        </span>
-                                      )}
                                     </>
                                   ) : (
                                     <>
@@ -3042,7 +3210,7 @@ return (
 
                           // Rubrique Quotidien : aucune tâche n'est cliquable
                           if (isQuotidienTab) {
-                            return <div className="flex-1">{content}</div>;
+                            return <div className="min-w-0">{content}</div>;
                           }
                           // Défi d'une roue : sa card s'ouvre devant la to-do (au lieu d'aller sur la page de la roue)
                           if (todo.category) {
@@ -3050,7 +3218,7 @@ return (
                               <button
                                 type="button"
                                 onClick={() => setCarteDefi(todo)}
-                                className="hover:underline flex-1 text-left cursor-pointer"
+                                className="hover:underline min-w-0 text-left cursor-pointer"
                               >
                                 {content}
                               </button>
@@ -3058,7 +3226,7 @@ return (
                           }
                           if (wheelUrl) {
                             return (
-                              <a href={wheelUrl} className="hover:underline flex-1">
+                              <a href={wheelUrl} className="hover:underline min-w-0">
                                 {content}
                               </a>
                             );
@@ -3067,7 +3235,7 @@ return (
                           if (todo.jeu?.type === 'affirmation') {
                             const titre = todo.jeu.titre;
                             return (
-                              <a href="/mirror/miroir" onClick={() => lancerAffirmation(titre)} className="hover:underline flex-1">
+                              <a href="/mirror/miroir" onClick={() => lancerAffirmation(titre)} className="hover:underline min-w-0">
                                 {content}
                               </a>
                             );
@@ -3076,7 +3244,7 @@ return (
                           if (todo.jeu?.type === 'visualisation') {
                             const titre = todo.jeu.titre;
                             return (
-                              <a href="/visualization/visualisation" onClick={() => lancerVisualisation(titre)} className="hover:underline flex-1">
+                              <a href="/visualization/visualisation" onClick={() => lancerVisualisation(titre)} className="hover:underline min-w-0">
                                 {content}
                               </a>
                             );
@@ -3093,23 +3261,214 @@ return (
                                   const lien = lancerDepuisTache(todo.jeu!.titre, todo.jeu!.objectif, !!todo.engagementFilRouge);
                                   if (lien) window.location.href = lien;
                                 }}
-                                className="hover:underline flex-1"
+                                className="hover:underline min-w-0"
                               >
                                 {content}
                               </a>
                             );
                           }
-                          return <div className="flex-1">{content}</div>;
+                          return <div className="min-w-0">{content}</div>;
                         })()}
+                        {sousTaches.length > 0 && (
+                          // Flèche : plie / déplie les sous-tâches, couleur des chiffres des jours du Quotidien
+                          <button
+                            type="button"
+                            onClick={() => basculerRepli(todo.id, !replie)}
+                            title={replie ? "Afficher les sous-tâches" : "Masquer les sous-tâches"}
+                            aria-label={replie ? "Afficher les sous-tâches" : "Masquer les sous-tâches"}
+                            aria-expanded={!replie}
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition hover:bg-black/5 cursor-pointer"
+                            style={{ color: teinteQuotidien.chiffre }}
+                          >
+                            {replie ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
+                          </button>
+                        )}
+                        </div>
+                        )}
                       </div>
-                      {/* Les tâches des roues ne se suppriment pas ; celles du Miroir et de la Visualisation, si */}
-                      {!(todo.category || (todo.text.includes(" : ") && !todo.jeu)) && (
+                      {/* Compteurs, juste à gauche du « … » ou de la poubelle */}
+                      <div className="flex shrink-0 items-center gap-1">
+                      {/* Fil Rouge en série : jeux terminés ce jour-là */}
+                      {progressionFilRouge(todo, selectedTodoDate) && (
+                        <span
+                          title="Jeux du Fil Rouge terminés ce jour-là"
+                          className="text-sm"
+                          style={{ fontWeight: 700, color: todo.completed ? "#9CA3AF" : "#DD2F2F" }}
+                        >
+                          {progressionFilRouge(todo, selectedTodoDate)}
+                        </span>
+                      )}
+                      {/* Tâche-maîtresse (Todo-List) : sous-tâches cochées, couleur de la flèche */}
+                      {!isQuotidienTab && sousTaches.length > 0 && (
+                        <span
+                          title="Sous-tâches cochées"
+                          className="text-sm"
+                          style={{ fontWeight: 700, color: teinteQuotidien.chiffre }}
+                        >
+                          {sousTaches.filter((s) => s.completed).length}/{sousTaches.length}
+                        </span>
+                      )}
+                      {avecMenu ? (
+                        // Menu « … » : Supprimer, Modifier, Sous-tâche
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            if (menuTache?.id === todo.id) {
+                              setMenuTache(null);
+                              return;
+                            }
+                            const r = e.currentTarget.getBoundingClientRect();
+                            // Le menu reste dans la fenêtre des tâches : s'il dépasserait en bas, il s'ouvre au-dessus du « … »
+                            const cadre = e.currentTarget.closest('[data-cadre-taches]')?.getBoundingClientRect();
+                            const limiteBas = Math.min(cadre ? cadre.bottom : window.innerHeight, window.innerHeight) - 8;
+                            const hauteurMenu = (todo.jeu ? 2 : 3) * 36 + 14; // 2 ou 3 choix
+                            const droite = window.innerWidth - r.right;
+                            setMenuTache(
+                              r.bottom + 4 + hauteurMenu > limiteBas
+                                ? { id: todo.id, bas: window.innerHeight - r.top + 4, droite }
+                                : { id: todo.id, haut: r.bottom + 4, droite }
+                            );
+                          }}
+                          title="Options de la tâche"
+                          aria-label="Options de la tâche"
+                          aria-haspopup="menu"
+                          aria-expanded={menuTache?.id === todo.id}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-purple-50 hover:text-[#7F4DC5] cursor-pointer"
+                        >
+                          <MoreHorizontal className="h-5 w-5" />
+                        </button>
+                      ) : supprimable ? (
+                        // Tâche du Quotidien dans la Todo-List : seulement la poubelle (retirée de ce jour-là)
                         <button
                           onClick={() => deleteTodo(todo.id)}
-                          className="flex h-11 w-11 items-center justify-center rounded-full text-gray-400 transition hover:text-red-600 cursor-pointer"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:text-red-600 cursor-pointer"
                         >
                           <Trash2 className="h-5 w-5" />
                         </button>
+                      ) : null}
+                      </div>
+                      </div>
+
+                      {/* Sous-tâches : cochables dans la Todo-List (chaque jour pour une tâche du Quotidien) ; dans le
+                          Quotidien, la liste se règle sans case à cocher, comme la tâche */}
+                      {((sousTaches.length > 0 && !replie) || enAjoutSousTache) && (
+                        <ul className="mt-2 ml-[52px] mr-2 space-y-1.5" onDragStart={(e) => e.stopPropagation()}>
+                          {!replie && sousTaches.map((s) => (
+                            <li key={s.id} className="flex items-center gap-2.5 text-sm">
+                              {isQuotidienTab ? (
+                                <span
+                                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                  style={{ backgroundColor: teinteQuotidien.chiffre }} // comme la flèche : couleur des chiffres des jours
+                                />
+                              ) : (
+                                <span
+                                  className={`relative flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition ${
+                                    s.completed ? "border-emerald-500 bg-emerald-500" : "border-gray-300 bg-white"
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={!!s.completed}
+                                    onChange={() => basculerSousTache(todo.id, s.id)}
+                                    aria-label={`Sous-tâche : ${s.text}`}
+                                    className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                                  />
+                                  {s.completed && (
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 text-white">
+                                      <path d="M5 13l4 4L19 7" />
+                                    </svg>
+                                  )}
+                                </span>
+                              )}
+                              {editionSousTache?.tacheId === todo.id && editionSousTache.sousId === s.id ? (
+                                // Crayon : le texte se change sur place (Entrée enregistre, Échap annule)
+                                <input
+                                  autoFocus
+                                  value={editionSousTache.texte}
+                                  onChange={(e) => setEditionSousTache({ tacheId: todo.id, sousId: s.id, texte: e.target.value })}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") modifierSousTache(todo.id, s.id, editionSousTache.texte);
+                                    if (e.key === "Escape") setEditionSousTache(null);
+                                  }}
+                                  onBlur={() => modifierSousTache(todo.id, s.id, editionSousTache.texte)}
+                                  aria-label="Modifier la sous-tâche"
+                                  className="flex-1 min-w-0 rounded-lg border border-purple-200 bg-white px-2 py-1 text-sm text-gray-900 outline-none focus:border-[#7F4DC5]"
+                                />
+                              ) : (
+                                <span className={`flex-1 ${!isQuotidienTab && s.completed ? "text-gray-400 line-through" : "text-gray-700"}`}>
+                                  {s.text}
+                                </span>
+                              )}
+                              {/* Modifier / retirer une sous-tâche : là où se règle la tâche (pas pour une tâche du Quotidien dans la Todo-List) */}
+                              {avecMenu && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditionTache(null);
+                                      setEditionSousTache({ tacheId: todo.id, sousId: s.id, texte: s.text });
+                                    }}
+                                    title="Modifier cette sous-tâche"
+                                    aria-label={`Modifier la sous-tâche ${s.text}`}
+                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-300 transition hover:text-[#7F4DC5] cursor-pointer"
+                                  >
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (editionSousTache?.sousId === s.id) setEditionSousTache(null);
+                                      supprimerSousTache(todo.id, s.id);
+                                    }}
+                                    title="Supprimer cette sous-tâche"
+                                    aria-label={`Supprimer la sous-tâche ${s.text}`}
+                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-300 transition hover:text-red-500 cursor-pointer"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </>
+                              )}
+                            </li>
+                          ))}
+                          {enAjoutSousTache && (
+                            <li className="flex items-center gap-2">
+                              <input
+                                autoFocus
+                                value={ajoutSousTache?.texte ?? ""}
+                                onChange={(e) => setAjoutSousTache({ id: todo.id, texte: e.target.value })}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    ajouterSousTache(todo.id, ajoutSousTache?.texte ?? "");
+                                    setAjoutSousTache({ id: todo.id, texte: "" }); // on peut en enchaîner plusieurs
+                                  }
+                                  if (e.key === "Escape") setAjoutSousTache(null);
+                                }}
+                                placeholder="Nouvelle sous-tâche (Entrée pour ajouter)"
+                                aria-label="Nouvelle sous-tâche"
+                                className="flex-1 min-w-0 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-sm text-gray-900 outline-none focus:border-[#7F4DC5]"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  ajouterSousTache(todo.id, ajoutSousTache?.texte ?? "");
+                                  setAjoutSousTache(null);
+                                }}
+                                className="rounded-xl bg-[#7F4DC5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#6a3cb0] transition cursor-pointer"
+                              >
+                                Ajouter
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setAjoutSousTache(null)}
+                                title="Annuler"
+                                aria-label="Annuler la sous-tâche"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:text-gray-700 cursor-pointer"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </li>
+                          )}
+                        </ul>
                       )}
                     </div>
                   );
@@ -3136,6 +3495,64 @@ return (
           rubriqueDe={(titre) => rubriqueTacheJeu('affirmation', titre)}
         />
       )}
+      {/* Menu « … » d'une tâche : posé sur la page (la liste défile, il ne doit pas y être coupé). Un clic ailleurs,
+          un défilement ou Échap le ferme. */}
+      {menuTache &&
+        typeof document !== "undefined" &&
+        (() => {
+          const tache =
+            todoModalTab === 'quotidien'
+              ? quotidienTodos.find((t) => t.id === menuTache.id)
+              : (selectedTodoDate ? todosByDate[selectedTodoDate] || [] : []).find((t) => t.id === menuTache.id);
+          if (!tache) return null;
+          const fermer = () => setMenuTache(null);
+          const choix = (libelle: string, icone: React.ReactNode, action: () => void, danger = false) => (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                fermer();
+                action();
+              }}
+              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition cursor-pointer ${
+                danger ? "text-red-600 hover:bg-red-50" : "text-gray-700 hover:bg-purple-50 hover:text-[#7F4DC5]"
+              }`}
+            >
+              {icone}
+              {libelle}
+            </button>
+          );
+          return createPortal(
+            <div
+              className="fixed inset-0"
+              style={{ zIndex: 70 }}
+              onClick={fermer}
+              onWheel={fermer}
+              onKeyDown={(e) => e.key === "Escape" && fermer()}
+            >
+              <div
+                role="menu"
+                aria-label="Options de la tâche"
+                onClick={(e) => e.stopPropagation()}
+                className="absolute w-44 rounded-2xl border border-purple-100 bg-white p-1.5 shadow-xl animate-scale-up"
+                style={{ top: menuTache.haut, bottom: menuTache.bas, right: menuTache.droite }}
+              >
+                {!tache.jeu &&
+                  choix("Modifier", <Pencil className="h-4 w-4" />, () => {
+                    setAjoutSousTache(null);
+                    setEditionTache({ id: tache.id, texte: tache.text });
+                  })}
+                {choix("Sous-tâche", <ListPlus className="h-4 w-4" />, () => {
+                  setEditionTache(null);
+                  setAjoutSousTache({ id: tache.id, texte: "" });
+                  basculerRepli(tache.id, false); // on voit la liste où s'ajoute la sous-tâche
+                })}
+                {choix("Supprimer", <Trash2 className="h-4 w-4" />, () => deleteTodo(tache.id), true)}
+              </div>
+            </div>,
+            document.body
+          );
+        })()}
       {carteDefi && <CarteDefiRoue tache={carteDefi} onFermer={() => setCarteDefi(null)} />}
       {roueDefis && selectedTodoDate && (
         <MesDefisRoue

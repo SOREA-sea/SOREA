@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, ListChecks, Repeat, Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { X, ListChecks, Repeat, Check, Play } from "lucide-react";
 import { FilRougeItem, getAllFilRouges, toggleFavori } from "@/lib/favorites-store";
 import FilRougeClaire, { VIOLET } from "@/components/FilRougeClaire";
-import { etoileBloquee } from "@/lib/parcoursFilRouge";
+import { estEngage, etoileBloquee, sEngager } from "@/lib/parcoursFilRouge";
 
 type Rubrique = "todo" | "quotidien";
 
@@ -29,10 +30,27 @@ function CarteFilRouge({
   onBasculerMenu: () => void;
   onChoisir: (cible: Rubrique) => void;
 }) {
+  const router = useRouter();
   const choix: { cible: Rubrique; libelle: string; icone: React.ReactNode }[] = [
     { cible: "todo", libelle: "Todo-List", icone: <ListChecks size={14} /> },
     { cible: "quotidien", libelle: "Quotidien", icone: <Repeat size={14} /> },
   ];
+
+  // Favori seulement : « Je m'engage » (engagement de 7 jours), puis « Continuer mon Fil Rouge », comme dans /fil_rouge
+  const [engage, setEngage] = useState(false);
+  useEffect(() => {
+    if (!item.favori) return;
+    const lire = () => setEngage(estEngage(item.id));
+    lire();
+    window.addEventListener("focus", lire);
+    return () => window.removeEventListener("focus", lire);
+  }, [item.id, item.favori, menuOuvert]);
+  const sEngagerIci = () => {
+    onBasculerMenu();
+    // Reprend au jeu où on s'était arrêté aujourd'hui
+    const lien = sEngager(item);
+    if (lien) router.push(lien);
+  };
 
   return (
     <FilRougeClaire
@@ -60,7 +78,7 @@ function CarteFilRouge({
       {menuOuvert && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute bg-white rounded-xl shadow-xl border border-purple-100 p-2 flex flex-col gap-1 w-44 animate-scale-up"
+          className="absolute bg-white rounded-xl shadow-xl border border-purple-100 p-2 flex flex-col gap-1 w-52 animate-scale-up"
           style={{ top: 52, right: "calc(100% - min(390px, 42%) + 14px)", zIndex: 20 }}
         >
           {choix.map((c) => {
@@ -80,6 +98,15 @@ function CarteFilRouge({
               </button>
             );
           })}
+          {item.favori && item.steps.length > 0 && (
+            <button
+              type="button"
+              onClick={sEngagerIci}
+              className="flex items-center gap-2 text-xs p-2 rounded-lg transition-colors text-left cursor-pointer font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50"
+            >
+              <Play size={14} /> {engage ? "Continuer mon Fil Rouge" : "Je m'engage"}
+            </button>
+          )}
         </div>
       )}
     </FilRougeClaire>

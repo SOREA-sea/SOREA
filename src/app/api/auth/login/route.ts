@@ -18,6 +18,8 @@ export async function POST(request: Request) {
     const blockedEmails2 = [
       "nchariffou@gmail.com",
       "chariffoufarahna01@gmail.com",
+      "elsabaghheba2003@gmail.com",
+      "mayssaahmanache@gmail.com",
     ];
 
     if (email && blockedEmails1.includes(email.toLowerCase().trim())) {
@@ -29,7 +31,7 @@ export async function POST(request: Request) {
 
     if (email && blockedEmails2.includes(email.toLowerCase().trim())) {
       return Response.json(
-        { error: "Accès refusé : vous n'êtes pas autorisé d'accéder au site." },
+        { error: "Accès refusé : Nous sommes désolé, mais vous n'êtes pas autorisé d'accéder au site." },
         { status: 403 }
       );
     }
