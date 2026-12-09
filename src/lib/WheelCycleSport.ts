@@ -26,7 +26,7 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
     },
     {
       name: "Fluidité du corps",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner//Fluidité_du_corps.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidité_du_corps.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -98,7 +98,7 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
     },
     {
       name: "Fluidité du corps",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner//Fluidité_du_corps.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidité_du_corps.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -170,7 +170,7 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
     },
     {
       name: "Fluidité du corps",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner//Fluidité_du_corps.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidité_du_corps.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -242,7 +242,7 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
     },
     {
       name: "Fluidité du corps",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner//Fluidité_du_corps.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidité_du_corps.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]

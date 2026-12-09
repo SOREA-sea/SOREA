@@ -808,7 +808,8 @@ export default function WheelSpinnerSport({ mode = "default", onOpenPayment }: W
         }
       }
 
-      const totalAvailable = Math.min(10, themeGagnant.defis.length);
+      // Tous les défis du thème peuvent sortir (chacun une fois par tour, sans doublon)
+      const totalAvailable = themeGagnant.defis.length;
       let availableIndices: number[] = [];
       for (let i = 0; i < totalAvailable; i++) {
         if (!usedIndices.includes(i)) {

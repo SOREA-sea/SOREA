@@ -8,6 +8,10 @@ import DailyEncouragement from "@/components/DailyEncouragement";
 import { getFavoriWheel, WheelCategory } from "@/lib/favorites-store";
 import AuthRequiredModal from "@/components/AuthRequiredModal";
 import { useConsigne } from "@/lib/consignes";
+import { jeuAFaireDansFilRouge } from "@/lib/boucleJeu";
+import { EVENEMENT_PARCOURS } from "@/lib/parcoursFilRouge";
+import InfoBulleBientot from "@/components/InfoBulleBientot";
+
 
 // ── Décor de la carte Bien-être ─────────────────────────────────────────────
 // Decor_WS_BienEtre.svg (663 × 558, paysage) recomposé autour de la roue :
@@ -125,8 +129,22 @@ export default function RouteDesDefis() {
   const consigne = useConsigne("ws");
   const [survol, setSurvol] = useState<'nutrition' | 'bienetre' | 'sport' | null>(null);
 
-  const isNutritionLocked = false; // Mets à false si tu souhaites déverrouiller la carte
-  const isSportLocked = false; // Pareil, Mets à false si tu souhaites déverrouiller la carte
+  // Pendant la routine d'un Fil Rouge (étape « roue ») : seule la roue Bien-être compte, Sport et Nutrition restent
+  // verrouillées (même déverrouillées ci-dessous) ; l'utilisatrice voit qu'elles arrivent bientôt
+  const [enFilRouge, setEnFilRouge] = useState(false);
+  useEffect(() => {
+    const lire = () => setEnFilRouge(jeuAFaireDansFilRouge("roue"));
+    lire();
+    window.addEventListener(EVENEMENT_PARCOURS, lire);
+    window.addEventListener("storage", lire);
+    return () => {
+      window.removeEventListener(EVENEMENT_PARCOURS, lire);
+      window.removeEventListener("storage", lire);
+    };
+  }, []);
+
+  const isNutritionLocked = true || enFilRouge; // Mets true à false si tu souhaites déverrouiller la carte
+  const isSportLocked = true || enFilRouge; // Pareil, Mets true à false si tu souhaites déverrouiller la carte
 
   const [themeBienEtre, setThemeBienEtre] = useState<'pastel' | 'pop'>('pastel');
   const [themeSport, setThemeSport] = useState<'pastel' | 'pop'>('pastel');
@@ -293,9 +311,7 @@ export default function RouteDesDefis() {
                   {isNutritionLocked && (
                     <div className="absolute inset-0 bg-black/10 backdrop-grayscale backdrop-blur-[1px] z-20 flex flex-col items-center justify-center">
                       <img src="/image_icone/ClosedPadlockWhite.svg" alt="Cadenas" className="w-10 h-10 drop-shadow-md" />
-                      <div className="absolute bottom-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[#212121]/80 text-white text-base px-3 py-1.5 shadow-lg pointer-events-none whitespace-nowrap">
-                        Ce challenge sera bientôt disponible !
-                      </div>
+                      <InfoBulleBientot />
                     </div>
                   )}
                   {favoriWheel === "nutrition" && (
@@ -382,9 +398,7 @@ export default function RouteDesDefis() {
                   {isSportLocked && (
                     <div className="absolute inset-0 bg-black/10 backdrop-grayscale backdrop-blur-[1px] z-20 flex flex-col items-center justify-center">
                       <img src="/image_icone/ClosedPadlockWhite.svg" alt="Cadenas" className="w-10 h-10 drop-shadow-md" />
-                      <div className="absolute bottom-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[#212121]/80 text-white text-base px-3 py-1.5 shadow-lg pointer-events-none whitespace-nowrap">
-                        Ce challenge sera bientôt disponible !
-                      </div>
+                      <InfoBulleBientot />
                     </div>
                   )}
                   {favoriWheel === "sport" && (

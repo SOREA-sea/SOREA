@@ -14,8 +14,11 @@ import { Phase } from "@/lib/affirmations";
 import { EVENEMENT_SYNC_WS } from "@/lib/wheelSpinnerServeur";
 import { lireModeDiscret, nomPhase } from "@/lib/modeDiscret";
 import { useConsigne } from "@/lib/consignes";
+import { useGardeRoueFilRouge } from "@/lib/gardeRoueFilRouge";
 
 export default function PageNutrition() {
+ // Pendant la routine d'un Fil Rouge : retour à la page des roues (seule Bien-être compte)
+ useGardeRoueFilRouge();
  // Consigne : « OK » la ferme pour cette visite, « Ne plus afficher » la masque pour toujours sur le compte
  const consigne = useConsigne("ws_nutrition");
  // Ajout de l'état pour le mode actif

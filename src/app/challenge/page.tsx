@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import InfoBulleBientot from "@/components/InfoBulleBientot";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
@@ -272,9 +273,7 @@ const wheelDataConfig = {
                 {section.locked && (
                   <div className="absolute inset-0 bg-black/20 backdrop-grayscale backdrop-blur-[1px] z-20 flex flex-col items-center justify-center">
                     <img src="/image_icone/ClosedPadlockWhite.svg" alt="Cadenas" className="w-10 h-10 drop-shadow-md" />
-                    <div className="absolute bottom-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[#212121]/80 text-white text-xl px-3 py-1.5 shadow-lg pointer-events-none whitespace-nowrap">
-                      Ce challenge sera bientôt disponible !
-                    </div>
+                    <InfoBulleBientot />
                   </div>
                 )}
                 <div className="flex-shrink-0 flex items-center justify-center" style={{ width: "100%" }}>

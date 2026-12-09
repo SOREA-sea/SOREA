@@ -6,7 +6,8 @@ import { X, ListChecks, Repeat, Check } from "lucide-react";
 
 export type CategorieRoue = "bien-etre" | "sport" | "nutrition";
 export type RubriqueTache = "todo" | "quotidien";
-export type DefiRoue = { id: string; text: string; completed: boolean };
+// filRougeDefi : défi tiré pendant la routine d'un Fil Rouge, qui se fait le jour même (jamais au Quotidien)
+export type DefiRoue = { id: string; text: string; completed: boolean; filRougeDefi?: { titre: string } };
 
 // Même fond que les défis de chaque roue dans la Todo-List du calendrier
 const FOND_CATEGORIE: Record<CategorieRoue, string> = {
@@ -144,19 +145,30 @@ export default function MesDefisRoue({
                   >
                     {choix.map((c) => {
                       const actif = c.rubrique === rubrique;
+                      // Défi d'un Fil Rouge : il se fait le jour même, pas de Quotidien
+                      const bloque = !actif && c.rubrique === "quotidien" && !!defi.filRougeDefi;
                       return (
                         <button
                           key={c.rubrique}
                           type="button"
                           aria-pressed={actif}
+                          aria-disabled={bloque || undefined}
+                          title={
+                            bloque
+                              ? `Défi de ton Fil Rouge « ${defi.filRougeDefi!.titre} » : il se fait le jour même, il ne peut pas aller au Quotidien`
+                              : undefined
+                          }
                           onClick={() => {
+                            if (bloque) return;
                             if (!actif) onDeplacer(defi, rubrique, c.rubrique);
                             setMenuOuvert(null);
                           }}
-                          className={`flex items-center gap-2 text-xs p-2 rounded-lg transition-colors text-left cursor-pointer ${
+                          className={`flex items-center gap-2 text-xs p-2 rounded-lg transition-colors text-left ${
                             actif
-                              ? "bg-purple-100 text-[#7F4DC5] font-bold"
-                              : "font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50"
+                              ? "bg-purple-100 text-[#7F4DC5] font-bold cursor-pointer"
+                              : bloque
+                                ? "font-semibold text-gray-300 cursor-default"
+                                : "font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50 cursor-pointer"
                           }`}
                         >
                           {c.icone} {c.libelle}

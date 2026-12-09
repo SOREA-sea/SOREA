@@ -136,7 +136,7 @@ export default function VisualisationPage() {
                 Passage à l'action
               </h3>
               <p className="text-xs text-gray-600 leading-relaxed max-w-[280px]">
-                Le cerveau est <b>premier degré</b>. Ne distinguant pas la réalité d’un scénario imaginé avec intensité, vivre virtuellement votre succès crée un <b>cercle vertueux</b> qui stimule naturellement <b>votre passage à l’action</b>. Oui. Naturellement…
+                Le cerveau est <b>premier degré</b>. Ne distinguant pas la réalité d’un scénario imaginé avec intensité, vivre virtuellement ton succès crée un <b>cercle vertueux</b> qui stimule naturellement <b>ton passage à l’action</b>. Oui. Naturellement…
               </p>
             </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import MessageSorea, { type Message } from "@/components/MessageSorea";
 
 interface WheelSinnerBienEtrePaymentProps {
   isOpen: boolean;
@@ -15,6 +16,8 @@ export default function WheelSinnerBienEtrePayment({
   onConfirmPayment,
   itemId,
 }: WheelSinnerBienEtrePaymentProps) {
+  // Paiement impossible à lancer : message dans le style de SOREA (comme le Miroir et la Visualisation)
+  const [message, setMessage] = useState<Message | null>(null);
   if (!isOpen) return null;
 
   // Ajout de la fonction de redirection Stripe
@@ -33,7 +36,7 @@ export default function WheelSinnerBienEtrePayment({
 
       const { url, error } = await response.json();
       if (error) {
-        alert("Erreur : " + error);
+        setMessage({ titre: "Paiement impossible", texte: error });
         return;
       }
 
@@ -42,6 +45,7 @@ export default function WheelSinnerBienEtrePayment({
       }
     } catch (err) {
       console.error("Erreur réseau", err);
+      setMessage({ titre: "Paiement impossible", texte: "La connexion a échoué. Vérifie ta connexion internet puis réessaie." });
     }
   };
 
@@ -137,6 +141,7 @@ export default function WheelSinnerBienEtrePayment({
           <span>Paiement sécurisé</span>
         </div>
       </div>
+      <MessageSorea message={message} onFermer={() => setMessage(null)} />
     </div>
   );
 }

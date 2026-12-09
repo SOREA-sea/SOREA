@@ -34,6 +34,18 @@ export function enFilRougeEnSerie(): boolean {
   return lireCourant() === "engage" && !!p && !parcoursTermine(p);
 }
 
+// Fil Rouge du jour (série ou libre) dont ce jeu est l'étape à faire : le parcours lancé en dernier passe en premier,
+// comme pour signalerJeuTermine. null : le jeu n'est pas joué dans un Fil Rouge.
+export type FilRougeDuJeu = { filRougeId: string; titre: string; mode: ModeParcours };
+export function filRougeAttendantJeu(cle: string): FilRougeDuJeu | null {
+  const ordre: ModeParcours[] = lireCourant() === "libre" ? ["libre", "engage"] : ["engage", "libre"];
+  for (const mode of ordre) {
+    const p = lireParcours(mode);
+    if (p && !parcoursTermine(p) && p.etapes[p.termines] === cle) return { filRougeId: p.filRougeId, titre: p.titre, mode };
+  }
+  return null;
+}
+
 // Ce jeu (clé du Fil Rouge : "miroire", "appareil"…) est-il l'étape à faire d'un Fil Rouge du jour (série ou libre) ?
 export function jeuAFaireDansFilRouge(cle: string): boolean {
   return (["engage", "libre"] as ModeParcours[]).some((mode) => {

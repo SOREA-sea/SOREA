@@ -9,7 +9,7 @@ import CarteDefi from "./CarteDefi";
 import AuthRequiredModal from "./AuthRequiredModal";
 import { createPortal } from "react-dom";
 import { signalerJeuTermine } from "../lib/parcoursFilRouge";
-import { jeuAFaireDansFilRouge } from "../lib/boucleJeu";
+import { filRougeAttendantJeu, jeuAFaireDansFilRouge } from "../lib/boucleJeu";
 import { compteWS, jourWS, pousserWS, verrouDuJour } from "../lib/wheelSpinnerServeur";
 
 interface WheelSpinnerBienEtreProps {
@@ -792,7 +792,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
       }
       const themeGagnant = activeThemes[sectorIndex];
 
-      // 🛡️ Gestion stricte des 10 défis uniques sans doublon
+      // 🛡️ Tous les défis du thème, sans doublon avant d'avoir tout vu
       const storageKey = `sorea_used_defis_${themeGagnant.name}`;
       let usedIndices: number[] = [];
       if (typeof window !== 'undefined') {
@@ -806,7 +806,8 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
         }
       }
 
-      const totalAvailable = Math.min(10, themeGagnant.defis.length);
+      // Tous les défis du thème peuvent sortir (chacun une fois par tour, sans doublon)
+      const totalAvailable = themeGagnant.defis.length;
       let availableIndices: number[] = [];
       for (let i = 0; i < totalAvailable; i++) {
         if (!usedIndices.includes(i)) {
@@ -814,7 +815,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
         }
       }
 
-      // Si les 10 ont été faits, on réinitialise le cycle pour cette thématique
+      // Si tous ont été faits, on réinitialise le cycle pour cette thématique
       if (availableIndices.length === 0) {
         const dernierSorti = usedIndices[usedIndices.length - 1];
         usedIndices = [];
@@ -1096,7 +1097,10 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                           completed: false, 
                           category: 'bien-etre',
                           // Fil Rouge : le jeu de la roue compte comme terminé tant que cette tâche est cochée (le jour même)
-                          defiRoueFilRouge: true
+                          defiRoueFilRouge: true,
+                          // Défi tiré pendant la routine d'un Fil Rouge (en série ou non) : sous-tâche de ce Fil Rouge
+                          // dans la Todo-List, et jamais placé au Quotidien (il se fait le jour même)
+                          ...(filRougeAttendantJeu("roue") ? { filRougeDefi: filRougeAttendantJeu("roue") } : {}),
                         }
                       ];
                       localStorage.setItem(targetKey, JSON.stringify(todosObj));
@@ -1258,7 +1262,10 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                             themeName: resultatGagnant.name, 
                             text: texteFormaté, 
                             completed: false, 
-                            category: 'bien-etre', impossible: true /* « Je ne peux pas le faire » : reste dans la Todo-List, non cochable */, defi: resultatGagnant.defiDuJour /* défi d'origine, montré dans la card */ 
+                            category: 'bien-etre', impossible: true /* « Je ne peux pas le faire » : reste dans la Todo-List, non cochable */, defi: resultatGagnant.defiDuJour /* défi d'origine, montré dans la card */ ,
+                            // Tiré pendant la routine d'un Fil Rouge : sous-tâche de ce Fil Rouge dans la Todo-List
+                            ...(filRougeAttendantJeu("roue") ? { filRougeDefi: filRougeAttendantJeu("roue") } : {})
+
                           }
                         ];
                         localStorage.setItem(targetKey, JSON.stringify(todosObj));

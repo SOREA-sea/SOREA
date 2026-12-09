@@ -154,8 +154,22 @@ export function devaliderJourFilRouge(id: string, jour: string) {
   save(items);
 }
 
+// Nom d'un Fil Rouge unique parmi les autres : le 2e du même nom devient « Nom (1) », le 3e « Nom (2) »…
+// (la tâche Fil Rouge de la Todo-List retrouve son Fil Rouge par son nom : deux noms identiques lanceraient le mauvais)
+function nomUnique(item: FilRougeItem, items: FilRougeItem[]): string {
+  const nom = (f: FilRougeItem) => (f.title || "Sans titre").trim();
+  const pris = new Set(items.filter((f) => f.id !== item.id).map(nom));
+  const voulu = nom(item);
+  if (!pris.has(voulu)) return item.title;
+  const base = voulu.replace(/ \(\d+\)$/, ""); // « Mon matin (1) » repris : on renumérote depuis « Mon matin »
+  let n = 1;
+  while (pris.has(`${base} (${n})`)) n++;
+  return `${base} (${n})`;
+}
+
 export function upsertFilRouge(item: FilRougeItem) {
   let items = lireFilRouges();
+  item = { ...item, title: nomUnique(item, items) };
   const exists = items.some((f) => f.id === item.id);
   items = exists ? items.map((f) => (f.id === item.id ? item : f)) : [...items, item];
   save(items);
