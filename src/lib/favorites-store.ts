@@ -138,7 +138,7 @@ export function deleteFilRouge(id: string) {
   save(items);
 }
 
-// Fil Rouge terminé en entier ce jour-là : le jour est validé (il compte dans le streak s'il s'agit du favori)
+// Fil Rouge terminé en entier ce jour-là : le jour est validé (il compte dans le streak s'il s'agit du Fil Rouge engagé)
 export function validerJourFilRouge(id: string, jour: string) {
   const items = lireFilRouges().map((f) =>
     f.id === id ? { ...f, datesValides: [...new Set([...(f.datesValides ?? []), jour])] } : f

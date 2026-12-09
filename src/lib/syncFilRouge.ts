@@ -13,6 +13,7 @@ import {
   EngagementFilRouge,
   Medaille,
   ParcoursFilRouge,
+  SerieRompue,
   lireDonneesFilRouge,
   oublierDonneesFilRouge,
   remplacerDonneesFilRouge,
@@ -27,6 +28,7 @@ type EtatServeur = {
   engagement: EngagementFilRouge | null;
   medailles: Medaille[];
   parcours: ParcoursFilRouge | null;
+  serieRompue?: SerieRompue | null;
 };
 
 let enCours: Promise<void> | null = null;
@@ -49,7 +51,12 @@ async function lireServeur(): Promise<EtatServeur | "visiteuse" | null> {
 
 function appliquer(etat: EtatServeur) {
   remplacerFilRouges(etat.filsRouges);
-  remplacerDonneesFilRouge({ engagement: etat.engagement, medailles: etat.medailles, parcours: etat.parcours });
+  remplacerDonneesFilRouge({
+    engagement: etat.engagement,
+    medailles: etat.medailles,
+    parcours: etat.parcours,
+    serieRompue: etat.serieRompue ?? null,
+  });
 }
 
 async function synchroniser() {

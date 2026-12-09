@@ -30,7 +30,6 @@ async function loadHistory(userId: number, lastPeriodStartDate: Date | null): Pr
   if (!lastPeriodStartDate) return [];
   const lastStr = toDay(lastPeriodStartDate);
 
-  // @ts-ignore
   const rows = await prisma.periodHistory.findMany({
     where: { userId },
     orderBy: { startDate: "desc" },
@@ -39,7 +38,7 @@ async function loadHistory(userId: number, lastPeriodStartDate: Date | null): Pr
 
   // Une seule entrée par date de début (on garde celle qui a une date de fin)
   const byStart = new Map<string, PeriodEntry>();
-  for (const row of rows as any[]) {
+  for (const row of rows) {
     const startDate = toDay(row.startDate);
     const endDate = row.endDate ? toDay(row.endDate) : null;
     const existing = byStart.get(startDate);
@@ -67,7 +66,6 @@ async function loadLastKnownPeriodStart(userId: number): Promise<string | null> 
 
 // Durée moyenne des règles sur les 6 dernières règles terminées (null s'il y en a moins de 2)
 async function recomputeAveragePeriodLength(userId: number): Promise<number | null> {
-  // @ts-ignore
   const rows = await prisma.periodHistory.findMany({
     where: { userId, endDate: { not: null } },
     orderBy: { startDate: "desc" },
@@ -76,7 +74,7 @@ async function recomputeAveragePeriodLength(userId: number): Promise<number | nu
 
   const seen = new Set<string>();
   const lengths: number[] = [];
-  for (const row of rows as any[]) {
+  for (const row of rows) {
     const startDate = toDay(row.startDate);
     if (seen.has(startDate) || lengths.length >= 6) continue;
     seen.add(startDate);
@@ -85,73 +83,6 @@ async function recomputeAveragePeriodLength(userId: number): Promise<number | nu
 
   if (lengths.length < 2) return null;
   return Math.round(lengths.reduce((sum, n) => sum + n, 0) / lengths.length);
-}
-
-function getPhase(currentDay: number, cycleLength: number, periodLength: number) {
-  // Mêmes bornes et même règle que le calendrier (MenstrualCalendar.tsx)
-  const cLength = Math.min(Math.max(Math.round(Number(cycleLength)) || 28, 20), 90);
-  const pLength = Math.min(Math.max(Math.round(Number(periodLength)) || 5, 1), 10);
-
-  if (currentDay <= pLength) return "Hiver";
-
-  // Ovulation ≈ 14 jours avant la fin du cycle, avec au moins 2 jours de phase folliculaire
-  // et 4 jours de phase lutéale garantis
-  let ovulationDay = cLength - 14;
-  ovulationDay = Math.max(ovulationDay, pLength + 4);
-  ovulationDay = Math.min(ovulationDay, cLength - 5);
-  const ovulationStart = ovulationDay - 1;
-  const ovulationEnd = ovulationDay + 1;
-
-  if (currentDay < ovulationStart) return "Printemps";
-  if (currentDay <= ovulationEnd) return "Été";
-  return "Automne";
-}
-
-function calculateCycleInfo(
-  isActive: boolean,
-  cycleLength: number,
-  periodLength: number,
-  lastPeriodStartDate: Date | null,
-  timezone: string = "Europe/Paris"
-) {
-  let refDate = lastPeriodStartDate;
-  
-  // Si inactif ou pas de date, on prend le 1er du mois courant par défaut (dans le fuseau horaire de l'utilisateur)
-  if (!isActive || !refDate) {
-    const now = new Date();
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      year: 'numeric',
-      month: 'numeric',
-    });
-    const parts = formatter.formatToParts(now);
-    const month = parseInt(parts.find(p => p.type === 'month')!.value) - 1;
-    const year = parseInt(parts.find(p => p.type === 'year')!.value);
-    refDate = new Date(year, month, 1);
-  }
-
-  // Obtenir la date d'aujourd'hui dans le fuseau horaire de l'utilisateur
-  const todayStr = new Date().toLocaleDateString('en-US', { timeZone: timezone });
-  const today = new Date(todayStr);
-  today.setHours(0, 0, 0, 0);
-
-  const refDateMidnight = new Date(refDate);
-  refDateMidnight.setHours(0, 0, 0, 0);
-
-  const diffTime = today.getTime() - refDateMidnight.getTime();
-  const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-  const safeCycleLength = Math.min(Math.max(Math.round(Number(cycleLength)) || 28, 20), 90);
-  
-  const currentDay = (((diffDays % safeCycleLength) + safeCycleLength) % safeCycleLength) + 1;
-  const daysUntilNext = safeCycleLength - currentDay + 1;
-  const phase = getPhase(currentDay, safeCycleLength, periodLength);
-
-  return {
-    currentDay,
-    daysUntilNext,
-    phase,
-    refDate
-  };
 }
 
 export async function GET() {
@@ -273,13 +204,11 @@ export async function PUT(request: Request) {
         );
       }
 
-      // @ts-ignore
       let entry = await prisma.periodHistory.findFirst({
         where: { userId: session.userId, startDate: currentProfile.lastPeriodStartDate },
         orderBy: { id: "desc" },
       });
       if (!entry) {
-        // @ts-ignore
         entry = await prisma.periodHistory.create({
           data: { userId: session.userId, startDate: currentProfile.lastPeriodStartDate },
         });
@@ -300,7 +229,6 @@ export async function PUT(request: Request) {
       }
 
       if (newEndOffset !== null) {
-        // @ts-ignore
         await prisma.periodHistory.update({
           where: { id: entry.id },
           data: { endDate: new Date(`${addDays(startStr, newEndOffset)}T00:00:00.000Z`) },
@@ -366,7 +294,6 @@ export async function PUT(request: Request) {
         if (isDifferentDate) {
           // Correction d'une erreur de saisie : si la nouvelle date est à moins de 15 jours de la dernière
           // date de l'historique, on remplace cette entrée au lieu d'en ajouter une (évite de fausser la moyenne)
-          // @ts-ignore
           const latestEntry = await prisma.periodHistory.findFirst({
             where: { userId: session.userId },
             orderBy: { startDate: 'desc' },
@@ -376,14 +303,12 @@ export async function PUT(request: Request) {
             Math.abs(Math.round((newStartDate.getTime() - latestEntry.startDate.getTime()) / (1000 * 60 * 60 * 24))) < 15;
 
           if (isCorrection && latestEntry) {
-            // @ts-ignore
             await prisma.periodHistory.updateMany({
               where: { userId: session.userId, startDate: latestEntry.startDate },
               data: { startDate: newStartDate, endDate: null },
             });
           } else {
             // Add to history
-            // @ts-ignore
             await prisma.periodHistory.create({
               data: {
                 userId: session.userId,
@@ -393,7 +318,6 @@ export async function PUT(request: Request) {
           }
           
           // Re-calculate cycle length based on history
-          // @ts-ignore
           const history = await prisma.periodHistory.findMany({
             where: { userId: session.userId },
             orderBy: { startDate: 'desc' }, // newest first

@@ -506,7 +506,7 @@ function FilRougeEditor({
       {steps.length > 0 && (
         <div className="mb-6">
           <p className="text-sm text-gray-400 italic mb-4 font-medium text-center">
-            Maintenez et glissez les icônes ci-dessous ou utilisez les flèches pour changer leur ordre.
+            Maintiens et glisse les icônes ci-dessous ou utilisez les flèches pour changer leur ordre.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             {steps.map((key, index) => {

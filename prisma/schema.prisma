@@ -98,6 +98,7 @@ model User {
   filRougeEngagement FilRougeEngagement?
   filRougeMedailles  FilRougeMedaille[]
   filRougeParcours   FilRougeParcours?
+  filRougeRupture    FilRougeRupture?
 
   // Wheel-Spinner : état de chaque roue (défi en attente, roue bloquée du jour, tirages) et préférences
   wheelSpinnerRoues      WheelSpinnerRoue[]
@@ -722,6 +723,17 @@ model FilRougeMedaille {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, date])
+}
+
+// Série rompue à annoncer (un jour passé sans Fil Rouge terminé) : le message s'affiche sur tous les appareils,
+// jusqu'à ce que l'utilisatrice clique sur « J'ai compris » (la ligne est alors supprimée)
+model FilRougeRupture {
+  id     Int    @id @default(autoincrement())
+  userId Int    @unique
+  titre  String // Fil Rouge de la série rompue
+  jour   String // AAAA-MM-JJ : premier jour manqué
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // Progression du jour du Fil Rouge engagé (pour reprendre sur un autre appareil)

@@ -26,16 +26,16 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
 
   // 2. « Semaine de série » : 7 jours à partir du premier jour de la série (un mercredi si elle a commencé un
   // mercredi). Sans début connu : début de la série en cours, ou aujourd'hui. Passé 7 jours, nouvelle semaine.
-  const valides0 = new Set(datesValides);
+  const valides = new Set(datesValides); // jours validés de la série
   const debutSemaine = (() => {
     if (debutSerie && /^\d{4}-\d{2}-\d{2}$/.test(debutSerie)) {
       const [a, m, j] = debutSerie.split("-").map(Number);
       return new Date(a, m - 1, j);
     }
     const d = new Date(aujourdhui);
-    if (!valides0.has(dateLocale(d))) d.setDate(d.getDate() - 1);
-    if (!valides0.has(dateLocale(d))) return new Date(aujourdhui);
-    while (valides0.has(dateLocale(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)))) d.setDate(d.getDate() - 1);
+    if (!valides.has(dateLocale(d))) d.setDate(d.getDate() - 1);
+    if (!valides.has(dateLocale(d))) return new Date(aujourdhui);
+    while (valides.has(dateLocale(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)))) d.setDate(d.getDate() - 1);
     return d;
   })();
   // Série plus longue que 7 jours : on montre la semaine (de 7 jours) en cours
@@ -47,16 +47,13 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
     return NOMS_JOURS[d.getDay()];
   });
 
-  // Design « Série actuel » : les 7 jours de la semaine en cours, une fleur ouverte pour un jour validé.
-  {
-    const valides = new Set(datesValides);
-    const versTexte = dateLocale;
+  // Design « Série actuelle » : les 7 jours de la semaine en cours, une fleur ouverte pour un jour validé.
 
     // Série actuelle : jours validés d'affilée jusqu'à aujourd'hui (ou hier si aujourd'hui n'est pas encore validé)
     const curseur = new Date(aujourdhui);
-    if (!valides.has(versTexte(curseur))) curseur.setDate(curseur.getDate() - 1);
+    if (!valides.has(dateLocale(curseur))) curseur.setDate(curseur.getDate() - 1);
     let serie = 0;
-    while (valides.has(versTexte(curseur))) {
+    while (valides.has(dateLocale(curseur))) {
       serie++;
       curseur.setDate(curseur.getDate() - 1);
     }
@@ -79,13 +76,13 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
           WebkitBackdropFilter: "blur(8px)",
         }}
       >
-        <p className="font-bold" style={{ color: "#1E1E1E", fontSize: 15, margin: 0 }}>Série actuel</p>
+        <p className="font-bold" style={{ color: "#1E1E1E", fontSize: 15, margin: 0 }}>Série actuelle</p>
         <div className="flex items-center gap-2" style={{ marginTop: 12 }}>
           <span className="flex items-center justify-center shrink-0 rounded-full" style={{ width: 34, height: 34, backgroundColor: CERCLE }}>
             <img src="/image_Design-SOREA/Sakura.svg" alt="" style={{ width: 22, height: 22 }} className="object-contain" />
           </span>
           <span style={{ color: "#1E1E1E", fontSize: 13 }}>
-            {serie} {serie > 1 ? "Jours consécutifs" : "Jour consécutif"}
+            {serie} {serie > 1 ? "jours consécutifs" : "jour consécutif"}
           </span>
         </div>
 
@@ -107,7 +104,7 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
           {joursSemaineBase.map((jour, index) => {
             const dateJour = new Date(debutSemaine);
             dateJour.setDate(debutSemaine.getDate() + index);
-            const estComplete = valides.has(versTexte(dateJour));
+            const estComplete = valides.has(dateLocale(dateJour));
             return (
               <span
                 key={index}
@@ -132,10 +129,9 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
           <p style={{ color: "#1E1E1E", fontSize: 12, margin: "10px 0 0", lineHeight: 1.5 }}>
             Continue tes efforts,
             <br />
-            <span style={{ color: "#8B5CF6" }}>tu rayonne de plus en plus</span>
+            <span style={{ color: "#8B5CF6" }}>tu rayonnes de plus en plus</span>
           </p>
         </div>
       </div>
     );
-  }
 }

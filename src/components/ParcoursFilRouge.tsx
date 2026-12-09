@@ -25,6 +25,9 @@ import {
   lienJeu,
   lireParcours,
   parcoursTermine,
+  lireSerieRompue,
+  oublierSerieRompue,
+  type SerieRompue,
 } from "@/lib/parcoursFilRouge";
 import { NOM_JEU } from "@/components/FilRougeVedette";
 import { getAllFilRouges } from "@/lib/favorites-store";
@@ -44,6 +47,15 @@ type Message =
 // - témoin FilRouge123Bold sous la navbar à droite pendant l'engagement de 7 jours (pas en jeu libre) ;
 // - félicitations quand un jeu est terminé (jeu suivant, ou Fil Rouge terminé ; journée validée si engagée) ;
 // - avertissement si elle quitte la page du jeu de son Fil Rouge engagé avant de l'avoir terminé.
+// « 7 décembre » (jour AAAA-MM-JJ)
+const jourLisible = (jour: string) => {
+  const [a, m, j] = jour.split("-").map(Number);
+  return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+};
+
+// « 1 jeu terminé », « 2 jeux terminés » (0 et 1 : singulier)
+const jeuxTermines = (n: number) => (n > 1 ? "jeux terminés" : "jeu terminé");
+
 export default function ParcoursFilRouge() {
   const pathname = usePathname();
   const router = useRouter();
@@ -51,6 +63,7 @@ export default function ParcoursFilRouge() {
   const [courant, setCourant] = useState<ModeParcours>("engage"); // parcours lancé en dernier
   const [engagement, setEngagement] = useState<EtatEngagement | null>(null);
   const [etoile, setEtoile] = useState<string | null>(null); // titre du Fil Rouge engagé (étoile bloquée)
+  const [serieRompue, setSerieRompue] = useState<SerieRompue | null>(null); // série rompue, à annoncer une fois
   // Suppression ou modification du Fil Rouge engagé tentée pendant l'engagement
   const [protege, setProtege] = useState<{ titre: string; action: "supprimer" | "modifier"; suite?: () => void } | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
@@ -69,6 +82,7 @@ export default function ParcoursFilRouge() {
     const lire = (premiereLecture: boolean) => {
       const e = etatEngagement(); // avant lireParcours : une série rompue efface aussi le parcours
       setEngagement(e);
+      setSerieRompue(lireSerieRompue()); // notée par etatEngagement quand un jour a été manqué
       const p = lireParcours("engage");
       setParcours(p);
       setCourant(lireCourant());
@@ -217,6 +231,11 @@ export default function ParcoursFilRouge() {
     else router.push(lienJeu(cle));
   };
 
+  const fermerSerieRompue = () => {
+    oublierSerieRompue();
+    setSerieRompue(null);
+  };
+
   const fenetre = (contenu: React.ReactNode, onFermer: () => void) =>
     createPortal(
       <div
@@ -269,8 +288,8 @@ export default function ParcoursFilRouge() {
             <button
               type="button"
               onClick={() => setMenuOuvert((o) => !o)}
-              title={`Fil Rouge : ${titre} (${faits}/${etapes.length} jeux terminés aujourd'hui)`}
-              aria-label={`Fil Rouge : ${titre}, ${faits} jeux terminés sur ${etapes.length} aujourd'hui`}
+              title={`Fil Rouge : ${titre} (${faits}/${etapes.length} ${jeuxTermines(faits)} aujourd'hui)`}
+              aria-label={`Fil Rouge : ${titre}, ${faits} ${jeuxTermines(faits)} sur ${etapes.length} aujourd'hui`}
               aria-haspopup="menu"
               aria-expanded={menuOuvert}
               className="flex items-center gap-2 rounded-full bg-white/90 backdrop-blur shadow-lg border border-purple-100 cursor-pointer hover:scale-105 transition-transform"
@@ -296,7 +315,7 @@ export default function ParcoursFilRouge() {
                   <p className="text-xs text-gray-500 mt-0.5">
                     {jourValide
                       ? "Fil Rouge du jour terminé ✓"
-                      : `${faits}/${etapes.length} jeux terminés · prochain : ${prochain ? nomJeu(prochain) : "—"}`}
+                      : `${faits}/${etapes.length} ${jeuxTermines(faits)} · prochain : ${prochain ? nomJeu(prochain) : "—"}`}
                   </p>
                 </div>
                 {!dansLeJeu && !jourValide && prochain && (
@@ -340,13 +359,23 @@ export default function ParcoursFilRouge() {
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
             <h2 className="text-2xl font-bold text-[#592592]">Abandonner ton Fil Rouge ?</h2>
+            {/* Espaces insécables autour du titre : les guillemets restent collés au titre, sans espace perdue */}
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
-              Ton engagement dans « {engage.titre} » sera annulé : les jeux déjà faits aujourd&apos;hui,
-              la tâche du Quotidien et la médaille du 7e jour disparaissent.
+              {jourValide
+                ? `Ton engagement dans « ${engage.titre} » sera annulé : la tâche du Quotidien et la médaille du 7e jour disparaissent.`
+                : `Ton engagement dans « ${engage.titre} » sera annulé : les jeux déjà faits aujourd'hui, la tâche du Quotidien et la médaille du 7e jour disparaissent.`}
             </p>
-            <p className="text-sm font-semibold mt-3 leading-relaxed" style={{ color: "#E256B3" }}>
-              ⚠️ Ta journée ne sera pas validée : sans Fil Rouge terminé avant minuit, ta série repartira de zéro.
-            </p>
+            {/* Fil Rouge du jour déjà terminé : la journée est validée et le reste (elle compte si elle se réengage
+                aujourd'hui) ; sinon, la journée ne sera pas validée */}
+            {jourValide ? (
+              <p className="text-sm font-semibold mt-3 leading-relaxed text-[#592592]">
+                ✓ Ta journée d&apos;aujourd&apos;hui est déjà validée : elle reste acquise, même si tu abandonnes.
+              </p>
+            ) : (
+              <p className="text-sm font-semibold mt-3 leading-relaxed" style={{ color: "#E256B3" }}>
+                ⚠️ Ta journée ne sera pas validée : sans Fil Rouge terminé avant minuit, ta série repartira de zéro.
+              </p>
+            )}
             {boutons({ texte: "Continuer mon Fil Rouge", action: () => setConfirmerAbandon(false) }, { texte: "Abandonner", action: abandonner })}
           </>,
           () => setConfirmerAbandon(false)
@@ -374,6 +403,29 @@ export default function ParcoursFilRouge() {
             </button>
           </>,
           () => setEtoile(null)
+        )}
+
+      {/* Série rompue (un jour passé sans Fil Rouge terminé) : un petit mot, une seule fois */}
+      {serieRompue &&
+        fenetre(
+          <>
+            <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
+            <h2 className="text-2xl font-bold text-[#592592]">Ta série s&apos;est arrêtée 💜</h2>
+            <p className="text-sm text-gray-700 mt-4 leading-relaxed">
+              {`Ton Fil Rouge « ${serieRompue.titre} » n'a pas été terminé le ${jourLisible(serieRompue.jour)} : ton engagement s'arrête et ta série repart de zéro.`}
+            </p>
+            <p className="text-xs text-gray-500 mt-3 leading-relaxed">
+              Ce n&apos;est pas grave : chaque jour est une nouvelle chance. Tu peux t&apos;engager de nouveau quand tu veux, depuis « Ma Routine ».
+            </p>
+            <button
+              type="button"
+              onClick={fermerSerieRompue}
+              className="w-full mt-7 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+            >
+              J&apos;ai compris
+            </button>
+          </>,
+          fermerSerieRompue
         )}
 
       {/* Fil Rouge engagé modifié pendant l'engagement : la modification enregistrée annule tout */}

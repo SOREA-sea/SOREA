@@ -2,6 +2,15 @@
 
 import { useState, useEffect, useRef } from "react";
 import { signalerSyntheseEnregistree } from "@/lib/notificationSuivi";
+import { humeurActuelle } from "@/lib/humeurs";
+import {
+  avecRetard as avecRetardPartage,
+  donneesPerimenopause,
+  perimenopausePourJour,
+  phasePourJour,
+  retardEnCours,
+  type DonneesPhases,
+} from "@/lib/phasesCalendrier"; // anciens noms d'humeur relus sous leur nouvelle forme
 import { Settings, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, Trash2, MoreHorizontal, Pencil, ListPlus, CalendarRange } from "lucide-react";
 import MenstrualFlux from "./MenstrualFlux";
 import MesAffirmations from "./MesAffirmations";
@@ -26,7 +35,7 @@ import {
 } from "@/lib/parcoursFilRouge";
 import CarteDefiRoue from "./CarteDefiRoue";
 import MesDefisRoue, { type CategorieRoue, type DefiRoue, type RubriqueTache } from "./MesDefisRoue";
-import { getCyclePositionForDay, phaseForCycleDay, localDay, dayDiff, clampCycleLength, type PeriodEntry } from "@/lib/cycleCalc";
+import { getCyclePositionForDay, localDay, dayDiff, clampCycleLength, type PeriodEntry } from "@/lib/cycleCalc";
 import { lireModeDiscret, enregistrerModeDiscret } from "@/lib/modeDiscret";
 
 interface Profile {
@@ -333,15 +342,20 @@ const phaseIcons: { [key: string]: string } = {
 const POSITIVE_MOODS = [
   "Calme", "Confiante", "Dynamique", "Enthousiaste", "Épanouie",
   "Euphorique", "Extravertie", "Heureuse", "Joyeuse",
-  "Mélancolique", "Motivée", "Optimiste", "Paisible", "Réservée",
-  "Sereine", "Sociable", "Vitalité"
+  "Mélancolique", "Motivée", "Optimiste", "Paisible", "Pleine de vitalité",
+  "Réservée", "Sereine", "Sociable"
 ];
 
 const NEGATIVE_MOODS = [
-  "Anxieuse", "Apathe", "Déprimée", "Émotive", "Énervée",
-  "Épuisée", "Fatiguée", "Insomnie", "Inquiète", "Irritable",
-  "Léthargie", "Somnolente", "Stressée", "Triste"
+  "Anxieuse", "Apathique", "Déprimée", "Émotive", "Énervée",
+  "Épuisée", "Fatiguée", "Inquiète", "Insomniaque", "Irritable",
+  "Léthargique", "Somnolente", "Stressée", "Triste"
 ];
+
+
+// Humeur déjà proposée dans les listes (sans tenir compte des majuscules) : pas de doublon en humeur personnalisée
+const estHumeurDeBase = (humeur: string) =>
+  [...POSITIVE_MOODS, ...NEGATIVE_MOODS].some((m) => m.toLocaleLowerCase("fr") === humeur.toLocaleLowerCase("fr"));
 
 // Symptômes propres à chaque situation (ajoutés aux catégories habituelles)
 const CATEGORIE_MENOPAUSE = {
@@ -392,6 +406,10 @@ export default function MenstrualCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [symptomLog, setSymptomLog] = useState<SymptomLog>({ flow: null, mood: null, physicalSymptoms: null });
   const [isSavingSymptom, setIsSavingSymptom] = useState(false);
+  // « Enregistrer les symptômes » a échoué : la fenêtre reste ouverte avec ce message (rien n'est perdu)
+  const [erreurSynthese, setErreurSynthese] = useState(false);
+  // Autre jour ouvert, ou fenêtre fermée : le message d'échec ne concerne plus ce jour-là
+  useEffect(() => setErreurSynthese(false), [selectedDate]);
   // Synthèse du jour telle qu'enregistrée en base (comparée au bouton « Enregistrer les symptômes »)
   const [logEnregistre, setLogEnregistre] = useState<SymptomLog>({ flow: null, mood: null, physicalSymptoms: null, note: null });
 
@@ -493,24 +511,12 @@ export default function MenstrualCalendar() {
     setShowSurveyModal(true);
   };
 
+  // Situation et ses dates : lues en base (jamais enregistrée : « Réglée »)
   const appliquerSituation = (p: Profile | null) => {
-    let sit: string | null = p?.situation ?? null;
-    let ddr = p?.pregnancyStartDate ? String(p.pregnancyStartDate).slice(0, 10) : "";
-    let acc = p?.deliveryDate ? String(p.deliveryDate).slice(0, 10) : "";
-    let all = !!p?.breastfeeding;
-    const anciennesCles = ['sorea_situation_suivi', 'sorea_grossesse_ddr', 'sorea_accouchement_date', 'sorea_allaitement'];
-    try {
-      if (!sit) {
-        // Jamais enregistrée en base : reprise unique de l'ancien stockage du navigateur
-        sit = localStorage.getItem('sorea_situation_suivi');
-        ddr = localStorage.getItem('sorea_grossesse_ddr') || "";
-        acc = localStorage.getItem('sorea_accouchement_date') || "";
-        all = localStorage.getItem('sorea_allaitement') === 'oui';
-      }
-      anciennesCles.forEach((cle) => localStorage.removeItem(cle));
-    } catch (e) {
-      console.error(e);
-    }
+    const sit: string | null = p?.situation ?? null;
+    const ddr = p?.pregnancyStartDate ? String(p.pregnancyStartDate).slice(0, 10) : "";
+    const acc = p?.deliveryDate ? String(p.deliveryDate).slice(0, 10) : "";
+    const all = !!p?.breastfeeding;
     const valide: typeof situation =
       sit === 'enceinte' || sit === 'menopausee' || sit === 'autres' || sit === 'projet' || sit === 'perimenopause' || sit === 'postpartum'
         ? sit
@@ -656,39 +662,14 @@ export default function MenstrualCalendar() {
   const formatJourFr = (jour: string) =>
     new Date(jour + 'T00:00:00').toLocaleDateString("fr-FR", { day: 'numeric', month: 'long' });
 
-  // Chargement depuis la base ; reprise unique des anciennes données du navigateur (localStorage)
+  // Chargement des réglages du jour depuis la base
   useEffect(() => {
     let actif = true;
     fetch("/api/cycle-days")
       .then((res) => (res.ok ? res.json() : null))
-      .then(async (data) => {
+      .then((data) => {
         if (!actif || !data) return;
-        let days: JourServeur[] = data.days ?? [];
-        try {
-          const anciensParam = JSON.parse(localStorage.getItem('sorea_parametre_jour') || '{}');
-          const anciensProjet = JSON.parse(localStorage.getItem('sorea_projet_jour') || '{}');
-          const joursAnciens = Array.from(new Set([...Object.keys(anciensParam), ...Object.keys(anciensProjet)]));
-          if (days.length === 0 && joursAnciens.length > 0) {
-            const repris: JourServeur[] = [];
-            for (const jour of joursAnciens) {
-              if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) continue;
-              const p: ParametresJour = {
-                absent: !!anciensParam[jour]?.absent,
-                note: String(anciensParam[jour]?.note ?? ""),
-                test: !!anciensProjet[jour]?.test,
-                rapport: !!anciensProjet[jour]?.rapport,
-              };
-              if (!p.absent && !p.note.trim() && !p.test && !p.rapport) continue;
-              repris.push(await envoyerJour(jour, p));
-            }
-            days = repris;
-          }
-          localStorage.removeItem('sorea_parametre_jour');
-          localStorage.removeItem('sorea_projet_jour');
-        } catch (e) {
-          console.error(e);
-        }
-        if (!actif) return;
+        const days: JourServeur[] = data.days ?? [];
         const rect: Record<string, { absent: boolean; note: string }> = {};
         const proj: Record<string, { test: boolean; rapport: boolean }> = {};
         const enr: Record<string, ParametresJour> = {};
@@ -710,20 +691,20 @@ export default function MenstrualCalendar() {
 
   // « Mes règles sont en retard » validé un 1er jour prévu des règles, sans nouveau début depuis : retard en cours.
   // Les jours de règles prévus ne s'affichent plus et les prévisions repartent de demain.
-  const retardRegles = (() => {
-    if (situation === 'enceinte' || situation === 'menopausee' || situation === 'postpartum' || situation === 'perimenopause') return null;
-    if (!profile?.isActive || !profile.lastPeriodStartDate) return null;
-    const debut = String(profile.lastPeriodStartDate).slice(0, 10);
-    const aujourdhui = localDay(new Date());
-    const attendu = Object.keys(joursEnregistres)
-      .filter((j) => joursEnregistres[j].absent && j > debut && j <= aujourdhui)
-      .sort()
-      .pop();
-    if (!attendu) return null;
-    return { attendu, jours: dayDiff(attendu, aujourdhui) + 1 };
-  })();
-  const avecRetard = (entries: PeriodEntry[]): PeriodEntry[] =>
-    retardRegles ? [...entries, { startDate: ajouterJours(localDay(new Date()), 1), endDate: null }] : entries;
+  // Calcul partagé avec la page Suivi de l'espace personnel (src/lib/phasesCalendrier.ts) : même phase partout
+  const donneesPhases: DonneesPhases = {
+    situation,
+    isActive: !!profile?.isActive,
+    cycleLength: profile?.cycleLength ?? 28,
+    periodLength: profile?.periodLength ?? 5,
+    lastPeriodStartDate: profile?.lastPeriodStartDate ? String(profile.lastPeriodStartDate) : null,
+    refDate: cycleInfo?.refDate ? String(cycleInfo.refDate) : null,
+    history,
+    joursRetard: Object.keys(joursEnregistres).filter((j) => joursEnregistres[j].absent),
+    aujourdhui: localDay(new Date()),
+  };
+  const retardRegles = retardEnCours(donneesPhases);
+  const avecRetard = (entries: PeriodEntry[]): PeriodEntry[] => avecRetardPartage(entries, donneesPhases);
 
   // Champ « Plus de précisions » + bouton « Valider » (enregistre tous les réglages du jour en base)
   const blocPrecisionsValider = (jour: string) => {
@@ -1404,7 +1385,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
           note: data.log.note ?? null,
         });
         // Initialisation des états multiples si enregistrés
-        const moods = data.log.mood ? data.log.mood.split(', ') : [];
+        const moods = data.log.mood ? data.log.mood.split(', ').map(humeurActuelle) : [];
         const physicals = data.log.physicalSymptoms ? data.log.physicalSymptoms.split(', ') : [];
         setSelectedMoods(moods);
         setTempSelectedMoods(moods);
@@ -1435,7 +1416,11 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!actif || !data) return;
-        setCustomMoodsList(data.humeurs ?? []);
+        // Humeurs personnalisées qui doublent une humeur de la liste (ex. « Réservée ») : retirées du compte
+        const humeurs: string[] = data.humeurs ?? [];
+        const sansDoublon = humeurs.filter((h) => !estHumeurDeBase(h));
+        setCustomMoodsList(sansDoublon);
+        if (sansDoublon.length !== humeurs.length) enregistrerPersonnalisations({ humeurs: sansDoublon });
         setCustomPhysicalsList(data.symptomes ?? []);
       })
       .catch((e) => console.error(e));
@@ -1455,8 +1440,17 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   const handleAddCustomMood = () => {
     const trimmed = customMood.trim();
     if (!trimmed) return;
-    const word = trimmed.split(/\s+/)[0]; 
-    if (word && !customMoodsList.includes(word)) {
+    const word = trimmed.split(/\s+/)[0];
+    // Humeur déjà proposée (liste ou humeurs personnalisées, majuscules comprises) : pas de doublon, elle est
+    // simplement sélectionnée, pour montrer qu'elle est déjà utilisable. On compare le texte entier (humeurs de
+    // plusieurs mots) puis son premier mot (une humeur personnalisée n'en garde qu'un).
+    const memeHumeur = (a: string, b: string) => a.toLocaleLowerCase("fr") === b.toLocaleLowerCase("fr");
+    const toutes = [...POSITIVE_MOODS, ...NEGATIVE_MOODS, ...customMoodsList];
+    const existante = toutes.find((m) => memeHumeur(m, trimmed)) ?? toutes.find((m) => memeHumeur(m, word));
+    if (existante) {
+      setTempSelectedMoods((prev) => (prev.includes(existante) ? prev : [...prev, existante]));
+      setIsMoodValidated(false);
+    } else if (word) {
       const nouvelle = [...customMoodsList, word];
       setCustomMoodsList(nouvelle);
       enregistrerPersonnalisations({ humeurs: nouvelle });
@@ -1505,12 +1499,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     } else {
       setSelectedDate(null);
     }
-    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-    const dateKey = localDate.toISOString().split("T")[0];
-    setSelectedTodoDate(dateKey);
-    
-    // Stocker la date au format jj/mm/aaaa pour la récupérer lors de l'enregistrement de la synthèse
-    localStorage.setItem('sorea_selected_date', localDate.toLocaleDateString("fr-FR"));
+    setSelectedTodoDate(localDay(date));
     
     // Dès que l'utilisatrice clique sur une date dans l'onglet todo, on considère qu'elle a vu la notification et on la retire
     if (activeTab === 'todo' && hasNotif) {
@@ -2103,90 +2092,14 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       a.physicalSymptoms !== (b.physicalSymptoms ?? null) || a.note !== (b.note ?? null);
   };
 
-    const getPhaseForDate = (date: Date) => {
-    if (situation === 'enceinte' || situation === 'menopausee' || situation === 'postpartum') return null;
-    if (situation === 'perimenopause') {
-      const peri = getPerimenopauseForDay(localDay(date));
-      if (peri !== undefined) return peri ? peri.phase : null;
-    }
-    // Historique réel des règles ; à défaut (ancienne réponse du serveur), on repart de la date de début connue
-    let refDateStr = profile?.lastPeriodStartDate;
-    if (!refDateStr && cycleInfo?.refDate) {
-      refDateStr = cycleInfo.refDate;
-    }
-    const entries: PeriodEntry[] =
-      history.length > 0
-        ? history
-        : refDateStr
-        ? [{ startDate: String(refDateStr).slice(0, 10), endDate: null }]
-        : [];
-
-    // Si aucune date de référence n'est disponible, pas de phase
-    if (entries.length === 0) return null;
-
-    // Même calcul que le serveur, les roues et le suivi (src/lib/cycleCalc.ts)
-    const position = getCyclePositionForDay(
-      localDay(date),
-      { cycleLength: profile?.cycleLength ?? 28, periodLength: profile?.periodLength ?? 5 },
-      avecRetard(entries)
-    );
-    return position ? position.phase : null;
-  };
+  // Phase d'un jour : même calcul que la page Suivi (src/lib/phasesCalendrier.ts)
+  const getPhaseForDate = (date: Date) => phasePourJour(localDay(date), donneesPhases);
 
   // Périménopause : cycles irréguliers → durée = médiane des derniers cycles réels, prévision en fourchette
-  const getPerimenopauseData = () => {
-    const base: string[] =
-      history.length > 0
-        ? history.map((h) => h.startDate.slice(0, 10))
-        : profile?.lastPeriodStartDate
-        ? [String(profile.lastPeriodStartDate).slice(0, 10)]
-        : cycleInfo?.refDate
-        ? [String(cycleInfo.refDate).slice(0, 10)]
-        : [];
-    if (base.length === 0) return null;
-
-    const starts = [...base].sort();
-    const longueurs: number[] = [];
-    for (let i = 1; i < starts.length; i++) {
-      const d = dayDiff(starts[i - 1], starts[i]);
-      if (d >= 15 && d <= 120) longueurs.push(d);
-    }
-    const recentes = longueurs.slice(-6);
-    const triees = [...recentes].sort((a, b) => a - b);
-    const mediane =
-      triees.length > 0
-        ? triees.length % 2
-          ? triees[(triees.length - 1) / 2]
-          : Math.round((triees[triees.length / 2 - 1] + triees[triees.length / 2]) / 2)
-        : profile?.cycleLength ?? 28;
-
-    return {
-      dernierDebut: starts[starts.length - 1],
-      mediane,
-      mini: triees.length >= 2 ? triees[0] : Math.max(15, mediane - 7),
-      maxi: triees.length >= 2 ? triees[triees.length - 1] : mediane + 7,
-      nbCycles: recentes.length,
-      periodLength: profile?.periodLength ?? 5,
-    };
-  };
+  const getPerimenopauseData = () => donneesPerimenopause(donneesPhases);
 
   // undefined = passé (calcul habituel), null = aucune phase prévisible, sinon phase + indicateur « estimée »
-  const getPerimenopauseForDay = (
-    jourStr: string
-  ): { phase: 'Hiver' | 'Printemps' | 'Été' | 'Automne'; estimated: boolean } | null | undefined => {
-    if (situation !== 'perimenopause') return undefined;
-    const d = getPerimenopauseData();
-    if (!d) return undefined;
-
-    const ecart = dayDiff(d.dernierDebut, jourStr);
-    if (ecart < 0) return undefined;
-    if (ecart < d.periodLength) return { phase: 'Hiver', estimated: false };
-    if (ecart >= d.mini && ecart <= d.maxi) return { phase: 'Hiver', estimated: true };
-    if (ecart < d.mini) {
-      return { phase: phaseForCycleDay(ecart + 1, Math.max(d.mediane, 20), d.periodLength), estimated: true };
-    }
-    return null;
-  };
+  const getPerimenopauseForDay = (jourStr: string) => perimenopausePourJour(jourStr, donneesPhases);
 
   // Fertilité (situation « En projet de grossesse ») : pic = ovulation -2 à 0, fenêtre fertile = ovulation -5 à +1
   const getFertiliteForDay = (jourStr: string): 'pic' | 'fertile' | null => {
@@ -4093,12 +4006,8 @@ return (
                   {/* Groupe Positif (Cadre Vert) */}
                   <div className="p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/20">
                     <div className="flex flex-wrap gap-2">
-                      {[
-                        "Calme", "Confiante", "Dynamique", "Enthousiaste", "Épanouie",
-                        "Euphorique", "Extravertie", "Heureuse", "Joyeuse",
-                        "Mélancolique", "Motivée", "Optimiste", "Paisible", "Réservée",
-                        "Sereine", "Sociable", "Vitalité"
-                      ].map((m) => {
+                      {/* Liste unique : POSITIVE_MOODS (aussi utilisée pour colorer les humeurs du Résultat) */}
+                      {POSITIVE_MOODS.map((m) => {
                         const isSelected = tempSelectedMoods.includes(m);
                         return (
                           <button
@@ -4126,11 +4035,8 @@ return (
                   {/* Groupe Négatif / Intense (Cadre Rose/Rouge) */}
                   <div className="p-4 rounded-2xl border-2 border-rose-300 bg-rose-50/20">
                     <div className="flex flex-wrap gap-2">
-                      {[
-                        "Anxieuse", "Apathe", "Déprimée", "Émotive", "Énervée",
-                        "Épuisée", "Fatiguée", "Insomnie", "Inquiète", "Irritable",
-                        "Léthargie", "Somnolente", "Stressée", "Triste"
-                      ].map((m) => {
+                      {/* Liste unique : NEGATIVE_MOODS (aussi utilisée pour colorer les humeurs du Résultat) */}
+                      {NEGATIVE_MOODS.map((m) => {
                         const isSelected = tempSelectedMoods.includes(m);
                         return (
                           <button
@@ -4926,14 +4832,18 @@ return (
                         const nouveauLog = syntheseAEnregistrer();
 
                         setSymptomLog(nouveauLog);
+                        setErreurSynthese(false);
                         const ok = await saveSymptom(nouveauLog);
-                        setSelectedDate(null);
-
-                        if (ok) {
-                          setLogEnregistre(nouveauLog);
-                          // Badge turquoise sur « Mon espace » puis sur « Suivi » de la barre latérale
-                          signalerSyntheseEnregistree();
+                        // Échec (connexion coupée, serveur indisponible…) : la fenêtre reste ouverte, avec ses choix,
+                        // et un message propose de réessayer
+                        if (!ok) {
+                          setErreurSynthese(true);
+                          return;
                         }
+                        setSelectedDate(null);
+                        setLogEnregistre(nouveauLog);
+                        // Badge turquoise sur « Mon espace » puis sur « Suivi » de la barre latérale
+                        signalerSyntheseEnregistree();
                         // Prévient la page /dashboard/suivi, qui relit les synthèses en base
                         window.dispatchEvent(new Event('sorea_summary_update'));
                       }}
@@ -4946,6 +4856,11 @@ return (
                     >
                       {isSavingSymptom ? 'Enregistrement...' : 'Enregistrer les symptômes'}
                     </button>
+                    {erreurSynthese && (
+                      <p role="alert" className="text-sm text-center text-red-600 bg-red-50 rounded-2xl px-4 py-3">
+                        Tes symptômes n&apos;ont pas pu être enregistrés. Vérifie ta connexion internet, puis réessaie : tes choix sont gardés.
+                      </p>
+                    )}
                   </div>
                 );
               })()}

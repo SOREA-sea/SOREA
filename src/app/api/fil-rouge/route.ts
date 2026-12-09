@@ -15,7 +15,9 @@ import prisma from "@/lib/prisma";
  *   - "parcours"    : progression du jour du Fil Rouge engagé (ou null) ;
  *   - "validerJour" : jour validé, accepté seulement si tous les jeux du Fil Rouge engagé sont faits ce jour-là ;
  *   - "devaliderJour" : jour du jour retiré de la série (un jeu ne compte plus : tâche du Wheel-Spinner décochée) ;
- *   - "medaille"    : médaille, acceptée seulement si les 7 jours de l'engagement sont validés.
+ *   - "medaille"    : médaille, acceptée seulement si les 7 jours de l'engagement sont validés ;
+ *   - "serieRompue" : série rompue à annoncer (titre du Fil Rouge, premier jour manqué), sur tous les appareils ;
+ *   - "serieRompueVue" : message de série rompue lu (« J'ai compris ») : il ne s'affiche plus nulle part.
  */
 
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
@@ -105,11 +107,12 @@ function lireParcours(v: unknown): ParcoursRecu | null {
 
 // --- État complet, au format du navigateur ---
 async function etatComplet(userId: number) {
-  const [filsRouges, engagement, medailles, parcours] = await Promise.all([
+  const [filsRouges, engagement, medailles, parcours, rupture] = await Promise.all([
     prisma.filRouge.findMany({ where: { userId }, orderBy: { ordre: "asc" }, include: { jours: { orderBy: { jour: "asc" } } } }),
     prisma.filRougeEngagement.findUnique({ where: { userId } }),
     prisma.filRougeMedaille.findMany({ where: { userId }, orderBy: { date: "asc" } }),
     prisma.filRougeParcours.findUnique({ where: { userId } }),
+    prisma.filRougeRupture.findUnique({ where: { userId } }),
   ]);
   return {
     userId,
@@ -142,6 +145,7 @@ async function etatComplet(userId: number) {
           ...(parcours.dernierJeuTermine ? { dernierJeuTermine: parcours.dernierJeuTermine } : {}),
         }
       : null,
+    serieRompue: rupture ? { titre: rupture.titre, jour: rupture.jour } : null,
   };
 }
 
@@ -302,6 +306,22 @@ export async function POST(request: Request) {
           update: {},
           create: { userId, date, titre: engagement.titre },
         });
+        return NextResponse.json({ ok: true }, { status: 200 });
+      }
+
+      // Série rompue : le message s'affichera sur tous les appareils (n'importe quel jour passé : elle a pu revenir
+      // longtemps après ; une journée d'avance permise pour le fuseau du téléphone)
+      case "serieRompue": {
+        const titre = texte(body.titre, 120) || "Fil Rouge";
+        const jour = typeof body.jour === "string" && JOUR.test(body.jour) ? body.jour : "";
+        if (!jour || jour > jourPlus(aujourdhui, 1)) return refus("Jour invalide");
+        await prisma.filRougeRupture.upsert({ where: { userId }, update: { titre, jour }, create: { userId, titre, jour } });
+        return NextResponse.json({ ok: true }, { status: 200 });
+      }
+
+      // Message de série rompue lu : il disparaît de tous les appareils
+      case "serieRompueVue": {
+        await prisma.filRougeRupture.deleteMany({ where: { userId } });
         return NextResponse.json({ ok: true }, { status: 200 });
       }
 

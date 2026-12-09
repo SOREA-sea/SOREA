@@ -4,10 +4,11 @@ import { useState, useEffect } from "react";
 import { PorteConsentementSante } from "@/components/MesDonnees";
 import { Download, Stethoscope } from "lucide-react";
 import { lireModeDiscret } from "@/lib/modeDiscret";
+import { humeurActuelle } from "@/lib/humeurs";
+import { phasePourJour } from "@/lib/phasesCalendrier";
 import VisionneuseDocuments, { type DocumentA4 } from "@/components/VisionneuseDocuments";
 import AideDocumentsSuivi, { type DestinataireDocument } from "@/components/AideDocumentsSuivi";
 import {
-  getCyclePositionForDay,
   localDay,
   addDays,
   dayDiff,
@@ -105,7 +106,9 @@ const esc = (valeur: unknown) =>
 const compter = (jours: JourSynthese[], champ: "mood" | "physicalSymptoms" | "flow") => {
   const totaux = new Map<string, number>();
   jours.forEach((j) => {
-    new Set(listeValeurs(j[champ])).forEach((v) => totaux.set(v, (totaux.get(v) ?? 0) + 1));
+    // Humeurs : anciens noms (« Vitalité »…) comptés avec leur nouvelle forme
+    const valeurs = listeValeurs(j[champ]).map((v) => (champ === "mood" ? humeurActuelle(v) : v));
+    new Set(valeurs).forEach((v) => totaux.set(v, (totaux.get(v) ?? 0) + 1));
   });
   return [...totaux.entries()].sort((a, b) => b[1] - a[1]);
 };
@@ -142,7 +145,7 @@ function SuiviContenu() {
   const [nomComplet, setNomComplet] = useState("");
   const [chargement, setChargement] = useState(true);
   const [activeTab, setActiveTab] = useState<"Liste" | "Par date">("Liste");
-  const [profile, setProfile] = useState<{ cycleLength: number; periodLength: number; lastPeriodStartDate: string | null } | null>(null);
+  const [profile, setProfile] = useState<{ isActive?: boolean; cycleLength: number; periodLength: number; lastPeriodStartDate: string | null } | null>(null);
   const [history, setHistory] = useState<PeriodEntry[]>([]);
   const [modeDiscret, setModeDiscret] = useState(false); // mode discret (flocon), lu en base avec le profil
   const [sortOrder, setSortOrder] = useState<"Plus récents" | "Plus anciens">("Plus récents");
@@ -256,35 +259,22 @@ function SuiviContenu() {
     };
   }, []);
 
-  const getPhaseInfo = (dateStr: string) => {
+  // Phase d'un jour : exactement celle du calendrier (même calcul partagé, src/lib/phasesCalendrier.ts : retard de
+  // règles signalé, périménopause, situation). null : aucune phase (pas de profil, aucune date de règles, pas de cycle).
+  const phaseDuJour = (day: string): { name: string; icon: string } | null => {
+    if (!profile) return null;
+    const phase = phasePourJour(day, {
+      situation: situation.type,
+      isActive: !!profile.isActive,
+      cycleLength: profile.cycleLength || 28,
+      periodLength: profile.periodLength || 5,
+      lastPeriodStartDate: profile.lastPeriodStartDate,
+      history,
+      joursRetard,
+      aujourdhui,
+    });
+    if (!phase) return null;
     const isDiscret = modeDiscret;
-    const parts = dateStr.split('/');
-    if (parts.length !== 3) {
-      return isDiscret
-        ? { name: "Hiver", icon: "/image_icone/Flocon.svg" }
-        : { name: "Phase Menstruelle", icon: "/image_Design-SOREA/Hiver.svg" };
-    }
-    const day = parseInt(parts[0], 10);
-    const monthIndex = parseInt(parts[1], 10) - 1;
-    const year = parseInt(parts[2], 10);
-    const date = new Date(year, monthIndex, day);
-
-    if (!profile || !profile.lastPeriodStartDate) {
-      return isDiscret
-        ? { name: "Hiver", icon: "/image_icone/Flocon.svg" }
-        : { name: "Phase Menstruelle", icon: "/image_Design-SOREA/Hiver.svg" };
-    }
-
-        // Même calcul que le calendrier, les roues et le serveur (src/lib/cycleCalc.ts)
-    const position = getCyclePositionForDay(
-      localDay(date),
-      { cycleLength: profile.cycleLength || 28, periodLength: profile.periodLength || 5 },
-      history.length > 0
-        ? history
-        : [{ startDate: String(profile.lastPeriodStartDate).slice(0, 10), endDate: null }]
-    );
-    const phase = position ? position.phase : "Hiver";
-
     if (phase === "Hiver") {
       return isDiscret
         ? { name: "Hiver", icon: "/image_icone/Flocon.svg" }
@@ -304,8 +294,6 @@ function SuiviContenu() {
       ? { name: "Automne", icon: "/image_icone/Automne.svg" }
       : { name: "Phase Lutéale", icon: "/image_icone/Automne.svg" };
   };
-
-  const phaseDuJour = (day: string) => getPhaseInfo(formatJour(day));
 
   // ── Regroupement des synthèses par cycle ──────────────────────────────────
   const construireCycles = (): Cycle[] => {
@@ -669,11 +657,12 @@ function SuiviContenu() {
       .join("")}</div>`;
   };
 
-  const nomPhaseCourt = (day: string) => phaseDuJour(day).name.replace("Phase ", "");
+  // « — » : aucune phase connue ce jour-là
+  const nomPhaseCourt = (day: string) => phaseDuJour(day)?.name.replace("Phase ", "") ?? "—";
 
   // Couleur d'une phase dans la frise (même ordre que les saisons du calendrier)
   const couleurPhase = (nom: string) =>
-    /Menstruelle|Hiver/.test(nom) ? "#F4A3CF" : /Folliculaire|Printemps/.test(nom) ? "#B9E3C6" : /Ovulatoire|Été/.test(nom) ? "#FFD98A" : "#F2C9A0";
+    nom === "—" ? "#E5E7EB" : /Menstruelle|Hiver/.test(nom) ? "#F4A3CF" : /Folliculaire|Printemps/.test(nom) ? "#B9E3C6" : /Ovulatoire|Été/.test(nom) ? "#FFD98A" : "#F2C9A0";
 
   // Frise des phases d'un cycle (seule jauge des documents) + repère du jour actuel pour le cycle en cours
   const blocFrise = (cycle: Cycle) => {
@@ -778,12 +767,12 @@ function SuiviContenu() {
         const numero = jourDuCycle(j.day);
         const reperes = modeSansCycle
           ? `<td>${esc(repereJour(j.day) ?? "–")}</td>`
-          : `<td>${esc(phaseDuJour(j.day).name)}</td>`;
+          : `<td>${esc(phaseDuJour(j.day)?.name ?? "–")}</td>`;
         return `<tr>
           <td>${formatJour(j.day)}${!modeSansCycle && numero !== null ? `<span class="sous">Jour ${numero}</span>` : ""}</td>
           ${reperes}
           <td>${esc(j.flow || "–")}</td>
-          <td>${esc(j.mood || "–")}</td>
+          <td>${esc(j.mood ? listeValeurs(j.mood).map(humeurActuelle).join(", ") : "–")}</td>
           <td>${esc(j.physicalSymptoms || "–")}</td>
           <td class="ressenti">${esc(j.note || "–")}</td>
         </tr>`;
@@ -1083,7 +1072,7 @@ function SuiviContenu() {
             {j.mood && (
               <p>
                 <span className="font-bold text-[#7F6674]">Humeur : </span>
-                <span className="text-gray-800">{j.mood}</span>
+                <span className="text-gray-800">{listeValeurs(j.mood).map(humeurActuelle).join(", ")}</span>
               </p>
             )}
             {j.physicalSymptoms && (

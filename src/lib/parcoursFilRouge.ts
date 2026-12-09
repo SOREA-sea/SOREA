@@ -33,6 +33,10 @@ export const EVENEMENT_ETOILE_BLOQUEE = "sorea_etoile_bloquee";
 export const EVENEMENT_FIL_ROUGE_PROTEGE = "sorea_fil_rouge_protege";
 const CLE_ENGAGEMENT = "sorea_engagement_fil_rouge";
 const CLE_MEDAILLES = "sorea_medailles_fil_rouge"; // séries de 7 jours réussies (médailles gagnées)
+// Série rompue (un jour passé sans Fil Rouge terminé) : le témoin le dit une fois à l'utilisatrice
+const CLE_SERIE_ROMPUE = "sorea_serie_rompue";
+// Jour de la dernière rupture lue ici : une relecture de la base partie avant « J'ai compris » ne la fait pas revenir
+const CLE_SERIE_ROMPUE_LUE = "sorea_serie_rompue_lue";
 export const JOURS_ENGAGEMENT = 7; // une série dure 7 jours
 
 export type ParcoursFilRouge = {
@@ -79,10 +83,11 @@ export function lireParcours(mode: ModeParcours = "engage"): ParcoursFilRouge | 
 
 // La progression engagée part aussi en base (connectée) : on la retrouve sur un autre appareil.
 // Le jeu libre reste dans le navigateur : il ne compte pour rien.
-function enregistrer(p: ParcoursFilRouge, mode: ModeParcours) {
+// prevenirPages = false : c'est l'appelant qui préviendra les pages, après ses propres envois (voir signalerJeuTermine)
+function enregistrer(p: ParcoursFilRouge, mode: ModeParcours, prevenirPages = true) {
   localStorage.setItem(CLE_MODE[mode], JSON.stringify(p));
   if (mode === "engage") pousserFilRouge("parcours", { parcours: p });
-  prevenir();
+  if (prevenirPages) prevenir();
 }
 
 function effacerParcours(mode: ModeParcours) {
@@ -184,8 +189,12 @@ export function signalerJeuTermine(cle: string) {
     const suivant: ParcoursFilRouge = { ...p, termines: p.termines + 1, dernierJeuTermine: cle };
     const valider = mode === "engage" && parcoursTermine(suivant) && estEngage(p.filRougeId);
     if (valider) validerJourFilRouge(p.filRougeId, p.date);
-    enregistrer(suivant, mode);
+    // Ordre des envois : la progression, puis le jour validé, et seulement ensuite les pages sont prévenues.
+    // (Prévenues plus tôt, elles verraient le 7e jour validé et enverraient la médaille avant le jour lui-même :
+    // le serveur, qui vérifie les 7 jours, la refuserait.)
+    enregistrer(suivant, mode, false);
     if (valider) pousserFilRouge("validerJour", { filRougeId: p.filRougeId, jour: p.date });
+    prevenir();
     return;
   }
 }
@@ -201,8 +210,9 @@ export function annulerJeuTermine(cle: string) {
     if (!p || p.termines === 0 || p.etapes[p.termines - 1] !== cle) continue;
     const devalider = mode === "engage" && parcoursTermine(p) && estEngage(p.filRougeId);
     if (devalider) devaliderJourFilRouge(p.filRougeId, p.date);
-    enregistrer({ ...p, termines: p.termines - 1, dernierJeuTermine: undefined }, mode);
+    enregistrer({ ...p, termines: p.termines - 1, dernierJeuTermine: undefined }, mode, false);
     if (devalider) pousserFilRouge("devaliderJour", { filRougeId: p.filRougeId, jour: p.date });
+    prevenir();
     return;
   }
 }
@@ -279,7 +289,13 @@ export function etatEngagement(): EtatEngagement | null {
   const valides = new Set(filRouge.datesValides ?? []);
   // Un jour passé (avant aujourd'hui) sans Fil Rouge terminé : série rompue
   for (let jour = e.debut; jour < aujourdhui && jour <= fin; jour = jourPlusTexte(jour, 1)) {
-    if (!valides.has(jour)) return effacer();
+    if (!valides.has(jour)) {
+      const rupture: SerieRompue = { titre: e.titre, jour };
+      localStorage.setItem(CLE_SERIE_ROMPUE, JSON.stringify(rupture));
+      localStorage.removeItem(CLE_SERIE_ROMPUE_LUE); // nouvelle rupture : à annoncer
+      pousserFilRouge("serieRompue", rupture); // en base : le message s'affiche aussi sur les autres appareils
+      return effacer();
+    }
   }
   const finValidee = valides.has(fin);
   if (finValidee) archiverMedaille({ date: fin, titre: e.titre });
@@ -302,6 +318,19 @@ const nouvelEngagement = (e: EngagementFilRouge, debut: string): EngagementFilRo
   objectif: e.objectif,
   debut,
 });
+
+// Série rompue à annoncer (null : rien à dire) ; « J'ai compris » l'oublie
+export type SerieRompue = { titre: string; jour: string }; // jour : le premier jour manqué
+export function lireSerieRompue(): SerieRompue | null {
+  if (typeof window === "undefined") return null;
+  return lireBrut<SerieRompue>(CLE_SERIE_ROMPUE);
+}
+export function oublierSerieRompue() {
+  const lue = lireBrut<SerieRompue>(CLE_SERIE_ROMPUE);
+  if (lue) localStorage.setItem(CLE_SERIE_ROMPUE_LUE, lue.jour);
+  localStorage.removeItem(CLE_SERIE_ROMPUE);
+  pousserFilRouge("serieRompueVue"); // lu : il ne s'affiche plus sur aucun appareil
+}
 
 // Médailles gagnées (7e jour de chaque série réussie) : elles restent dans l'agenda même après la série
 export function lireMedailles(): Medaille[] {
@@ -387,7 +416,14 @@ export function remplacerDonneesFilRouge(d: {
   engagement: EngagementFilRouge | null;
   medailles: Medaille[];
   parcours: ParcoursFilRouge | null;
+  serieRompue?: SerieRompue | null;
 }) {
+  // Série rompue à annoncer (détectée sur cet appareil ou sur un autre), ou déjà lue
+  // (déjà lue ici, mais la base ne le sait pas encore : elle ne revient pas)
+  const lue = localStorage.getItem(CLE_SERIE_ROMPUE_LUE);
+  if (d.serieRompue && d.serieRompue.jour !== lue) localStorage.setItem(CLE_SERIE_ROMPUE, JSON.stringify(d.serieRompue));
+  else localStorage.removeItem(CLE_SERIE_ROMPUE);
+  if (!d.serieRompue) localStorage.removeItem(CLE_SERIE_ROMPUE_LUE); // la base est à jour : plus besoin de s'en souvenir
   if (d.engagement) localStorage.setItem(CLE_ENGAGEMENT, JSON.stringify(d.engagement));
   else localStorage.removeItem(CLE_ENGAGEMENT);
   localStorage.setItem(CLE_MEDAILLES, JSON.stringify(d.medailles));
@@ -399,5 +435,5 @@ export function remplacerDonneesFilRouge(d: {
 
 // Copie du navigateur d'un autre compte : tout ce qui est propre au compte est oublié
 export function oublierDonneesFilRouge() {
-  [CLE_ENGAGEMENT, CLE_MEDAILLES, CLE_PARCOURS, CLE_PARCOURS_LIBRE, CLE_PARCOURS_COURANT].forEach((k) => localStorage.removeItem(k));
+  [CLE_ENGAGEMENT, CLE_MEDAILLES, CLE_PARCOURS, CLE_PARCOURS_LIBRE, CLE_PARCOURS_COURANT, CLE_SERIE_ROMPUE, CLE_SERIE_ROMPUE_LUE].forEach((k) => localStorage.removeItem(k));
 }

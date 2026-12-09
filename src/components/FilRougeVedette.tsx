@@ -4,7 +4,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { Compass, Play, Star } from "lucide-react";
 import { FilRougeItem, getFeature } from "../lib/favorites-store";
-import { estEngage, sEngager } from "../lib/parcoursFilRouge";
+import { EVENEMENT_PARCOURS, estEngage, sEngager } from "../lib/parcoursFilRouge";
 import { CLASSE_CHOIX, MenuFilRouge, TitreFilRouge } from "./MenuFilRouge";
 import ZoneReservee from "./ZoneReservee";
 
@@ -57,10 +57,18 @@ export default function FilRougeVedette({ item, onEdit, onDelete }: Props) {
   };
   const [engage, setEngage] = React.useState(false);
   React.useEffect(() => {
+    // Relu aussi dès que l'engagement change sur la page (abandon, « Je m'engage », synchronisation),
+    // pas seulement au retour sur l'onglet
     const lire = () => setEngage(estEngage(item.id));
     lire();
     window.addEventListener("focus", lire);
-    return () => window.removeEventListener("focus", lire);
+    window.addEventListener(EVENEMENT_PARCOURS, lire);
+    window.addEventListener("storage", lire);
+    return () => {
+      window.removeEventListener("focus", lire);
+      window.removeEventListener(EVENEMENT_PARCOURS, lire);
+      window.removeEventListener("storage", lire);
+    };
   }, [item.id]);
   const libelle = engage ? "Continuer mon Fil Rouge" : "Je m'engage";
 
