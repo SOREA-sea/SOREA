@@ -489,10 +489,6 @@ export const themesData = [
   }
 ];
 
-const raisonsIndisponibilite = [
-  "J'ai du mal à me lancer aujourd'hui",
-  "Ce défi ne correspond pas à mon énergie du moment",
-];
 
 // ============================================================================
 // THÈMES DE COULEURS — couleurs Figma exactes
@@ -559,7 +555,6 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
     }, []);
 
 
-
   const [estEnTrainDeTourner, setEstEnTrainDeTourner] = useState(false);
 
   // Roue réservée aux comptes : même arrivée directement par l'adresse de la page (sans passer par
@@ -590,7 +585,6 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
     defiDuJour: string;
   } | null>(null);
   const [choixUtilisateur, setChoixUtilisateur] = useState<'attente' | 'oui' | 'non'>('attente');
-  const [raisonSelectionnee, setRaisonSelectionnee] = useState("");
   const [raisonPersonnalisee, setRaisonPersonnalisee] = useState("");
   const [modePasEnParler, setModePasEnParler] = useState(false);
 
@@ -641,44 +635,6 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
       if (savedLock) {
         try {
           const parsed = JSON.parse(savedLock);
-          const now = Date.now();
-          // Roue renouvelée le lendemain, à minuit : bloquée seulement le jour même du tirage
-          const memeJour = verrouDuJour(parsed); // au fuseau du compte (même minuit que le serveur)
-
-          if (memeJour && parsed.resultat) {
-            setResultatGagnant(parsed.resultat);
-            setAfficherFenetreResultat(true);
-            setChoixUtilisateur('oui');
-          } else {
-            localStorage.removeItem('sorea_ws_nutrition_lock');
-          }
-        } catch (e) {
-          localStorage.removeItem('sorea_ws_nutrition_lock');
-        }
-      }
-    }
-  }, []);
-
-  // Vérification du blocage du jour pour la Nutrition (la roue se renouvelle à minuit)
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('success') === 'true') {
-        localStorage.removeItem('sorea_ws_nutrition_lock');
-        // Le serveur vérifie auprès de Stripe que ce paiement a bien été réglé avant de débloquer la roue
-        pousserWS("rejouer", { roue: "nutrition", sessionId: params.get('session_id') });
-        setAfficherFenetreResultat(false);
-        setResultatGagnant(null);
-        setChoixUtilisateur('attente');
-        window.history.replaceState({}, document.title, window.location.pathname);
-        return;
-      }
-
-      const savedLock = localStorage.getItem('sorea_ws_nutrition_lock');
-      if (savedLock) {
-        try {
-          const parsed = JSON.parse(savedLock);
-          const now = Date.now();
           // Roue renouvelée le lendemain, à minuit : bloquée seulement le jour même du tirage
           const memeJour = verrouDuJour(parsed); // au fuseau du compte (même minuit que le serveur)
 
@@ -782,7 +738,6 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
     setEstEnTrainDeTourner(true);
     setAfficherFenetreResultat(false);
     setChoixUtilisateur('attente');
-    setRaisonSelectionnee("");
     setRaisonPersonnalisee("");
     if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
 
@@ -898,18 +853,6 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
         });
       }
     }, 4000);
-  };
-
-  const reinitialiserJeu = () => {
-    if (typeof window !== 'undefined') {
-      pousserWS("rejouer", { roue: "nutrition" });
-      localStorage.removeItem('sorea_ws_nutrition_lock');
-      localStorage.removeItem('sorea_ws_nutrition_pending');
-    }
-    setAfficherFenetreResultat(false);
-    setResultatGagnant(null);
-    setChoixUtilisateur('attente');
-    setModePasEnParler(false);
   };
 
   return (
@@ -1175,29 +1118,7 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
 
           {choixUtilisateur === 'oui' && (
             <button
-              onClick={async () => {
-                if (onOpenPayment) {
-                  onOpenPayment();
-                  return;
-                }
-                try {
-                  const res = await fetch("/api/stripe", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      title: "Wheel-Spinner Nutrition",
-                      price: "0.95",
-                      type: "nutrition"
-                    }),
-                  });
-                  const data = await res.json();
-                  if (data.url) {
-                    window.location.href = data.url;
-                  }
-                } catch (e) {
-                  console.error("Erreur de redirection Stripe", e);
-                }
-              }}
+              onClick={() => onOpenPayment?.()} // fenêtre de paiement de la page (Rejouer)
               className="p-[16px] text-white rounded-[8px] text-[15px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
               style={{ backgroundColor: theme.btnPrimary }}
               onMouseOver={(e) => e.currentTarget.style.backgroundColor = theme.btnPrimaryHover}
@@ -1247,7 +1168,7 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
 
               <div className="flex gap-2 mt-2">
                 <button
-                  onClick={() => { setRaisonSelectionnee(""); setRaisonPersonnalisee(""); setModePasEnParler(false); setChoixUtilisateur('attente'); }}
+                  onClick={() => { setRaisonPersonnalisee(""); setModePasEnParler(false); setChoixUtilisateur('attente'); }}
                   className="flex-1 bg-gray-200 text-[#333] border-none rounded-full p-2 text-[14px] font-bold cursor-pointer hover:bg-gray-300 transition-colors text-center"
                 >
                   Annuler
@@ -1309,7 +1230,6 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
                       }
                     }
 
-                    setRaisonSelectionnee(""); 
                     setRaisonPersonnalisee(""); 
                     setModePasEnParler(false); 
                     setChoixUtilisateur('oui');

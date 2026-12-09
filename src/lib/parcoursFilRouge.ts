@@ -362,8 +362,9 @@ export function filRougeProtege(id: string, action: "supprimer" | "modifier", su
   return true;
 }
 
-// Étoile (favori) pendant un engagement : bloquée, car changer de favori efface les jours validés
-// des Fils Rouges concernés (et romprait la série). Renvoie true si bloquée (l'avertissement s'affiche).
+// Étoile (favori) pendant un engagement : bloquée, pour ne pas changer de Fil Rouge en pleine série (la série suit
+// le Fil Rouge engagé). Changer de favori n'efface pourtant rien : les jours validés sont gardés.
+// Renvoie true si bloquée (l'avertissement s'affiche).
 export function etoileBloquee(): boolean {
   const e = etatEngagement();
   if (e?.statut !== "actif") return false;

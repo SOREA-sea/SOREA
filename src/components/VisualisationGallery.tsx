@@ -4,19 +4,7 @@ import { cadrageCss, decalageRelatif } from "@/lib/cadrageImage";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { 
-  X, 
-  Plus, 
-  Edit2, 
-  Trash2, 
-  Upload, 
-  Search, 
-  HardDrive, 
-  Image as ImageIcon, 
-  Camera, 
-  Link as LinkIcon, 
-  ChevronDown 
-} from "lucide-react";
+import { X, Plus, Edit2, Trash2 } from "lucide-react";
 import VisualisationPayment from "@/components/VisualisationPayment";
 import { getBoutiqueVisualisationsAction } from "@/app/dashboard/admin/products/actions";
 import BadgeAchete, { estAchetee } from "@/components/BadgeAchete";
@@ -1293,9 +1281,6 @@ export default function VisualisationGallery({
         <VisualisationPayment
           isOpen={!!selectedBoutiqueCard}
           onClose={() => setSelectedBoutiqueCard(null)}
-          onPaymentSuccess={() => {
-            setSelectedBoutiqueCard(null);
-          }}
           data={{
             id: selectedBoutiqueCard.id,
             title: selectedBoutiqueCard.title,

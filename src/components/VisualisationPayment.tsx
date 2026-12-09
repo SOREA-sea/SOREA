@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import MessageSorea, { type Message } from "@/components/MessageSorea";
-import { X, Lock } from "lucide-react";
 
 export interface VisualisationPaymentData {
   id?: string;
@@ -18,7 +17,6 @@ export interface VisualisationPaymentData {
 interface VisualisationPaymentProps {
   isOpen?: boolean;
   onClose?: () => void;
-  onPaymentSuccess?: () => void;
   data?: VisualisationPaymentData;
 }
 
@@ -43,7 +41,6 @@ const CADRES_PELLICULE = [
 export default function VisualisationPayment({
   isOpen = true,
   onClose,
-  onPaymentSuccess,
   data = {
     title: "Titre de l'achat",
     imagesCount: 3,

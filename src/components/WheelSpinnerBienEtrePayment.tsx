@@ -6,14 +6,12 @@ import MessageSorea, { type Message } from "@/components/MessageSorea";
 interface WheelSinnerBienEtrePaymentProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirmPayment?: () => void;
   itemId?: string | number; // Ajout optionnel de l'ID du produit de roue
 }
 
 export default function WheelSinnerBienEtrePayment({
   isOpen,
   onClose,
-  onConfirmPayment,
   itemId,
 }: WheelSinnerBienEtrePaymentProps) {
   // Paiement impossible à lancer : message dans le style de SOREA (comme le Miroir et la Visualisation)

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Clock, Sparkles } from "lucide-react";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
-/*import StreakTracker from "../../components/StreakTracker";*/
 import MenstrualCalendar from "../../components/MenstrualCalendar";
 import { notFound } from 'next/navigation';
 import AuthRequiredModal from "@/components/AuthRequiredModal";
@@ -52,9 +51,6 @@ export default function MyPage() {
         <Navbar />
       </div>
 
-   {/* <section className="w-full flex justify-center">
-        <StreakTracker />
-      </section>*/}
 
       <section className="w-full flex justify-center py-14">
         {/* className="contents" : ce bloc ne change pas la mise en page, il sert seulement à intercepter les clics */}

@@ -588,7 +588,6 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
   const [choixUtilisateur, setChoixUtilisateur] = useState<'attente' | 'oui' | 'non'>('attente');
   // « C'est parti ! » pendant un Fil Rouge : rappel de cocher la tâche du défi (c'est elle qui termine le jeu)
   const [rappelCocherDefi, setRappelCocherDefi] = useState(false);
-  const [raisonSelectionnee, setRaisonSelectionnee] = useState("");
   const [raisonPersonnalisee, setRaisonPersonnalisee] = useState("");
   const [modePasEnParler, setModePasEnParler] = useState(false);
 
@@ -639,7 +638,6 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
       if (savedLock) {
         try {
           const parsed = JSON.parse(savedLock);
-          const now = Date.now();
           // Roue renouvelée le lendemain, à minuit : bloquée seulement le jour même du tirage
           const memeJour = verrouDuJour(parsed); // au fuseau du compte (même minuit que le serveur)
 
@@ -742,7 +740,6 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
     setEstEnTrainDeTourner(true);
     setAfficherFenetreResultat(false);
     setChoixUtilisateur('attente');
-    setRaisonSelectionnee("");
     setRaisonPersonnalisee("");
     if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
 
@@ -863,17 +860,6 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
     }, 4000);
   };
 
-  const reinitialiserJeu = () => {
-    if (typeof window !== 'undefined') {
-      pousserWS("rejouer", { roue: "bienetre" });
-      localStorage.removeItem('sorea_ws_bienetre_lock');
-      localStorage.removeItem('sorea_ws_bienetre_pending');
-    }
-    setAfficherFenetreResultat(false);
-    setResultatGagnant(null);
-    setChoixUtilisateur('attente');
-    setModePasEnParler(false);
-  };
 
   return (
 <div className="w-full flex justify-center items-center relative pt-4 pb-0 gap-[100px]" style={{ fontFamily: "'Inter', sans-serif", opacity: themeCharge ? 1 : 0, transition: 'opacity 150ms ease' }}>
@@ -1154,30 +1140,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
           )}
           {choixUtilisateur === 'oui' && (
             <button
-              onClick={async () => {
-                if (onOpenPayment) {
-                  onOpenPayment();
-                  return;
-                }
-                // Appel direct à l'API Stripe si aucune prop onOpenPayment n'est passée
-                try {
-                  const res = await fetch("/api/stripe", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      title: "Wheel-Spinner Bien-être",
-                      price: "0.95",
-                      type: "bien-etre"
-                    }),
-                  });
-                  const data = await res.json();
-                  if (data.url) {
-                    window.location.href = data.url;
-                  }
-                } catch (e) {
-                  console.error("Erreur de redirection Stripe", e);
-                }
-              }}
+              onClick={() => onOpenPayment?.()} // fenêtre de paiement de la page (Rejouer)
               className="p-[16px] text-white rounded-[8px] text-[15px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
               style={{ backgroundColor: theme.btnPrimary }}
               onMouseOver={(e) => e.currentTarget.style.backgroundColor = theme.btnPrimaryHover}
@@ -1227,7 +1190,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
 
               <div className="flex gap-2 mt-2">
                 <button
-                  onClick={() => { setRaisonSelectionnee(""); setRaisonPersonnalisee(""); setModePasEnParler(false); setChoixUtilisateur('attente'); }}
+                  onClick={() => { setRaisonPersonnalisee(""); setModePasEnParler(false); setChoixUtilisateur('attente'); }}
                   className="flex-1 bg-gray-200 text-[#333] border-none rounded-full p-2 text-[14px] font-bold cursor-pointer hover:bg-gray-300 transition-colors text-center"
                 >
                   Annuler
@@ -1292,7 +1255,6 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                       }
                     }
 
-                    setRaisonSelectionnee(""); 
                     setRaisonPersonnalisee(""); 
                     setModePasEnParler(false); 
                     setChoixUtilisateur('oui');

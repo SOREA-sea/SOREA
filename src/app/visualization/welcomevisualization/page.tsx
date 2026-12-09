@@ -5,7 +5,6 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import DailyEncouragement from "@/components/DailyEncouragement";
-import AffirmationGallery from "@/components/AffirmationGallery";
 import VisualisationGallery from "@/components/VisualisationGallery";
 import ZoneReservee from "@/components/ZoneReservee";
 import VisualisationPellicule from "@/components/VisualisationPellicule";

@@ -489,10 +489,6 @@ export const themesData = [
   }
 ];
 
-const raisonsIndisponibilite = [
-  "J'ai du mal à me lancer aujourd'hui",
-  "Ce défi ne correspond pas à mon énergie du moment",
-];
 
 // ============================================================================
 // THÈMES DE COULEURS — couleurs Figma exactes
@@ -591,7 +587,6 @@ export default function WheelSpinnerSport({ mode = "default", onOpenPayment }: W
     defiDuJour: string;
   } | null>(null);
   const [choixUtilisateur, setChoixUtilisateur] = useState<'attente' | 'oui' | 'non'>('attente');
-  const [raisonSelectionnee, setRaisonSelectionnee] = useState("");
   const [raisonPersonnalisee, setRaisonPersonnalisee] = useState("");
   const [modePasEnParler, setModePasEnParler] = useState(false);
 
@@ -642,7 +637,6 @@ export default function WheelSpinnerSport({ mode = "default", onOpenPayment }: W
       if (savedLock) {
         try {
           const parsed = JSON.parse(savedLock);
-          const now = Date.now();
           // Roue renouvelée le lendemain, à minuit : bloquée seulement le jour même du tirage
           const memeJour = verrouDuJour(parsed); // au fuseau du compte (même minuit que le serveur)
 
@@ -744,7 +738,6 @@ export default function WheelSpinnerSport({ mode = "default", onOpenPayment }: W
     setEstEnTrainDeTourner(true);
     setAfficherFenetreResultat(false);
     setChoixUtilisateur('attente');
-    setRaisonSelectionnee("");
     setRaisonPersonnalisee("");
     if (idleRafRef.current) cancelAnimationFrame(idleRafRef.current);
 
@@ -864,17 +857,6 @@ export default function WheelSpinnerSport({ mode = "default", onOpenPayment }: W
     }, 4000);
   };
 
-  const reinitialiserJeu = () => {
-    if (typeof window !== 'undefined') {
-      pousserWS("rejouer", { roue: "sport" });
-      localStorage.removeItem('sorea_ws_sport_lock');
-      localStorage.removeItem('sorea_ws_sport_pending');
-    }
-    setAfficherFenetreResultat(false);
-    setResultatGagnant(null);
-    setChoixUtilisateur('attente');
-    setModePasEnParler(false);
-  };
 
 return (
     <div className="w-full flex justify-center items-center relative pt-4 pb-0 gap-[100px]" style={{ fontFamily: "'Inter', sans-serif", opacity: themeCharge ? 1 : 0, transition: 'opacity 150ms ease' }}>
@@ -1140,7 +1122,7 @@ return (
 
           {choixUtilisateur === 'oui' && (
             <button
-              onClick={onOpenPayment ? onOpenPayment : reinitialiserJeu}
+              onClick={() => onOpenPayment?.()} // fenêtre de paiement de la page (Rejouer)
               className="p-[16px] text-white rounded-[8px] text-[15px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
               style={{ backgroundColor: theme.btnPrimary }}
               onMouseOver={(e) => e.currentTarget.style.backgroundColor = theme.btnPrimaryHover}
@@ -1190,7 +1172,7 @@ return (
 
               <div className="flex gap-2 mt-2">
                 <button
-                  onClick={() => { setRaisonSelectionnee(""); setRaisonPersonnalisee(""); setModePasEnParler(false); setChoixUtilisateur('attente'); }}
+                  onClick={() => { setRaisonPersonnalisee(""); setModePasEnParler(false); setChoixUtilisateur('attente'); }}
                   className="flex-1 bg-gray-200 text-[#333] border-none rounded-full p-2 text-[14px] font-bold cursor-pointer hover:bg-gray-300 transition-colors text-center"
                 >
                   Annuler
@@ -1252,7 +1234,6 @@ return (
                       }
                     }
 
-                    setRaisonSelectionnee(""); 
                     setRaisonPersonnalisee(""); 
                     setModePasEnParler(false); 
                     setChoixUtilisateur('oui');

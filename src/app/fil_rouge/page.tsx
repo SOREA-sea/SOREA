@@ -103,7 +103,8 @@ export default function FilRougeDiscoverPage() {
     };
   }, []);
 
-  // Étoile d'un autre Fil Rouge : on propose d'abord de s'engager (la chaîne actuelle sera détruite)
+  // Étoile d'un autre Fil Rouge : on propose d'abord de s'engager. Changer de favori n'efface rien (jours validés
+  // gardés) ; pendant une série (engagement de 7 jours en cours), l'étoile est bloquée avec un avertissement
   const handleToggleFavori = (id: string) => {
     const choisi = filRouges.find((f) => f.id === id);
     if (!choisi || choisi.favori) return; // le favori actuel ne se retire pas
@@ -237,7 +238,6 @@ export default function FilRougeDiscoverPage() {
         aria-hidden={streakCache || undefined}
       >
         <StreakTracker
-          vertical
           datesValides={joursSerie}
           debutSerie={engagementFR && filRougeSerie?.id === engagementFR.filRougeId ? engagementFR.debut : undefined}
         />

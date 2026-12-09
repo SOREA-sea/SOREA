@@ -194,10 +194,6 @@ export default function PageBienEtre() {
       <WheelSinnerBienEtrePayment
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
-        onConfirmPayment={() => {
-          setShowPaymentModal(false);
-          setWheelKey(prev => prev + 1);
-        }}
       />
      
            {/* FOOTER */}

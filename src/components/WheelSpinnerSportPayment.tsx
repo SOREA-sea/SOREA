@@ -6,14 +6,12 @@ import MessageSorea, { type Message } from "@/components/MessageSorea";
 interface WheelSpinnerSportPaymentProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirmPayment?: () => void;
   itemId?: string | number;
 }
 
 export default function WheelSpinnerSportPayment({
   isOpen,
   onClose,
-  onConfirmPayment,
   itemId,
 }: WheelSpinnerSportPaymentProps) {
   // Paiement impossible à lancer : message dans le style de SOREA (comme le Miroir et la Visualisation)

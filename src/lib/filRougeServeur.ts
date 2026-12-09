@@ -16,8 +16,6 @@ const REMPLACABLES = new Set(["filsRouges", "engagement", "parcours"]);
 let compteCourant: string | null = null;
 let envoiEnCours: Promise<boolean> | null = null;
 
-export const estSynchronisee = () => !!compteCourant;
-
 // Compte dont les changements partent en base (null : visiteuse, rien n'est envoyé)
 export function definirSynchronisee(compte: string | null) {
   compteCourant = compte;

@@ -772,11 +772,6 @@ return (
         <VisualisationPayment
           isOpen={!!selectedBoutiqueCard}
           onClose={() => setSelectedBoutiqueCard(null)}
-          onPaymentSuccess={() => {
-            setMessage({ titre: "Paiement réussi", texte: `Ta pellicule « ${selectedBoutiqueCard.title} » est dans ton album. Bonne visualisation !` });
-            setSelectedBoutiqueCard(null);
-            setIsFullscreen(true);
-          }}
           data={{
             id: selectedBoutiqueCard.id,
             title: selectedBoutiqueCard.title,

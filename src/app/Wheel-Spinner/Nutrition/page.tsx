@@ -196,10 +196,6 @@ export default function PageNutrition() {
       <WheelSpinnerNutritionPayment
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
-        onConfirmPayment={() => {
-          setShowPaymentModal(false);
-          setWheelKey(prev => prev + 1);
-        }}
       />
 
       {/* FOOTER (Optionnel sur les pages internes, mais conservé ici) */}

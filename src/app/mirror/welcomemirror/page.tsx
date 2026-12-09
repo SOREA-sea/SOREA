@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -10,7 +10,6 @@ import AffirmationGallery from "@/components/AffirmationGallery";
 import ZoneReservee from "@/components/ZoneReservee";
 
 export default function MiroirLandingPage() {
-    const [isLoaded, setIsLoaded] = useState(false);// 1. Témoin de chargement
 
   return (
     <div className="min-h-screen flex flex-col w-full bg-[#fcfbfe] font-sans text-gray-800">
