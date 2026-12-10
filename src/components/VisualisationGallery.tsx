@@ -21,9 +21,10 @@ const MESSAGE_CORBEILLE_PLEINE: Message = {
   texte: `Ta Corbeille contient déjà ${MAX_PELLICULES} pellicules. Supprime-en définitivement une avant d'en jeter une autre.`,
 };
 import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
-import { EVENEMENT_SYNC_GALERIES, synchroniserGaleries } from "@/lib/galeriesServeur";
+import { EVENEMENT_SYNC_GALERIES, signalerChoix, synchroniserGaleries } from "@/lib/galeriesServeur";
 import { preparerPhoto } from "@/lib/compresserImage";
 import ConfirmerSortieAjustement, { reglageModifie } from "@/components/ConfirmerSortieAjustement";
+import { demanderProjection } from "@/lib/pelliculeActive";
 
 export interface CropTransform {
   scale: number;
@@ -382,6 +383,8 @@ export default function VisualisationGallery({
 
   const selectForProjection = (card: VisualisationCard) => {
     localStorage.setItem("sorea_active_visualisation_pellicule", JSON.stringify(card));
+    demanderProjection(); // la Visualisation s'ouvre sur cette pellicule (pas sur les Favoris)
+    signalerChoix("visualisation"); // part en base avant que la page de projection ne la relise
     window.dispatchEvent(new Event("visualisationPelliculeChanged"));
     setActiveMenuId(null);
     setIsOpen(false); // la fenêtre de l'album se ferme (sur cette page comme sur l'accueil de la Visualisation)
@@ -1118,7 +1121,7 @@ export default function VisualisationGallery({
                             onClick={() => selectForProjection(card)}
                             className="flex items-center gap-2 text-xs font-semibold text-[#8B47FF] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer w-full"
                           >
-                            🖼️ Projeter
+                            🖼️ Me projeter
                           </button>
                           <button
                             onClick={() => startEdit(card)}

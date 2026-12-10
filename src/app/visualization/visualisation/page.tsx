@@ -27,7 +27,7 @@ const lireBoucleVisu = () => lireBoucle(CLE_BOUCLE_VISUALISATION);
 const ecrireBoucleVisu = (active: boolean) => ecrireBoucle(CLE_BOUCLE_VISUALISATION, active);
 import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
 import { EVENEMENT_SYNC_GALERIES, modifierGalerie } from "@/lib/galeriesServeur";
-import { lirePelliculeActive } from "@/lib/pelliculeActive";
+import { lirePelliculeActive, projectionDemandee } from "@/lib/pelliculeActive";
 import { getBoutiqueVisualisationsAction } from "@/app/dashboard/admin/products/actions";
 
 
@@ -212,11 +212,19 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
-    loadActivePellicule();
+    // On arrive sur Favoris ; seul « Me projeter » (album, tâche du calendrier) ouvre directement la pellicule
+    // choisie (mode Album), une fois, comme « M'affirmer » pour le Miroir
+    const appliquerDemande = () => {
+      if (!projectionDemandee()) return false;
+      modeRef.current = "album"; // lu tout de suite par les écoutes (Favoris non rechargés)
+      setActiveMode("album");
+      return true;
+    };
+    loadActivePellicule(appliquerDemande() || undefined);
 
-    // Réagir immédiatement quand l'utilisateur clique sur "🎬 Projeter" dans VisualisationGallery
+    // Réagir immédiatement quand l'utilisateur clique sur « Me projeter » dans VisualisationGallery (même page)
     const handlePelliculeChange = () => {
-      loadActivePellicule();
+      loadActivePellicule(appliquerDemande() || undefined);
     };
 
     window.addEventListener("visualisationPelliculeChanged", handlePelliculeChange);

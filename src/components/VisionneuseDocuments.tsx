@@ -16,6 +16,75 @@ export type DocumentA4 = {
 const LARGEUR_A4 = 794;
 const HAUTEUR_A4 = 1123;
 
+// Polices de SOREA intégrées au PDF (texte sélectionnable, accents et signes compris) :
+// Satoshi pour le texte, Boska pour les titres
+const POLICES = "/fonts/Satoshi_Complete/Fonts/WEB/fonts";
+const POLICES_PDF = [
+  { family: "Satoshi", weight: 400, style: "normal", src: [{ url: `${POLICES}/Satoshi-Regular.ttf`, format: "truetype" }] },
+  { family: "Satoshi", weight: 400, style: "italic", src: [{ url: `${POLICES}/Satoshi-Italic.ttf`, format: "truetype" }] },
+  { family: "Satoshi", weight: 700, style: "normal", src: [{ url: `${POLICES}/Satoshi-Bold.ttf`, format: "truetype" }] },
+  { family: "Boska", weight: 700, style: "normal", src: [{ url: "/fonts/Boska_Complete/Fonts/WEB/fonts/Boska-Bold.ttf", format: "truetype" }] },
+] as const;
+
+// Fabrique le vrai PDF A4 (du texte, pas une photo de la page : on peut y sélectionner et y chercher) à partir de la
+// feuille affichée. La feuille et ses styles (tous limités à .feuille) sont recopiés le temps du calcul.
+export async function fabriquerPdf(cadre: HTMLIFrameElement) {
+  const docCadre = cadre.contentDocument;
+  const feuille = docCadre?.querySelector<HTMLElement>(".feuille");
+  const styles = docCadre?.getElementById("styles-feuille");
+  if (!feuille || !styles) throw new Error("Document introuvable");
+  const { jsPDF } = await import("jspdf");
+  const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  // Un élément (pas du texte HTML : jsPDF nettoierait le texte et retirerait la balise <style>)
+  const copie = document.createElement("div");
+  copie.innerHTML = `${styles.outerHTML}${feuille.outerHTML}`;
+  copie.querySelector(".feuille")?.classList.add("pour-pdf");
+  await pdf.html(copie, {
+    x: 0,
+    y: 0,
+    width: 210,
+    windowWidth: LARGEUR_A4,
+    margin: [8, 0, 10, 0],
+    autoPaging: "text",
+    fontFaces: POLICES_PDF.map((p) => ({ ...p, src: [...p.src] })),
+    html2canvas: { backgroundColor: "#ffffff" },
+  });
+  return pdf;
+}
+
+// « Imprimer » : fenêtre d'impression du navigateur. Le titre de la page est changé le temps de l'impression :
+// c'est lui qui donne le nom du fichier.
+function imprimerCadre(cadre: HTMLIFrameElement | null, nomFichier: string) {
+  const fenetre = cadre?.contentWindow;
+  if (!fenetre) return;
+  const titreAvant = document.title;
+  document.title = nomFichier;
+  const retablir = () => {
+    document.title = titreAvant;
+    window.removeEventListener("afterprint", retablir);
+  };
+  window.addEventListener("afterprint", retablir);
+  fenetre.focus();
+  fenetre.print();
+  // Navigateurs sans « afterprint » sur la page parente
+  setTimeout(retablir, 60000);
+}
+
+// Bouton rond de la barre du haut
+function BoutonBarre({ onClick, titre, children }: { onClick: () => void; titre: string; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={titre}
+      aria-label={titre}
+      className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 transition-colors cursor-pointer"
+    >
+      {children}
+    </button>
+  );
+}
+
 // Visionneuse des documents téléchargeables de /dashboard/suivi :
 // feuille A4 sur fond sombre, logo et nom du fichier en haut à gauche, téléchargement / impression / fermeture
 // en haut à droite, flèches (et touches ← →) pour passer d'un document à l'autre, Échap pour fermer.
@@ -72,46 +141,18 @@ export default function VisionneuseDocuments({
     if (corps) setHauteur(Math.max(HAUTEUR_A4, corps.scrollHeight));
   };
 
-  // « Imprimer » : fenêtre d'impression du navigateur.
-  // Le titre de la page est changé le temps de l'impression : c'est lui qui donne le nom du fichier.
-  const imprimer = () => {
-    const fenetre = cadreRef.current?.contentWindow;
-    if (!fenetre) return;
-    const titreAvant = document.title;
-    document.title = doc.nomFichier;
-    const retablir = () => {
-      document.title = titreAvant;
-      window.removeEventListener("afterprint", retablir);
-    };
-    window.addEventListener("afterprint", retablir);
-    fenetre.focus();
-    fenetre.print();
-    // Navigateurs sans « afterprint » sur la page parente
-    setTimeout(retablir, 60000);
-  };
+  const imprimer = () => imprimerCadre(cadreRef.current, doc.nomFichier);
 
-  // « Télécharger » : le PDF A4 est fabriqué dans le navigateur (html2pdf.js) et enregistré directement
-  // dans le dossier de téléchargements, sous le nom du document. En cas d'échec : fenêtre d'impression.
+  // « Télécharger » : vrai PDF texte (fabriquerPdf), enregistré directement dans le dossier de téléchargements
+  // sous le nom du document. En cas d'échec : fenêtre d'impression (« Enregistrer au format PDF »).
   const [telechargement, setTelechargement] = useState(false);
   const telecharger = async () => {
-    const feuille = cadreRef.current?.contentDocument?.querySelector<HTMLElement>(".feuille");
-    if (!feuille || telechargement) {
-      if (!feuille) imprimer();
-      return;
-    }
+    const cadre = cadreRef.current;
+    if (!cadre || telechargement) return;
     setTelechargement(true);
     try {
-      const html2pdf = (await import("html2pdf.js")).default;
-      const options = {
-        margin: [8, 0, 10, 0] as [number, number, number, number],
-        filename: `${doc.nomFichier}.pdf`,
-        image: { type: "jpeg" as const, quality: 0.96 },
-        html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: LARGEUR_A4 },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" as const },
-        // Pas de coupure au milieu d'une ligne de tableau, d'un chiffre clé ou d'un bloc
-        pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".tuile", ".etape", ".colonne", ".section", ".cadre-frise"] },
-      };
-      await html2pdf().set(options).from(feuille).save();
+      const pdf = await fabriquerPdf(cadre);
+      pdf.save(`${doc.nomFichier}.pdf`);
     } catch (e) {
       console.error(e);
       imprimer();
@@ -138,18 +179,6 @@ export default function VisionneuseDocuments({
       </button>
     );
 
-  const boutonBarre = (onClick: () => void, titre: string, icone: React.ReactNode) => (
-    <button
-      type="button"
-      onClick={onClick}
-      title={titre}
-      aria-label={titre}
-      className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 transition-colors cursor-pointer"
-    >
-      {icone}
-    </button>
-  );
-
   // Rendue directement dans <body> : aucun parent de la page (transformations, z-index) ne la recouvre
   return createPortal(
     <div className="fixed inset-0 flex flex-col" style={{ zIndex: 1000 }} role="dialog" aria-modal="true" aria-label={`${doc.nomFichier}.pdf`}>
@@ -169,14 +198,16 @@ export default function VisionneuseDocuments({
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {boutonBarre(
-            telecharger,
-            telechargement ? "Téléchargement en cours…" : "Télécharger en PDF",
-            telechargement ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />
-          )}
-          {boutonBarre(imprimer, "Imprimer", <Printer className="w-5 h-5" />)}
+          <BoutonBarre onClick={telecharger} titre={telechargement ? "Téléchargement en cours…" : "Télécharger en PDF"}>
+            {telechargement ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
+          </BoutonBarre>
+          <BoutonBarre onClick={imprimer} titre="Imprimer">
+            <Printer className="w-5 h-5" />
+          </BoutonBarre>
           <span className="w-px h-6 bg-white/25 mx-1" />
-          {boutonBarre(onFermer, "Fermer", <X className="w-6 h-6" />)}
+          <BoutonBarre onClick={onFermer} titre="Fermer">
+            <X className="w-6 h-6" />
+          </BoutonBarre>
         </div>
       </div>
 

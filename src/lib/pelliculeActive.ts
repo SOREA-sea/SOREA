@@ -5,6 +5,17 @@
 
 export const CLE_PELLICULE_ACTIVE = "sorea_active_visualisation_pellicule";
 
+// « Me projeter » (album, tâche du calendrier) : la Visualisation s'ouvre une fois sur cette pellicule (mode Album)
+// au lieu des Favoris, comme « M'affirmer » pour le Miroir. La demande est effacée dès qu'elle est appliquée :
+// la visite suivante repart sur Favoris.
+export const CLE_PROJECTION_DEMANDEE = "sorea_visualisation_projection_demandee";
+export const demanderProjection = () => localStorage.setItem(CLE_PROJECTION_DEMANDEE, "album");
+export function projectionDemandee(): boolean {
+  if (localStorage.getItem(CLE_PROJECTION_DEMANDEE) !== "album") return false;
+  localStorage.removeItem(CLE_PROJECTION_DEMANDEE);
+  return true;
+}
+
 type Pellicule = { id: string };
 
 const lire = (cle: string): unknown => {

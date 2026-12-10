@@ -73,6 +73,7 @@ function choisieAEnvoyer(nom: NomGalerie): unknown {
 function oublierLocal(nom: NomGalerie) {
   for (const k of Object.values(CLES[nom])) localStorage.removeItem(k);
   if (nom === "miroir") Object.values(CLES_MODE_MIROIR).forEach((k) => localStorage.removeItem(k));
+  if (nom === "visualisation") localStorage.removeItem("sorea_visualisation_projection_demandee"); // « Me projeter » en attente
 }
 
 // Données venues de la base : elles remplacent la copie du navigateur. false : navigateur plein, copie ratée
@@ -205,6 +206,20 @@ export function synchroniserGaleries(): Promise<void> {
       .finally(() => (syncEnCours = null));
   }
   return syncEnCours;
+}
+
+// Choix « Me projeter » / « M'affirmer » fait à l'instant : noté « à envoyer » tout de suite (pas au prochain passage
+// de la surveillance), pour que la relecture de la base faite à l'arrivée sur le jeu l'envoie d'abord au lieu de le
+// remplacer par l'ancien choix enregistré
+export function signalerChoix(nom: NomGalerie) {
+  if (typeof window === "undefined") return;
+  const compte = compteCourant ?? localStorage.getItem(CLE_COMPTE);
+  if (!compte) return; // sans compte : rien ne part en base
+  const a = lire<Attente | null>(CLE_ATTENTE, null);
+  const noms = new Set(a?.compte === compte ? a.noms : []);
+  noms.add(nom);
+  localStorage.setItem(CLE_ATTENTE, JSON.stringify({ compte, noms: [...noms] }));
+  verifier();
 }
 
 // Change une galerie en dehors de son affichage (achat à la Boutique au retour du paiement…). Le changement est

@@ -13,6 +13,10 @@ import {
   addDays,
   dayDiff,
   entryPeriodLength,
+  estCycleReel,
+  dureeCycleHabituelle,
+  CYCLE_MIN,
+  CYCLE_MAX,
   type PeriodEntry,
 } from "@/lib/cycleCalc";
 
@@ -251,8 +255,6 @@ function SuiviContenu() {
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (!actif || !data) return;
-          // Anciennes fiches de synthèse du navigateur : remplacées par la base, plus utilisées
-          localStorage.removeItem("sorea_saved_summaries");
           setJours(data.logs ?? []);
           if (data.user) {
             setNomComplet(`${data.user.firstName ?? ""} ${String(data.user.lastName ?? "").toUpperCase()}`.trim());
@@ -275,7 +277,8 @@ function SuiviContenu() {
 
   // Phase d'un jour : exactement celle du calendrier (même calcul partagé, src/lib/phasesCalendrier.ts : retard de
   // règles signalé, périménopause, situation). null : aucune phase (pas de profil, aucune date de règles, pas de cycle).
-  const phaseDuJour = (day: string): { name: string; icon: string } | null => {
+  // nomsMedicaux : documents PDF (lus par un médecin) → toujours les vrais noms des phases, même en mode discret
+  const phaseDuJour = (day: string, nomsMedicaux = false): { name: string; icon: string } | null => {
     if (!profile) return null;
     const phase = phasePourJour(day, {
       situation: situation.type,
@@ -288,7 +291,7 @@ function SuiviContenu() {
       aujourdhui,
     });
     if (!phase) return null;
-    const isDiscret = modeDiscret;
+    const isDiscret = modeDiscret && !nomsMedicaux;
     if (phase === "Hiver") {
       return isDiscret
         ? { name: "Hiver", icon: "/image_icone/Flocon.svg" }
@@ -310,7 +313,8 @@ function SuiviContenu() {
   };
 
   // ── Regroupement des synthèses par cycle ──────────────────────────────────
-  const construireCycles = (): Cycle[] => {
+  // Débuts de règles enregistrés, du plus ancien au plus récent (doublons retirés)
+  const debutsRegles = (): PeriodEntry[] => {
     const debuts: PeriodEntry[] = [];
     [...history]
       .filter((h) => h.startDate)
@@ -319,6 +323,11 @@ function SuiviContenu() {
       .forEach((h) => {
         if (debuts[debuts.length - 1]?.startDate !== h.startDate) debuts.push(h);
       });
+    return debuts;
+  };
+
+  const construireCycles = (): Cycle[] => {
+    const debuts = debutsRegles();
     if (debuts.length === 0 && profile?.lastPeriodStartDate) {
       debuts.push({ startDate: String(profile.lastPeriodStartDate).slice(0, 10), endDate: null });
     }
@@ -384,12 +393,47 @@ function SuiviContenu() {
       });
   };
 
+  // Grossesse, ménopause, post-partum : l'historique d'avant reste rangé par cycle (comme le font les applis de suivi :
+  // les anciens cycles ne disparaissent pas quand la situation change). Cycles terminés entre deux débuts de règles
+  // enregistrés, avant « limite » (début de la nouvelle situation) ; le dernier va jusqu'à la veille de « limite »
+  // s'il a une durée de cycle réelle. reste : les synthèses à ranger selon la nouvelle situation.
+  const cyclesAvant = (limite: string | null): { groupes: Cycle[]; reste: JourSynthese[] } => {
+    const debuts = debutsRegles().filter((d) => !limite || d.startDate < limite);
+    if (debuts.length === 0) return { groupes: [], reste: jours };
+    const bornes = debuts.map((d) => d.startDate);
+    const finDernier = limite && estCycleReel(dayDiff(bornes[bornes.length - 1], limite)) ? limite : null;
+    if (finDernier) bornes.push(finDernier);
+    const groupes: Cycle[] = [];
+    const avant = jours.filter((j) => j.day < bornes[0]);
+    if (avant.length > 0) {
+      groupes.push({
+        key: "avant", start: avant[0].day, end: addDays(bornes[0], -1), enCours: false, avantSuivi: true,
+        dureeCycle: null, dureeRegles: null, reglesEstimees: false, jours: avant,
+      });
+    }
+    for (let i = 0; i + 1 < bornes.length; i++) {
+      const start = bornes[i];
+      const end = addDays(bornes[i + 1], -1);
+      groupes.push({
+        key: start, start, end, enCours: false, avantSuivi: false,
+        dureeCycle: dayDiff(start, bornes[i + 1]),
+        dureeRegles: entryPeriodLength(debuts[i], profile?.periodLength || 5),
+        reglesEstimees: !debuts[i].endDate,
+        jours: jours.filter((j) => j.day >= start && j.day <= end),
+      });
+    }
+    const finCycles = bornes[bornes.length - 1];
+    return { groupes, reste: jours.filter((j) => j.day >= finCycles) };
+  };
+
   const construireGroupesSansCycle = (): Cycle[] => {
     // Enceinte : un groupe par trimestre (à partir du 1er jour des dernières règles, la DDR)
     if (situation.type === "enceinte" && situation.ddr) {
       const ddr = situation.ddr;
-      const avant = jours.filter((j) => j.day < ddr);
-      const groupes: Cycle[] = [];
+      // Avant la grossesse : les cycles enregistrés, sinon un seul groupe
+      const groupes: Cycle[] = cyclesAvant(ddr).groupes.filter((g) => g.end! < ddr);
+      const dejaRanges = groupes.length ? groupes[groupes.length - 1].end! : null;
+      const avant = jours.filter((j) => j.day < ddr && (!dejaRanges || j.day > dejaRanges));
       if (avant.length > 0) {
         groupes.push(groupe("avant-grossesse", avant[0].day, addDays(ddr, -1), avant, "Avant la grossesse", `Jusqu’au ${formatJour(addDays(ddr, -1))}`, true));
       }
@@ -418,8 +462,12 @@ function SuiviContenu() {
     // Post-partum : avant l'accouchement à part, puis un groupe par mois
     if (situation.type === "postpartum" && situation.accouchement) {
       const acc = situation.accouchement;
-      const avant = jours.filter((j) => j.day < acc);
+      // Cycles d'avant la grossesse, puis le reste jusqu'à l'accouchement en un groupe
+      const cycles = cyclesAvant(acc).groupes.filter((g) => g.end! < acc);
+      const dejaRanges = cycles.length ? cycles[cycles.length - 1].end! : null;
+      const avant = jours.filter((j) => j.day < acc && (!dejaRanges || j.day > dejaRanges));
       return [
+        ...cycles,
         ...(avant.length > 0
           ? [groupe("avant-accouchement", avant[0].day, addDays(acc, -1), avant, "Avant l’accouchement", `Jusqu’au ${formatJour(addDays(acc, -1))}`, true)]
           : []),
@@ -427,25 +475,29 @@ function SuiviContenu() {
       ];
     }
 
-    // Ménopause (ou date manquante) : un groupe par mois
-    return groupesParMois(jours);
+    // Ménopause (ou date manquante) : les cycles terminés enregistrés, puis un groupe par mois
+    const { groupes, reste } = cyclesAvant(null);
+    return [...groupes, ...groupesParMois(reste)];
   };
 
   const cycles = modeSansCycle ? construireGroupesSansCycle() : construireCycles();
 
   // Nom affiché de l'onglet « Liste », selon le regroupement qu'il montre :
   // par cycle (réglée), par trimestre (enceinte avec date des dernières règles), sinon par mois
+  // (anciens cycles gardés après un changement de situation + trimestres ou mois : « Par période »)
   const nomOngletListe = !modeSansCycle
     ? "Par cycle"
-    : situation.type === "enceinte" && situation.ddr
-      ? "Par trimestre"
-      : "Par mois";
+    : cycles.some((c) => !c.titre && !c.avantSuivi)
+      ? "Par période"
+      : situation.type === "enceinte" && situation.ddr
+        ? "Par trimestre"
+        : "Par mois";
 
+  // Cycle d'un jour (jamais un trimestre ni un mois : ces groupes ont un titre)
   const cycleDuJour = (day: string) =>
-    cycles.find((c) => !c.avantSuivi && day >= c.start && (c.end === null || day <= c.end));
+    cycles.find((c) => !c.avantSuivi && !c.titre && day >= c.start && (c.end === null || day <= c.end));
 
   const jourDuCycle = (day: string) => {
-    if (modeSansCycle) return null;
     const cycle = cycleDuJour(day);
     return cycle ? dayDiff(cycle.start, day) + 1 : null;
   };
@@ -454,17 +506,17 @@ function SuiviContenu() {
   const repereJour = (day: string): string | null => {
     if (situation.type === "enceinte" && situation.ddr) {
       const ecart = dayDiff(situation.ddr, day);
-      if (ecart < 0 || ecart > 294) return null;
-      const trimestre = ecart < 98 ? 1 : ecart < 196 ? 2 : 3;
-      return `${Math.floor(ecart / 7)} SA · ${trimestre}${trimestre === 1 ? "er" : "e"} trimestre`;
+      if (ecart > 294) return null;
+      if (ecart >= 0) {
+        const trimestre = ecart < 98 ? 1 : ecart < 196 ? 2 : 3;
+        return `${Math.floor(ecart / 7)} SA · ${trimestre}${trimestre === 1 ? "er" : "e"} trimestre`;
+      }
     }
     if (situation.type === "postpartum" && situation.accouchement) {
       const ecart = dayDiff(situation.accouchement, day);
-      if (ecart < 0) return null;
       const semaines = Math.floor(ecart / 7);
-      return semaines === 0 ? "Semaine de l’accouchement" : `${semaines} semaine${semaines > 1 ? "s" : ""} après l’accouchement`;
+      if (ecart >= 0) return semaines === 0 ? "Semaine de l’accouchement" : `${semaines} semaine${semaines > 1 ? "s" : ""} après l’accouchement`;
     }
-    if (modeSansCycle) return null;
     const numero = jourDuCycle(day);
     return numero !== null ? `Jour ${numero} du cycle` : null;
   };
@@ -551,71 +603,86 @@ function SuiviContenu() {
         <title>${esc(nomFichier)}</title>
         <style>
           @page { size: A4 portrait; margin: 12mm 0; }
-          * { box-sizing: border-box; }
           html, body { margin: 0; padding: 0; background: #ffffff; }
-          body { font-family: Arial, Helvetica, sans-serif; color: #212121; font-size: 11.5px; line-height: 1.45; }
-          /* Feuille A4 : 210 mm de large (794 px à l'écran), marges de 16 mm sur les côtés */
-          .feuille { width: 794px; margin: 0 auto; padding: 14mm 16mm 12mm; }
+        </style>
+        <style id="styles-feuille">
+          /* Toutes les règles commencent par .feuille : la visionneuse peut recopier la feuille dans la page pour
+             fabriquer le PDF (texte, pas image) sans rien changer au reste de la page */
+          @font-face { font-family: "Satoshi"; font-weight: 400; font-style: normal; src: url("/fonts/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-Regular.ttf") format("truetype"); }
+          @font-face { font-family: "Satoshi"; font-weight: 400; font-style: italic; src: url("/fonts/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-Italic.ttf") format("truetype"); }
+          @font-face { font-family: "Satoshi"; font-weight: 700; font-style: normal; src: url("/fonts/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-Bold.ttf") format("truetype"); }
+          @font-face { font-family: "Boska"; font-weight: 700; font-style: normal; src: url("/fonts/Boska_Complete/Fonts/WEB/fonts/Boska-Bold.ttf") format("truetype"); }
+          .feuille, .feuille * { box-sizing: border-box; }
+          /* Feuille A4 : 210 mm de large (794 px à l'écran), marges de 16 mm sur les côtés.
+             Polices de SOREA : Satoshi pour le texte, Boska pour les titres */
+          .feuille { width: 794px; margin: 0 auto; padding: 14mm 16mm 12mm; background: #ffffff; font-family: "Satoshi", Arial, sans-serif; font-weight: 400; color: #212121; font-size: 11.5px; line-height: 1.45; text-align: left; }
+          .feuille b, .feuille th, .feuille h4 { font-weight: 700; }
+          .feuille p { margin: 0; }
           @media print { .feuille { width: auto; padding: 0 16mm; } }
 
-          .entete { text-align: center; padding-bottom: 10px; border-bottom: 2px solid #E3D5FF; }
-          .logo { font-size: 26px; font-weight: bold; color: #8B47FF; letter-spacing: 2px; }
-          .titre-doc { font-size: 16px; font-weight: bold; color: #7F4DC5; margin-top: 2px; }
-          .identite { display: flex; justify-content: space-between; gap: 12px; background: #FAF8FC; border-radius: 0 0 10px 10px; padding: 7px 12px; font-size: 10.5px; color: #7F6674; margin-bottom: 16px; }
-          .identite b { color: #212121; }
+          .feuille .entete { text-align: center; padding-bottom: 10px; border-bottom: 2px solid #E3D5FF; }
+          .feuille .logo { font-size: 26px; font-weight: bold; color: #8B47FF; letter-spacing: 2px; }
+          .feuille .titre-doc { font-size: 16px; font-weight: bold; color: #7F4DC5; margin-top: 2px; }
+          .feuille .identite { display: flex; justify-content: space-between; gap: 12px; background: #FAF8FC; border-radius: 0 0 10px 10px; padding: 7px 12px; font-size: 10.5px; color: #7F6674; margin-bottom: 16px; }
+          .feuille .identite b { color: #212121; }
 
-          .tuiles { display: flex; gap: 10px; }
-          .tuile { flex: 1; background: #FAF8FC; border: 1px solid #E2DBEF; border-radius: 12px; padding: 10px 6px; text-align: center; }
-          .tuile b { display: block; font-size: 19px; color: #7F4DC5; line-height: 1.2; }
-          .tuile b.petit { font-size: 14px; padding: 3px 0; }
-          .tuile span { display: block; font-size: 10px; color: #7F6674; margin-top: 2px; }
-          .tuile small { display: block; font-size: 9.5px; color: #B9ADB4; }
-          .ligne-info { text-align: center; font-size: 10.5px; color: #7F6674; margin-top: 8px; }
-          .alerte { background: #FCEFF7; color: #B03A8A; border-radius: 10px; padding: 7px 12px; text-align: center; font-size: 11px; margin-top: 10px; }
-          .vide { color: #B9ADB4; font-style: italic; text-align: center; }
+          .feuille .tuiles { display: flex; gap: 10px; }
+          .feuille .tuile { flex: 1; background: #FAF8FC; border: 1px solid #E2DBEF; border-radius: 12px; padding: 10px 6px; text-align: center; }
+          .feuille .tuile b { display: block; font-size: 19px; color: #7F4DC5; line-height: 1.2; }
+          .feuille .tuile b.petit { font-size: 14px; padding: 3px 0; }
+          .feuille .tuile span { display: block; font-size: 10px; color: #7F6674; margin-top: 2px; }
+          .feuille .tuile small { display: block; font-size: 9.5px; color: #B9ADB4; }
+          .feuille .ligne-info { text-align: center; font-size: 10.5px; color: #7F6674; margin-top: 8px; }
+          .feuille .alerte { background: #FCEFF7; color: #B03A8A; border-radius: 10px; padding: 7px 12px; text-align: center; font-size: 11px; margin-top: 10px; }
+          .feuille .vide { color: #B9ADB4; font-style: italic; text-align: center; }
 
-          .section { background: #F4EBFF; border-radius: 8px; padding: 7px; text-align: center; color: #7F4DC5; font-weight: bold; font-size: 13px; margin: 20px 0 10px; }
+          .feuille .section { background: #F4EBFF; border-radius: 8px; padding: 7px; text-align: center; color: #7F4DC5; font-weight: bold; font-size: 13px; margin: 20px 0 10px; }
 
           /* Historique : pastilles reliées par un trait, 4 par ligne au plus */
-          .historique { display: flex; flex-wrap: wrap; row-gap: 14px; }
-          .etape { position: relative; text-align: center; padding: 0 4px; }
-          .etape:before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: #E3D5FF; }
-          .etape.premiere:before { left: 50%; }
-          .etape.derniere:before { right: 50%; }
-          .pastille { position: relative; display: inline-block; border: 1px solid #CDB6FF; background: #F4EBFF; color: #5B2DB0; border-radius: 99px; padding: 3px 10px; font-weight: bold; font-size: 10.5px; }
-          .pastille.active { background: #8B47FF; border-color: #8B47FF; color: #ffffff; }
-          .etape .info { margin-top: 5px; font-size: 10.5px; color: #212121; }
-          .etape .info div { color: #7F6674; }
-          .etape .info .retard { color: #E256B3; font-weight: bold; }
+          .feuille .historique { display: flex; flex-wrap: wrap; row-gap: 14px; }
+          .feuille .etape { position: relative; text-align: center; padding: 0 4px; }
+          .feuille .etape:before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: #E3D5FF; }
+          .feuille .etape.premiere:before { left: 50%; }
+          .feuille .etape.derniere:before { right: 50%; }
+          .feuille .pastille { position: relative; display: inline-block; border: 1px solid #CDB6FF; background: #F4EBFF; color: #5B2DB0; border-radius: 99px; padding: 3px 10px; font-weight: bold; font-size: 10.5px; }
+          .feuille .pastille.active { background: #8B47FF; border-color: #8B47FF; color: #ffffff; }
+          .feuille .etape .info { margin-top: 5px; font-size: 10.5px; color: #212121; }
+          .feuille .etape .info div { color: #7F6674; }
+          .feuille .etape .info .retard { color: #E256B3; font-weight: bold; }
 
           /* Frise des phases (seule jauge des documents) */
-          .frise { position: relative; display: flex; height: 16px; border-radius: 99px; overflow: hidden; }
-          .frise div { height: 16px; }
-          .legende-frise { display: flex; font-size: 9.5px; color: #7F6674; margin-top: 4px; text-align: center; }
-          .repere { position: absolute; top: -4px; width: 3px; height: 24px; background: #5B2DB0; border-radius: 2px; }
-          .cadre-frise { position: relative; padding-top: 4px; }
+          .feuille .frise { position: relative; display: flex; height: 16px; border-radius: 99px; overflow: hidden; }
+          .feuille .frise div { height: 16px; }
+          .feuille .legende-frise { display: flex; font-size: 9.5px; color: #7F6674; margin-top: 4px; text-align: center; }
+          .feuille .repere { position: absolute; top: -4px; width: 3px; height: 24px; background: #5B2DB0; border-radius: 2px; }
+          .feuille .cadre-frise { position: relative; padding-top: 4px; }
 
           /* Ce qui revient le plus souvent : trois colonnes d'étiquettes */
-          .colonnes { display: flex; gap: 10px; }
-          .colonne { flex: 1; border: 1px solid #EEE6FA; border-radius: 12px; padding: 9px 8px; text-align: center; }
-          .colonne h4 { margin: 0 0 7px; font-size: 11px; color: #7F4DC5; }
-          .puce { display: inline-block; border-radius: 99px; padding: 2px 9px; margin: 2px; font-size: 10.5px; }
-          .puce b { font-weight: bold; }
+          .feuille .colonnes { display: flex; gap: 10px; }
+          .feuille .colonne { flex: 1; border: 1px solid #EEE6FA; border-radius: 12px; padding: 9px 8px; text-align: center; }
+          .feuille .colonne h4 { margin: 0 0 7px; font-size: 11px; color: #7F4DC5; }
+          .feuille .puce { display: inline-block; border-radius: 99px; padding: 2px 9px; margin: 2px; font-size: 10.5px; }
+          .feuille .puce b { font-weight: bold; }
 
-          .type-symptome { background: #EFE8FF; color: #5B2DB0; }
-          .type-humeur { background: #FCE3F1; color: #8A2D6B; }
-          .type-flux { background: #FFE3E3; color: #9A2B2B; }
-          .tag { display: inline-block; border-radius: 99px; padding: 1px 8px; font-size: 10px; }
+          .feuille .type-symptome { background: #EFE8FF; color: #5B2DB0; }
+          .feuille .type-humeur { background: #FCE3F1; color: #8A2D6B; }
+          .feuille .type-flux { background: #FFE3E3; color: #9A2B2B; }
+          .feuille .tag { display: inline-block; border-radius: 99px; padding: 1px 8px; font-size: 10px; }
 
-          table { width: 100%; border-collapse: collapse; }
-          th { background: #FAF8FC; color: #7F4DC5; text-align: left; font-size: 10.5px; padding: 6px; border: 1px solid #E2DBEF; }
-          td { font-size: 10.5px; padding: 6px; border: 1px solid #EEE6FA; vertical-align: top; }
-          tr { page-break-inside: avoid; break-inside: avoid; }
-          .c { text-align: center; }
-          .sous { display: block; color: #7F6674; font-size: 9.5px; }
-          .ressenti { font-style: italic; color: #4A4458; white-space: pre-line; }
+          .feuille table { width: 100%; border-collapse: collapse; }
+          .feuille th { background: #FAF8FC; color: #7F4DC5; text-align: left; font-size: 10.5px; padding: 6px; border: 1px solid #E2DBEF; }
+          .feuille td { font-size: 10.5px; padding: 6px; border: 1px solid #EEE6FA; vertical-align: top; }
+          .feuille tr { page-break-inside: avoid; break-inside: avoid; }
+          .feuille .c { text-align: center; }
+          .feuille .sous { display: block; color: #7F6674; font-size: 9.5px; }
+          .feuille .ressenti { font-style: italic; color: #4A4458; white-space: pre-line; }
 
-          .pied { text-align: center; font-size: 9.5px; color: #7F6674; font-style: italic; border-top: 1px solid #EEE6FA; padding-top: 8px; margin-top: 22px; }
+          .feuille .pied { text-align: center; font-size: 9.5px; color: #7F6674; font-style: italic; border-top: 1px solid #EEE6FA; padding-top: 8px; margin-top: 22px; }
+          .feuille .logo, .feuille .titre-doc, .feuille .section { font-family: "Boska", Georgia, serif; font-weight: 700; }
+          /* PDF : jsPDF place le texte un peu trop bas dans les étiquettes arrondies → recentré (copie du PDF seulement) */
+          .feuille.pour-pdf .pastille { padding: 1px 10px 5px; }
+          .feuille.pour-pdf .tag { padding: 0 8px 2px; }
+          .feuille.pour-pdf .puce { padding: 0 9px 4px; }
         </style>
       </head>
       <body>
@@ -671,12 +738,12 @@ function SuiviContenu() {
       .join("")}</div>`;
   };
 
-  // « — » : aucune phase connue ce jour-là
-  const nomPhaseCourt = (day: string) => phaseDuJour(day)?.name.replace("Phase ", "") ?? "—";
+  // « — » : aucune phase connue ce jour-là. Documents : toujours les noms médicaux (jamais les saisons du mode discret)
+  const nomPhaseCourt = (day: string) => phaseDuJour(day, true)?.name.replace("Phase ", "") ?? "—";
 
-  // Couleur d'une phase dans la frise (même ordre que les saisons du calendrier)
+  // Couleur d'une phase dans la frise (mêmes couleurs que les saisons du calendrier)
   const couleurPhase = (nom: string) =>
-    nom === "—" ? "#E5E7EB" : /Menstruelle|Hiver/.test(nom) ? "#F4A3CF" : /Folliculaire|Printemps/.test(nom) ? "#B9E3C6" : /Ovulatoire|Été/.test(nom) ? "#FFD98A" : "#F2C9A0";
+    nom === "—" ? "#E5E7EB" : /Menstruelle/.test(nom) ? "#F4A3CF" : /Folliculaire/.test(nom) ? "#B9E3C6" : /Ovulatoire/.test(nom) ? "#FFD98A" : "#F2C9A0";
 
   // Frise des phases d'un cycle (seule jauge des documents) + repère du jour actuel pour le cycle en cours
   const blocFrise = (cycle: Cycle) => {
@@ -781,7 +848,7 @@ function SuiviContenu() {
         const numero = jourDuCycle(j.day);
         const reperes = modeSansCycle
           ? `<td>${esc(repereJour(j.day) ?? "–")}</td>`
-          : `<td>${esc(phaseDuJour(j.day)?.name ?? "–")}</td>`;
+          : `<td>${esc(phaseDuJour(j.day, true)?.name ?? "–")}</td>`;
         return `<tr>
           <td>${formatJour(j.day)}${!modeSansCycle && numero !== null ? `<span class="sous">Jour ${numero}</span>` : ""}</td>
           ${reperes}
@@ -840,6 +907,8 @@ function SuiviContenu() {
     }
 
     const avecFrise = !modeSansCycle && !groupeLibre;
+    // Ancien cycle gardé après un changement de situation (grossesse, ménopause…) : reste une synthèse de cycle
+    const estCycle = !groupeLibre;
     const corps = `
       ${blocTuiles(tuiles)}
       ${groupeLibre || !jauge ? `<div class="ligne-info">${esc(detailCycle(cycle))}</div>` : ""}
@@ -855,8 +924,8 @@ function SuiviContenu() {
     return construireDocument(
       `cycle-${cycle.key}`,
       `Synthèse : ${titreCycle(cycle)}`,
-      modeSansCycle ? `SOREA_Synthese_${cycle.start}` : `SOREA_Synthese_cycle_${cycle.start}`,
-      modeSansCycle ? "Synthèse du suivi" : "Synthèse de cycle",
+      estCycle ? `SOREA_Synthese_cycle_${cycle.start}` : `SOREA_Synthese_${cycle.start}`,
+      estCycle ? "Synthèse de cycle" : "Synthèse du suivi",
       contexte,
       corps
     );
@@ -977,13 +1046,20 @@ function SuiviContenu() {
     const enCours = cyclesReels.find((c) => c.enCours);
     const affiches = [...retenus, ...(enCours ? [enCours] : [])];
 
-    const durees = retenus.map((c) => c.dureeCycle!).filter((n) => n > 0);
+    // Moyenne, min–max et écart : seulement les cycles réels (20 à 90 jours), comme le calendrier.
+    // Un écart hors limites vient presque toujours de règles non notées : montré dans l'historique, jamais compté.
+    const durees = retenus.map((c) => c.dureeCycle!).filter(estCycleReel);
+    const horsLimites = retenus.filter((c) => !estCycleReel(c.dureeCycle!)).length;
+    // Durée habituelle : exactement celle du calendrier et de ses prévisions (durée du profil, remplacée par la médiane
+    // des 6 derniers cycles réels à chaque enregistrement de règles)
+    const habituelle = profile?.cycleLength || dureeCycleHabituelle(cyclesReels.map((c) => c.start));
     const regles = retenus.map((c) => c.dureeRegles!).filter((n) => n > 0);
     const reglesReelles = retenus.filter((c) => !c.reglesEstimees).length;
     const joursRapport = affiches.flatMap((c) => c.jours);
     const dernieres = cyclesReels[cyclesReels.length - 1];
 
     const tuiles: Tuile[] = [
+      { valeur: habituelle ? `${habituelle} j` : "–", label: "Durée habituelle du cycle", detail: "celle du calendrier" },
       {
         valeur: durees.length ? `${moyenne(durees)} j` : "–",
         label: "Durée moyenne du cycle",
@@ -1007,6 +1083,7 @@ function SuiviContenu() {
           c.enCours
             ? `<b>en cours</b> · jour ${dayDiff(c.start, aujourdhui) + 1}`
             : `<b>${c.dureeCycle} j</b>`,
+          !c.enCours && !estCycleReel(c.dureeCycle!) ? `<div class="retard">hors moyenne</div>` : "",
           `<div>règles ${esc(texteRegles(c))}</div>`,
           retard ? `<div class="retard">retard ${retard.jours} j${c.enCours ? " (en cours)" : ""}</div>` : "",
           `<div>${nbJoursTexte(c.jours.length)} renseigné${c.jours.length > 1 ? "s" : ""}</div>`,
@@ -1020,6 +1097,11 @@ function SuiviContenu() {
         ${retenus.length} cycle${retenus.length > 1 ? "s" : ""} terminé${retenus.length > 1 ? "s" : ""}${retenus.length < nbCyclesRapport ? ` (sur les ${nbCyclesRapport} demandés : historique plus court)` : ""}${enCours ? " + le cycle en cours" : ""}
       </div>
       ${retenus.length === 0 ? `<div class="alerte">Pas encore de cycle terminé enregistré : les moyennes apparaîtront après les prochaines règles.</div>` : ""}
+      ${
+        horsLimites > 0
+          ? `<div class="alerte">${horsLimites === 1 ? "Un cycle" : `${horsLimites} cycles`} hors de ${CYCLE_MIN} à ${CYCLE_MAX} jours ${horsLimites === 1 ? "n’est pas compté" : "ne sont pas comptés"} dans la moyenne et l’écart : probablement des règles non notées.</div>`
+          : ""
+      }
       ${section("Historique des cycles")}
       ${historique.length ? blocHistorique(historique) : `<p class="vide">Aucun cycle enregistré.</p>`}
       ${section("Symptômes, humeurs et flux enregistrés")}

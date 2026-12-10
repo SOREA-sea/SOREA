@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { signalerSyntheseEnregistree } from "@/lib/notificationSuivi";
 import { humeurActuelle } from "@/lib/humeurs";
+import { demanderProjection } from "@/lib/pelliculeActive";
+import { signalerChoix } from "@/lib/galeriesServeur";
 import MessageSorea, { type Message } from "@/components/MessageSorea";
 import {
   avecRetard as avecRetardPartage,
@@ -246,13 +248,15 @@ const lancerAffirmation = (titre: string) => {
 };
 
 // Clic sur une tâche « Visualisation : Un petit pas vers … » : projette cette pellicule dans le jeu de la Visualisation,
-// comme « Projeter » dans l'album (pellicule retrouvée par son titre, dans l'album puis la boutique)
+// comme « Me projeter » dans l'album (pellicule retrouvée par son titre, dans l'album puis la boutique)
 const lancerVisualisation = (titre: string) => {
   const album: VisualisationCard[] = JSON.parse(localStorage.getItem("sorea_visualisation_pellicules") || "null") ?? PELLICULES_PAR_DEFAUT;
   const boutique: VisualisationCard[] = JSON.parse(localStorage.getItem("sorea_visualisation_boutique") || "[]");
   const pellicule = [...album, ...boutique].find((c) => c.title === titre);
   if (!pellicule) return; // pellicule supprimée ou renommée : la Visualisation s'ouvre simplement
   localStorage.setItem("sorea_active_visualisation_pellicule", JSON.stringify(pellicule));
+  demanderProjection(); // la Visualisation s'ouvre sur cette pellicule (pas sur les Favoris)
+  signalerChoix("visualisation"); // part en base avant que la Visualisation ne la relise
   window.dispatchEvent(new Event("visualisationPelliculeChanged"));
 };
 
