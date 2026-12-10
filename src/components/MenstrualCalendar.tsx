@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { signalerSyntheseEnregistree } from "@/lib/notificationSuivi";
 import { humeurActuelle } from "@/lib/humeurs";
+import MessageSorea, { type Message } from "@/components/MessageSorea";
 import {
   avecRetard as avecRetardPartage,
   donneesPerimenopause,
@@ -11,7 +12,7 @@ import {
   retardEnCours,
   type DonneesPhases,
 } from "@/lib/phasesCalendrier"; // anciens noms d'humeur relus sous leur nouvelle forme
-import { Settings, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, Trash2, MoreHorizontal, Pencil, ListPlus, CalendarRange } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, Trash2, MoreHorizontal, Pencil, ListPlus, CalendarRange } from "lucide-react";
 import MenstrualFlux from "./MenstrualFlux";
 import MesAffirmations from "./MesAffirmations";
 import { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "./AffirmationGallery";
@@ -33,6 +34,17 @@ import {
   signalerJeuTermine,
   type EtatEngagement,
 } from "@/lib/parcoursFilRouge";
+import {
+  EVENEMENT_TODOS,
+  cleQuotidien,
+  cleTodos,
+  ecrireAgendaLocal,
+  lireAgendaLocal,
+  pousserTodos,
+  synchroniserTodos,
+  type Agenda,
+  type Taches,
+} from "@/lib/todoServeur";
 import CarteDefiRoue from "./CarteDefiRoue";
 import MesDefisRoue, { type CategorieRoue, type DefiRoue, type RubriqueTache } from "./MesDefisRoue";
 import { getCyclePositionForDay, localDay, dayDiff, clampCycleLength, type PeriodEntry } from "@/lib/cycleCalc";
@@ -197,20 +209,6 @@ const desactiverDepuis = (tache: TodoItem, jour: string): TodoItem => ({
     .filter((p) => p.du < jour)
     .map((p) => (!p.au || p.au >= jour ? { ...p, au: jourPlus(jour, -1) } : p)),
 });
-
-// Anciennes données (une copie de la tâche par jour, sur 730 jours) → périodes « à partir du … »
-const periodesDepuisJours = (jours: string[], sansFin: boolean) => {
-  const tries = [...new Set(jours)].sort();
-  const periodes: { du: string; au?: string }[] = [];
-  tries.forEach((jour) => {
-    const derniere = periodes[periodes.length - 1];
-    if (derniere && derniere.au && jourPlus(derniere.au, 1) === jour) derniere.au = jour;
-    else periodes.push({ du: jour, au: jour });
-  });
-  // La dernière période allait jusqu'au bout des 2 ans : elle devient sans fin
-  if (sansFin && periodes.length > 0) delete periodes[periodes.length - 1].au;
-  return periodes;
-};
 
 const visibleAuQuotidien = (tache: TodoItem, jour: string | null) => {
   if (!tache.category || !tache.quotidienDepuis || !jour) return true;
@@ -398,7 +396,6 @@ export default function MenstrualCalendar() {
   const [periodLengthForm, setPeriodLengthForm] = useState(5);
   const [periodMode, setPeriodMode] = useState<"exact" | "unknown" | "variable">("exact");
   const [lastPeriodStartForm, setLastPeriodStartForm] = useState("");
-  const [showSurvey, setShowSurvey] = useState(false);
   const [showSurveyModal, setShowSurveyModal] = useState(false); // État pour afficher la modale "Vous êtes..."
 
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -408,6 +405,8 @@ export default function MenstrualCalendar() {
   const [isSavingSymptom, setIsSavingSymptom] = useState(false);
   // « Enregistrer les symptômes » a échoué : la fenêtre reste ouverte avec ce message (rien n'est perdu)
   const [erreurSynthese, setErreurSynthese] = useState(false);
+  // Message du calendrier dans le style SOREA (ex. règles de plus de 10 jours), avec un lien éventuel
+  const [messageCalendrier, setMessageCalendrier] = useState<Message | null>(null);
   // Autre jour ouvert, ou fenêtre fermée : le message d'échec ne concerne plus ce jour-là
   useEffect(() => setErreurSynthese(false), [selectedDate]);
   // Synthèse du jour telle qu'enregistrée en base (comparée au bouton « Enregistrer les symptômes »)
@@ -611,6 +610,7 @@ export default function MenstrualCalendar() {
   const enregistrerParametresJour = async (jour: string) => {
     setStatutValider({ jour, etat: 'enCours' });
     let ok = true;
+    let refuse = false; // choix refusé par le serveur avec une explication (fenêtre SOREA)
     try {
       if (reglagesDuJourModifies(jour)) {
         const d = await envoyerJour(jour, parametresDuJour(jour));
@@ -634,14 +634,18 @@ export default function MenstrualCalendar() {
           : action === 'continuent' ? await updatePeriod('continues', jour)
           : action === 'finies' ? await updatePeriod('ended', jour)
           : await reglesRevenues(jour); // ferme la fenêtre : retour au cycle habituel
-        if (reussi) setActionEnAttente(null);
+        if (reussi === 'refus') {
+          // Choix impossible, déjà expliqué dans la fenêtre SOREA : il n'est plus en attente, sans « réessaie »
+          setActionEnAttente(null);
+          refuse = true;
+        } else if (reussi) setActionEnAttente(null);
         else ok = false;
       }
     } catch (e) {
       console.error(e);
       ok = false;
     }
-    setStatutValider({ jour, etat: ok ? 'ok' : 'erreur' });
+    setStatutValider(refuse && ok ? null : { jour, etat: ok ? 'ok' : 'erreur' });
   };
 
   // « Mes règles sont en retard » choisi après le jour prévu : au clic sur « Valider », le retard est posé
@@ -1119,14 +1123,80 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
 
 }, []);
 
+  // ── Agenda enregistré en base (src/lib/todoServeur.ts) ──
+  // compteRef : compte dont l'agenda est affiché (lu par les écoutes, sans valeur figée au premier rendu)
+  // dernierEnvoiRef : agenda tel qu'il est déjà en base, jour par jour ; seuls les jours modifiés repartent.
+  // null tant que l'agenda n'est pas chargé : rien n'est écrit (ni dans le navigateur, ni en base) avant.
+  const compteRef = useRef<string | null>(null);
+  const dernierEnvoiRef = useRef<{ jours: Record<string, string>; quotidien: string } | null>(null);
+  const instantane = (jours: Record<string, TodoItem[]>, quotidien: TodoItem[]) => ({
+    jours: Object.fromEntries(Object.entries(jours).map(([j, t]) => [j, JSON.stringify(t)])),
+    quotidien: JSON.stringify(quotidien),
+  });
+
+  // Agenda chargé (base, ou copie du navigateur hors connexion) : il devient la référence, puis l'engagement
+  // Fil Rouge est appliqué (ses changements, eux, partent en base)
+  const appliquerAgenda = (agenda: Agenda) => {
+    const engagement = etatEngagement();
+    const jours = agenda.jours as unknown as Record<string, TodoItem[]>;
+    const quotidien = agenda.quotidien as unknown as TodoItem[];
+    dernierEnvoiRef.current = instantane(jours, quotidien);
+    setTodosByDate(synchroTodosEngagement(jours, engagement));
+    setQuotidienTodos(synchroQuotidienEngagement(quotidien, engagement));
+  };
+
   useEffect(() => {
-    if (!loggedUser) return;
-    localStorage.setItem(`sorea_todos_${loggedUser.id}`, JSON.stringify(todosByDate));
-    localStorage.setItem(`sorea_quotidien_todos_${loggedUser.id}`, JSON.stringify(quotidienTodos));
+    if (!loggedUser || !dernierEnvoiRef.current) return;
+    const compte = String(loggedUser.id);
+    ecrireAgendaLocal(compte, { jours: todosByDate as unknown as Agenda['jours'], quotidien: quotidienTodos as unknown as Taches });
+    const avant = dernierEnvoiRef.current;
+    const jours = new Set([...Object.keys(avant.jours), ...Object.keys(todosByDate)]);
+    jours.forEach((jour) => {
+      const taches = todosByDate[jour] ?? [];
+      if (JSON.stringify(taches) !== (avant.jours[jour] ?? "[]")) {
+        pousserTodos(compte, "jour", { jour, taches });
+      }
+    });
+    if (JSON.stringify(quotidienTodos) !== avant.quotidien) pousserTodos(compte, "quotidien", { taches: quotidienTodos });
+    dernierEnvoiRef.current = instantane(todosByDate, quotidienTodos);
   }, [todosByDate, quotidienTodos, loggedUser]);
+
+  // Rafraîchissement : tâche ajoutée par une roue (même navigateur, autre onglet ou page), ou modifiée sur un autre
+  // appareil (relu en base au retour sur l'onglet). Le compte est lu dans compteRef : jamais celui d'un autre.
+  useEffect(() => {
+    const recharger = () => {
+      const compte = compteRef.current;
+      if (compte) appliquerAgenda(lireAgendaLocal(compte));
+    };
+    const surStorage = (e: StorageEvent) => {
+      const compte = compteRef.current;
+      if (compte && (e.key === cleTodos(compte) || e.key === cleQuotidien(compte))) recharger();
+    };
+    const surFocus = () => {
+      const compte = compteRef.current;
+      if (compte) void synchroniserTodos(compte).then((agenda) => agenda && appliquerAgenda(agenda));
+    };
+    window.addEventListener('storage', surStorage);
+    window.addEventListener(EVENEMENT_TODOS, recharger);
+    window.addEventListener('focus', surFocus);
+    return () => {
+      window.removeEventListener('storage', surStorage);
+      window.removeEventListener(EVENEMENT_TODOS, recharger);
+      window.removeEventListener('focus', surFocus);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Tâches du Quotidien présentes dans la Todo-List de ce jour (par leur « + »)
   const quotidiensActifs = (jour: string) => quotidienTodos.filter((t) => estActifLe(t, jour)).map((t) => t.id);
+
+  // Une tâche enregistrée un jour est-elle affichée ce jour-là ? Tâche normale : oui. Copie d'une tâche du Quotidien
+  // (cochée, déplacée…) : si la tâche est active ce jour-là ou, pour un jour passé, si elle a été supprimée du
+  // Quotidien (son historique reste dans l'agenda)
+  const tacheDuJourVisible = (t: { id: string }, jour: string, actifs: string[]) =>
+    !t.id.startsWith('q-') ||
+    actifs.includes(t.id) ||
+    (jour < aujourdhuiTexte() && !quotidienTodos.some((q) => q.id === t.id));
 
   // Retire des tâches du Quotidien, et de la Todo-List des jours où elles étaient cochées
   // (à partir de depuisLe seulement si précisé : les jours passés gardent alors leur historique)
@@ -1156,53 +1226,21 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       const data = await res.json();
       const user = data.user;
       if (user?.id) {
+        const compte = String(user.id);
+        compteRef.current = compte;
+        // Tâches enregistrées sans compte par d'anciennes versions : jamais reprises par un compte
+        localStorage.removeItem('sorea_todos_default');
+        // Agenda lu en base (la 1re fois, l'agenda de ce navigateur pour ce compte y est transféré) ;
+        // hors connexion, la copie du navigateur
+        const agenda = (await synchroniserTodos(compte)) ?? lireAgendaLocal(compte);
         setLoggedUser({ id: user.id, email: user.email });
-        const userKey = `sorea_todos_${user.id}`;
-        const stored = localStorage.getItem(userKey) || localStorage.getItem('sorea_todos_default');
-        const storedQuotidien = localStorage.getItem(`sorea_quotidien_todos_${user.id}`);
-        let todosCharges: Record<string, TodoItem[]> = stored ? JSON.parse(stored) : {};
-        let quotidienCharge: TodoItem[] = storedQuotidien ? JSON.parse(storedQuotidien) : [];
-
-        // Conversion des tâches quotidiennes enregistrées avec l'ancienne méthode (une copie par jour, 2 ans) :
-        // leurs jours deviennent des périodes « à partir du … », sans fin si elles allaient jusqu'au bout des 2 ans
-        if (quotidienCharge.some((t) => !t.periodes)) {
-          const aujourdhuiConv = localDay(new Date());
-          const cleSelection = `sorea_quotidien_selected_${user.id}`;
-          const anciennesSelections: Record<string, string[]> | null = JSON.parse(localStorage.getItem(cleSelection) || 'null');
-          const joursParTache = new Map<string, string[]>();
-          const noter = (id: string, jour: string) => joursParTache.set(id, [...(joursParTache.get(id) ?? []), jour]);
-          if (anciennesSelections) {
-            Object.entries(anciennesSelections).forEach(([jour, ids]) => ids.forEach((id) => noter(id, jour)));
-          } else {
-            Object.entries(todosCharges).forEach(([jour, items]) =>
-              items.filter((t) => t.id.startsWith('q-')).forEach((t) => noter(t.id, jour))
-            );
-          }
-          quotidienCharge = quotidienCharge.map((t) => {
-            if (t.periodes) return t;
-            const jours = joursParTache.get(t.id) ?? [];
-            const sansFin = !t.category && jours.some((j) => j >= jourPlus(aujourdhuiConv, 30));
-            return { ...t, periodes: periodesDepuisJours(jours, sansFin) };
-          });
-          // Les copies jour par jour ne servent plus : seules les cases cochées restent (historique)
-          const nettoyes: Record<string, TodoItem[]> = {};
-          Object.entries(todosCharges).forEach(([jour, items]) => {
-            const gardes = items.filter((t) => !t.id.startsWith('q-') || t.completed);
-            if (gardes.length > 0) nettoyes[jour] = gardes;
-          });
-          todosCharges = nettoyes;
-          localStorage.removeItem(cleSelection);
-        }
         // Engagement Fil Rouge : tâche verrouillée du Quotidien (ajoutée, ou retirée si l'engagement est fini)
         const engagement = etatEngagement();
         setEngagementFR(engagement);
         setMedaillesFR(lireMedailles().map((m) => m.date));
         setParcoursFR(lireParcours());
         setParcoursLibreFR(lireParcours("libre"));
-        const quotidienSynchro = synchroQuotidienEngagement(quotidienCharge, engagement);
-        const todosSynchro = synchroTodosEngagement(todosCharges, engagement);
-        if (stored || todosSynchro !== todosCharges) setTodosByDate(todosSynchro);
-        if (storedQuotidien || quotidienSynchro !== quotidienCharge) setQuotidienTodos(quotidienSynchro);
+        appliquerAgenda(agenda);
         // Couleur choisie pour le Quotidien (violet si rien n'a encore été choisi)
         const couleurEnregistree = localStorage.getItem(`sorea_quotidien_couleur_${user.id}`);
         if (estCouleurQuotidien(couleurEnregistree)) {
@@ -1265,26 +1303,14 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     // Exécute les requêtes une seule fois à l'initialisation du composant
     void fetchProfile();
     void fetchLoggedUser();
-
-    const handleStorageChange = () => {
-      if (loggedUser) {
-        const userKey = `sorea_todos_${loggedUser.id}`;
-        const stored = localStorage.getItem(userKey) || localStorage.getItem('sorea_todos_default');
-        if (stored) {
-          setTodosByDate(JSON.parse(stored));
-        }
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
+    // (rafraîchissement de l'agenda : voir l'écoute « Rafraîchissement » plus haut)
   }, []); // Dépendance vide [] pour éviter de relancer les requêtes en boucle
 
   // Boutons « Mes règles continuent » / « Mes règles sont finies » : enregistrent la durée réelle des règles
   // jour : le jour sélectionné dans le calendrier (aujourd'hui, ou un jour passé pour corriger après coup)
-  const updatePeriod = async (action: "continues" | "ended", jour: string): Promise<boolean> => {
+  // true : enregistré ; 'refus' : refusé par le serveur avec une explication (affichée dans une fenêtre SOREA) ;
+  // false : échec (connexion, serveur indisponible…)
+  const updatePeriod = async (action: "continues" | "ended", jour: string): Promise<boolean | 'refus'> => {
     try {
       const res = await fetch("/api/menstrual-profile", {
         method: "PUT",
@@ -1293,7 +1319,11 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data?.error) alert(data.error);
+        // Message SOREA (plus de fenêtre grise du navigateur), avec un lien éventuel vers l'espace personnel
+        if (data?.error) {
+          setMessageCalendrier({ titre: data.titre ?? "Impossible pour le moment", texte: data.error, lien: data.lien });
+          return 'refus';
+        }
         return false;
       }
       setProfile(data.profile);
@@ -1571,7 +1601,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       // on la retrouve ici pour pouvoir la déplacer elle aussi.
       const actifs = quotidiensActifs(jour);
       const affichee = [
-        ...listeDuJour.filter((t) => !t.id.startsWith('q-') || actifs.includes(t.id)),
+        ...listeDuJour.filter((t) => tacheDuJourVisible(t, jour, actifs)),
         ...quotidienTodos.filter((q) => actifs.includes(q.id) && !listeDuJour.some((t) => t.id === q.id)),
       ];
       const draggedIndex = affichee.findIndex(t => t.id === draggedTodoId);
@@ -1714,7 +1744,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     const dayListIds = dayList.map((t) => t.id);
     return [
       ...dayList
-        .filter((t) => !t.id.startsWith('q-') || activeQuotIds.includes(t.id))
+        .filter((t) => tacheDuJourVisible(t, selectedTodoDate, activeQuotIds))
         .map((t) => syncedQuotTodos.find((q) => q.id === t.id) || t),
       ...syncedQuotTodos.filter((q) => !dayListIds.includes(q.id)),
     ];
@@ -1751,15 +1781,9 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   };
 
   const toggleTodo = (todoId: string) => {
-    const isQuotidien = todoModalTab === 'quotidien';
-    if (!isQuotidien && selectedTodoDate && (todosByDate[selectedTodoDate] || []).some((t) => t.id === todoId && estDefiImpossible(t))) return;
-    if (isQuotidien) {
-      setQuotidienTodos((prev) =>
-        prev.map((todo) =>
-          todo.id === todoId ? { ...todo, completed: !todo.completed } : todo
-        )
-      );
-    } else {
+    // Todo-List seulement : la rubrique Quotidien n'a pas de case à cocher (seulement son « + »)
+    if (selectedTodoDate && (todosByDate[selectedTodoDate] || []).some((t) => t.id === todoId && estDefiImpossible(t))) return;
+    {
       if (!selectedTodoDate) return;
       // Fil Rouge (en série ou non) : la tâche ne se coche qu'une fois tous les jeux du jour terminés
       const tache =
@@ -1877,7 +1901,8 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     }
 
     if (isQuotidien) {
-      retirerDuQuotidien([todoId]);
+      // Supprimée du Quotidien à partir d'aujourd'hui : les jours passés gardent leur historique (cases cochées)
+      retirerDuQuotidien([todoId], aujourdhuiTexte());
     } else {
       if (!selectedTodoDate) return;
       
@@ -2041,9 +2066,6 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     });
   };
 
-  const handleSymptomChange = (field: keyof SymptomLog, value: string) => {
-    setSymptomLog((prev) => ({ ...prev, [field]: prev[field] === value ? null : value }));
-  };
 
   // valeurs : à passer quand on vient d'appeler setSymptomLog (l'état React n'est pas encore à jour à ce moment-là)
   const saveSymptom = async (valeurs?: SymptomLog): Promise<boolean> => {
@@ -2198,7 +2220,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       const quotidiensDuJour = activeTab === 'todo' ? quotidiensActifs(dateKey) : [];
       const listeDuJour = todosByDate[dateKey] || [];
       const dayTodos = [
-        ...listeDuJour.filter((todo) => !todo.id.startsWith('q-') || quotidiensDuJour.includes(todo.id)),
+        ...listeDuJour.filter((todo) => activeTab !== 'todo' || tacheDuJourVisible(todo, dateKey, quotidiensDuJour)),
         ...quotidiensDuJour
           .filter((id) => !listeDuJour.some((todo) => todo.id === id))
           .map((id) => ({ id, text: '', completed: false }) as TodoItem),
@@ -2213,7 +2235,6 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       const showPurpleDot = activeTab === 'todo' && normalDayTodos.length > 0 && !allNormalTodosCompleted;
       
 
-const isTodayWithNotification = isToday && hasNotif;
 
       if (isToday) {
         phaseColor = "bg-[#E8D9FF] text-[#8B47FF]";
@@ -2240,7 +2261,9 @@ const isTodayWithNotification = isToday && hasNotif;
       />
     )}
 
-          {showPurpleDot && <span className="absolute left-2 top-2 h-2.5 w-2.5 rounded-full bg-[#8B47FF] shadow-sm" />}
+          {/* Pastille violette : une tâche (hors Quotidien) est à faire ce jour-là. Même place que le badge turquoise
+              (nouvelle notification), juste en dessous : quand les deux sont là, le turquoise passe devant */}
+          {showPurpleDot && <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-[#8B47FF] shadow-sm" />}
           {/* 7e jour d'une série Fil Rouge : médaille en bas à droite, dans l'agenda Todo-List seulement.
               MedalYes : série réussie (elle reste après la série) ; MedalNo : 7e jour de la série en cours, pas encore validé */}
           {activeTab === 'todo' && (medaillesFR.includes(dateKey) || (engagementFR?.statut === 'actif' && dateKey === engagementFR.fin)) && (
@@ -2263,7 +2286,7 @@ const isTodayWithNotification = isToday && hasNotif;
                 const allSelectedCompleted = quotIds.every((id) => listeDuJour.some((t) => t.id === id && t.completed));
                 // Si tout est coché : couleur normale ; sinon, trait de la couleur choisie pour le Quotidien
                 return allSelectedCompleted ? undefined : teinteQuotidien.chiffre;
-              })() ?? "#212121", // numéro du jour en #212121 (rouge si des tâches quotidiennes restent à faire)
+              })() ?? "#212121", // numéro du jour en #212121 ; couleur choisie pour le Quotidien si des tâches du Quotidien restent à faire
             }}
           >
             {day}
@@ -3831,6 +3854,7 @@ return (
           );
         })()}
       {carteDefi && <CarteDefiRoue tache={carteDefi} onFermer={() => setCarteDefi(null)} />}
+      <MessageSorea message={messageCalendrier} onFermer={() => setMessageCalendrier(null)} />
       {roueDefis && selectedTodoDate && (
         <MesDefisRoue
           couleurQuotidien={teinteQuotidien.chiffre}
@@ -4168,7 +4192,7 @@ return (
                     items: ["Crampes", "Maux de tête", "Migraines", "Seins douloureux", "Douleurs pelviennes", "Douleurs lombaires", "Douleurs articulaires", "Douleurs musculaires", "Tensions dans le bas-ventre"]
                   },
                   {
-                    category: "Peau et cheveux",
+                    category: "Peau & Cheveux",
                     items: ["Acné", "Peau grasse", "Peau sèche", "Boutons", "Teint terne", "Peau lumineuse", "Cheveux gras", "Cheveux secs", "Chute de cheveux", "Points noirs"]
                   },
                   {
@@ -4176,11 +4200,11 @@ return (
                     items: ["Ballonnements", "Gaz", "Nausées", "Brûlures d'estomac", "Perte d'appétit", "Appétit accru", "Fringales", "Envie de sucre", "Envie de salé"]
                   },
                   {
-                    category: "Sécrétion et Intimité",
+                    category: "Sécrétion & Intimité",
                     items: ["Pertes blanches", "Glaire cervicale", "abondante", "Glaire cervicale filante", "Sécheresse vaginale", "Saignements intermenstruels", "Spotting"]
                   },
                   {
-                    category: "Selles et Transit",
+                    category: "Selles & Transit",
                     items: ["Selles molles", "Selles dures", "Selles fréquentes", "Constipation", "Diarrhée", "Transit ralenti", "Transit accéléré"]
                   },
                   {

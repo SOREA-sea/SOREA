@@ -4,6 +4,10 @@
 // derniers cycles, prévision en fourchette) et d'un retard de règles signalé (« Mes règles sont en retard »).
 
 import {
+  CYCLES_RECENTS,
+  CYCLE_MIN,
+  dureesCyclesReels,
+  mediane as medianeDe,
   dayDiff,
   addDays,
   getCyclePositionForDay,
@@ -54,25 +58,16 @@ export function donneesPerimenopause(d: DonneesPhases) {
   const base = entreesConnues(d).map((h) => h.startDate.slice(0, 10));
   if (base.length === 0) return null;
 
-  const starts = [...base].sort();
-  const longueurs: number[] = [];
-  for (let i = 1; i < starts.length; i++) {
-    const ecart = dayDiff(starts[i - 1], starts[i]);
-    if (ecart >= 15 && ecart <= 120) longueurs.push(ecart);
-  }
-  const recentes = longueurs.slice(-6);
+  const starts = [...new Set(base)].sort();
+  // Même règle que partout : cycles réels de 20 à 90 jours, les 6 plus récents, médiane
+  const recentes = dureesCyclesReels(starts).slice(-CYCLES_RECENTS);
   const triees = [...recentes].sort((a, b) => a - b);
-  const mediane =
-    triees.length > 0
-      ? triees.length % 2
-        ? triees[(triees.length - 1) / 2]
-        : Math.round((triees[triees.length / 2 - 1] + triees[triees.length / 2]) / 2)
-      : d.cycleLength || 28;
+  const mediane = medianeDe(recentes) ?? (d.cycleLength || 28);
 
   return {
     dernierDebut: starts[starts.length - 1],
     mediane,
-    mini: triees.length >= 2 ? triees[0] : Math.max(15, mediane - 7),
+    mini: triees.length >= 2 ? triees[0] : Math.max(CYCLE_MIN, mediane - 7),
     maxi: triees.length >= 2 ? triees[triees.length - 1] : mediane + 7,
     nbCycles: recentes.length,
     periodLength: d.periodLength || 5,

@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { signalerJeuTermine } from "../lib/parcoursFilRouge";
 import { filRougeAttendantJeu, jeuAFaireDansFilRouge } from "../lib/boucleJeu";
 import { compteWS, jourWS, pousserWS, verrouDuJour } from "../lib/wheelSpinnerServeur";
+import { ajouterTacheDuJour } from "../lib/todoServeur";
 
 interface WheelSpinnerBienEtreProps {
   mode?: "default" | "cycle";
@@ -1066,16 +1067,9 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                     // Todo-List du compte connecté (celui reconnu par le serveur à l'ouverture de la roue) :
                     // jamais la liste d'un autre compte qui aurait servi sur ce navigateur
                     const compteConnecte = idCompteRef.current ?? compteWS();
-                    const targetKey = compteConnecte ? `sorea_todos_${compteConnecte}` : 'sorea_todos_default';
-
-                    const stored = localStorage.getItem(targetKey);
-                    let todosObj = stored ? JSON.parse(stored) : {};
-                    const currentTodos = todosObj[todayKey] || [];
-                    
-                    const exists = currentTodos.some((t: any) => t.text === texteFormaté);
-                    if (!exists) {
-                      todosObj[todayKey] = [
-                        ...currentTodos,
+                    // Todo-List du compte connecté, en base et dans le navigateur (sans compte : pas de Todo-List,
+                    // rien n'est ajouté ; une tâche au même texte n'est pas ajoutée deux fois)
+                    void ajouterTacheDuJour(compteConnecte, todayKey, 
                         { 
                           id: `${todayKey}-${Date.now()}`,
                           themeName: resultatGagnant.name, 
@@ -1088,11 +1082,8 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                           // dans la Todo-List, et jamais placé au Quotidien (il se fait le jour même)
                           ...(filRougeAttendantJeu("roue") ? { filRougeDefi: filRougeAttendantJeu("roue") } : {}),
                         }
-                      ];
-                      localStorage.setItem(targetKey, JSON.stringify(todosObj));
-                      window.dispatchEvent(new Event('storage'));
-                      window.dispatchEvent(new Event('sorea_notification_update'));
-                    }
+                    );
+                    window.dispatchEvent(new Event('sorea_notification_update'));
                   }
                   if (typeof window !== 'undefined') {
                     localStorage.removeItem('sorea_ws_bienetre_pending'); // Supprime l'état d'attente infini
@@ -1210,16 +1201,9 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                       // Todo-List du compte connecté (celui reconnu par le serveur à l'ouverture de la roue) :
                       // jamais la liste d'un autre compte qui aurait servi sur ce navigateur
                       const compteConnecte = idCompteRef.current ?? compteWS();
-                      const targetKey = compteConnecte ? `sorea_todos_${compteConnecte}` : 'sorea_todos_default';
-
-                      const stored = localStorage.getItem(targetKey);
-                      let todosObj = stored ? JSON.parse(stored) : {};
-                      const currentTodos = todosObj[todayKey] || [];
-                      
-                      const exists = currentTodos.some((t: any) => t.text === texteFormaté);
-                      if (!exists) {
-                        todosObj[todayKey] = [
-                          ...currentTodos,
+                      // Todo-List du compte connecté, en base et dans le navigateur (sans compte : pas de Todo-List,
+                      // rien n'est ajouté ; une tâche au même texte n'est pas ajoutée deux fois)
+                      void ajouterTacheDuJour(compteConnecte, todayKey, 
                           { 
                             id: `${todayKey}-${Date.now()}`,
                             themeName: resultatGagnant.name, 
@@ -1230,11 +1214,8 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                             ...(filRougeAttendantJeu("roue") ? { filRougeDefi: filRougeAttendantJeu("roue") } : {})
 
                           }
-                        ];
-                        localStorage.setItem(targetKey, JSON.stringify(todosObj));
-                        window.dispatchEvent(new Event('storage'));
-                        window.dispatchEvent(new Event('sorea_notification_update'));
-                      }
+                      );
+                      window.dispatchEvent(new Event('sorea_notification_update'));
                     }
 
                     if (typeof window !== 'undefined') {

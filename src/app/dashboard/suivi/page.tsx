@@ -176,6 +176,20 @@ function SuiviContenu() {
     setCartesCiblees(choix[destinataire].cartes);
   };
 
+  // Lien venu d'ailleurs (ex. message du calendrier « télécharger ta synthèse ») : /dashboard/suivi?pour=gynecologue
+  // ouvre le bon onglet et met en évidence les documents à montrer, une fois les synthèses chargées
+  useEffect(() => {
+    if (chargement) return;
+    const params = new URLSearchParams(window.location.search);
+    const pour = params.get("pour");
+    if (pour !== "toi" && pour !== "generaliste" && pour !== "gynecologue") return;
+    allerVersDocuments(pour);
+    params.delete("pour");
+    const reste = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (reste ? `?${reste}` : "") + window.location.hash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chargement]);
+
   // Carte(s) ciblée(s) : la page défile jusqu'à la première, le contour clignote
   // jusqu'au prochain clic sur la page (ou au bout de 8 secondes)
   useEffect(() => {

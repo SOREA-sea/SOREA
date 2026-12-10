@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import { aConsentiSante } from "@/lib/consentementSante";
-import { localDay } from "@/lib/cycleCalc";
 
 /**
  * GET /api/symptoms/history
@@ -43,8 +42,8 @@ export async function GET() {
         user: session.user,
         logs: logs.map((log) => ({
           id: log.id,
-          // /api/symptoms enregistre minuit à l'heure locale du serveur : on relit donc le jour en heure locale
-          day: localDay(new Date(log.date)),
+          // /api/symptoms enregistre minuit UTC du jour : le jour se relit sans dépendre du fuseau du serveur
+          day: new Date(log.date).toISOString().slice(0, 10),
           flow: log.flow,
           mood: log.mood,
           physicalSymptoms: log.physicalSymptoms,

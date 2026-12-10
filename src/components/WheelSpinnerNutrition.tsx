@@ -9,6 +9,7 @@ import CarteDefi from "./CarteDefi";
 import AuthRequiredModal from "./AuthRequiredModal";
 import { createPortal } from "react-dom";
 import { compteWS, jourWS, pousserWS, verrouDuJour } from "../lib/wheelSpinnerServeur";
+import { ajouterTacheDuJour } from "../lib/todoServeur";
 
 interface WheelSpinnerNutritionProps {
   mode?: "default" | "cycle";
@@ -1058,27 +1059,16 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
                     // Todo-List du compte connecté (celui reconnu par le serveur à l'ouverture de la roue) :
                     // jamais la liste d'un autre compte qui aurait servi sur ce navigateur
                     const compteConnecte = idCompteRef.current ?? compteWS();
-                    const targetKey = compteConnecte ? `sorea_todos_${compteConnecte}` : 'sorea_todos_default';
-
-                    const stored = localStorage.getItem(targetKey);
-                    let todosObj = stored ? JSON.parse(stored) : {};
-                    const currentTodos = todosObj[todayKey] || [];
                     const texteFormaté = `${resultatGagnant.name} : ${resultatGagnant.defiDuJour}`;
-                    const exists = currentTodos.some((t: any) => t.text === texteFormaté);
-                    if (!exists) {
-                      todosObj[todayKey] = [
-                        ...currentTodos,
-                        { 
-                          id: `${todayKey}-${Date.now()}`,
-                          themeName: resultatGagnant.name, 
-                          text: texteFormaté, 
-                          completed: false, 
-                          category: 'nutrition' 
-                        }
-                      ];
-                      localStorage.setItem(targetKey, JSON.stringify(todosObj));
-                      window.dispatchEvent(new Event('storage'));
-                    }
+                    // Todo-List du compte connecté, en base et dans le navigateur (sans compte : pas de Todo-List,
+                    // rien n'est ajouté ; une tâche au même texte n'est pas ajoutée deux fois)
+                    void ajouterTacheDuJour(compteConnecte, todayKey, {
+                      id: `${todayKey}-${Date.now()}`,
+                      themeName: resultatGagnant.name,
+                      text: texteFormaté,
+                      completed: false,
+                      category: 'nutrition',
+                    });
                   }
                   if (typeof window !== 'undefined') {
                     localStorage.removeItem('sorea_ws_nutrition_pending'); // Supprime l'état d'attente infini
@@ -1188,28 +1178,16 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment 
                       // Todo-List du compte connecté (celui reconnu par le serveur à l'ouverture de la roue) :
                       // jamais la liste d'un autre compte qui aurait servi sur ce navigateur
                       const compteConnecte = idCompteRef.current ?? compteWS();
-                      const targetKey = compteConnecte ? `sorea_todos_${compteConnecte}` : 'sorea_todos_default';
-
-                      const stored = localStorage.getItem(targetKey);
-                      let todosObj = stored ? JSON.parse(stored) : {};
-                      const currentTodos = todosObj[todayKey] || [];
-                      
-                      const exists = currentTodos.some((t: any) => t.text === texteFormaté);
-                      if (!exists) {
-                        todosObj[todayKey] = [
-                          ...currentTodos,
-                          { 
-                            id: `${todayKey}-${Date.now()}`,
-                            themeName: resultatGagnant.name, 
-                            text: texteFormaté, 
-                            completed: false, 
-                            category: 'nutrition', impossible: true /* « Je ne peux pas le faire » : reste dans la Todo-List, non cochable */, defi: resultatGagnant.defiDuJour /* défi d'origine, montré dans la card */ 
-                          }
-                        ];
-                        localStorage.setItem(targetKey, JSON.stringify(todosObj));
-                        window.dispatchEvent(new Event('storage'));
-                        window.dispatchEvent(new Event('sorea_notification_update'));
-                      }
+                      // Todo-List du compte connecté, en base et dans le navigateur (sans compte : pas de Todo-List,
+                      // rien n'est ajouté ; une tâche au même texte n'est pas ajoutée deux fois)
+                      void ajouterTacheDuJour(compteConnecte, todayKey, {
+                        id: `${todayKey}-${Date.now()}`,
+                        themeName: resultatGagnant.name,
+                        text: texteFormaté,
+                        completed: false,
+                        category: 'nutrition', impossible: true /* « Je ne peux pas le faire » : reste dans la Todo-List, non cochable */, defi: resultatGagnant.defiDuJour /* défi d'origine, montré dans la card */
+                      });
+                      window.dispatchEvent(new Event('sorea_notification_update'));
                     }
 
                     if (typeof window !== 'undefined') {

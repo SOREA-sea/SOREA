@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useEffect } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 
 // Message à l'utilisatrice dans le style de SOREA (retour d'un paiement réussi ou non…), à la place des fenêtres
 // grises du navigateur (alert) : même allure que « Pellicule complétée ». Se ferme par le bouton, Échap ou un clic
 // à côté.
 
-export type Message = { titre: string; texte: string };
+// lien (facultatif) : ces mots du texte deviennent un lien cliquable (ex. vers l'espace personnel)
+export type Message = { titre: string; texte: string; lien?: { texte: string; href: string } };
 
 export default function MessageSorea({ message, onFermer }: { message: Message | null; onFermer: () => void }) {
   useEffect(() => {
@@ -35,7 +37,25 @@ export default function MessageSorea({ message, onFermer }: { message: Message |
           {message.titre}
         </h2>
         <p id="message-sorea-texte" className="text-gray-700 mt-3 leading-relaxed">
-          {message.texte}
+          {(() => {
+            // Mots du lien : soulignés en violet SOREA, cliquables ; le reste du texte est inchangé
+            const lien = message.lien;
+            const position = lien ? message.texte.indexOf(lien.texte) : -1;
+            if (!lien || position === -1) return message.texte;
+            return (
+              <>
+                {message.texte.slice(0, position)}
+                <Link
+                  href={lien.href}
+                  onClick={onFermer}
+                  className="font-semibold text-[#8B47FF] underline underline-offset-2 hover:text-[#7535e6]"
+                >
+                  {lien.texte}
+                </Link>
+                {message.texte.slice(position + lien.texte.length)}
+              </>
+            );
+          })()}
         </p>
         <button
           type="button"

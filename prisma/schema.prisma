@@ -99,6 +99,8 @@ model User {
   filRougeMedailles  FilRougeMedaille[]
   filRougeParcours   FilRougeParcours?
   filRougeRupture    FilRougeRupture?
+  todoJours          TodoJour[]
+  todoQuotidien      TodoQuotidien?
 
   // Wheel-Spinner : état de chaque roue (défi en attente, roue bloquée du jour, tirages) et préférences
   wheelSpinnerRoues      WheelSpinnerRoue[]
@@ -727,6 +729,32 @@ model FilRougeMedaille {
 
 // Série rompue à annoncer (un jour passé sans Fil Rouge terminé) : le message s'affiche sur tous les appareils,
 // jusqu'à ce que l'utilisatrice clique sur « J'ai compris » (la ligne est alors supprimée)
+// ── AGENDA TODO-LIST ──────────────────────────────────────────────────────────
+// Tâches d'un jour de l'agenda (liste JSON, dans l'ordre affiché : texte, cochée, sous-tâches, défi, jeu…).
+// Une ligne par jour : deux appareils qui modifient des jours différents ne s'écrasent pas.
+model TodoJour {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  jour      String // AAAA-MM-JJ
+  taches    String // tableau JSON des tâches du jour
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jour])
+}
+
+// Tâches du Quotidien (liste JSON : périodes, dates de début et de fin, jours retirés, sous-tâches…).
+// Sa présence indique aussi que l'agenda du navigateur a déjà été transféré en base.
+model TodoQuotidien {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  taches    String // tableau JSON des tâches du Quotidien
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model FilRougeRupture {
   id     Int    @id @default(autoincrement())
   userId Int    @unique

@@ -3,8 +3,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { PrismaClient } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { aConsentiSante } from "@/lib/consentementSante";
-import { computeCycleInfo, todayString, type PeriodEntry } from "@/lib/cycleCalc";
-import { historiqueAvecRetard } from "@/lib/retardRegles";
+import { historiqueRegles, infosCycleDuJour } from "@/lib/cycleServeur";
 import { getUserFromRequest } from "../../middleware/auth";
 
 type SavezVousClient = {
@@ -71,24 +70,9 @@ export async function GET() {
         : null;
 
       if (profile && profile.isActive && profile.lastPeriodStartDate) {
-        // @ts-ignore
-        const entry = await prisma.periodHistory.findFirst({
-          where: { userId: user.id, startDate: profile.lastPeriodStartDate },
-          orderBy: { id: "desc" },
-        });
-        const history: PeriodEntry[] = [
-          {
-            startDate: profile.lastPeriodStartDate.toISOString().slice(0, 10),
-            endDate: entry?.endDate ? entry.endDate.toISOString().slice(0, 10) : null,
-          },
-        ];
-        // Retard de règles signalé : la phase Hiver prévue ne compte plus (même règle que le calendrier)
-        phase = computeCycleInfo(
-          profile.isActive,
-          { cycleLength: profile.cycleLength, periodLength: profile.periodLength },
-          await historiqueAvecRetard(user.id, profile, history, todayString(timezone)),
-          timezone,
-        ).phase;
+        // Même calcul que le calendrier : tout l'historique des règles, retard signalé et périménopause compris
+        const history = await historiqueRegles(user.id, profile.lastPeriodStartDate);
+        phase = (await infosCycleDuJour(user.id, profile, history, timezone)).phase;
       }
     }
   } catch (error) {

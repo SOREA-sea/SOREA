@@ -4,14 +4,18 @@ import prisma from "@/lib/prisma";
 import { aConsentiSante, refusSansConsentement } from "@/lib/consentementSante";
 import {
   addDays,
+  CYCLES_RECENTS,
+  REGLES_MAX,
+  clampCycleLength,
   clampPeriodLength,
+  dureeCycleHabituelle,
+  mediane,
   computeCycleInfo,
   dayDiff,
   entryPeriodLength,
   todayString,
-  type PeriodEntry,
 } from "@/lib/cycleCalc";
-import { historiqueAvecRetard } from "@/lib/retardRegles";
+import { historiqueRegles, infosCycleDuJour } from "@/lib/cycleServeur";
 
 const toDay = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -24,34 +28,6 @@ const jourVersDate = (valeur: unknown): Date | null | undefined => {
   return undefined;
 };
 
-// Historique des règles de l'utilisatrice, au format jour "AAAA-MM-JJ", du plus ancien au plus récent
-async function loadHistory(userId: number, lastPeriodStartDate: Date | null): Promise<PeriodEntry[]> {
-  // Date inconnue (« Je ne sais pas ») : pas d'historique, le calcul part d'une valeur par défaut
-  if (!lastPeriodStartDate) return [];
-  const lastStr = toDay(lastPeriodStartDate);
-
-  const rows = await prisma.periodHistory.findMany({
-    where: { userId },
-    orderBy: { startDate: "desc" },
-    take: 24,
-  });
-
-  // Une seule entrée par date de début (on garde celle qui a une date de fin)
-  const byStart = new Map<string, PeriodEntry>();
-  for (const row of rows) {
-    const startDate = toDay(row.startDate);
-    const endDate = row.endDate ? toDay(row.endDate) : null;
-    const existing = byStart.get(startDate);
-    if (!existing || (!existing.endDate && endDate)) byStart.set(startDate, { startDate, endDate });
-  }
-
-  // Le dernier début de règles du profil doit toujours exister (comptes anciens ou historique vidé)
-  if (!byStart.has(lastStr)) byStart.set(lastStr, { startDate: lastStr, endDate: null });
-
-  return Array.from(byStart.values())
-    .filter((e) => e.startDate <= lastStr)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
-}
 
 // Dernier début de règles connu dans l'historique, même quand le suivi de cycle est désactivé
 // (OFF, grossesse, ménopause...) : sert à pré-remplir les dates au lieu de les redemander
@@ -82,7 +58,8 @@ async function recomputeAveragePeriodLength(userId: number): Promise<number | nu
   }
 
   if (lengths.length < 2) return null;
-  return Math.round(lengths.reduce((sum, n) => sum + n, 0) / lengths.length);
+  // Médiane, comme pour la durée du cycle : une période exceptionnelle ne fausse pas la durée habituelle
+  return mediane(lengths);
 }
 
 export async function GET() {
@@ -125,14 +102,9 @@ export async function GET() {
       }, { status: 200 });
     }
 
-    const history = await loadHistory(session.userId, profile.lastPeriodStartDate);
+    const history = await historiqueRegles(session.userId, profile.lastPeriodStartDate);
     // Phase du jour (roues, affirmations) : tient compte d'un retard de règles signalé
-    const cycleInfo = computeCycleInfo(
-      profile.isActive,
-      { cycleLength: profile.cycleLength, periodLength: profile.periodLength },
-      await historiqueAvecRetard(session.userId, profile, history, todayString(session.user.timezone)),
-      session.user.timezone
-    );
+    const cycleInfo = await infosCycleDuJour(session.userId, profile, history, session.user.timezone);
 
     const lastKnownPeriodStart = await loadLastKnownPeriodStart(session.userId);
     return NextResponse.json({ profile, cycleInfo, history, lastKnownPeriodStart }, { status: 200 });
@@ -166,9 +138,9 @@ export async function PUT(request: Request) {
 
     // Valeurs validées : entiers dans des bornes réalistes (cycle 20-90 jours, règles 1-10 jours)
     const cycleLength: number | undefined =
-      rawCycleLength !== undefined ? Math.min(Math.max(Math.round(Number(rawCycleLength)) || 28, 20), 90) : undefined;
+      rawCycleLength !== undefined ? clampCycleLength(rawCycleLength) : undefined;
     const periodLength: number | undefined =
-      rawPeriodLength !== undefined ? Math.min(Math.max(Math.round(Number(rawPeriodLength)) || 5, 1), 10) : undefined;
+      rawPeriodLength !== undefined ? clampPeriodLength(rawPeriodLength) : undefined;
 
     // Actions rapides du calendrier : « Mes règles sont finies » (ended) / « Mes règles continuent » (continues)
     if (body.periodAction === "ended" || body.periodAction === "continues") {
@@ -219,12 +191,27 @@ export async function PUT(request: Request) {
         ? dayDiff(startStr, toDay(entry.endDate))
         : clampPeriodLength(currentProfile.periodLength) - 1;
 
+      // « Mes règles continuent » au-delà de 10 jours de règles : la durée suivie ne va pas plus loin
+      // (avant, rien ne se passait et rien n'était dit)
+      if (body.periodAction === "continues" && daysSinceStart > REGLES_MAX - 1) {
+        // Ton bienveillant : on l'oriente vers sa synthèse à montrer à un médecin (lien vers la page Suivi,
+        // qui met en évidence le « Rapport pour le médecin »)
+        return NextResponse.json(
+          {
+            titre: "Prends soin de toi 💜",
+            error: `Ton calendrier suit des règles jusqu'à ${REGLES_MAX} jours : les tiennes y sont déjà notées en entier. Comme elles durent plus longtemps que d'habitude, pense à en parler à un médecin : tu peux télécharger ta synthèse dans ton espace Suivi pour la lui montrer, elle l'aidera à mieux t'accompagner.`,
+            lien: { texte: "télécharger ta synthèse", href: "/dashboard/suivi?pour=gynecologue" },
+          },
+          { status: 400 }
+        );
+      }
+
       let newEndOffset: number | null = null;
       if (body.periodAction === "ended") {
         // Elle n'avait plus ses règles ce jour-là : le dernier jour de règles est la veille (au moins le 1er jour)
-        newEndOffset = Math.min(Math.max(daysSinceStart - 1, 0), 9);
-      } else if (daysSinceStart > knownEndOffset && daysSinceStart <= 9) {
-        // Règles qui continuent au-delà de la durée prévue : on prolonge jusqu'à ce jour-là (10 jours maximum)
+        newEndOffset = Math.min(Math.max(daysSinceStart - 1, 0), REGLES_MAX - 1);
+      } else if (daysSinceStart > knownEndOffset) {
+        // Règles qui continuent au-delà de la durée prévue : on prolonge jusqu'à ce jour-là (10 jours maximum, voir plus haut)
         newEndOffset = daysSinceStart;
       }
 
@@ -245,14 +232,9 @@ export async function PUT(request: Request) {
             })
           : currentProfile;
 
-      const history = await loadHistory(session.userId, updatedProfile.lastPeriodStartDate);
+      const history = await historiqueRegles(session.userId, updatedProfile.lastPeriodStartDate);
       // Phase du jour (roues, affirmations) : tient compte d'un retard de règles signalé
-      const cycleInfo = computeCycleInfo(
-        updatedProfile.isActive,
-        { cycleLength: updatedProfile.cycleLength, periodLength: updatedProfile.periodLength },
-        await historiqueAvecRetard(session.userId, updatedProfile, history, todayString(session.user.timezone)),
-        session.user.timezone
-      );
+      const cycleInfo = await infosCycleDuJour(session.userId, updatedProfile, history, session.user.timezone);
       const lastKnownPeriodStart = await loadLastKnownPeriodStart(session.userId);
       return NextResponse.json({ profile: updatedProfile, cycleInfo, history, lastKnownPeriodStart }, { status: 200 });
     }
@@ -318,10 +300,11 @@ export async function PUT(request: Request) {
           }
           
           // Re-calculate cycle length based on history
+          // (assez de débuts pour les 6 derniers cycles, doublons de saisie compris)
           const history = await prisma.periodHistory.findMany({
             where: { userId: session.userId },
-            orderBy: { startDate: 'desc' }, // newest first
-            take: 6 // last 6 months is enough for average
+            orderBy: { startDate: 'desc' },
+            take: (CYCLES_RECENTS + 1) * 2,
           });
           
           // Si la personne vient de modifier elle-même la durée du cycle, son choix est prioritaire sur la moyenne
@@ -329,22 +312,12 @@ export async function PUT(request: Request) {
           if ((history.length < 2 || userChangedCycleLength) && cycleLength !== undefined) {
             data.cycleLength = cycleLength;
           } 
-          // Otherwise, if we have enough history, calculate the average automatically
+          // Sinon, durée habituelle calculée sur ses vrais cycles : médiane des 6 derniers cycles réels
+          // (20 à 90 jours, la même règle que partout ailleurs : calendrier, page Suivi, périménopause)
           else if (history.length >= 2) {
-            let totalDays = 0;
-            let count = 0;
-            for (let i = 0; i < history.length - 1; i++) {
-              const diffTime = history[i].startDate.getTime() - history[i+1].startDate.getTime();
-              const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-              // only consider valid cycle lengths between 15 and 45 days to avoid outlier errors
-              if (diffDays >= 15 && diffDays <= 45) {
-                totalDays += diffDays;
-                count++;
-              }
-            }
-            if (count > 0) {
-              const average = Math.round(totalDays / count);
-              data.cycleLength = Math.max(21, Math.min(45, average)); // limit to reasonable length
+            const habituelle = dureeCycleHabituelle(history.map((h) => toDay(h.startDate)));
+            if (habituelle !== null) {
+              data.cycleLength = habituelle;
             } else if (cycleLength !== undefined) {
               data.cycleLength = cycleLength;
             }
@@ -373,14 +346,9 @@ export async function PUT(request: Request) {
       }
     });
 
-    const history = await loadHistory(session.userId, profile.lastPeriodStartDate);
+    const history = await historiqueRegles(session.userId, profile.lastPeriodStartDate);
     // Phase du jour (roues, affirmations) : tient compte d'un retard de règles signalé
-    const cycleInfo = computeCycleInfo(
-      profile.isActive,
-      { cycleLength: profile.cycleLength, periodLength: profile.periodLength },
-      await historiqueAvecRetard(session.userId, profile, history, todayString(session.user.timezone)),
-      session.user.timezone
-    );
+    const cycleInfo = await infosCycleDuJour(session.userId, profile, history, session.user.timezone);
 
     const lastKnownPeriodStart = await loadLastKnownPeriodStart(session.userId);
     return NextResponse.json({ profile, cycleInfo, history, lastKnownPeriodStart }, { status: 200 });

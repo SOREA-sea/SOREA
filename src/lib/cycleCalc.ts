@@ -16,12 +16,55 @@ export interface CycleSettings {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Une seule règle pour tout le site (calendrier, page Suivi, serveur, périménopause) :
+// un cycle réel dure de 20 à 90 jours, des règles de 1 à 10 jours.
+export const CYCLE_MIN = 20;
+export const CYCLE_MAX = 90;
+export const REGLES_MIN = 1;
+export const REGLES_MAX = 10;
+// Nombre de cycles récents pris en compte pour estimer la durée habituelle (environ 6 mois)
+export const CYCLES_RECENTS = 6;
+
 export function clampCycleLength(value: unknown): number {
-  return Math.min(Math.max(Math.round(Number(value)) || 28, 20), 90);
+  return Math.min(Math.max(Math.round(Number(value)) || 28, CYCLE_MIN), CYCLE_MAX);
 }
 
 export function clampPeriodLength(value: unknown): number {
-  return Math.min(Math.max(Math.round(Number(value)) || 5, 1), 10);
+  return Math.min(Math.max(Math.round(Number(value)) || 5, REGLES_MIN), REGLES_MAX);
+}
+
+/** Durée (en jours) plausible pour un cycle réel, entre deux débuts de règles. */
+export const estCycleReel = (jours: number) => jours >= CYCLE_MIN && jours <= CYCLE_MAX;
+
+/** Médiane arrondie (null pour une liste vide). Moins sensible qu'une moyenne à une valeur exceptionnelle. */
+export function mediane(valeurs: number[]): number | null {
+  if (valeurs.length === 0) return null;
+  const t = [...valeurs].sort((a, b) => a - b);
+  const m = t.length % 2 ? t[(t.length - 1) / 2] : (t[t.length / 2 - 1] + t[t.length / 2]) / 2;
+  return Math.round(m);
+}
+
+/**
+ * Durées des cycles réels, du plus ancien au plus récent, à partir des débuts de règles « AAAA-MM-JJ »
+ * (doublons ignorés ; écarts hors 20–90 jours ignorés : oubli de saisie, saisie en double…).
+ */
+export function dureesCyclesReels(debuts: string[]): number[] {
+  const tries = [...new Set(debuts.map((d) => d.slice(0, 10)))].sort();
+  const durees: number[] = [];
+  for (let i = 1; i < tries.length; i++) {
+    const ecart = dayDiff(tries[i - 1], tries[i]);
+    if (estCycleReel(ecart)) durees.push(ecart);
+  }
+  return durees;
+}
+
+/**
+ * Durée habituelle du cycle : médiane des 6 derniers cycles réels (null sans aucun cycle réel connu).
+ * Un cycle exceptionnel (stress, maladie, oubli de saisie) ne déplace pas toutes les prévisions,
+ * et les cycles récents comptent plus que les anciens.
+ */
+export function dureeCycleHabituelle(debuts: string[]): number | null {
+  return mediane(dureesCyclesReels(debuts).slice(-CYCLES_RECENTS));
 }
 
 function toUtc(day: string): number {
@@ -114,7 +157,7 @@ export function getCyclePositionForDay(day: string, settings: CycleSettings, his
   let cycleLength = defaultCycle;
   if (next) {
     const actual = dayDiff(entry.startDate, next.startDate);
-    if (actual >= 20 && actual <= 90) cycleLength = actual;
+    if (estCycleReel(actual)) cycleLength = actual;
   }
 
   const diff = dayDiff(entry.startDate, day);

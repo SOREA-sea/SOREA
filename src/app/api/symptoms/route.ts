@@ -3,6 +3,11 @@ import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import { aConsentiSante, refusSansConsentement } from "@/lib/consentementSante";
 
+// Jour « AAAA-MM-JJ » → minuit UTC de ce jour : la date enregistrée ne dépend jamais du fuseau du serveur
+// (à Paris comme chez un hébergeur en UTC, le 28 novembre reste le 28 novembre). null : jour invalide.
+const jourEnDate = (valeur: unknown): Date | null =>
+  typeof valeur === "string" && /^\d{4}-\d{2}-\d{2}$/.test(valeur) ? new Date(`${valeur}T00:00:00.000Z`) : null;
+
 export async function GET(request: Request) {
   try {
     const cookieStore = await cookies();
@@ -31,9 +36,10 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Date requise" }, { status: 400 });
     }
 
-    const date = new Date(dateParam);
-    date.setHours(0, 0, 0, 0);
-
+    const date = jourEnDate(dateParam);
+    if (!date) {
+      return NextResponse.json({ error: "Date invalide" }, { status: 400 });
+    }
 
     const log = await prisma.symptomLog.findUnique({
       where: {
@@ -78,9 +84,23 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Date requise" }, { status: 400 });
     }
 
-    const date = new Date(dateStr);
-    date.setHours(0, 0, 0, 0);
+    const date = jourEnDate(dateStr);
+    if (!date) {
+      return NextResponse.json({ error: "Date invalide" }, { status: 400 });
+    }
 
+    // Synthèse vidée (plus de flux, d'humeur, de symptôme ni de note) : la ligne est supprimée, comme un jour
+    // vidé de l'onglet Paramètre (pas de ligne vide gardée en base)
+    const champVide = (v: unknown) => v === null || v === undefined || (typeof v === "string" && !v.trim());
+    // (note non envoyée : c'est la note déjà enregistrée qui compte)
+    const noteFinale =
+      note !== undefined
+        ? note
+        : (await prisma.symptomLog.findUnique({ where: { userId_date: { userId: session.userId, date } } }))?.note ?? null;
+    if (champVide(flow) && champVide(mood) && champVide(physicalSymptoms) && champVide(noteFinale)) {
+      await prisma.symptomLog.deleteMany({ where: { userId: session.userId, date } });
+      return NextResponse.json({ log: null }, { status: 200 });
+    }
 
     const log = await prisma.symptomLog.upsert({
       where: {

@@ -26,6 +26,9 @@ export async function GET() {
         dailyFeelings: { orderBy: { date: "asc" } },
         journalNotes: { orderBy: { createdAt: "asc" } },
         quickNotes: { orderBy: { createdAt: "asc" } },
+        // Agenda Todo-List (tâches de chaque jour, tâches du Quotidien)
+        todoJours: { orderBy: { jour: "asc" } },
+        todoQuotidien: true,
         habitChecks: true,
         challengeItems: { include: { completions: true } },
         hobbyCategories: { include: { items: true } },
