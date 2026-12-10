@@ -17,7 +17,7 @@ import {
 } from "../../lib/favorites-store";
 import FilRougeClaire from "../../components/FilRougeClaire";
 import { MenuFilRouge } from "../../components/MenuFilRouge";
-import FilRougeVedette from "../../components/FilRougeVedette";
+import FilRougeVedette, { NOM_JEU } from "../../components/FilRougeVedette";
 import StreakTracker from "../../components/StreakTracker";
 import AideFilRouge from "../../components/AideFilRouge";
 import {
@@ -410,6 +410,12 @@ export default function FilRougeDiscoverPage() {
   );
 }
 
+// Éditeur d'un Fil Rouge (création ou modification), à la forme de la carte Fil Rouge (FilRougeClaire) :
+// - à gauche, verre violet : titre, objectif (obligatoire) et les jeux encore disponibles (« Choisis tes étapes ») ;
+// - à droite : numéros manuscrits violets (FilRougePurple1 à 5.svg, selon le nombre d'étapes) au-dessus des étapes
+//   dans leur ordre, flèches ◁ ▷ pour changer l'ordre (ou glisser-déposer), « SOREA » à la verticale, Annuler /
+//   Enregistrer. Sans étape, la partie droite reste vide (SOREA et les boutons seulement).
+// Un jeu cliqué glisse d'un côté à l'autre : il n'est jamais des deux côtés à la fois (pas de doublon).
 function FilRougeEditor({
   initial,
   onCancel,
@@ -422,143 +428,265 @@ function FilRougeEditor({
   const [title, setTitle] = useState(initial.title);
   const [objectif, setObjectif] = useState(initial.objectif || "");
   const [steps, setSteps] = useState<string[]>(initial.steps);
+  const disponibles = allFeatures.filter((f) => !steps.includes(f.key));
+  const pret = title.trim() !== "" && objectif.trim() !== "" && steps.length > 0;
+  const manque = !title.trim()
+    ? "Donne un titre à ton Fil Rouge"
+    : !objectif.trim()
+      ? "Écris l’objectif souhaité"
+      : steps.length === 0
+        ? "Choisis au moins une étape"
+        : "";
 
-  const dragItem = useRef<number | null>(null);
-  const dragOverItem = useRef<number | null>(null);
-
-  const toggleStep = (key: string) => {
-    setSteps((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+  // Glissement d'un jeu d'un côté à l'autre : position de départ notée au clic, puis le jeu arrivé de l'autre côté
+  // part de là et glisse jusqu'à sa place (et les autres étapes glissent vers leur nouvelle place)
+  const departRef = useRef<Map<string, DOMRect>>(new Map());
+  const editeurRef = useRef<HTMLDivElement>(null);
+  const noterPositions = () => {
+    const positions = new Map<string, DOMRect>();
+    editeurRef.current?.querySelectorAll<HTMLElement>("[data-jeu]").forEach((el) => {
+      positions.set(el.dataset.jeu!, el.getBoundingClientRect());
+    });
+    departRef.current = positions;
   };
+  React.useLayoutEffect(() => {
+    const depart = departRef.current;
+    if (depart.size === 0) return;
+    departRef.current = new Map();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    editeurRef.current?.querySelectorAll<HTMLElement>("[data-jeu]").forEach((el) => {
+      const avant = depart.get(el.dataset.jeu!);
+      if (!avant) return;
+      const apres = el.getBoundingClientRect();
+      const dx = avant.left + avant.width / 2 - (apres.left + apres.width / 2);
+      const dy = avant.top + avant.height / 2 - (apres.top + apres.height / 2);
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }], {
+        duration: 450,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      });
+    });
+  }, [steps]);
 
+  const ajouter = (key: string) => {
+    noterPositions();
+    setSteps((prev) => (prev.includes(key) ? prev : [...prev, key]));
+  };
+  const retirer = (key: string) => {
+    noterPositions();
+    setSteps((prev) => prev.filter((k) => k !== key));
+  };
   const moveStep = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= steps.length) return;
+    noterPositions();
     setSteps((prev) => {
       const next = [...prev];
-      const target = index + direction;
-      if (target < 0 || target >= next.length) return next;
       [next[index], next[target]] = [next[target], next[index]];
       return next;
     });
   };
 
-  const handleDragStart = (index: number) => {
-    dragItem.current = index;
-  };
-
-  const handleDragEnter = (index: number) => {
-    dragOverItem.current = index;
-  };
-
+  // Glisser-déposer pour changer l'ordre (en plus des flèches)
+  const dragItem = useRef<number | null>(null);
+  const dragOverItem = useRef<number | null>(null);
   const handleDragEnd = () => {
     if (dragItem.current !== null && dragOverItem.current !== null && dragItem.current !== dragOverItem.current) {
       const newSteps = [...steps];
-      const draggedItemContent = newSteps[dragItem.current];
-      newSteps.splice(dragItem.current, 1);
-      newSteps.splice(dragOverItem.current, 0, draggedItemContent);
+      const [deplace] = newSteps.splice(dragItem.current, 1);
+      newSteps.splice(dragOverItem.current, 0, deplace);
+      noterPositions();
       setSteps(newSteps);
     }
     dragItem.current = null;
     dragOverItem.current = null;
   };
 
-  return (
-    <div className="bg-white rounded-[28px] border-2 border-[#8B47FF]/30 shadow-lg p-8">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-lg font-bold text-[#592592]">{initial.title ? "Modifier le Fil Rouge" : "Nouveau Fil Rouge"}</h3>
-        <button onClick={onCancel} className="p-1 rounded-full hover:bg-purple-50 text-gray-400 transition-colors">
-          <X size={20} />
-        </button>
-      </div>
+  const numeros = steps.length >= 1 && steps.length <= 5 ? `/image_Design-SOREA/FilRougePurple${steps.length}.svg` : null;
+  const champ =
+    "w-full border border-[#7F4DC5]/40 bg-white/85 text-gray-800 placeholder:text-[#7F6674] rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#8B47FF] focus:ring-2 focus:ring-purple-200";
 
-      <div className="flex flex-col gap-4 mb-6">
+  return (
+    <div
+      ref={editeurRef}
+      className="relative w-full flex flex-col md:flex-row shadow-lg"
+      style={{ backgroundColor: "#FBFAFF", borderRadius: 20, minHeight: 300, border: "1px solid #7F4DC5" }}
+    >
+      {/* Deux halos doux derrière le verre, comme sur les cartes Fil Rouge : bleu en haut à gauche, violet en bas
+          (rognés aux coins de la carte) */}
+      <span aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none" style={{ borderRadius: 20 }}>
+        <span
+          className="absolute"
+          style={{ left: -70, top: -80, width: 280, height: 280, borderRadius: "50%", background: "radial-gradient(circle, rgba(96,150,255,0.32) 0%, rgba(96,150,255,0) 70%)" }}
+        />
+        <span
+          className="absolute"
+          style={{ left: 200, bottom: -110, width: 260, height: 260, borderRadius: "50%", background: "radial-gradient(circle, rgba(139,71,255,0.24) 0%, rgba(139,71,255,0) 70%)" }}
+        />
+      </span>
+
+      {/* PARTIE GAUCHE : verre violet, comme la carte Fil Rouge */}
+      <div
+        className="relative flex flex-col gap-4 md:shrink-0"
+        style={{
+          padding: "28px",
+          backdropFilter: "blur(14px) saturate(140%)",
+          WebkitBackdropFilter: "blur(14px) saturate(140%)",
+          background: "linear-gradient(135deg, rgba(127,77,197,0.26) 0%, rgba(127,77,197,0.2) 45%, rgba(127,77,197,0.16) 100%)",
+          borderRight: "1px solid rgba(127,77,197,0.25)",
+          boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.7), inset -1px -1px 0 rgba(127,77,197,0.08), inset 0 0 40px rgba(255,255,255,0.25)",
+          flexBasis: "min(390px, 42%)",
+          borderRadius: "20px 0 0 20px",
+        }}
+      >
+        <h3 className="text-2xl font-bold text-[#592592]" style={{ fontFamily: "Boska, serif" }}>
+          {initial.title ? "Modifier le Fil Rouge" : "Nouveau Fil Rouge"}
+        </h3>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Titre du Fil Rouge"
-          className="border border-purple-300 bg-white text-gray-800 placeholder:text-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:border-[#8B47FF] focus:ring-2 focus:ring-purple-200"
+          aria-label="Titre du Fil Rouge"
+          className={champ}
         />
         <input
           type="text"
           value={objectif}
           onChange={(e) => setObjectif(e.target.value)}
-          placeholder="Objectif souhaité (optionnel)"
-          className="border border-purple-300 bg-white text-gray-800 placeholder:text-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:border-[#8B47FF] focus:ring-2 focus:ring-purple-200"
+          placeholder="Objectif souhaité"
+          aria-label="Objectif souhaité"
+          required
+          className={champ}
         />
-      </div>
 
-      <p className="text-sm font-semibold text-[#592592] mb-2">Choisis tes étapes en cliquant dessus :</p>
-      <div className="flex gap-3 flex-wrap mb-8">
-        {allFeatures.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => toggleStep(f.key)}
-            className={`p-2 rounded-xl border transition-colors ${
-              steps.includes(f.key) ? "border-[#8B47FF] bg-purple-50" : "border-purple-100 hover:bg-purple-50"
-            }`}
-          >
-            <div className="relative w-10 h-10 pointer-events-none">
-              <Image src={f.src} alt={f.alt} fill sizes="40px" className="object-contain" draggable={false} />
-            </div>
-          </button>
-        ))}
-      </div>
-
-      {steps.length > 0 && (
-        <div className="mb-6">
-          <p className="text-sm text-gray-400 italic mb-4 font-medium text-center">
-            Maintiens et glisse les icônes ci-dessous ou utilisez les flèches pour changer leur ordre.
-          </p>
-          <div className="flex items-center justify-center gap-4 flex-wrap">
-            {steps.map((key, index) => {
-              const feature = getFeature(key);
-              return (
-                <div
-                  key={key}
-                  draggable
-                  onDragStart={() => handleDragStart(index)}
-                  onDragEnter={() => handleDragEnter(index)}
-                  onDragEnd={handleDragEnd}
-                  onDragOver={(e) => e.preventDefault()}
-                  className="cursor-grab active:cursor-grabbing flex flex-col items-center gap-1 hover:scale-105 transition-transform"
-                  title="Glisser pour réorganiser"
-                >
-                  <div className="relative w-10 h-10 pointer-events-none">
-                    <Image src={feature.src} alt={feature.alt} fill sizes="40px" className="object-contain" draggable={false} />
-                  </div>
-                  <div className="flex gap-2 mt-1">
-                    <button 
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); moveStep(index, -1); }} 
-                      className="text-xs text-[#8B47FF] hover:text-purple-700 font-bold px-1"
-                    >
-                      ◀
-                    </button>
-                    <button 
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); moveStep(index, 1); }} 
-                      className="text-xs text-[#8B47FF] hover:text-purple-700 font-bold px-1"
-                    >
-                      ▶
-                    </button>
-                  </div>
+        <div>
+          <p className="text-sm font-semibold text-[#592592] mb-2">Choisis tes étapes</p>
+          <div className="flex gap-3 flex-wrap" style={{ minHeight: 64 }}>
+            {disponibles.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                data-jeu={f.key}
+                onClick={() => ajouter(f.key)}
+                title={`Ajouter « ${NOM_JEU[f.key] ?? f.alt} »`}
+                aria-label={`Ajouter l'étape ${NOM_JEU[f.key] ?? f.alt}`}
+                className="w-16 h-16 p-2 rounded-xl border border-[#7F4DC5]/30 bg-white/80 hover:bg-white hover:border-[#8B47FF] hover:-translate-y-0.5 transition-all cursor-pointer"
+              >
+                <div className="relative w-full h-full pointer-events-none">
+                  <Image src={f.src} alt="" fill sizes="48px" className="object-contain" draggable={false} />
                 </div>
-              );
-            })}
+              </button>
+            ))}
+            {disponibles.length === 0 && (
+              <p className="text-sm italic text-[#7F6674] self-center">Toutes les étapes sont dans ton Fil Rouge.</p>
+            )}
           </div>
         </div>
-      )}
+      </div>
 
-      <div className="flex justify-end gap-3 mt-4">
-        <button onClick={onCancel} className="px-5 py-2 rounded-full text-gray-500 hover:bg-gray-50 transition-colors">
-          Annuler
-        </button>
-        <button
-          onClick={() => onSave({ ...initial, title, objectif, steps })}
-          disabled={!title || steps.length === 0}
-          className="bg-[#8B47FF] text-white font-bold px-6 py-2 rounded-full disabled:opacity-40 hover:shadow-md transition-all"
+      {/* PARTIE DROITE : les étapes dans l'ordre, sous les numéros violets */}
+      <div className="relative flex-1 flex flex-col" style={{ padding: "24px 52px 20px 20px", minHeight: 300 }}>
+        <span
+          aria-hidden="true"
+          className="absolute uppercase"
+          style={{
+            top: 20,
+            right: 16,
+            writingMode: "vertical-rl",
+            transform: "rotate(180deg)",
+            letterSpacing: "0.35em",
+            fontSize: 16,
+            color: "#7F4DC5",
+            opacity: 0.85,
+          }}
         >
-          Enregistrer
-        </button>
+          SOREA
+        </span>
+
+        <div className="flex-1 flex flex-col items-center justify-center">
+          {steps.length > 0 && (
+            <div className="w-full flex flex-col items-center" style={{ maxWidth: 500 }}>
+              {numeros && <img src={numeros} alt="" className="object-contain" style={{ width: "82%", maxHeight: 64 }} />}
+              <div
+                className="w-full grid items-start gap-x-2 mt-2"
+                style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+              >
+                {steps.map((key, index) => {
+                  const jeu = getFeature(key);
+                  const nom = NOM_JEU[key] ?? jeu.alt;
+                  return (
+                    <div
+                      key={key}
+                      data-jeu={key}
+                      draggable
+                      onDragStart={() => (dragItem.current = index)}
+                      onDragEnter={() => (dragOverItem.current = index)}
+                      onDragEnd={handleDragEnd}
+                      onDragOver={(e) => e.preventDefault()}
+                      className="flex flex-col items-center gap-1"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => retirer(key)}
+                        title={`Retirer « ${nom} » (glisser pour changer l'ordre)`}
+                        aria-label={`Retirer l'étape ${nom}`}
+                        className="group relative w-[72px] h-[72px] p-2 rounded-xl border border-[#7F4DC5]/25 bg-white hover:border-[#E256B3] cursor-grab active:cursor-grabbing transition-colors"
+                      >
+                        <div className="relative w-full h-full pointer-events-none">
+                          <Image src={jeu.src} alt="" fill sizes="56px" className="object-contain drop-shadow-md" draggable={false} />
+                        </div>
+                        <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#E256B3] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+                          <X size={12} />
+                        </span>
+                      </button>
+                      <span className="text-xs text-center leading-tight text-[#7F4DC5]">{nom}</span>
+                      <div className="flex gap-3">
+                        <button
+                          type="button"
+                          onClick={() => moveStep(index, -1)}
+                          disabled={index === 0}
+                          aria-label={`Avancer « ${nom} » d'une place`}
+                          className="text-[#8B47FF] hover:text-[#592592] disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                        >
+                          ◁
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveStep(index, 1)}
+                          disabled={index === steps.length - 1}
+                          aria-label={`Reculer « ${nom} » d'une place`}
+                          className="text-[#8B47FF] hover:text-[#592592] disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                        >
+                          ▷
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex justify-end items-center gap-3 mt-4">
+          {!pret && <span className="text-xs italic text-[#7F6674] mr-auto">{manque}</span>}
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-5 py-2 rounded-full border border-[#7F4DC5]/40 text-[#7F4DC5] hover:bg-purple-50 transition-colors cursor-pointer"
+          >
+            Annuler
+          </button>
+          <button
+            type="button"
+            onClick={() => pret && onSave({ ...initial, title: title.trim(), objectif: objectif.trim(), steps })}
+            disabled={!pret}
+            className="bg-[#8B47FF] text-white font-bold px-6 py-2 rounded-full disabled:opacity-40 hover:shadow-md transition-all cursor-pointer disabled:cursor-default"
+          >
+            Enregistrer
+          </button>
+        </div>
       </div>
     </div>
   );
