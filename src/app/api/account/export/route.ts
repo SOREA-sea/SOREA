@@ -54,8 +54,8 @@ export async function GET() {
     });
     if (!complet) return NextResponse.json({ error: "Compte introuvable" }, { status: 404 });
     // Plus grand rêve (inscription) : colonne récente, lue en SQL
-    const [reve] = await prisma.$queryRaw<{ plusGrandReve: string | null }[]>`
-      SELECT "plusGrandReve" FROM "User" WHERE id = ${user.id}`;
+    const [reve] = await prisma.$queryRaw<{ plusGrandReve: string | null; emailEnAttente: string | null }[]>`
+      SELECT "plusGrandReve", "emailEnAttente" FROM "User" WHERE id = ${user.id}`;
 
     // Secrets retirés du fichier
     const { sessions, ...donnees } = complet;
@@ -71,6 +71,7 @@ export async function GET() {
       },
       ...donnees,
       plusGrandReve: reve?.plusGrandReve ?? null,
+      emailEnAttente: reve?.emailEnAttente ?? null, // nouvelle adresse pas encore confirmée
       connexions: sessions.map((s) => ({
         appareil: decrireAppareil(s.userAgent),
         connecteeLe: s.createdAt,

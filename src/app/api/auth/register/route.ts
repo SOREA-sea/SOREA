@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { lireAnniversaire, anniversaireEnTexte, lireReve, MESSAGE_ANNIVERSAIRE, MESSAGE_REVE_LONG } from "@/lib/anniversaireReve";
-import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
-import { userAgentDe } from "@/lib/appareil";
-import { echeanceSession, optionsCookieSession } from "@/lib/session";
+import { envoyerLienVerification, origineDe } from "@/lib/verificationEmail";
 import bcrypt from "bcrypt";
-import crypto from "crypto";
 import { validateEmailFormat, validatePassword } from "@/app/api//utils/validation";
 
 export async function POST(req: NextRequest) {
@@ -106,15 +103,15 @@ export async function POST(req: NextRequest) {
       await prisma.coachProfile.create({ data: { userId: user.id } });
     }
 
-    // create session
-    const session = await prisma.userSession.create({
-      data: { userId: user.id, expiresAt: echeanceSession(), userAgent: userAgentDe(req) },
-    });
+    // Adresse à confirmer avant toute connexion (comme Discord) : lien envoyé par e-mail, pas de session ouverte
+    // (envoi raté : le compte reste créé, le lien pourra être renvoyé depuis l'écran qui suit ou la connexion)
+    try {
+      await envoyerLienVerification(user, origineDe(req));
+    } catch (erreur) {
+      console.error("[REGISTER] envoi du lien de vérification impossible", erreur);
+    }
 
-    const cookieStore2 = await cookies();
-    cookieStore2.set("sorea_session", session.id, optionsCookieSession());
-
-    return NextResponse.json({ success: true }, { status: 200 });
+    return NextResponse.json({ success: true, verificationRequise: true, email: user.email }, { status: 200 });
 
   } catch (error) {
     console.error("[REGISTER ERROR]", error);

@@ -89,6 +89,7 @@ interface ProfileData {
   timezone?: string;
   birthDate?: string; // « AAAA-MM-JJ », vide si jamais donnée
   plusGrandReve?: string;
+  emailEnAttente?: string | null; // nouvelle adresse pas encore confirmée par son lien
 }
 
 export default function ProfilePage() {
@@ -176,12 +177,40 @@ export default function ProfilePage() {
         annulerParcours();
         void synchroniserWS();
       }
-      setMessage({ type: "success", text: "Profil mis à jour avec succès !" });
-      setTimeout(() => setMessage(null), 4000);
+      if (data.changementEmail) {
+        // L'adresse actuelle reste celle du compte jusqu'au clic sur le lien (encadré sous le champ)
+        setMessage({ type: "success", text: `Profil enregistré. Pour changer d'adresse, clique sur le lien envoyé à ${data.user.emailEnAttente}.` });
+        setTimeout(() => setMessage(null), 8000);
+      } else {
+        setMessage({ type: "success", text: "Profil mis à jour avec succès !" });
+        setTimeout(() => setMessage(null), 4000);
+      }
     } catch (err: any) {
       setMessage({ type: "error", text: err.message });
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  // Nouvelle adresse en attente : renvoyer le lien, ou annuler le changement
+  const [actionEmail, setActionEmail] = useState<"renvoi" | "annulation" | null>(null);
+  const gererEmailEnAttente = async (action: "renvoi" | "annulation") => {
+    setActionEmail(action);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/dashboard/profile/email", { method: action === "renvoi" ? "POST" : "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Erreur");
+      setProfile((prev) => (prev ? { ...prev, emailEnAttente: data.emailEnAttente } : prev));
+      setMessage({
+        type: "success",
+        text: action === "renvoi" ? `Nouveau lien envoyé à ${data.emailEnAttente}.` : "Changement d'adresse annulé : ton adresse actuelle ne change pas.",
+      });
+      setTimeout(() => setMessage(null), 5000);
+    } catch (err) {
+      setMessage({ type: "error", text: err instanceof Error ? err.message : "Erreur" });
+    } finally {
+      setActionEmail(null);
     }
   };
 
@@ -391,6 +420,26 @@ export default function ProfilePage() {
           <input type="email" name="email" required value={formData.email}
             onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
             className="w-full p-4 rounded-full border border-white/80 bg-white/75 outline-none focus:ring-2 focus:ring-purple-300 transition-all" />
+          {profile?.emailEnAttente ? (
+            <div className="mt-2 p-4 rounded-2xl text-sm bg-purple-50/80 border border-purple-200 text-[#592592] space-y-2" role="status">
+              <p>
+                En attente de confirmation : <strong className="break-words">{profile.emailEnAttente}</strong>. Clique sur le lien
+                envoyé à cette adresse (valable 24 heures). D&apos;ici là, ton adresse actuelle reste celle de ton compte.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <button type="button" onClick={() => void gererEmailEnAttente("renvoi")} disabled={actionEmail !== null}
+                  className="font-semibold underline hover:opacity-70 disabled:opacity-50 cursor-pointer">
+                  {actionEmail === "renvoi" ? "Envoi…" : "Renvoyer le lien"}
+                </button>
+                <button type="button" onClick={() => void gererEmailEnAttente("annulation")} disabled={actionEmail !== null}
+                  className="font-semibold underline hover:opacity-70 disabled:opacity-50 cursor-pointer">
+                  {actionEmail === "annulation" ? "Annulation…" : "Annuler le changement"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-foreground/50 ml-1">Une nouvelle adresse ne remplace l&apos;actuelle qu&apos;après avoir cliqué sur le lien qu&apos;elle reçoit.</p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">

@@ -5,7 +5,7 @@ import { TEXTE_CONSENTEMENT_SANTE } from "@/components/MesDonnees";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import OffreSeptJours from "@/components/OffreSeptJours";
+import AttenteVerificationEmail from "@/components/AttenteVerificationEmail";
 
 function LoginContent() {
     const router = useRouter();
@@ -27,7 +27,9 @@ function LoginContent() {
     const [registerError, setRegisterError] = useState<string | null>(null);
     const [registerLoading, setRegisterLoading] = useState(false);
     const [registerLoadingType, setRegisterLoadingType] = useState<"member" | "coach" | null>(null);
-    const [showOffre, setShowOffre] = useState(false); // fenêtre « Offre 5 jours » après l'inscription
+    // Adresse à confirmer (après l'inscription, ou connexion refusée) : panneau « Vérifie ta boîte mail »
+    // (l'offre de 5 jours s'affiche après la confirmation, sur /verifier-email)
+    const [attenteVerification, setAttenteVerification] = useState<{ email: string; dejaEnvoye: boolean } | null>(null);
     
     // 2FA states
     const [show2FALogin, setShow2FALogin] = useState(false);
@@ -68,6 +70,10 @@ function LoginContent() {
                 return;
             }
             
+            if (res.status === 403 && data.verificationRequise) {
+                setAttenteVerification({ email: data.email, dejaEnvoye: false });
+                return;
+            }
             if (!res.ok) throw new Error(data.error || "Une erreur est survenue");
             router.push("/"); // page d'accueil (src/app/page.tsx)
             router.refresh();
@@ -145,9 +151,8 @@ const submitRegister = async (asCoach: boolean) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Une erreur est survenue");
 
-        // inscription terminée : on affiche l'offre de 5 jours avant la redirection
-        // (pas de router.refresh() ici : le layout du dossier login renverrait tout de suite vers /dashboard)
-        setShowOffre(true);
+        // Inscription terminée : l'adresse doit être confirmée avec le lien reçu par e-mail avant la connexion
+        setAttenteVerification({ email: data.email || formData.email.trim().toLowerCase(), dejaEnvoye: true });
 
     } catch (err) {
         setRegisterError(err instanceof Error ? err.message : "Erreur d'inscription");
@@ -240,7 +245,16 @@ const confirm2FALogin = async () => {
                         {/* Contenu */}
                         <div className="w-[586px] flex flex-col gap-6 pb-6">
 
-                            {activeTab === "connexion" ? (
+                            {attenteVerification ? (
+                                <AttenteVerificationEmail
+                                    email={attenteVerification.email}
+                                    dejaEnvoye={attenteVerification.dejaEnvoye}
+                                    onRetour={() => {
+                                        setAttenteVerification(null);
+                                        handleTabChange("connexion");
+                                    }}
+                                />
+                            ) : activeTab === "connexion" ? (
                                 <>
                                     {show2FALogin ? (
                                         <>
@@ -491,14 +505,6 @@ const confirm2FALogin = async () => {
                 </div>
             </main>
             <Footer />
-            {showOffre && (
-                <OffreSeptJours
-                    onClose={() => {
-                        router.push("/"); // page d'accueil
-                        router.refresh();
-                    }}
-                />
-            )}
         </div>
     );
 }

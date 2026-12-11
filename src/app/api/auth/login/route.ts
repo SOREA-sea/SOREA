@@ -55,6 +55,7 @@ export async function POST(request: Request) {
         password: true,
         isActive: true,
         twoFactorEnabled: true,
+        emailVerified: true,
       },
     });
 
@@ -71,6 +72,18 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Identifiants invalides" },
         { status: 401 }
+      );
+    }
+
+    // Adresse e-mail pas encore confirmée : pas de connexion (le mot de passe est bon, on peut le dire)
+    if (!user.emailVerified) {
+      return NextResponse.json(
+        {
+          error: "Confirme d'abord ton adresse e-mail grâce au lien que nous t'avons envoyé. Pense à regarder dans tes courriers indésirables.",
+          verificationRequise: true,
+          email: user.email,
+        },
+        { status: 403 }
       );
     }
 

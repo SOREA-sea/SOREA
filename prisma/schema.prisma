@@ -38,6 +38,7 @@ model User {
   emailVerified           Boolean   @default(false)
   emailVerificationToken  String?
   emailVerificationExpiry DateTime?
+  emailEnAttente          String? // nouvelle adresse demandée dans Mon compte : remplace « email » une fois confirmée par le lien
 
   // Consentement explicite au traitement des données de santé (RGPD, article 9)
   // healthConsentAt : date du consentement en cours (null = pas de consentement : le suivi est bloqué)

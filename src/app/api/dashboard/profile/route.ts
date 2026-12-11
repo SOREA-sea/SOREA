@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getUserFromRequest } from "../../middleware/auth";
 import prisma from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rateLimiter";
+import { envoyerLienChangementEmail, lireEmailEnAttente, origineDe } from "@/lib/verificationEmail";
 import { anniversaireEnTexte, lireAnniversaire, lireReve, MESSAGE_ANNIVERSAIRE, MESSAGE_REVE_LONG } from "@/lib/anniversaireReve";
 
 // Plus grand rêve : colonne récente, lue en SQL (pas besoin de régénérer le client Prisma)
@@ -31,6 +33,7 @@ export async function GET() {
       // Champs du formulaire : « AAAA-MM-JJ » (vide si jamais donnée) et le rêve (vide si jamais donné)
       birthDate: anniversaireEnTexte(user.birthDate),
       plusGrandReve: await reveDe(user.id),
+      emailEnAttente: await lireEmailEnAttente(user.id), // nouvelle adresse pas encore confirmée
     });
   } catch (error) {
     console.error("Erreur dashboard/profile GET:", error);
@@ -96,13 +99,24 @@ export async function PATCH(request: Request) {
           { status: 409 }
         );
       }
+      // Un lien de changement d'adresse par minute et 5 par heure au plus
+      if (
+        !checkRateLimit(`changement-email-minute:${user.id}`, 1, 60_000).allowed ||
+        !checkRateLimit(`changement-email-heure:${user.id}`, 5, 60 * 60_000).allowed
+      ) {
+        return NextResponse.json(
+          { error: "Un e-mail de confirmation vient déjà de partir. Attends une minute avant d'en redemander un." },
+          { status: 429 }
+        );
+      }
     }
 
     const updateData: Record<string, string | Date | null> = {};
     if (changeAnniversaire) updateData.birthDate = anniversaire;
     if (firstName) updateData.firstName = firstName;
     if (lastName) updateData.lastName = lastName;
-    if (email) updateData.email = email;
+    // Nouvelle adresse : elle ne remplace l'actuelle qu'une fois confirmée par le lien qu'elle reçoit
+    const changementEmail = !!email && email !== user.email;
     if (timezone) updateData.timezone = timezone;
 
     // Nouveau pays (nouveau minuit) : la série du Fil Rouge repart de zéro. L'engagement de 7 jours et le
@@ -134,9 +148,16 @@ export async function PATCH(request: Request) {
       await prisma.$executeRaw`UPDATE "User" SET "plusGrandReve" = ${reve || null} WHERE id = ${user.id}`;
     }
 
+    if (changementEmail) {
+      // Même adresse déjà en attente : le lien est simplement renvoyé (sans reprévenir l'ancienne adresse)
+      const dejaDemandee = (await lireEmailEnAttente(user.id)) === email;
+      await envoyerLienChangementEmail(user, email, origineDe(request), !dejaDemandee);
+    }
+
     return NextResponse.json({
       message: "Profil mis à jour",
-      user: { ...updatedUser, birthDate: anniversaireEnTexte(updatedUser.birthDate), plusGrandReve: await reveDe(user.id) },
+      changementEmail,
+      user: { ...updatedUser, birthDate: anniversaireEnTexte(updatedUser.birthDate), plusGrandReve: await reveDe(user.id), emailEnAttente: await lireEmailEnAttente(user.id) },
     });
   } catch (error) {
     console.error("Erreur dashboard/profile PATCH:", error);

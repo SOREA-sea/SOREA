@@ -525,6 +525,9 @@ async function main() {
     },
   });
 
+  // Comptes de démonstration : adresses considérées comme vérifiées (sinon la connexion est refusée)
+  await prisma.user.updateMany({ data: { emailVerified: true } });
+
   console.log("Seed completed successfully.");
   console.log(`Admin login: admin@sorea.local / soreadmin123`);
 }
