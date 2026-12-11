@@ -15,6 +15,8 @@ import { ajouterTacheDuJour } from "../lib/todoServeur";
 
 interface WheelSpinnerBienEtreProps {
   mode?: "default" | "cycle";
+  // La roue tourne (true) ou s'est arrêtée (false) : la page bloque ses boutons de mode pendant le tirage
+  onTourne?: (tourne: boolean) => void;
   onOpenPayment?: () => void;
 }
 
@@ -534,7 +536,7 @@ const THEMES = {
 // ============================================================================
 // COMPOSANT
 // ============================================================================
-export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }: WheelSpinnerBienEtreProps) {
+export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, onTourne }: WheelSpinnerBienEtreProps) {
   const [isFavori, setIsFavori] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -557,6 +559,9 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
   }, []);
 
   const [estEnTrainDeTourner, setEstEnTrainDeTourner] = useState(false);
+  useEffect(() => {
+    onTourne?.(estEnTrainDeTourner);
+  }, [estEnTrainDeTourner, onTourne]);
 
   // Roue réservée aux comptes : même arrivée directement par l'adresse de la page (sans passer par
   // /Wheel-Spinner ou /challenge), elle ne tourne pas sans être connectée ; la fenêtre de connexion s'affiche
@@ -1245,7 +1250,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment }
                   disabled={!modePasEnParler && raisonPersonnalisee.trim() === ""}
                   className={`flex-1 border-none rounded-full p-2 text-[14px] font-bold text-center transition-colors ${
                     !modePasEnParler && raisonPersonnalisee.trim() === ""
-                      ? "bg-gray-300 text-gray-500 cursor-not-allowed opacity-60"
+                      ? "bg-gray-300 text-gray-500 cursor-default opacity-60"
                       : "bg-[#4b3b5c] text-white cursor-pointer hover:bg-[#32273e]"
                   }`}
                 >

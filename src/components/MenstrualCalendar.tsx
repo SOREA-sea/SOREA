@@ -3231,7 +3231,7 @@ return (
                         ) : estDefiImpossible(todo) ? (
                           // Défi « Je ne peux pas le faire » : case grisée, non cochable (la tâche reste comme trace)
                           <span
-                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-gray-300 cursor-not-allowed"
+                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-gray-300 cursor-default"
                             style={{ backgroundColor: "#F3F4F6" }}
                             title="Défi non réalisable : il reste dans ta Todo-List pour t'aider à comprendre ce qui t'en a empêchée"
                             aria-label="Défi non réalisable, ne peut pas être coché"
@@ -3711,7 +3711,7 @@ return (
                             <li key={d.id} className="flex items-center gap-2.5 text-sm">
                               {estDefiImpossible(d) ? (
                                 <span
-                                  className="h-4 w-4 shrink-0 rounded-[5px] border border-gray-300 cursor-not-allowed"
+                                  className="h-4 w-4 shrink-0 rounded-[5px] border border-gray-300 cursor-default"
                                   style={{ backgroundColor: "#F3F4F6" }}
                                   title="Défi non réalisable : il reste dans ta Todo-List pour t'aider à comprendre ce qui t'en a empêchée"
                                 />
@@ -4907,7 +4907,7 @@ return (
                       disabled={isSavingSymptom || !syntheseModifiee()}
                       className={`w-full py-4 rounded-2xl font-bold shadow-lg transition-all text-base ${
                         isSavingSymptom || !syntheseModifiee()
-                          ? 'bg-[#C4B5FD] text-white cursor-not-allowed'
+                          ? 'bg-[#C4B5FD] text-white cursor-default'
                           : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
                       }`}
                     >

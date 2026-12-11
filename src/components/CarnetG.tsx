@@ -379,7 +379,7 @@ pointer-vents: non;
 
   .sorea-cat-card:disabled {
     opacity: 0.45;
-    cursor: not-allowed;
+    cursor: default;
   }
   .sorea-cat-card:not(:disabled) { cursor: pointer; }
   .sorea-cat-card:not(:disabled):hover { transform: scale(1.02); }

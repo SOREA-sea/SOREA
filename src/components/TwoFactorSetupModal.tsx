@@ -125,7 +125,7 @@ const handleVerifyCode = async (e: React.FormEvent) => {
           </h2>
           <button
             onClick={handleClose}
-            className="text-2xl disabled:opacity-50 disabled:cursor-not-allowed text-gray-500 hover:text-gray-700"
+            className="text-2xl disabled:opacity-50 disabled:cursor-default text-gray-500 hover:text-gray-700"
             disabled={step !== "backup" || !showBackupCodes}
             title={step !== "backup" ? "La configuration 2FA est obligatoire" : "Fermer"}
           >

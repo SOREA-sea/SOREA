@@ -1,5 +1,6 @@
 "use client";
 
+import { preparerJeuDuFilRouge } from "@/lib/reglagesFilRouge";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
@@ -220,6 +221,7 @@ export default function ParcoursFilRouge() {
   const continuer = (cle: string, libre: boolean) => {
     setMessage(null);
     choisirCourant(libre ? "libre" : "engage");
+    preparerJeuDuFilRouge(lireParcours(libre ? "libre" : "engage")?.filRougeId, cle); // ouvert sur son réglage
     router.push(lienJeu(cle));
   };
 
@@ -228,7 +230,10 @@ export default function ParcoursFilRouge() {
     setMessage(null);
     choisirCourant(libre ? "libre" : "engage");
     if (pathname === cheminJeu(cle)) window.dispatchEvent(new CustomEvent(EVENEMENT_RECOMMENCER_JEU, { detail: cle }));
-    else router.push(lienJeu(cle));
+    else {
+      preparerJeuDuFilRouge(lireParcours(libre ? "libre" : "engage")?.filRougeId, cle);
+      router.push(lienJeu(cle));
+    }
   };
 
   const fermerSerieRompue = () => {

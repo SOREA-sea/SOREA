@@ -16,6 +16,7 @@
 // Les jeux signalent leur fin avec signalerJeuTermine(cle) ; le composant ParcoursFilRouge (layout) réagit
 // à l'événement EVENEMENT_PARCOURS (témoin, avertissement, félicitations).
 
+import { preparerJeu } from "./reglagesFilRouge";
 import { FilRougeItem, devaliderJourFilRouge, getAllFilRouges, getFeature, validerJourFilRouge } from "./favorites-store";
 import { pousserFilRouge } from "./filRougeServeur";
 
@@ -117,10 +118,12 @@ function lancer(item: FilRougeItem, mode: ModeParcours): string {
   const actuel = lireParcours(mode);
   if (actuel && actuel.filRougeId === item.id && !parcoursTermine(actuel)) {
     prevenir();
+    preparerJeu(item, actuel.etapes[actuel.termines]); // le jeu s'ouvre sur son réglage (affirmation, pellicule, mode)
     return lienJeu(actuel.etapes[actuel.termines]);
   }
   // Nouveau parcours (ou Fil Rouge déjà terminé aujourd'hui : on le refait depuis le début)
   enregistrer({ filRougeId: item.id, titre: item.title || "Sans titre", date: aujourdhuiTexte(), etapes: [...item.steps], termines: 0 }, mode);
+  preparerJeu(item, item.steps[0]);
   return lienJeu(item.steps[0]);
 }
 

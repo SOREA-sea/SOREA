@@ -339,7 +339,7 @@ function CarteEffacerSuivi() {
       <button
         type="submit"
         disabled={enCours || (!cycle && !carnet) || confirmation.trim() !== "SUPPRIMER"}
-        className="px-6 py-3 bg-red-50 text-red-600 rounded-full text-sm font-bold hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
+        className="px-6 py-3 bg-red-50 text-red-600 rounded-full text-sm font-bold hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer disabled:cursor-default"
       >
         {enCours ? "Effacement…" : "Effacer définitivement"}
       </button>
@@ -449,7 +449,7 @@ function CarteSupprimerCompte() {
             <button
               type="submit"
               disabled={enCours || !motDePasse || confirmation.trim() !== "SUPPRIMER"}
-              className="px-6 py-3 bg-red-600 text-white rounded-full text-sm font-bold hover:bg-red-700 transition-all disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+              className="px-6 py-3 bg-red-600 text-white rounded-full text-sm font-bold hover:bg-red-700 transition-all disabled:opacity-50 cursor-pointer disabled:cursor-default"
             >
               {enCours ? "Suppression…" : "Supprimer définitivement mon compte"}
             </button>

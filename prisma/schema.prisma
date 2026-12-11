@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  url      = env("DATABASE_URL") // local : file:./dev.db (fichier .env) ; en ligne : file:/data/sorea.db
 }
 
 model User {
@@ -681,6 +681,7 @@ model FilRouge {
   titre     String
   objectif  String?
   etapes    String // tableau JSON des jeux, dans l'ordre (ex. ["miroire","appareil"])
+  reglages  String? // JSON : point de départ de chaque jeu ({"miroire":{"mode":"carte","id":"1"},"roue":{"mode":"defaut"}}) ; NULL : réglages de départ de SOREA
   favori    Boolean  @default(false)
   ordre     Int      @default(0)
   createdAt DateTime @default(now())

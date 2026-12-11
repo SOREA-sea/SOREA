@@ -1,5 +1,6 @@
 import { pousserFilRouge } from "./filRougeServeur";
 import { pousserWS } from "./wheelSpinnerServeur";
+import type { ReglagesJeux } from "./reglagesJeux";
 
 export interface Feature {
   key: string;
@@ -25,6 +26,9 @@ export interface FilRougeItem {
   objectif?: string;
   favori: boolean;
   steps: string[];
+  // Point de départ de chaque jeu (affirmation, pellicule, mode) : voir src/lib/reglagesJeux.ts.
+  // Absent : réglages de départ de SOREA (« Mon matin », « Ma journée chargée »), sinon rien
+  reglages?: ReglagesJeux;
   datesValides?: string[];
 }
 
@@ -62,7 +66,7 @@ function save(items: FilRougeItem[]) {
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     pousserFilRouge("filsRouges", {
-      filsRouges: items.map((f) => ({ id: f.id, title: f.title, objectif: f.objectif, favori: f.favori, steps: f.steps })),
+      filsRouges: items.map((f) => ({ id: f.id, title: f.title, objectif: f.objectif, favori: f.favori, steps: f.steps, reglages: f.reglages })),
     });
   }
 }

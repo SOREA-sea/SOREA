@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { lireReglages, type ReglagesJeux } from "@/lib/reglagesJeux";
 import prisma from "@/lib/prisma";
 
 /**
@@ -57,7 +58,8 @@ const texteOuNull = (v: unknown, max: number) => texte(v, max) || null;
 const etapesValides = (v: unknown): string[] | null =>
   Array.isArray(v) && v.length <= MAX_ETAPES && v.every((e) => typeof e === "string" && CLE.test(e)) ? (v as string[]) : null;
 
-type FilRougeRecu = { cle: string; titre: string; objectif: string | null; etapes: string[]; favori: boolean };
+// reglages : point de départ de chaque jeu (null : pas envoyé, les réglages de départ de SOREA s'appliquent)
+type FilRougeRecu = { cle: string; titre: string; objectif: string | null; etapes: string[]; favori: boolean; reglages: ReglagesJeux | null };
 function lireFilsRouges(v: unknown): FilRougeRecu[] | null {
   if (!Array.isArray(v) || v.length > MAX_FILS_ROUGES) return null;
   const liste: FilRougeRecu[] = [];
@@ -67,7 +69,7 @@ function lireFilsRouges(v: unknown): FilRougeRecu[] | null {
     const cle = typeof o.id === "string" && CLE.test(o.id) ? o.id : null;
     const etapes = etapesValides(o.steps);
     if (!cle || !etapes) return null;
-    liste.push({ cle, titre: texte(o.title, 120), objectif: texteOuNull(o.objectif, 300), etapes, favori: o.favori === true });
+    liste.push({ cle, titre: texte(o.title, 120), objectif: texteOuNull(o.objectif, 300), etapes, favori: o.favori === true, reglages: lireReglages(o.reglages, etapes) });
   }
   // Un seul favori (le premier marqué), et des clés uniques
   let favoriVu = false;
@@ -107,6 +109,19 @@ function lireParcours(v: unknown): ParcoursRecu | null {
 
 // --- État complet, au format du navigateur ---
 async function etatComplet(userId: number) {
+  // Réglages des jeux : colonne récente, lue en SQL (pas besoin de régénérer le client Prisma)
+  const lignesReglages = await prisma.$queryRaw<{ cle: string; reglages: string | null }[]>`
+    SELECT "cle", "reglages" FROM "FilRouge" WHERE "userId" = ${userId}`;
+  const reglagesParCle = new Map(lignesReglages.map((l) => [l.cle, l.reglages]));
+  const reglagesEnBase = (cle: string, etapes: string[]): ReglagesJeux | undefined => {
+    const texteReglages = reglagesParCle.get(cle);
+    if (!texteReglages) return undefined;
+    try {
+      return lireReglages(JSON.parse(texteReglages), etapes) ?? undefined;
+    } catch {
+      return undefined;
+    }
+  };
   const [filsRouges, engagement, medailles, parcours, rupture] = await Promise.all([
     prisma.filRouge.findMany({ where: { userId }, orderBy: { ordre: "asc" }, include: { jours: { orderBy: { jour: "asc" } } } }),
     prisma.filRougeEngagement.findUnique({ where: { userId } }),
@@ -123,6 +138,7 @@ async function etatComplet(userId: number) {
       objectif: f.objectif ?? undefined,
       favori: f.favori,
       steps: JSON.parse(f.etapes) as string[],
+      reglages: reglagesEnBase(f.cle, JSON.parse(f.etapes) as string[]),
       datesValides: f.jours.map((j) => j.jour),
     })),
     engagement: engagement
@@ -160,6 +176,12 @@ async function enregistrerFilsRouges(userId: number, liste: FilRougeRecu[]) {
         update: { titre: f.titre, objectif: f.objectif, etapes: JSON.stringify(f.etapes), favori: f.favori, ordre },
         create: { userId, cle: f.cle, titre: f.titre, objectif: f.objectif, etapes: JSON.stringify(f.etapes), favori: f.favori, ordre },
       })
+    ),
+    // Réglages des jeux (colonne récente, écrite en SQL)
+    ...liste.map(
+      (f) => prisma.$executeRaw`
+        UPDATE "FilRouge" SET "reglages" = ${f.reglages ? JSON.stringify(f.reglages) : null}
+        WHERE "userId" = ${userId} AND "cle" = ${f.cle}`
     ),
   ]);
 }

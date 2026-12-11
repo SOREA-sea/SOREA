@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import { cheminEnvoi } from "@/lib/dossierEnvois";
 
 export type MotAMoiMediaType = "photo" | "audio" | "video";
 
@@ -16,7 +17,7 @@ export interface MotAMoiMessage {
   createdAt: string;
 }
 
-const dataDir = path.join(process.cwd(), "public", "uploads", "mot-a-moi");
+const dataDir = cheminEnvoi("mot-a-moi");
 const dataFile = path.join(dataDir, "messages.json");
 
 async function readAllMessages() {

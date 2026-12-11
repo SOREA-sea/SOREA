@@ -3,6 +3,7 @@ import { getUserFromRequest } from "../../middleware/auth";
 import prisma from "@/lib/prisma";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
+import { cheminEnvoi } from "@/lib/dossierEnvois";
 
 export async function POST(request: Request) {
   try {
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(bytes);
 
     // Créer le dossier si besoin
-    const uploadDir = join(process.cwd(), "public", "uploads", "avatars");
+    const uploadDir = cheminEnvoi("avatars");
     await mkdir(uploadDir, { recursive: true });
 
     // Nom de fichier unique

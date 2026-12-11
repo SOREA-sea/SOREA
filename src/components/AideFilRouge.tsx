@@ -78,7 +78,7 @@ export default function AideFilRouge() {
               {section(
                 "Ton parcours SOREA",
                 <p>
-                  Un Fil Rouge, c&apos;est un enchaînement de jeux SOREA (Miroir, Visualise toi, Spinner…) que tu choisis
+                  Un Fil Rouge, c&apos;est un enchaînement de jeux SOREA (Miroir, Visualise-toi, Spinner…) que tu choisis
                   dans l&apos;ordre qui te ressemble, pour un objectif précis. Il relie les outils de SOREA entre eux : au lieu
                   de les tester au hasard, tu suis chaque jour <strong>ton</strong> parcours, celui qui prend soin de toi,
                   de ton corps et de ton mental.

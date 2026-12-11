@@ -81,7 +81,7 @@ function RoleSelector({ currentRoles, onSave, disabled, openUpwards }: { current
               const isSelected = rolesArray.includes(roleOption);
               const isDisabled = !isSelected && rolesArray.length >= 2 && !rolesArray.includes('admin');
               return (
-                <label key={roleOption} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${isSelected ? 'bg-purple-50 text-purple-700' : 'hover:bg-gray-50 text-gray-700'} ${isDisabled ? 'opacity-40 cursor-not-allowed' : ''}`}>
+                <label key={roleOption} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${isSelected ? 'bg-purple-50 text-purple-700' : 'hover:bg-gray-50 text-gray-700'} ${isDisabled ? 'opacity-40 cursor-default' : ''}`}>
                   <input 
                     type="checkbox" 
                     className="rounded border-purple-300 text-purple-600 focus:ring-purple-500 disabled:opacity-50 cursor-pointer"

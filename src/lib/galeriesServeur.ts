@@ -72,12 +72,15 @@ function choisieAEnvoyer(nom: NomGalerie): unknown {
 
 function oublierLocal(nom: NomGalerie) {
   for (const k of Object.values(CLES[nom])) localStorage.removeItem(k);
+  localStorage.removeItem(CLE_CHOIX_FRAIS(nom));
   if (nom === "miroir") Object.values(CLES_MODE_MIROIR).forEach((k) => localStorage.removeItem(k));
   if (nom === "visualisation") localStorage.removeItem("sorea_visualisation_projection_demandee"); // « Me projeter » en attente
 }
 
-// Données venues de la base : elles remplacent la copie du navigateur. false : navigateur plein, copie ratée
-function appliquer(nom: NomGalerie, g: Galerie): boolean {
+// Données venues de la base : elles remplacent la copie du navigateur. false : navigateur plein, copie ratée.
+// garderChoisie : choix fait dans ce navigateur qui n'a pas pu partir avant la relecture (galerie pas encore copiée
+// ici, juste après une connexion) : il n'est pas remplacé par l'ancien choix de la base, il y part ensuite
+function appliquer(nom: NomGalerie, g: Galerie, garderChoisie = false): boolean {
   const cles = CLES[nom];
   try {
     localStorage.setItem(cles.cartes, JSON.stringify(g.cartes));
@@ -88,7 +91,7 @@ function appliquer(nom: NomGalerie, g: Galerie): boolean {
     }
     // Affirmation ou pellicule choisie en base : elle remplace celle du navigateur (le mode du jeu, lui, ne change
     // pas : on arrive toujours sur Favoris). Rien en base : celle du navigateur est gardée (elle partira en base)
-    if (cles.choisie && g.choisie && JSON.stringify(g.choisie) !== JSON.stringify(choisieAEnvoyer(nom))) {
+    if (cles.choisie && !garderChoisie && g.choisie && JSON.stringify(g.choisie) !== JSON.stringify(choisieAEnvoyer(nom))) {
       localStorage.setItem(cles.choisie, JSON.stringify(g.choisie));
       if (nom === "miroir") window.dispatchEvent(new Event("customAffirmationChanged"));
     }
@@ -100,6 +103,12 @@ function appliquer(nom: NomGalerie, g: Galerie): boolean {
     return false;
   }
 }
+
+// Choix tout juste fait (« M'affirmer », « Me projeter », jeu lancé par un Fil Rouge) : marqué quelques minutes,
+// le temps qu'il parte en base ; la relecture de la base ne le remplace pas pendant ce temps
+const CLE_CHOIX_FRAIS = (nom: NomGalerie) => `sorea_choix_frais_${nom}`;
+const DUREE_CHOIX_FRAIS = 2 * 60_000;
+const choixFrais = (nom: NomGalerie) => Date.now() - Number(localStorage.getItem(CLE_CHOIX_FRAIS(nom)) || 0) < DUREE_CHOIX_FRAIS;
 
 // --- État de la synchronisation ---
 let compteCourant: string | null = null;
@@ -157,6 +166,7 @@ async function envoyer(nom: NomGalerie): Promise<boolean> {
   }
   if (statut >= 400) return false;
   dernierePhoto[nom] = p;
+  if (cles.choisie) localStorage.removeItem(CLE_CHOIX_FRAIS(nom)); // le choix est en base
   if (photo(nom) === p) marquer(nom, false); // changée pendant l'envoi : elle repartira
   return true;
 }
@@ -213,6 +223,7 @@ export function synchroniserGaleries(): Promise<void> {
 // remplacer par l'ancien choix enregistré
 export function signalerChoix(nom: NomGalerie) {
   if (typeof window === "undefined") return;
+  localStorage.setItem(CLE_CHOIX_FRAIS(nom), String(Date.now()));
   const compte = compteCourant ?? localStorage.getItem(CLE_COMPTE);
   if (!compte) return; // sans compte : rien ne part en base
   const a = lire<Attente | null>(CLE_ATTENTE, null);
@@ -241,6 +252,9 @@ async function synchroniser() {
   // Changements pas encore partis (hors connexion, page fermée trop tôt) : ils partent avant de relire la base,
   // sinon elle les écraserait
   const attente = lire<Attente | null>(CLE_ATTENTE, null);
+  // Choix (« M'affirmer », « Me projeter », Fil Rouge) fait à l'instant mais pas encore parti (galerie pas encore
+  // copiée dans ce navigateur, compte pas encore connu juste après une connexion) : la base ne le remplace pas
+  const choixAGarder = new Set<NomGalerie>(NOMS.filter((nom) => choixFrais(nom) && choisieAEnvoyer(nom) !== null));
   if (connu && attente?.compte === connu) {
     compteCourant = connu;
     for (const nom of attente.noms) if (!(await envoyer(nom))) return; // pas partis : on garde la copie du navigateur
@@ -276,10 +290,10 @@ async function synchroniser() {
     if (g && connu === compte && photo(nom) !== avantLecture[nom]) {
       delete dernierePhoto[nom];
     } else if (g) {
-      if (appliquer(nom, g)) {
+      if (appliquer(nom, g, choixAGarder.has(nom))) {
         dernierePhoto[nom] = photo(nom);
         // Choix fait dans ce navigateur mais pas encore en base : il y part
-        if (!g.choisie && choisieAEnvoyer(nom) !== null) delete dernierePhoto[nom];
+        if (choixAGarder.has(nom) || (!g.choisie && choisieAEnvoyer(nom) !== null)) delete dernierePhoto[nom];
       }
       // Copie ratée : ce que la galerie affichera ici (cartes de départ…) ne doit pas remplacer celle de la base
       else gerees = gerees.filter((n) => n !== nom);

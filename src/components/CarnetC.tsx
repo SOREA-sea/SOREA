@@ -318,7 +318,7 @@ const styles = `
     background: #D8D8D8;
     color: #aaa;
     filter: blur(1.5px);
-    cursor: not-allowed;
+    cursor: default;
   }
   .sorea-cards-view .sorea-cat-card:not(:disabled) { cursor: pointer; filter: none; }
   .sorea-cards-view .sorea-cat-card:not(:disabled):hover { transform: scale(1.02); }

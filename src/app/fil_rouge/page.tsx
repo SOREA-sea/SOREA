@@ -20,6 +20,8 @@ import { MenuFilRouge } from "../../components/MenuFilRouge";
 import FilRougeVedette, { NOM_JEU } from "../../components/FilRougeVedette";
 import StreakTracker from "../../components/StreakTracker";
 import AideFilRouge from "../../components/AideFilRouge";
+import ReglageJeuFilRouge from "../../components/ReglageJeuFilRouge";
+import { jeuReglable, reglagesDe, type ReglageJeu, type ReglagesJeux } from "../../lib/reglagesJeux";
 import {
   EVENEMENT_PARCOURS,
   annulerParcours,
@@ -433,6 +435,15 @@ function FilRougeEditor({
   const [title, setTitle] = useState(initial.title);
   const [objectif, setObjectif] = useState(initial.objectif || "");
   const [steps, setSteps] = useState<string[]>(initial.steps);
+  // Point de départ de chaque jeu (Miroir, Photo, Roue) : gardé même si le jeu est retiré puis remis
+  const [reglages, setReglages] = useState<ReglagesJeux>(() => reglagesDe(initial));
+  const changerReglage = (cle: string, reglage: ReglageJeu | undefined) =>
+    setReglages((prev) => {
+      const suivants = { ...prev };
+      if (reglage) suivants[cle] = reglage;
+      else delete suivants[cle];
+      return suivants;
+    });
   const disponibles = allFeatures.filter((f) => !steps.includes(f.key));
   const pret = title.trim() !== "" && objectif.trim() !== "" && steps.length > 0;
   const manque = !title.trim()
@@ -646,6 +657,9 @@ function FilRougeEditor({
                         </span>
                       </button>
                       <span className="text-xs text-center leading-tight text-[#7F4DC5]">{nom}</span>
+                      {jeuReglable(key) && (
+                        <ReglageJeuFilRouge cle={key} nom={nom} reglage={reglages[key]} onChange={(r) => changerReglage(key, r)} />
+                      )}
                       <div className="flex gap-3">
                         <button
                           type="button"
@@ -685,7 +699,17 @@ function FilRougeEditor({
           </button>
           <button
             type="button"
-            onClick={() => pret && onSave({ ...initial, title: title.trim(), objectif: objectif.trim(), steps })}
+            onClick={() =>
+              pret &&
+              onSave({
+                ...initial,
+                title: title.trim(),
+                objectif: objectif.trim(),
+                steps,
+                // Réglages des seuls jeux gardés dans la routine
+                reglages: Object.fromEntries(Object.entries(reglages).filter(([cle]) => steps.includes(cle))),
+              })
+            }
             disabled={!pret}
             className="bg-[#8B47FF] text-white font-bold px-6 py-2 rounded-full disabled:opacity-40 hover:shadow-md transition-all cursor-pointer disabled:cursor-default"
           >

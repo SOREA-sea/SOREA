@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { getUserFromRequest } from "../../middleware/auth";
+import { cheminEnvoi } from "@/lib/dossierEnvois";
 import { createMotAMoiMessage, getMotAMoiMessagesForUser } from "@/lib/motAMoiMessages";
 
 export const runtime = "nodejs";
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "La date de réception est invalide" }, { status: 400 });
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "mot-a-moi", String(user.id));
+    const uploadDir = cheminEnvoi("mot-a-moi", String(user.id));
     await mkdir(uploadDir, { recursive: true });
 
     const safeName = sanitizeFileName(file.name || "mot-a-moi");

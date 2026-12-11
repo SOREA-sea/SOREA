@@ -1,5 +1,6 @@
 "use client";
 
+import { PELLICULES_DE_DEPART } from "@/lib/cartesDeDepart";
 import { cadrageCss, decalageRelatif } from "@/lib/cadrageImage";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -46,26 +47,7 @@ export interface VisualisationCard {
 
 // Pellicules de départ de l'album (avant toute modification de l'utilisatrice).
 // Aussi lues par la fenêtre « Mes visualisations » du calendrier (MesVisualisations.tsx).
-export const PELLICULES_PAR_DEFAUT: VisualisationCard[] = [//J'en proposerai qu'un seul et non 2
-  {
-    id: "1",
-    title: "Mon Bien-être",
-    images: [
-      { url: "/image_photo/PelliculeAmitié.svg" },
-      { url: "/image_photo/PelliculeVoyage.svg" },
-      { url: "/image_photo/PelliculeNourritureSaine.svg" }
-    ],
-  },
-  {
-    id: "2",
-    title: "Projet & Objectifs",
-    images: [
-      { url: "/image_photo/PelliculeDiplome.svg"},
-      { url: "/image_photo/PelliculeBusiness.svg"},
-      { url: "/image_photo/PelliculeLiberté.svg"}
-    ],
-  },
-];
+export const PELLICULES_PAR_DEFAUT: VisualisationCard[] = PELLICULES_DE_DEPART;
 
 interface VisualisationGalleryProps {
   externalIsOpen?: boolean;

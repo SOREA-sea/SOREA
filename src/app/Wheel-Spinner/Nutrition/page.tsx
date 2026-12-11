@@ -25,6 +25,8 @@ export default function PageNutrition() {
  const [activeMode, setActiveMode] = useState<"default" | "cycle">("default");
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [wheelKey, setWheelKey] = useState(0);
+  // La roue tourne : « Mon rythme » et « Par défaut » ne répondent plus jusqu'à son arrêt
+  const [roueTourne, setRoueTourne] = useState(false);
   // État de la roue relu depuis le compte (autre appareil, roue déjà jouée aujourd'hui…) : la roue se réaffiche
   useEffect(() => {
     const relire = () => setWheelKey((k) => k + 1);
@@ -132,7 +134,10 @@ export default function PageNutrition() {
               {/* Conteneur global avec le décalage pour garder l'infobulle libre */}
               <div className="relative">
                 {/* Les boutons de sélection de mode (forme pilule avec bordure/stroke intacte) */}
-                <div className="flex w-[350px] h-[55px] bg-white border border-[#9b6fd9] rounded-xl overflow-hidden shadow-sm">
+                <div
+                  aria-disabled={roueTourne}
+                  className={`flex w-[350px] h-[55px] bg-white border border-[#9b6fd9] rounded-xl overflow-hidden shadow-sm transition-opacity ${roueTourne ? "opacity-50 pointer-events-none" : ""}`}
+                >
                   <div 
                     className="flex-1 h-full flex items-center justify-center border-r border-[#9b6fd9]"
                     onMouseEnter={() => !isCalendarActive && setShowTooltip(true)}
@@ -140,7 +145,9 @@ export default function PageNutrition() {
                   >
                     <button 
                       type="button"
+                      disabled={roueTourne}
                       onClick={() => {
+                        if (roueTourne) return;
                         if (isCalendarActive) setActiveMode("cycle");
                       }}
                       className={`w-full h-full flex items-center justify-center text-xs font-medium transition-colors text-center px-1 ${
@@ -157,7 +164,10 @@ export default function PageNutrition() {
 
                   <button 
                     type="button"
-                    onClick={() => setActiveMode("default")}
+                    disabled={roueTourne}
+                    onClick={() => {
+                      if (!roueTourne) setActiveMode("default");
+                    }}
                     className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors cursor-pointer text-center px-1 ${
                       activeMode === "default" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
                     }`}
@@ -182,6 +192,7 @@ export default function PageNutrition() {
                 <WheelSpinnerNutrition 
                   key={wheelKey} 
                   mode={activeMode} 
+                  onTourne={setRoueTourne}
                   onOpenPayment={() => setShowPaymentModal(true)} 
                 />
               </div>

@@ -475,13 +475,17 @@ export default function NouvellePage() {
 
   useEffect(() => {
     // On arrive toujours sur Favoris (comme la Visualisation) ; seul un clic sur « M'affirmer » (galerie, tâche du
-    // calendrier) ouvre le Miroir sur la Galerie, une fois : la demande est effacée à l'arrivée, la visite suivante
+    // calendrier, Fil Rouge réglé sur une affirmation) ouvre le Miroir sur la Galerie, une fois : la demande est effacée à l'arrivée, la visite suivante
     // repart sur Favoris
     const loadCustom = (arrivee: boolean) => {
       setActiveCustomCard(lireAffirmationChoisie(AFFIRMATIONS_PAR_DEFAUT)); // version actuelle de la galerie
       if (localStorage.getItem("sorea_active_mode") === "custom") {
         if (arrivee) localStorage.removeItem("sorea_active_mode"); // pas avant : « M'affirmer » recharge la page
         setActiveMode("custom");
+      } else if (arrivee && localStorage.getItem("sorea_active_mode") === "cycle") {
+        // Fil Rouge réglé sur « Mon rythme / Par défaut » : le Miroir s'ouvre une fois sur ce mode
+        localStorage.removeItem("sorea_active_mode");
+        setActiveMode("cycle");
       }
     };
     loadCustom(true);
@@ -996,11 +1000,19 @@ export default function NouvellePage() {
   </div>
 
   {/* Les 3 boutons de sélection de mode (changement de mode sans déclenchement automatique) */}
-  <div className="flex w-[350px] h-[55px] bg-white border border-[#9b6fd9] rounded-[10px] overflow-hidden shadow-sm">
+  {/* Lecture en cours (bouton pause affiché) : les modes ne répondent plus, il faut d'abord mettre en pause */}
+  <div
+    aria-disabled={isPlaying}
+    title={isPlaying ? "Mets en pause pour changer de mode" : undefined}
+    className={`flex w-[350px] h-[55px] bg-white border border-[#9b6fd9] rounded-[10px] overflow-hidden shadow-sm transition-opacity ${isPlaying ? "opacity-50 cursor-default" : ""}`}
+  >
     <button 
       data-sans-compte
-      onClick={() => changerDeMode("cycle")}
-      className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
+      disabled={isPlaying}
+      onClick={() => {
+        if (!isPlaying) changerDeMode("cycle");
+      }}
+      className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer disabled:cursor-default disabled:pointer-events-none text-center px-1 ${
         activeMode === "cycle" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
       }`}
     >
@@ -1008,25 +1020,29 @@ export default function NouvellePage() {
     </button>
 <button 
       data-sans-compte
+      disabled={isPlaying}
       onClick={() => {
+        if (isPlaying) return;
         changerDeMode("default");
         // Comme « Mon rythme » : le titre s'affiche dès le clic, sans attendre le bouton play.
         setActiveFavoriteCard(lireCarteFavorite());
       }}
-      className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
+      className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer disabled:cursor-default disabled:pointer-events-none text-center px-1 ${
         activeMode === "default" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
       }`}
     >
       Favoris
     </button>
     <button 
+      disabled={isPlaying}
       onClick={() => {
+        if (isPlaying) return;
         changerDeMode("custom");
         // Comme Favoris : le titre s'affiche dès le clic (celle de « M'affirmer », sinon la première de la galerie)
         setActiveCustomCard(lireAffirmationChoisie(AFFIRMATIONS_PAR_DEFAUT));
         setIsCustomModalOpen(true);
       }}
-      className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-1 ${
+      className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer disabled:cursor-default disabled:pointer-events-none text-center px-1 ${
         activeMode === "custom" ? "bg-purple-100 text-[#7F4DC5] font-bold relative" : "text-gray-800 hover:bg-purple-50 relative"
       }`}
     >

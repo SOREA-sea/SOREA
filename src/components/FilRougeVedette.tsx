@@ -12,7 +12,7 @@ import ZoneReservee from "./ZoneReservee";
 export const NOM_JEU: Record<string, string> = {
   /*fleure: "Wim Hof",*/
   miroire: "Miroir",
-  appareil: "Visualise toi",
+  appareil: "Visualise-toi",
   /*enveloppe: "Mot à moi",*/
   roue: "Spinner",
 };

@@ -81,7 +81,7 @@ export default function AttenteVerificationEmail({
         type="button"
         onClick={renvoyer}
         disabled={envoi || attente > 0}
-        className="btn-connexion w-full h-[50px] bg-white rounded-[10px] text-xl font-black tracking-[0.1em] text-[#6A18A4] font-['Roboto'] hover:opacity-80 transition-opacity disabled:opacity-70 cursor-pointer disabled:cursor-not-allowed"
+        className="btn-connexion w-full h-[50px] bg-white rounded-[10px] text-xl font-black tracking-[0.1em] text-[#6A18A4] font-['Roboto'] hover:opacity-80 transition-opacity disabled:opacity-70 cursor-pointer disabled:cursor-default"
         style={{ boxShadow: "0px 3px 3.1px #BA98F4" }}
       >
         {envoi ? "Envoi…" : attente > 0 ? `Renvoyer l'e-mail (${attente} s)` : "Renvoyer l'e-mail"}

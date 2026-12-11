@@ -27,7 +27,7 @@ const lireBoucleVisu = () => lireBoucle(CLE_BOUCLE_VISUALISATION);
 const ecrireBoucleVisu = (active: boolean) => ecrireBoucle(CLE_BOUCLE_VISUALISATION, active);
 import { CLE_FAVORI_VISUALISATION, favoriValide } from "@/lib/favoriUnique";
 import { EVENEMENT_SYNC_GALERIES, modifierGalerie } from "@/lib/galeriesServeur";
-import { lirePelliculeActive, projectionDemandee } from "@/lib/pelliculeActive";
+import { lirePelliculeActive, lireProjectionDemandee } from "@/lib/pelliculeActive";
 import { getBoutiqueVisualisationsAction } from "@/app/dashboard/admin/products/actions";
 
 
@@ -212,10 +212,18 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
-    // On arrive sur Favoris ; seul « Me projeter » (album, tâche du calendrier) ouvre directement la pellicule
-    // choisie (mode Album), une fois, comme « M'affirmer » pour le Miroir
+    // On arrive sur Favoris ; seul « Me projeter » (album, tâche du calendrier, Fil Rouge réglé sur une pellicule)
+    // ouvre directement la pellicule choisie (mode Album), une fois, comme « M'affirmer » pour le Miroir.
+    // Fil Rouge réglé sur « Aléatoire » : le jeu s'ouvre une fois en mode Aléatoire.
     const appliquerDemande = () => {
-      if (!projectionDemandee()) return false;
+      const demande = lireProjectionDemandee();
+      if (demande === "aleatoire") {
+        modeRef.current = "aleatoire";
+        setActiveMode("aleatoire");
+        loadRandomImages();
+        return false;
+      }
+      if (demande !== "album") return false;
       modeRef.current = "album"; // lu tout de suite par les écoutes (Favoris non rechargés)
       setActiveMode("album");
       return true;
@@ -697,7 +705,7 @@ return (
   <button
     onClick={() => changeSlide(-1)}
     disabled={totalReal <= 1 || (!boucleActive && position === 0)}
-    className="hover:scale-110 active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer bg-white/90 p-[1.5vh] rounded-[2vh] shadow-lg border border-purple-100 flex items-center justify-center"
+    className="hover:scale-110 active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-default cursor-pointer bg-white/90 p-[1.5vh] rounded-[2vh] shadow-lg border border-purple-100 flex items-center justify-center"
     title="Image précédente"
   >
     <img
@@ -710,7 +718,7 @@ return (
   <button
     onClick={() => changeSlide(1)}
     disabled={totalReal === 0 || (boucleActive && totalReal <= 1)}
-    className="hover:scale-110 active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer bg-white/90 p-[1.5vh] rounded-[2vh] shadow-lg border border-purple-100 flex items-center justify-center"
+    className="hover:scale-110 active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-default cursor-pointer bg-white/90 p-[1.5vh] rounded-[2vh] shadow-lg border border-purple-100 flex items-center justify-center"
     title={!boucleActive && position === totalReal - 1 ? "Terminer la projection" : "Image suivante"}
   >
     <img

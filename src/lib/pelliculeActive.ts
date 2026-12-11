@@ -10,10 +10,14 @@ export const CLE_PELLICULE_ACTIVE = "sorea_active_visualisation_pellicule";
 // la visite suivante repart sur Favoris.
 export const CLE_PROJECTION_DEMANDEE = "sorea_visualisation_projection_demandee";
 export const demanderProjection = () => localStorage.setItem(CLE_PROJECTION_DEMANDEE, "album");
-export function projectionDemandee(): boolean {
-  if (localStorage.getItem(CLE_PROJECTION_DEMANDEE) !== "album") return false;
+// Fil Rouge réglé sur « Aléatoire » : la Visualisation s'ouvre une fois en mode Aléatoire
+export const demanderProjectionAleatoire = () => localStorage.setItem(CLE_PROJECTION_DEMANDEE, "aleatoire");
+// Demande en attente (effacée dès qu'elle est lue) : "album", "aleatoire" ou null
+export function lireProjectionDemandee(): "album" | "aleatoire" | null {
+  const demande = localStorage.getItem(CLE_PROJECTION_DEMANDEE);
+  if (demande !== "album" && demande !== "aleatoire") return null;
   localStorage.removeItem(CLE_PROJECTION_DEMANDEE);
-  return true;
+  return demande;
 }
 
 type Pellicule = { id: string };
