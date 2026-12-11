@@ -117,7 +117,8 @@ export default function AideFilRouge() {
                   </li>
                   <li>
                     Tu peux toujours jouer à un autre Fil Rouge avec « Je me lance ! » : tu enchaînes ses jeux librement,
-                    mais il ne compte pas dans ta série.
+                    et il s&apos;ajoute à ta Todo-List du jour (tu peux ensuite le passer au Quotidien depuis le
+                    calendrier), mais il ne compte pas dans ta série.
                   </li>
                   <li>
                     Le témoin en haut à droite (le symbole 123) t&apos;accompagne : il montre ton jour d&apos;engagement,

@@ -28,9 +28,11 @@ import {
   etoileBloquee,
   filRougeEngage,
   filRougeProtege,
+  aujourdhuiTexte,
   lancerLibre,
   type EtatEngagement,
 } from "../../lib/parcoursFilRouge";
+import { ajouterTacheFilRougeDuJour } from "../../lib/todoServeur";
 
 export default function FilRougeDiscoverPage() {
   const router = useRouter();
@@ -303,14 +305,17 @@ export default function FilRougeDiscoverPage() {
                     />
                   ) : (
                     // Les autres : la carte claire (la même que dans /suivi), actions dans le menu « … » ;
-                    // « Je me lance ! » joue librement (sans tâche, sans témoin, sans série)
+                    // « Je me lance ! » joue librement (sans témoin, sans série) et ajoute sa tâche dans la Todo-List
+                    // du jour du calendrier (la même que si elle y avait été ajoutée), avec le badge de notification
                     <FilRougeClaire
                       item={item}
                       onFavori={() => handleToggleFavori(item.id)}
                       coinHautDroit={
                         <MenuFilRouge
                           libelleLancer={item.steps.length > 0 ? "Je me lance !" : undefined}
-                          onLancer={() => {
+                          onLancer={async () => {
+                            // La tâche part d'abord en base : l'ouverture du jeu ne l'interrompt pas
+                            await ajouterTacheFilRougeDuJour(item.title || "Sans titre", item.objectif, aujourdhuiTexte());
                             const lien = lancerLibre(item);
                             if (lien) router.push(lien);
                           }}

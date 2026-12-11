@@ -7,7 +7,7 @@ import { getBoutiqueAffirmationsAction } from "@/app/dashboard/admin/products/ac
 import BadgeAchete, { estAchetee } from "@/components/BadgeAchete";
 import MessageSorea, { type Message } from "@/components/MessageSorea";
 import { CLE_FAVORI_AFFIRMATIONS, favoriValide } from "@/lib/favoriUnique";
-import { EVENEMENT_SYNC_GALERIES, synchroniserGaleries } from "@/lib/galeriesServeur";
+import { EVENEMENT_SYNC_GALERIES, signalerChoix, synchroniserGaleries } from "@/lib/galeriesServeur";
 
 export interface AffirmationCard {
   id: string;
@@ -35,6 +35,9 @@ interface AffirmationGalleryProps {
   externalIsOpen?: boolean;
   setExternalIsOpen?: (open: boolean) => void;
 }
+
+// Étoile cliquée dans la galerie (le Miroir l'écoute pour passer en mode Favoris)
+export const EVENEMENT_FAVORI_CHOISI = "sorea_affirmation_favori_choisi";
 
 export default function AffirmationGallery({ 
   externalIsOpen, 
@@ -75,16 +78,21 @@ export default function AffirmationGallery({
 
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setFavoriteId((prev) => {
-      // Si la carte cliquée est déjà en favori, on ne fait rien (on garde le favori actif obligatoirement)
-      if (prev === id) {
-        return prev;
-      }
-      // Sinon, on remplace par le nouvel ID sélectionné
-      const updated = id;
-      localStorage.setItem("sorea_affirmations_favorites", JSON.stringify([updated]));
-      return updated;
-    });
+    // Carte déjà favorite : elle le reste (il y a toujours un favori). Sinon elle remplace l'ancien favori, écrit
+    // tout de suite dans le navigateur (le Miroir le relit dès l'événement ci-dessous)
+    if (favoriteId !== id) {
+      localStorage.setItem(CLE_FAVORI_AFFIRMATIONS, JSON.stringify([id]));
+      setFavoriteId(id);
+      // Noté « à envoyer » tout de suite : la relecture de la base (ouverture de la galerie, arrivée sur le Miroir)
+      // ne le remplace pas par l'ancien favori
+      signalerChoix("miroir");
+    }
+    // Le dernier choix l'emporte : une demande « M'affirmer » pas encore appliquée (Miroir ouvert sur Galerie) est
+    // annulée, le Miroir s'ouvrira sur Favoris
+    localStorage.removeItem("sorea_active_mode");
+    // Le Miroir (galerie ouverte par son bouton « Galerie ») passe en mode Favoris : le favori choisi est celui joué
+    // au prochain Play, même si c'était déjà le favori
+    window.dispatchEvent(new Event(EVENEMENT_FAVORI_CHOISI));
   };
 
   // Une carte de la boutique n'est favorite que si son id ne se confond pas avec celui d'une carte de la galerie

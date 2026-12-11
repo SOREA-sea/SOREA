@@ -15,7 +15,8 @@ model User {
   password  String
   phone     String?
   gender    String?
-  birthDate DateTime?
+  birthDate DateTime? // date d'anniversaire (inscription) : gâteau et feu d'artifice ce jour-là dans le calendrier
+  plusGrandReve String? // « Quel est ton plus grand rêve ? » (inscription, 30 caractères max) : titre de « Mon parcours »
   avatarUrl String?
   role      String    @default("user")
   isActive  Boolean   @default(true)

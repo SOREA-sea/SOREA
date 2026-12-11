@@ -20,7 +20,7 @@ function LoginContent() {
     const [loginLoading, setLoginLoading] = useState(false);
     
     // Inscription state
-    const [formData, setFormData] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "" });
+    const [formData, setFormData] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "", birthDate: "", plusGrandReve: "" });
     const [checkboxAccepted, setCheckboxAccepted] = useState(false);
     // Consentement aux données de santé (RGPD) : facultatif, il peut aussi être donné plus tard sur le suivi
     const [consentementSante, setConsentementSante] = useState(false);
@@ -98,6 +98,14 @@ const submitRegister = async (asCoach: boolean) => {
         setRegisterError("Le mot de passe est requis.");
         return;
     }
+    if (!formData.birthDate) {
+        setRegisterError("Indique ta date d'anniversaire (jj/mm/aaaa).");
+        return;
+    }
+    if (!formData.plusGrandReve.trim()) {
+        setRegisterError("Dis-nous quel est ton plus grand rêve.");
+        return;
+    }
     if (!formData.confirmPassword) {
         setRegisterError("La confirmation du mot de passe est requise.");
         return;
@@ -129,6 +137,8 @@ const submitRegister = async (asCoach: boolean) => {
                 password: formData.password,
                 isCoach: asCoach,
                 healthConsent: consentementSante,
+                birthDate: formData.birthDate, // AAAA-MM-JJ (champ affiché en jj/mm/aaaa)
+                plusGrandReve: formData.plusGrandReve.trim(),
             }),
         });
 
@@ -332,6 +342,46 @@ const confirm2FALogin = async () => {
                                                     style={{ background: "rgba(255, 250, 240, 0.2)" }}
                                                 />
                                             </div>
+                                        </div>
+
+                                        {/* Date d'anniversaire (gâteau et feu d'artifice ce jour-là dans le calendrier) */}
+                                        <div className="flex flex-col gap-3">
+                                            <label htmlFor="inscription-anniversaire" className="text-xl font-bold tracking-[0.1em] text-[#212121] font-['Inria_Sans']">Date d&apos;anniversaire</label>
+                                            <input
+                                                id="inscription-anniversaire"
+                                                type="date"
+                                                name="birthDate"
+                                                lang="fr"
+                                                autoComplete="bday"
+                                                required
+                                                min="1900-01-01"
+                                                max={new Date().toISOString().slice(0, 10)}
+                                                value={formData.birthDate}
+                                                onChange={(e) => setFormData((p) => ({ ...p, birthDate: e.target.value }))}
+                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[#7F6674] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors"
+                                                style={{ background: "rgba(255, 250, 240, 0.2)" }}
+                                            />
+                                        </div>
+
+                                        {/* Plus grand rêve (30 caractères) : il devient le titre de « Mon parcours » */}
+                                        <div className="flex flex-col gap-3">
+                                            <label htmlFor="inscription-reve" className="text-xl font-bold tracking-[0.1em] text-[#212121] font-['Inria_Sans']">Quel est ton plus grand rêve ?</label>
+                                            <input
+                                                id="inscription-reve"
+                                                type="text"
+                                                name="plusGrandReve"
+                                                required
+                                                maxLength={30}
+                                                value={formData.plusGrandReve}
+                                                onChange={(e) => setFormData((p) => ({ ...p, plusGrandReve: e.target.value.slice(0, 30) }))}
+                                                placeholder="Mon plus grand rêve…"
+                                                aria-describedby="inscription-reve-compteur"
+                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[#7F6674] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors"
+                                                style={{ background: "rgba(255, 250, 240, 0.2)" }}
+                                            />
+                                            <span id="inscription-reve-compteur" className="self-end text-sm text-[#7F6674] font-['Inria_Sans']">
+                                                {formData.plusGrandReve.length}/30
+                                            </span>
                                         </div>
 
                                         {/* Email */}

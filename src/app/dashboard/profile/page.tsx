@@ -87,11 +87,13 @@ interface ProfileData {
   createdAt: string;
   twoFactorEnabled?: boolean;
   timezone?: string;
+  birthDate?: string; // « AAAA-MM-JJ », vide si jamais donnée
+  plusGrandReve?: string;
 }
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
-  const [formData, setFormData] = useState({ firstName: "", lastName: "", email: "", timezone: "Europe/Paris" });
+  const [formData, setFormData] = useState({ firstName: "", lastName: "", email: "", timezone: "Europe/Paris", birthDate: "", plusGrandReve: "" });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -135,7 +137,7 @@ export default function ProfilePage() {
       if (!res.ok) throw new Error();
       const data = await res.json();
       setProfile(data);
-      setFormData({ firstName: data.firstName, lastName: data.lastName, email: data.email, timezone: data.timezone || "Europe/Paris" });
+      setFormData({ firstName: data.firstName, lastName: data.lastName, email: data.email, timezone: data.timezone || "Europe/Paris", birthDate: data.birthDate || "", plusGrandReve: data.plusGrandReve || "" });
     } catch {
       setMessage({ type: "error", text: "Impossible de charger le profil" });
     } finally {
@@ -167,7 +169,7 @@ export default function ProfilePage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur");
       setProfile((prev) => (prev ? { ...prev, ...data.user } : data.user));
-      setFormData({ firstName: data.user.firstName, lastName: data.user.lastName, email: data.user.email, timezone: data.user.timezone || "Europe/Paris" });
+      setFormData({ firstName: data.user.firstName, lastName: data.user.lastName, email: data.user.email, timezone: data.user.timezone || "Europe/Paris", birthDate: data.user.birthDate || "", plusGrandReve: data.user.plusGrandReve || "" });
       if (changementDePays) {
         // Nouveau minuit : l'engagement et le Fil Rouge du jour s'arrêtent (déjà effacés en base), et la roue
         // relit le fuseau du compte
@@ -389,6 +391,31 @@ export default function ProfilePage() {
           <input type="email" name="email" required value={formData.email}
             onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
             className="w-full p-4 rounded-full border border-white/80 bg-white/75 outline-none focus:ring-2 focus:ring-purple-300 transition-all" />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="space-y-1.5">
+            <label htmlFor="profil-anniversaire" className="text-sm font-medium ml-1">Date d&apos;anniversaire</label>
+            <input id="profil-anniversaire" type="date" name="birthDate" lang="fr" autoComplete="bday"
+              min="1900-01-01" max={new Date().toISOString().slice(0, 10)}
+              value={formData.birthDate}
+              onChange={(e) => setFormData((p) => ({ ...p, birthDate: e.target.value }))}
+              className="w-full p-4 rounded-full border border-white/80 bg-white/75 outline-none focus:ring-2 focus:ring-purple-300 transition-all" />
+            <p className="text-xs text-foreground/50 ml-1">Ce jour-là, ton calendrier te le fête.</p>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="profil-reve" className="text-sm font-medium ml-1">Quel est ton plus grand rêve ?</label>
+            <input id="profil-reve" type="text" name="plusGrandReve" maxLength={30}
+              value={formData.plusGrandReve}
+              onChange={(e) => setFormData((p) => ({ ...p, plusGrandReve: e.target.value.slice(0, 30) }))}
+              placeholder="Mon plus grand rêve…"
+              aria-describedby="profil-reve-aide"
+              className="w-full p-4 rounded-full border border-white/80 bg-white/75 outline-none focus:ring-2 focus:ring-purple-300 transition-all" />
+            <p id="profil-reve-aide" className="text-xs text-foreground/50 ml-1 flex justify-between gap-2">
+              <span>Le titre de « Mon parcours ».</span>
+              <span>{formData.plusGrandReve.length}/30</span>
+            </p>
+          </div>
         </div>
 
         <div className="space-y-1.5">

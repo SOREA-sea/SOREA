@@ -5,7 +5,7 @@ import Link from "next/link";
 import Navbar from '@/components/Navbar';
 import Footer from "@/components/Footer";
 import ZoneReservee from "@/components/ZoneReservee";
-import AffirmationGallery, { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "@/components/AffirmationGallery";
+import AffirmationGallery, { AFFIRMATIONS_PAR_DEFAUT, EVENEMENT_FAVORI_CHOISI, type AffirmationCard } from "@/components/AffirmationGallery";
 import AffirmationPayment from "@/components/AffirmationPayment";
 import MessageSorea, { MESSAGE_PAIEMENT_NON_CONFIRME, type Message } from "@/components/MessageSorea";
 import { AFFIRMATIONS, Phase } from "@/lib/affirmations";
@@ -642,6 +642,22 @@ export default function NouvellePage() {
     setActiveMode(mode);
     setCustomIndex(0);
   };
+
+  // Étoile cliquée dans la galerie (ouverte par le bouton « Galerie », qui passe le jeu en mode Galerie) : le Miroir
+  // passe en mode Favoris (séance remise à zéro), sinon Play jouerait la carte de la Galerie ou l'ancien favori
+  const passerEnFavorisRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    passerEnFavorisRef.current = () => {
+      // La séance en cours (autre mode ou ancienne carte favorite) s'arrête : elle repart du favori au prochain Play
+      changerDeMode("default");
+      setActiveFavoriteCard(lireCarteFavorite());
+    };
+  });
+  useEffect(() => {
+    const choisi = () => passerEnFavorisRef.current();
+    window.addEventListener(EVENEMENT_FAVORI_CHOISI, choisi);
+    return () => window.removeEventListener(EVENEMENT_FAVORI_CHOISI, choisi);
+  }, []);
 
   // Fin de la séance (dernière affirmation de la liste, sans boucle) : tout s'arrête et la fenêtre de
   // félicitations s'ouvre (si au moins une affirmation a été faite)

@@ -28,6 +28,7 @@ export async function GET() {
             role: true,
             trialEndsAt: true,
             subscriptionStatus: true,
+            birthDate: true, // anniversaire : gâteau et feu d'artifice ce jour-là dans le calendrier
           }
         },
       },

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { lireAnniversaire, anniversaireEnTexte, lireReve, MESSAGE_ANNIVERSAIRE, MESSAGE_REVE_LONG } from "@/lib/anniversaireReve";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import { userAgentDe } from "@/lib/appareil";
@@ -40,6 +41,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // ── 1 bis. Date d'anniversaire (AAAA-MM-JJ, envoyée par le champ jj/mm/aaaa) et plus grand rêve (30 caractères) ──
+    const dateAnniversaire = lireAnniversaire(birthDate);
+    if (!dateAnniversaire) {
+      return NextResponse.json({ error: MESSAGE_ANNIVERSAIRE }, { status: 400 });
+    }
+    const anniversaire = anniversaireEnTexte(dateAnniversaire);
+    const reve = lireReve(body.plusGrandReve);
+    if (reve === null) {
+      return NextResponse.json({ error: MESSAGE_REVE_LONG }, { status: 400 });
+    }
+    if (!reve) {
+      return NextResponse.json({ error: "Dis-nous quel est ton plus grand rêve." }, { status: 400 });
+    }
+
    // --- 2. Validation Email (Renvoie un boolean) ---
     // On n'utilise pas .valid ici car c'est un simple boolean
     const isEmailOk = validateEmailFormat(email); 
@@ -48,7 +63,7 @@ export async function POST(req: NextRequest) {
     }
 
     // --- 3. Validation Password (Renvoie un objet) ---
-    const passwordCheck = validatePassword(password, firstName, lastName, email, birthDate);
+    const passwordCheck = validatePassword(password, firstName, lastName, email, anniversaire);
     if (!passwordCheck.valid) {
       return NextResponse.json({ error: passwordCheck.message }, { status: 400 });
     }
@@ -75,13 +90,16 @@ export async function POST(req: NextRequest) {
         email: email.toLowerCase().trim(),
         password: passwordHash,
         role: isCoach ? "coach" : "user",
-        birthDate: birthDate ?? null,
+        birthDate: dateAnniversaire,
         twoFactorEnabled: false,
         // Consentement aux données de santé coché à l'inscription (facultatif, RGPD article 9)
         healthConsentAt: body.healthConsent === true ? new Date() : null,
         trialEndsAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000), // essai gratuit de 5 jours
       },
     });
+
+    // Plus grand rêve : colonne lue et écrite en SQL (pas besoin de régénérer le client Prisma)
+    await prisma.$executeRaw`UPDATE "User" SET "plusGrandReve" = ${reve} WHERE id = ${user.id}`;
 
     // create CoachProfile if needed
     if (isCoach) {

@@ -31,10 +31,14 @@ function CarteFilRouge({
   onChoisir: (cible: Rubrique) => void;
 }) {
   const router = useRouter();
-  const choix: { cible: Rubrique; libelle: string; icone: React.ReactNode }[] = [
-    { cible: "todo", libelle: "Todo-List", icone: <ListChecks size={14} /> },
-    { cible: "quotidien", libelle: "Quotidien", icone: <Repeat size={14} /> },
-  ];
+  // Le favori ne se range pas à la main : sa tâche arrive dans le Quotidien avec « Je m'engage » (engagement de
+  // 7 jours), son menu ne propose donc que ce choix
+  const choix: { cible: Rubrique; libelle: string; icone: React.ReactNode }[] = item.favori
+    ? []
+    : [
+        { cible: "todo", libelle: "Todo-List", icone: <ListChecks size={14} /> },
+        { cible: "quotidien", libelle: "Quotidien", icone: <Repeat size={14} /> },
+      ];
 
   // Favori seulement : « Je m'engage » (engagement de 7 jours), puis « Continuer mon Fil Rouge », comme dans /fil_rouge
   const [engage, setEngage] = useState(false);
@@ -58,8 +62,10 @@ function CarteFilRouge({
       onFavori={onFavori}
       cliquable={{
         onClick: onBasculerMenu,
-        title: "Ajouter ce Fil Rouge à la Todo-List ou au Quotidien",
-        ariaLabel: `Fil Rouge ${item.title} : choisir Todo-List ou Quotidien`,
+        title: item.favori ? "M'engager dans mon Fil Rouge favori" : "Ajouter ce Fil Rouge à la Todo-List ou au Quotidien",
+        ariaLabel: item.favori
+          ? `Fil Rouge favori ${item.title} : m'engager`
+          : `Fil Rouge ${item.title} : choisir Todo-List ou Quotidien`,
         ariaExpanded: menuOuvert,
       }}
       coinHautDroit={
@@ -75,7 +81,7 @@ function CarteFilRouge({
       }
     >
       {/* Choix Todo-List / Quotidien : la rubrique où se trouve déjà la tâche est sélectionnée */}
-      {menuOuvert && (
+      {menuOuvert && (choix.length > 0 || item.steps.length > 0) && (
         <div
           onClick={(e) => e.stopPropagation()}
           className="absolute bg-white rounded-xl shadow-xl border border-purple-100 p-2 flex flex-col gap-1 w-52 animate-scale-up"

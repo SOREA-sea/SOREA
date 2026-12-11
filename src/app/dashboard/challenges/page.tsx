@@ -15,6 +15,10 @@ export default async function MonParcoursPage() {
   if (!session) redirect("/login");
 
   const medailles = await prisma.filRougeMedaille.count({ where: { userId: session.userId } });
+  // Son plus grand rêve (donné à l'inscription) : titre centré de la page (lu en SQL : colonne récente)
+  const [ligne] = await prisma.$queryRaw<{ plusGrandReve: string | null }[]>`
+    SELECT "plusGrandReve" FROM "User" WHERE id = ${session.userId}`;
+  const reve = ligne?.plusGrandReve?.trim() || null;
   // Texte lu au survol et par les lecteurs d'écran
   const libelle =
     medailles === 0
@@ -27,6 +31,16 @@ export default async function MonParcoursPage() {
         <h1 className="text-3xl font-black section-title">Mon parcours</h1>
         <p className="text-foreground/60 mt-2">Retrouve ici le chemin parcouru avec ton Fil Rouge.</p>
       </header>
+
+      {/* Son plus grand rêve, en titre centré */}
+      {reve && (
+        <h2
+          className="text-center text-3xl sm:text-4xl font-bold text-[#7F4DC5] py-4 break-words"
+          style={{ fontFamily: "Boska, serif" }}
+        >
+          {reve}
+        </h2>
+      )}
 
       {/* Médailles du Fil Rouge : l'image à gauche, le nombre à droite */}
       <div

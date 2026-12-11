@@ -246,6 +246,9 @@ async function synchroniser() {
     for (const nom of attente.noms) if (!(await envoyer(nom))) return; // pas partis : on garde la copie du navigateur
   }
 
+  // État des galeries dans le navigateur avant la relecture : une galerie changée pendant celle-ci (favori choisi à
+  // l'instant…) ne sera pas écrasée par la base, elle y repartira
+  const avantLecture = Object.fromEntries(NOMS.map((nom) => [nom, photo(nom)]));
   const etat = await lireServeur();
   if (etat === "visiteuse") {
     pret = false;
@@ -269,7 +272,10 @@ async function synchroniser() {
   if (connu && connu !== compte) NOMS.filter((nom) => !gerees.includes(nom)).forEach(oublierLocal);
   for (const nom of [...gerees]) {
     const g = etat[nom];
-    if (g) {
+    // Changée dans ce navigateur pendant la relecture (même compte) : gardée, elle repart en base juste après
+    if (g && connu === compte && photo(nom) !== avantLecture[nom]) {
+      delete dernierePhoto[nom];
+    } else if (g) {
       if (appliquer(nom, g)) {
         dernierePhoto[nom] = photo(nom);
         // Choix fait dans ce navigateur mais pas encore en base : il y part

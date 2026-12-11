@@ -130,12 +130,13 @@ const estDefiImpossible = (t: TodoItem) =>
 // fond : tâche quotidienne sélectionnée (ou ajoutée à la Todo-List) ; trait : contour, bouton « + / - » et numéro du jour
 type CouleurQuotidien = 'violet' | 'rose' | 'bleu';
 // chiffre : couleur du numéro du jour dans le calendrier (plus foncée que le trait, pour bien se voir)
-const COULEURS_QUOTIDIEN: Record<CouleurQuotidien, { nom: string; fond: string; trait: string; chiffre: string; image: string }> = {
+// fete : couleur du gâteau et du feu d'artifice le jour de son anniversaire (Birthday…/Fireworks….svg)
+const COULEURS_QUOTIDIEN: Record<CouleurQuotidien, { nom: string; fond: string; trait: string; chiffre: string; image: string; fete: string }> = {
   // Fond violet pâle : le même que les anciens défis Bien-être de la Todo-List
-  violet: { nom: "Violet", fond: "rgba(139, 71, 255, 0.15)", trait: "#C0ACFF", chiffre: "#8B47FF", image: "/image_icone/ColorPurple.svg" },
+  violet: { nom: "Violet", fond: "rgba(139, 71, 255, 0.15)", trait: "#C0ACFF", chiffre: "#8B47FF", image: "/image_icone/ColorPurple.svg", fete: "Purple" },
   // Fonds pâles : les mêmes que les anciens défis Nutrition (rose) et Sport (bleu) de la Todo-List
-  rose: { nom: "Rose", fond: "#FFE8F7", trait: "#F2A7D6", chiffre: "#E256B3", image: "/image_icone/ColorPink.svg" },
-  bleu: { nom: "Bleu", fond: "#CEFFFD", trait: "#00CEC9", chiffre: "#2A9D99", image: "/image_icone/ColorBlue.svg" },
+  rose: { nom: "Rose", fond: "#FFE8F7", trait: "#F2A7D6", chiffre: "#E256B3", image: "/image_icone/ColorPink.svg", fete: "Pink" },
+  bleu: { nom: "Bleu", fond: "#CEFFFD", trait: "#00CEC9", chiffre: "#2A9D99", image: "/image_icone/ColorBlue.svg", fete: "Blue" },
 };
 const estCouleurQuotidien = (v: unknown): v is CouleurQuotidien => v === 'violet' || v === 'rose' || v === 'bleu';
 
@@ -1092,6 +1093,8 @@ export default function MenstrualCalendar() {
     };
   }, []);
   const [loggedUser, setLoggedUser] = useState<{ id: string; email: string } | null>(null);
+  // Jour et mois de son anniversaire (donnés à l'inscription) : gâteau et feu d'artifice ce jour-là, chaque année
+  const [anniversaire, setAnniversaire] = useState<{ mois: number; jour: number } | null>(null);
   const [phaseFilters, setPhaseFilters] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<'calendar' | 'todo'>('calendar'); // État pour pour basculer entre 'calendar' et 'todo'
 
@@ -1238,6 +1241,9 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         // hors connexion, la copie du navigateur
         const agenda = (await synchroniserTodos(compte)) ?? lireAgendaLocal(compte);
         setLoggedUser({ id: user.id, email: user.email });
+        // Date enregistrée à minuit UTC : jour et mois lus en UTC (le même jour partout)
+        const naissance = user.birthDate ? new Date(user.birthDate) : null;
+        setAnniversaire(naissance && !isNaN(naissance.getTime()) ? { mois: naissance.getUTCMonth(), jour: naissance.getUTCDate() } : null);
         // Engagement Fil Rouge : tâche verrouillée du Quotidien (ajoutée, ou retirée si l'engagement est fini)
         const engagement = etatEngagement();
         setEngagementFR(engagement);
@@ -2240,6 +2246,12 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       
 
 
+      // Son anniversaire (né un 29 février : fêté le 28 les années non bissextiles)
+      const estAnniversaire =
+        !!anniversaire &&
+        month === anniversaire.mois &&
+        (day === anniversaire.jour || (anniversaire.mois === 1 && anniversaire.jour === 29 && day === 28 && daysInMonth === 28));
+
       if (isToday) {
         phaseColor = "bg-[#E8D9FF] text-[#8B47FF]";
       }
@@ -2265,6 +2277,23 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       />
     )}
 
+          {/* Anniversaire : feu d'artifice en haut à droite, gâteau en bas à gauche (sous les pastilles, qui passent devant),
+              de la couleur choisie avec la palette du Quotidien */}
+          {estAnniversaire && (
+            <>
+              <img
+                src={`/image_Design-SOREA/Fireworks${teinteQuotidien.fete}.svg`}
+                alt=""
+                className="absolute top-0.5 right-1 h-[24px] sm:h-[34px] w-auto object-contain pointer-events-none"
+              />
+              <img
+                src={`/image_Design-SOREA/Birthday${teinteQuotidien.fete}.svg`}
+                alt="Ton anniversaire"
+                title="Joyeux anniversaire !"
+                className="absolute bottom-1 left-1 w-5 h-5 sm:w-6 sm:h-6 object-contain pointer-events-none"
+              />
+            </>
+          )}
           {/* Pastille violette : une tâche (hors Quotidien) est à faire ce jour-là. Même place que le badge turquoise
               (nouvelle notification), juste en dessous : quand les deux sont là, le turquoise passe devant */}
           {showPurpleDot && <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-[#8B47FF] shadow-sm" />}
@@ -2290,7 +2319,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
                 const allSelectedCompleted = quotIds.every((id) => listeDuJour.some((t) => t.id === id && t.completed));
                 // Si tout est coché : couleur normale ; sinon, trait de la couleur choisie pour le Quotidien
                 return allSelectedCompleted ? undefined : teinteQuotidien.chiffre;
-              })() ?? "#212121", // numéro du jour en #212121 ; couleur choisie pour le Quotidien si des tâches du Quotidien restent à faire
+              })() ?? (estAnniversaire ? teinteQuotidien.chiffre : "#212121"), // jour de son anniversaire : couleur de la palette // numéro du jour en #212121 ; couleur choisie pour le Quotidien si des tâches du Quotidien restent à faire
             }}
           >
             {day}

@@ -149,3 +149,44 @@ export async function ajouterTacheDuJour(compte: string | null, jour: string, ta
   window.dispatchEvent(new Event(EVENEMENT_TODOS));
   return true;
 }
+
+// « Je me lance ! » sur un Fil Rouge (non favori) de /fil_rouge : sa tâche arrive dans la Todo-List du jour, la même
+// que si elle avait été ajoutée depuis le calendrier (« Mon fil rouge » → Todo-List) : même texte « Titre pour
+// Objectif », même marque de jeu. Le calendrier la reconnaît donc comme la sienne : on peut la cocher, la déplacer ou
+// la passer au Quotidien. Déjà dans la Todo-List du jour ou au Quotidien : rien n'est ajouté en double.
+// À attendre avant d'ouvrir le jeu (la tâche part en base). Une tâche ajoutée allume le badge turquoise (« Mon suivi », bouton « Agenda Todo-List », date du jour), comme les
+// roues. Sans compte : pas de Todo-List, rien n'est ajouté (renvoie false).
+export async function ajouterTacheFilRougeDuJour(titre: string, objectif: string | undefined, jour: string): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  let compte: string | null = null;
+  try {
+    const r = await fetch("/api/auth/me", { credentials: "include", cache: "no-store" });
+    if (r.ok) {
+      const data = (await r.json()) as { user?: { id?: number | string } };
+      if (data.user?.id != null) compte = String(data.user.id);
+    }
+  } catch {
+    // hors connexion : rien n'est ajouté
+  }
+  if (!compte) return false;
+  const texte = `${titre} pour ${objectif || "…"}`;
+  const agenda = (await synchroniserTodos(compte)) ?? lireAgendaLocal(compte);
+  const dejaLa =
+    agenda.quotidien.some((t) => t.text === texte) ||
+    (agenda.jours[jour] ?? []).some((t) => t.text === texte && !String(t.id).startsWith("q-"));
+  if (dejaLa) return true;
+  const ajoutee = await ajouterTacheDuJour(compte, jour, {
+    id: `${jour}-${Date.now()}`,
+    text: texte,
+    completed: false,
+    jeu: { type: "filrouge", titre, objectif },
+  });
+  if (ajoutee) {
+    localStorage.setItem("sorea_has_notification", "true");
+    localStorage.setItem("sorea_todo_notification", "true");
+    window.dispatchEvent(new Event("sorea_notification_update"));
+    // Le jeu s'ouvre juste après (la page peut se recharger) : on attend que la tâche soit partie en base
+    await envoyerAttente();
+  }
+  return ajoutee;
+}
