@@ -16,7 +16,7 @@ l'autre. Coût : environ 5 $ par mois.
 
 | Quoi | Où |
 |---|---|
-| Mot de passe d'accès au site (variable `SITE_PRIVE_MOT_DE_PASSE`) | `src/proxy.ts` |
+| Page d'accès privée aux couleurs de SOREA (variable `SITE_PRIVE_MOT_DE_PASSE`), retenue 30 jours par un cookie | `src/proxy.ts` |
 | Le webhook Stripe reste joignable malgré le mot de passe | `src/proxy.ts` |
 | Base de données lue dans `DATABASE_URL` | `prisma/schema.prisma`, `.env` (local) |
 | Fichiers envoyés rangés sur le disque permanent (variable `UPLOADS_DIR`) | `src/lib/dossierEnvois.ts` |
@@ -59,7 +59,6 @@ DATABASE_URL=file:/data/sorea.db
 UPLOADS_DIR=/data/uploads
 NEXT_PUBLIC_APP_URL=‹l'adresse https donnée par Railway, ex. https://sorea-production.up.railway.app›
 
-SITE_PRIVE_IDENTIFIANT=sorea
 SITE_PRIVE_MOT_DE_PASSE=‹un mot de passe long, que tu donneras aux personnes invitées›
 
 STRIPE_SECRET_KEY=‹sk_test_… pour commencer, sk_live_… plus tard›
@@ -86,8 +85,8 @@ personne ne peut se connecter (y compris toi).
 Après avoir changé une variable, Railway redéploie tout seul.
 
 ### 4. Vérifier que le site est privé
-Ouvre l'adresse Railway : le navigateur doit demander un identifiant (`sorea`) et le mot de passe.
-Sans eux, on voit seulement « SOREA arrive bientôt. ».
+Ouvre l'adresse Railway : une page SOREA demande le mot de passe. Une fois tapé, le site s'affiche et ce
+navigateur s'en souvient 30 jours. Changer le mot de passe sur Railway oblige tout le monde à le retaper.
 
 ### 5. Brancher le webhook Stripe
 Tableau de bord Stripe → Développeurs → Webhooks → « Ajouter un endpoint » :
