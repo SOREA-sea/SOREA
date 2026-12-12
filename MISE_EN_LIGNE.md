@@ -67,19 +67,20 @@ STRIPE_PRICE_ID_ABONNEMENT=‹price_… mensuel›
 STRIPE_PRICE_ID_ABONNEMENT_ANNUEL=‹price_… annuel›
 STRIPE_WEBHOOK_SECRET=‹whsec_… du webhook créé à l'étape 5›
 
-SMTP_HOST=‹serveur d'envoi d'e-mails›
-SMTP_PORT=‹465 ou 587›
-SMTP_USER=‹…›
-SMTP_PASS=‹…›
-MAIL_FROM=‹SOREA <adresse@ton-domaine>›
+BREVO_API_KEY=‹clé API Brevo (xkeysib-…)›
+MAIL_FROM=SOREA <contact@sorea-sea.com>
 ```
+
+> Railway (essai, Free, Hobby) bloque l'envoi SMTP : les e-mails partent par l'API web de **Brevo**
+> (`BREVO_API_KEY`), le domaine sorea-sea.com doit y être authentifié. Les variables `SMTP_…` (Zoho) ne servent
+> qu'en l'absence de `BREVO_API_KEY` (voir `src/lib/email.ts`).
 
 Facultatives (les fonctions concernées ne marchent pas sans elles, le reste du site oui) :
 `GEMINI_API_KEY` (chat, Miroir IA, affirmation du jour, « Le saviez-vous »), `MIROIR_API_KEY`,
 `ABSTRACT_API_KEY` (vérification des adresses e-mail), `NEXT_PUBLIC_OPENWEATHERMAP_API_KEY` (météo),
 `STRIPE_ONBOARDING_RETURN_URL` et `STRIPE_ONBOARDING_REFRESH_URL` (comptes Stripe des coachs).
 
-**Les e-mails sont obligatoires en ligne** : sans SMTP, personne ne reçoit le lien de vérification, donc
+**Les e-mails sont obligatoires en ligne** : sans Brevo, personne ne reçoit le lien de vérification, donc
 personne ne peut se connecter (y compris toi).
 
 Après avoir changé une variable, Railway redéploie tout seul.
