@@ -26,6 +26,18 @@ l'autre. Coût : environ 5 $ par mois.
 
 ---
 
+## Prix Stripe réels (créés le 2026-12-12, produit « Abonnement SOREA »)
+
+Pas secrets. À mettre dans les variables **en même temps que la clé `sk_live_…`** (un prix réel ne marche
+pas avec une clé de test, et inversement) :
+
+```
+STRIPE_PRICE_ID_ABONNEMENT=price_1Ule5uPmhdIP56imlbY6axqW         (mensuel, 5,99 €)
+STRIPE_PRICE_ID_ABONNEMENT_ANNUEL=price_1UleChPmhdIP56imrGina0Hc  (annuel, 35,88 €)
+```
+
+---
+
 ## Étapes (à faire toi-même : ce sont tes comptes et tes clés)
 
 ### 1. Pousser le code sur GitHub

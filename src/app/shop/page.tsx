@@ -2,9 +2,13 @@ import Footer from '../../components/Footer';
 import Navbar from '../../components/Navbar';
 import Image from 'next/image';
 import prisma from '@/lib/prisma';
+import { connection } from 'next/server';
 import ShopProductCarousel from '../../components/ShopProductCarousel';
 
 export default async function Shop() {
+  // Page lue à chaque visite (jamais préparée à la compilation) : la base n'existe qu'au démarrage du site en
+  // ligne, et les produits changent depuis l'espace admin
+  await connection();
   // Fetch active products from DB
   const products = await prisma.shopProduct.findMany({
     where: { isActive: true },
