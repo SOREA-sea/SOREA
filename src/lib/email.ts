@@ -32,6 +32,9 @@ async function envoyerParBrevo(cle: string, { to, subject, text, html }: Email) 
     signal: AbortSignal.timeout(15_000),
   });
   if (!r.ok) throw new Error(`Brevo a refusé l'envoi (${r.status}) : ${(await r.text()).slice(0, 300)}`);
+  // Trace dans les journaux (sans l'adresse) : le numéro permet de retrouver l'e-mail dans Brevo → Logs
+  const { messageId } = (await r.json().catch(() => ({}))) as { messageId?: string };
+  console.log(`[e-mail] accepté par Brevo : « ${subject} » (${messageId ?? "sans numéro"})`);
 }
 
 export async function envoyerEmail(email: Email): Promise<boolean> {
