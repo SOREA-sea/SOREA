@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { REJOUER_OFFERT, rejouerOffert } from "@/lib/roles";
 import MessageSorea, { type Message } from "@/components/MessageSorea";
 
 interface WheelSpinnerNutritionPaymentProps {
@@ -16,7 +17,21 @@ export default function WheelSpinnerNutritionPayment({
 }: WheelSpinnerNutritionPaymentProps) {
   // Paiement impossible à lancer : message dans le style de SOREA (comme le Miroir et la Visualisation)
   const [message, setMessage] = useState<Message | null>(null);
+  // Admin et ambassadrices : rejouer est offert (le serveur le vérifie aussi)
+  const [offert, setOffert] = useState(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch("/api/auth/me", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setOffert(rejouerOffert(d?.user?.role)))
+      .catch(() => {});
+  }, [isOpen]);
   if (!isOpen) return null;
+
+  // Même retour que celui d'un paiement réussi, sans passer par Stripe
+  const rejouerSansPayer = () => {
+    window.location.href = `${window.location.pathname}?success=true&session_id=${REJOUER_OFFERT}`;
+  };
 
   // Ajout de la fonction de redirection Stripe
   const handleCheckout = async () => {
@@ -111,15 +126,15 @@ export default function WheelSpinnerNutritionPayment({
           />
         </div>
 
-        {/* Prix fixe */}
+        {/* Prix fixe (offert pour l'admin et les ambassadrices) */}
         <div className="text-2xl font-bold text-[#7F4DC5] my-4">
-          0.99 €
+          {offert ? "Offert" : "0.99 €"}
         </div>
 
         {/* Bouton d'action principal */}
         <button
           type="button"
-          onClick={handleCheckout}
+          onClick={offert ? rejouerSansPayer : handleCheckout}
           className="w-full max-w-[497px] py-4 rounded-[25px] text-white font-bold text-base hover:opacity-95 hover:-translate-y-0.5 transition-all cursor-pointer"
           style={{
             backgroundColor: "var(--color-SOREA-R1, #D942A6)",
@@ -136,7 +151,7 @@ export default function WheelSpinnerNutritionPayment({
             alt="Sécurisé"
             className="w-3.5 h-3.5 object-contain"
           />
-          <span>Paiement sécurisé</span>
+          <span>{offert ? "Offert à ton compte SOREA" : "Paiement sécurisé"}</span>
         </div>
       </div>
       <MessageSorea message={message} onFermer={() => setMessage(null)} />

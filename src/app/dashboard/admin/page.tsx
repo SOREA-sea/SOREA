@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import Link from "next/link";
+import { AVATAR_PAR_DEFAUT } from "@/lib/avatarParDefaut";
+import { libelleRoles } from "@/lib/roles";
 
 export default async function AdminOverviewPage() {
   const cookieStore = await cookies();
@@ -247,7 +249,7 @@ export default async function AdminOverviewPage() {
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full overflow-hidden bg-white/60 shrink-0">
                         <img
-                          src={u.avatarUrl || "/images/logo_sorea.webp"}
+                          src={u.avatarUrl || AVATAR_PAR_DEFAUT}
                           alt={`${u.firstName} ${u.lastName}`}
                           className="w-full h-full object-cover"
                         />
@@ -266,7 +268,7 @@ export default async function AdminOverviewPage() {
                           ? "bg-blue-100 text-blue-700"
                           : "bg-gray-100 text-gray-600"
                     }`}>
-                      {u.role?.split(',').includes("admin") ? "Admin" : u.role?.split(',').includes("coach") ? "Coach" : "Utilisateur"}
+                      {libelleRoles(u.role)}
                     </span>
                   </td>
                   <td className="px-6 py-4 hidden md:table-cell">

@@ -38,6 +38,12 @@ yarn-error.log*
 next-env.d.ts
 
 prisma/*.db
+prisma/**/*.db
+prisma/*.db.bak
+prisma/*.db-journal
+
+# Fichiers envoyés par les utilisatrices (photos, Mot à moi) : jamais dans git
+public/uploads/
 
 .env
 .env*.local

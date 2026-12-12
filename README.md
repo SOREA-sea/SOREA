@@ -12,7 +12,6 @@ Dans le cadre du stage, l'architecture du projet a été intégralement migrée 
 - **Base de données (Dev)** : Intégration de l'ORM **Prisma (v5)** avec une base de données locale **SQLite** (`prisma/dev.db`). Le schéma SQL métier complet a été modélisé (utilisateurs, coachings, produits, favoris, commentaires, paniers).
 - **Interface & Landing Page** : Le design initial a été drastiquement rafraîchi pour un rendu plus haut de gamme (cartes glassmorphism, typos modernes, loading optimisé des images LCP, design responsive).
 - **SEO & Métadonnées** : Ajout de l'icône du site (favicon), configuration détaillée des balises OpenGraph/Twitter et référencement de l'équipe de créateurs.
-- **Jeu de données de test (Seed)** : Un jeu de test complet (seed) a été créé pour alimenter directement la plateforme en faux coachs, avis, sessions, et produits pour faciliter le développement.
 
 ---
 
@@ -23,10 +22,9 @@ Dans le cadre du stage, l'architecture du projet a été intégralement migrée 
    npm install
    ```
 
-2. **Initialiser la base de données et charger les données de test** :
-   *(La base se créera automatiquement dans le dossier `prisma/` avec le faux profil admin et les articles).*
+2. **Créer la base de données locale** :
    ```bash
-   npm run seed:reset
+   npx prisma migrate deploy
    ```
 
 3. **Lancer le serveur de développement** :

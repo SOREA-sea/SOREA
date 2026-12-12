@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getUserFromRequest } from "../../middleware/auth";
 import prisma from "@/lib/prisma";
-import { writeFile, mkdir } from "fs/promises";
-import { join } from "path";
+import { writeFile, mkdir, unlink } from "fs/promises";
+import { join, basename } from "path";
 import { cheminEnvoi } from "@/lib/dossierEnvois";
 
 export async function POST(request: Request) {
@@ -61,6 +61,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ avatarUrl });
   } catch (error) {
     console.error("Erreur upload avatar:", error);
+    return NextResponse.json({ error: "Erreur interne du serveur" }, { status: 500 });
+  }
+}
+// Retire la photo : l'avatar par défaut (méduse SOREA) s'affiche à nouveau
+export async function DELETE() {
+  try {
+    const user = await getUserFromRequest();
+    if (!user) {
+      return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+    }
+    const actuel = await prisma.user.findUnique({ where: { id: user.id }, select: { avatarUrl: true } });
+    await prisma.user.update({ where: { id: user.id }, data: { avatarUrl: null } });
+
+    // Le fichier envoyé est supprimé du disque (seulement s'il s'agit bien d'une photo de cette utilisatrice)
+    const nom = actuel?.avatarUrl?.startsWith("/uploads/avatars/") ? basename(actuel.avatarUrl) : null;
+    if (nom?.startsWith(`avatar_${user.id}_`)) {
+      await unlink(join(cheminEnvoi("avatars"), nom)).catch(() => {});
+    }
+    return NextResponse.json({ avatarUrl: null });
+  } catch (error) {
+    console.error("Erreur suppression avatar:", error);
     return NextResponse.json({ error: "Erreur interne du serveur" }, { status: 500 });
   }
 }

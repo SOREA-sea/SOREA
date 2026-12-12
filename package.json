@@ -7,11 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed:reset": "prisma db push --force-reset && prisma db seed",
     "start:prod": "prisma migrate deploy && next start"
-  },
-  "prisma": {
-    "seed": "node prisma/seed.js"
   },
   "dependencies": {
     "@google/genai": "^2.10.0",

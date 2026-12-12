@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getUserFromRequest } from "../../middleware/auth";
 import prisma from "@/lib/prisma";
+import { aRole, ROLES_VALIDES } from "@/lib/roles";
 
 // GET — Liste de tous les utilisateurs (admin only)
 export async function GET() {
@@ -67,9 +68,17 @@ export async function PATCH(request: Request) {
       );
     }
 
+    // Un compte admin ne se désactive pas depuis cette page
+    if (isActive === false) {
+      const cible = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+      if (cible && aRole(cible.role, "admin")) {
+        return NextResponse.json({ error: "Un compte admin ne peut pas être désactivé." }, { status: 403 });
+      }
+    }
+
     const updateData: Record<string, any> = {};
     if (typeof isActive === "boolean") updateData.isActive = isActive;
-    if (role && ["user", "coach", "ambassador", "user,ambassador", "coach,ambassador", "admin"].includes(role)) updateData.role = role;
+    if (role && ROLES_VALIDES.includes(role)) updateData.role = role; // jamais « ambassador » seule
 
     if (Object.keys(updateData).length === 0) {
       return NextResponse.json(
@@ -90,6 +99,11 @@ export async function PATCH(request: Request) {
         isActive: true,
       },
     });
+
+    // Compte désactivé : déconnecté tout de suite sur tous ses appareils
+    if (isActive === false) {
+      await prisma.userSession.deleteMany({ where: { userId } });
+    }
 
     return NextResponse.json({ message: "Utilisateur mis à jour", user: updatedUser });
   } catch (error) {
@@ -127,6 +141,12 @@ export async function DELETE(request: Request) {
         { error: "Vous ne pouvez pas supprimer votre propre compte" },
         { status: 400 }
       );
+    }
+
+    // Un compte admin ne se supprime pas depuis cette page
+    const cible = await prisma.user.findUnique({ where: { id: targetId }, select: { role: true } });
+    if (cible && aRole(cible.role, "admin")) {
+      return NextResponse.json({ error: "Un compte admin ne peut pas être supprimé." }, { status: 403 });
     }
 
     await prisma.user.delete({ where: { id: targetId } });

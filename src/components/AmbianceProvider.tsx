@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { usePathname } from "next/navigation";
 
 // Les fichiers sont dans public/sons/ : « id » = nom du fichier sans « .mp3 »
-// Ordre de la maquette : la grille de /dashboard/ambiance se remplit ligne par ligne (2 colonnes),
+// Ordre de la maquette : la grille de /dashboard/admin/ambiance se remplit ligne par ligne (2 colonnes),
 // donc les sons alternent colonne gauche / colonne droite.
 export const SONS = [
   { id: "Rain", titre: "Douce averse" },
@@ -20,6 +20,18 @@ export const SONS = [
 ];
 
 const CLE_SONS = "sorea_ambiance_sons"; // sons actifs et leur volume, ex : {"Rain":0.7,"Fireplace":0.4}
+
+// Fond sonore de SOREA : les sons « Gouttes de pluie », « Chants d'oiseaux » et « Le calme » mélangés en un seul
+// fichier (chacun à 70 %), joué en boucle pour toute membre connectée. Activé par défaut ; réglable dans
+// « Mon compte » (volume, arrêt) et, si elle l'installe, depuis l'extension sous la navbar.
+export const FICHIER_FOND_SONORE = "/sons/AmbianceSOREA.mp3";
+const CLE_FOND = "sorea_fond_sonore"; // par compte : {"actif":true,"volume":0.7,"extension":false}
+export interface FondSonore {
+  actif: boolean;
+  volume: number; // 0 à 1
+  extension: boolean; // bouton du fond sonore affiché sous la navbar
+}
+const FOND_PAR_DEFAUT: FondSonore = { actif: true, volume: 0.7, extension: false };
 const VOLUME_PAR_DEFAUT = 0.7;
 const PAUSE_ENTRE_LECTURES_MS = 3000; // pause avant de relancer un son terminé
 
@@ -31,9 +43,17 @@ interface AmbianceContextType {
   basculer: (id: string) => void;
   arreter: () => void; // arrête tous les sons
   changerVolume: (id: string, v: number) => void;
+  connecte: boolean; // une membre est connectée (le fond sonore ne joue que pour elle)
+  fond: FondSonore;
+  changerFond: (modif: Partial<FondSonore>) => void;
 }
 
 const AmbianceContext = createContext<AmbianceContextType | null>(null);
+
+// Pour les composants qui peuvent se trouver hors du fournisseur : null au lieu d'une erreur
+export function useAmbianceOptionnelle() {
+  return useContext(AmbianceContext);
+}
 
 export function useAmbiance() {
   const ctx = useContext(AmbianceContext);
@@ -53,6 +73,9 @@ export function AmbianceProvider({ children }: { children: React.ReactNode }) {
 
   const [sonsActifs, setSonsActifs] = useState<Volumes>({});
   const [erreur, setErreur] = useState<string | null>(null);
+  const [connecte, setConnecte] = useState(false);
+  const [fond, setFond] = useState<FondSonore>(FOND_PAR_DEFAUT);
+  const fondAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const sauvegarder = useCallback(() => {
     try {
@@ -194,7 +217,21 @@ export function AmbianceProvider({ children }: { children: React.ReactNode }) {
     toutCouper();
     utilisateurRef.current = id;
     setErreur(null);
+    setConnecte(!!id);
     if (!id) return; // déconnecté : silence
+
+    // Réglages du fond sonore de ce compte (activé par défaut)
+    try {
+      const brutFond = localStorage.getItem(`${CLE_FOND}_${id}`);
+      const f = brutFond ? (JSON.parse(brutFond) as Partial<FondSonore>) : {};
+      setFond({
+        actif: typeof f.actif === "boolean" ? f.actif : FOND_PAR_DEFAUT.actif,
+        volume: typeof f.volume === "number" && f.volume >= 0 && f.volume <= 1 ? f.volume : FOND_PAR_DEFAUT.volume,
+        extension: typeof f.extension === "boolean" ? f.extension : FOND_PAR_DEFAUT.extension,
+      });
+    } catch {
+      setFond(FOND_PAR_DEFAUT);
+    }
 
     try {
       const brut = localStorage.getItem(`${CLE_SONS}_${id}`);
@@ -210,6 +247,51 @@ export function AmbianceProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [lancer, toutCouper]);
 
+  // Fond sonore : réglages enregistrés pour le compte, appliqués aussitôt
+  const changerFond = useCallback((modif: Partial<FondSonore>) => {
+    setFond((avant) => {
+      const apres = { ...avant, ...modif };
+      try {
+        if (utilisateurRef.current) localStorage.setItem(`${CLE_FOND}_${utilisateurRef.current}`, JSON.stringify(apres));
+      } catch {}
+      return apres;
+    });
+  }, []);
+
+  // Fond sonore : joue en boucle tant qu'il est activé et qu'une membre est connectée
+  useEffect(() => {
+    if (!connecte || !fond.actif) {
+      fondAudioRef.current?.pause();
+      return;
+    }
+    let audio = fondAudioRef.current;
+    if (!audio) {
+      audio = new Audio(FICHIER_FOND_SONORE);
+      audio.loop = true;
+      fondAudioRef.current = audio;
+    }
+    audio.volume = fond.volume;
+    if (!audio.paused) return;
+    const a = audio;
+    // Le navigateur refuse un son sans action de la personne (arrivée sur le site, rechargement) :
+    // il démarre alors au premier clic ou à la première touche
+    const reprendre = () => {
+      retirerEcoute();
+      if (fondAudioRef.current === a) a.play().catch(() => {});
+    };
+    const retirerEcoute = () => {
+      window.removeEventListener("pointerdown", reprendre);
+      window.removeEventListener("keydown", reprendre);
+    };
+    a.play().catch((e) => {
+      if (e && e.name === "NotAllowedError") {
+        window.addEventListener("pointerdown", reprendre);
+        window.addEventListener("keydown", reprendre);
+      }
+    });
+    return retirerEcoute;
+  }, [connecte, fond.actif, fond.volume]);
+
   // Au chargement, puis à chaque changement de page : on vérifie le compte connecté
   useEffect(() => {
     synchroniser();
@@ -224,11 +306,12 @@ export function AmbianceProvider({ children }: { children: React.ReactNode }) {
       timers.clear();
       audios.forEach((a) => a.pause());
       audios.clear();
+      fondAudioRef.current?.pause();
     };
   }, []);
 
   return (
-    <AmbianceContext.Provider value={{ sonsActifs, erreur, basculer, arreter, changerVolume }}>
+    <AmbianceContext.Provider value={{ sonsActifs, erreur, basculer, arreter, changerVolume, connecte, fond, changerFond }}>
       {children}
     </AmbianceContext.Provider>
   );

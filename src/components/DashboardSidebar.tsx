@@ -3,11 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { AVATAR_PAR_DEFAUT } from "@/lib/avatarParDefaut";
+import { aRole } from "@/lib/roles";
 import { CLE_NOTIF_SUIVI, EVENEMENT_NOTIF_SUIVI, effacerNotif, lireNotif } from "@/lib/notificationSuivi";
 import { Settings } from "lucide-react";
 
-// Nouvelle photo de profil enregistrée (detail : son adresse) : la barre l'affiche sans recharger la page
+// Nouvelle photo de profil enregistrée (detail : son adresse, ou "" si elle a été retirée) : la barre l'affiche sans recharger la page
 export const EVENEMENT_AVATAR = "sorea_avatar_change";
 
 interface DashboardSidebarProps {
@@ -24,53 +26,6 @@ interface DashboardSidebarProps {
     twoFactorEnabled?: boolean;
   };
   notificationsCount?: number;
-}
-
-// Avatar SVG par défaut — silhouette homme ou femme, stable par user
-function DefaultAvatar({ seed, size = 80 }: { seed: string; size?: number }) {
-  const isFemale = seed.charCodeAt(0) % 2 === 0;
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 80 80"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="rounded-full"
-    >
-      <rect width="80" height="80" rx="40" fill="#E5E7EB" />
-      {isFemale ? (
-        <>
-          <ellipse cx="40" cy="28" rx="13" ry="14" fill="#9CA3AF" />
-          <path
-            d="M16 72c0-14.912 10.745-24 24-24s24 9.088 24 24"
-            fill="#9CA3AF"
-          />
-          <path
-            d="M27 32 Q26 50 28 54 Q30 56 32 54 Q33 52 33 48"
-            stroke="#9CA3AF"
-            strokeWidth="3"
-            fill="none"
-          />
-          <path
-            d="M53 32 Q54 50 52 54 Q50 56 48 54 Q47 52 47 48"
-            stroke="#9CA3AF"
-            strokeWidth="3"
-            fill="none"
-          />
-        </>
-      ) : (
-        <>
-          <ellipse cx="40" cy="28" rx="13" ry="14" fill="#9CA3AF" />
-          <path
-            d="M16 72c0-14.912 10.745-24 24-24s24 9.088 24 24"
-            fill="#9CA3AF"
-          />
-        </>
-      )}
-    </svg>
-  );
 }
 
 // Liste de navigation principale (accessible à tous, même aux coachs)
@@ -122,15 +77,6 @@ const navItems = [
       </svg>
     ),
   },
-  {
-    href: "/dashboard/ambiance",
-    label: "Ambiance",
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-      </svg>
-    ),
-  },
 ];
 
 const adminNavItems = [
@@ -170,26 +116,35 @@ const adminNavItems = [
       </svg>
     ),
   },
+  {
+    href: "/dashboard/admin/ambiance",
+    label: "Ambiance",
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+      </svg>
+    ),
+  },
 ];
 
 export default function DashboardSidebar({ user, notificationsCount = 0 }: DashboardSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isAdmin = user.role === "admin";
-  const isCoach = user.role === "coach";
+  const isAdmin = aRole(user.role, "admin");
+  const isCoach = aRole(user.role, "coach");
+  const isAmbassadrice = aRole(user.role, "ambassador");
 
   // Le nom de famille n'apparaît pas dans la barre latérale : pseudo, sinon prénom seul
   const displayName = user.pseudo || user.firstName;
-  const avatarSeed = useMemo(() => user.email || user.firstName, [user.email, user.firstName]);
 
   // Photo changée depuis « Mon compte » : affichée tout de suite (sinon, celle reçue au chargement)
   const [avatarRecent, setAvatarRecent] = useState<string | null>(null);
-  const avatarUrl = avatarRecent ?? user.avatarUrl;
+  const avatarUrl = (avatarRecent ?? user.avatarUrl) || AVATAR_PAR_DEFAUT;
   useEffect(() => {
     const surChangement = (e: Event) => {
       const url = (e as CustomEvent<string>).detail;
-      if (typeof url === "string" && url) setAvatarRecent(url);
+      if (typeof url === "string") setAvatarRecent(url);
     };
     window.addEventListener(EVENEMENT_AVATAR, surChangement);
     return () => window.removeEventListener(EVENEMENT_AVATAR, surChangement);
@@ -280,17 +235,14 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
       <div className="flex flex-col items-center text-center pb-6 border-b border-white/30">
         <div className="relative mb-3 group">
           <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-200 shadow-lg ring-2 ring-white/60">
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt={displayName}
-                width={80}
-                height={80}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <DefaultAvatar seed={avatarSeed} size={80} />
-            )}
+            <Image
+              src={avatarUrl}
+              alt={displayName}
+              width={80}
+              height={80}
+              unoptimized={avatarUrl.endsWith(".svg")}
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
 
@@ -306,7 +258,7 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
                 : "bg-purple-100 text-purple-700"
           }`}
         >
-          {isAdmin ? "Administratrice" : isCoach ? "Coach" : "Membre"}
+          {isAdmin ? "Administratrice" : `${isCoach ? "Coach" : "Membre"}${isAmbassadrice ? " & Ambassadrice" : ""}`}
         </span>
 
         {/* Paramètres du compte, messagerie et notifications, alignés sous le statut */}

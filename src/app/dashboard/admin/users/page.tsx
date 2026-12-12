@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { AVATAR_PAR_DEFAUT } from "@/lib/avatarParDefaut";
+import { aRole, libelleRole, libelleRoles, rolesDe } from "@/lib/roles";
 
 interface UserData {
   id: number;
@@ -20,45 +22,30 @@ interface UserData {
 function RoleSelector({ currentRoles, onSave, disabled, openUpwards }: { currentRoles: string, onSave: (newRoles: string) => void, disabled: boolean, openUpwards?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   
-  const rolesArray = currentRoles.toLowerCase().split(',').map(r => r.trim()).filter(Boolean).map(r => r === 'ambassadrice' ? 'ambassador' : r);
-  
+  const rolesArray: string[] = rolesDe(currentRoles);
+
+  // Une base obligatoire (Membre ou Coach), l'Ambassadrice s'y ajoute ; Admin est seul
   const toggleRole = (role: string) => {
     if (role === 'admin') {
-      onSave('admin');
+      if (!rolesArray.includes('admin')) onSave('admin');
       setIsOpen(false);
       return;
     }
-    
-    let newRoles = [...rolesArray];
-    if (newRoles.includes('admin')) {
-      newRoles = [];
-    }
-    
-    if (newRoles.includes(role)) {
-      newRoles = newRoles.filter(r => r !== role);
-      if (newRoles.length === 0) newRoles = ['user']; // Default to user if empty
+    const estAdmin = rolesArray.includes('admin');
+    const ambassadrice = !estAdmin && rolesArray.includes('ambassador');
+    const base = rolesArray.includes('coach') ? 'coach' : 'user';
+
+    let nouveaux: string[];
+    if (role === 'ambassador') {
+      nouveaux = ambassadrice ? [base] : [base, 'ambassador'];
     } else {
-      // User and Coach are mutually exclusive
-      if (role === 'coach') newRoles = newRoles.filter(r => r !== 'user');
-      if (role === 'user') newRoles = newRoles.filter(r => r !== 'coach');
-      
-      if (newRoles.length >= 2) return; // limit reached
-      newRoles.push(role);
+      if (!estAdmin && role === base) return; // la base ne se décoche pas : choisir l'autre pour changer
+      nouveaux = ambassadrice ? [role, 'ambassador'] : [role];
     }
-    
-    // Sort roles to match backend expectations (user/coach first, then ambassador)
-    const order = { user: 1, coach: 2, ambassador: 3 };
-    newRoles.sort((a, b) => (order[a as keyof typeof order] || 99) - (order[b as keyof typeof order] || 99));
-    
-    onSave(newRoles.join(','));
+    onSave(nouveaux.join(','));
   };
 
-  const getRoleLabel = () => {
-    if (rolesArray.includes('admin')) return 'Admin';
-    if (rolesArray.length === 0) return 'Utilisateur';
-    const labels = rolesArray.map(r => r === 'user' ? 'Utilisateur' : r === 'coach' ? 'Coach' : 'Ambassadrice');
-    return labels.join(' & ');
-  };
+  const getRoleLabel = () => libelleRoles(currentRoles);
 
   return (
     <div className="relative w-full min-w-[160px]">
@@ -75,21 +62,19 @@ function RoleSelector({ currentRoles, onSave, disabled, openUpwards }: { current
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)}></div>
           <div className={`absolute z-50 w-full bg-white border border-purple-100 rounded-xl shadow-lg p-2 flex flex-col gap-1 left-0 ${openUpwards ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
-            <div className="text-[10px] uppercase font-bold text-gray-400 px-2 pb-1">Sélectionnez (2 max)</div>
+            <div className="text-[10px] uppercase font-bold text-gray-400 px-2 pb-1">Membre ou Coach, + Ambassadrice</div>
             
             {(['user', 'coach', 'ambassador'] as const).map(roleOption => {
               const isSelected = rolesArray.includes(roleOption);
-              const isDisabled = !isSelected && rolesArray.length >= 2 && !rolesArray.includes('admin');
               return (
-                <label key={roleOption} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${isSelected ? 'bg-purple-50 text-purple-700' : 'hover:bg-gray-50 text-gray-700'} ${isDisabled ? 'opacity-40 cursor-default' : ''}`}>
+                <label key={roleOption} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${isSelected ? 'bg-purple-50 text-purple-700' : 'hover:bg-gray-50 text-gray-700'}`}>
                   <input 
                     type="checkbox" 
                     className="rounded border-purple-300 text-purple-600 focus:ring-purple-500 disabled:opacity-50 cursor-pointer"
                     checked={isSelected}
-                    disabled={isDisabled && !isSelected}
                     onChange={() => toggleRole(roleOption)}
                   />
-                  {roleOption === 'user' ? 'Utilisateur' : roleOption === 'coach' ? 'Coach' : 'Ambassadrice'}
+                  {libelleRole(roleOption)}
                 </label>
               );
             })}
@@ -203,7 +188,7 @@ export default function AdminUsersPage() {
   };
 
   const filteredUsers = users.filter((u) => {
-    const matchesFilter = filter === "all" || u.role.split(',').includes(filter);
+    const matchesFilter = filter === "all" || aRole(u.role, filter);
     const matchesSearch =
       search === "" ||
       `${u.firstName} ${u.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
@@ -265,7 +250,7 @@ export default function AdminUsersPage() {
                   : "text-foreground/60 hover:text-foreground"
               }`}
             >
-              {f === "all" ? "Tous" : f === "user" ? "Utilisateurs" : f === "coach" ? "Coachs" : f === "ambassador" ? "Ambassadrices" : "Admins"}
+              {f === "all" ? "Tous" : f === "user" ? "Membres" : f === "coach" ? "Coachs" : f === "ambassador" ? "Ambassadrices" : "Admins"}
             </button>
           ))}
         </div>
@@ -279,7 +264,7 @@ export default function AdminUsersPage() {
               <tr className="border-b border-white/30">
                 <th className="text-left text-xs uppercase tracking-wider text-foreground/50 font-semibold px-6 py-4">Utilisateur</th>
                 <th className="text-left text-xs uppercase tracking-wider text-foreground/50 font-semibold px-6 py-4">Rôle</th>
-                <th className="text-left text-xs uppercase tracking-wider text-foreground/50 font-semibold px-6 py-4 hidden md:table-cell">Activité</th>
+                {/* Colonne « Activité » (réservations, favoris) masquée pour la première version : pour la remettre, rajouter cet en-tête et une cellule affichant u._count.bookings et u._count.favoriteProducts */}
                 <th className="text-left text-xs uppercase tracking-wider text-foreground/50 font-semibold px-6 py-4 hidden lg:table-cell">Inscrit le</th>
                 <th className="text-right text-xs uppercase tracking-wider text-foreground/50 font-semibold px-6 py-4">Actions</th>
               </tr>
@@ -294,7 +279,7 @@ export default function AdminUsersPage() {
                       <div className="relative shrink-0">
                         <div className="w-10 h-10 rounded-full overflow-hidden bg-white/60">
                           <img
-                            src={u.avatarUrl || "/images/logo_sorea.webp"}
+                            src={u.avatarUrl || AVATAR_PAR_DEFAUT}
                             alt={`${u.firstName} ${u.lastName}`}
                             className="w-full h-full object-cover"
                           />
@@ -315,18 +300,14 @@ export default function AdminUsersPage() {
                       openUpwards={index >= Math.max(0, filteredUsers.length - 2) && filteredUsers.length > 2}
                     />
                   </td>
-                  <td className="px-6 py-4 hidden md:table-cell">
-                    <div className="text-xs text-foreground/60 space-y-0.5">
-                      <p>{u._count.bookings} réservation{u._count.bookings > 1 ? "s" : ""}</p>
-                      <p>{u._count.favoriteProducts} favori{u._count.favoriteProducts > 1 ? "s" : ""}</p>
-                    </div>
-                  </td>
                   <td className="px-6 py-4 hidden lg:table-cell">
                     <span className="text-foreground/50 text-xs">
                       {new Date(u.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}
                     </span>
                   </td>
                   <td className="px-6 py-4">
+                    {/* Pas de désactivation ni de suppression d'un compte admin */}
+                    {!aRole(u.role, "admin") && (
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => toggleActive(u.id, u.isActive)}
@@ -359,6 +340,7 @@ export default function AdminUsersPage() {
                         </svg>
                       </button>
                     </div>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AttenteVerificationEmail from "@/components/AttenteVerificationEmail";
+import ChampMotDePasse from "@/components/ChampMotDePasse";
 
 function LoginContent() {
     const router = useRouter();
@@ -293,7 +294,7 @@ const confirm2FALogin = async () => {
 
                                                 <div className="flex flex-col gap-4">
                                                     <label className="text-xl font-bold tracking-[0.1em] text-[#212121] font-['Inria_Sans']">Mot de passe</label>
-                                                    <input type="password" required value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder="••••••••••••••••••" className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[#7F6674] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors" style={{ background: "rgba(255, 250, 240, 0.2)" }} />
+                                                    <ChampMotDePasse required value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder="••••••••••••••••••" className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[#7F6674] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors" style={{ background: "rgba(255, 250, 240, 0.2)" }} />
                                                 </div>
 
                                                 <div className="flex justify-end">
@@ -416,8 +417,7 @@ const confirm2FALogin = async () => {
                                         {/* Mot de passe */}
                                         <div className="flex flex-col gap-3">
                                             <label className="text-xl font-bold tracking-[0.1em] text-[#212121] font-['Inria_Sans']">Mot de passe</label>
-                                            <input
-                                                type="password"
+                                            <ChampMotDePasse
                                                 name="password"
                                                 required
                                                 minLength={8}
@@ -432,8 +432,7 @@ const confirm2FALogin = async () => {
                                         {/* Confirmer le mot de passe */}
                                         <div className="flex flex-col gap-3">
                                             <label className="text-xl font-bold tracking-[0.1em] text-[#212121] font-['Inria_Sans']">Confirmer le mot de passe</label>
-                                            <input
-                                                type="password"
+                                            <ChampMotDePasse
                                                 name="confirmPassword"
                                                 required
                                                 minLength={8}

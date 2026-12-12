@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { userAgentDe } from "@/lib/appareil";
 import { echeanceSession, optionsCookieSession } from "@/lib/session";
 import bcrypt from "bcrypt";
-import crypto from "crypto";
+import { COOKIE_2FA, DUREE_ATTENTE_2FA_S, ouvrirAttente2fa } from "@/lib/connexion2fa";
 
 export async function POST(request: Request) {
   try {
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       },
     });
 
-    if (!user || !user.isActive) {
+    if (!user) {
       return NextResponse.json(
         { error: "Identifiants invalides" },
         { status: 401 }
@@ -72,6 +72,18 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Identifiants invalides" },
         { status: 401 }
+      );
+    }
+
+    // Compte désactivé par l'équipe : dit seulement une fois le bon mot de passe donné
+    // (sinon n'importe qui pourrait savoir qu'une adresse a un compte suspendu)
+    if (!user.isActive) {
+      return NextResponse.json(
+        {
+          error: "Ton compte est suspendu pour le moment. Si tu penses qu'il s'agit d'une erreur, écris-nous à contact@sorea-sea.com : on regardera ça ensemble 💜",
+          compteSuspendu: true,
+        },
+        { status: 403 }
       );
     }
 
@@ -89,16 +101,14 @@ export async function POST(request: Request) {
 
     // Si 2FA est activée, créer une session temporaire
     if (user.twoFactorEnabled) {
-      const tempSessionId = crypto.randomBytes(16).toString('hex');
-      const tempSessionData = JSON.stringify({ userId: user.id });
-
-      // Sauvegarder les données de session temporaire dans un cookie sécurisé (expire dans 10 minutes)
+      // Connexion mise en attente côté serveur ; le cookie lie l'attente à ce navigateur
+      const tempSessionId = ouvrirAttente2fa(user.id);
       const cookieStore = await cookies();
-      cookieStore.set(`2fa_temp_${tempSessionId}`, tempSessionData, {
+      cookieStore.set(COOKIE_2FA, tempSessionId, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        maxAge: 600, // 10 minutes
+        maxAge: DUREE_ATTENTE_2FA_S,
         path: "/",
       });
 

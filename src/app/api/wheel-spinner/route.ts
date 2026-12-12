@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import Stripe from "stripe";
 import prisma from "@/lib/prisma";
 import { enregistrerAchatRoue } from "@/lib/achatsJeux";
+import { REJOUER_OFFERT, rejouerOffert } from "@/lib/roles";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -22,6 +23,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
  *   - "choix"    : « C'est parti ! » ou « Je ne peux pas le faire » : la roue est bloquée jusqu'à minuit ;
  *   - "rejouer"  : retour du paiement « Rejouer » : la roue n'est débloquée que si Stripe confirme que CE paiement
  *                  a été réglé, par CE compte, pour CETTE roue, et qu'il n'a pas déjà servi ;
+ *                  sessionId « offert » : sans paiement, seulement pour l'admin et les ambassadrices ;
  *   - "couleur"  : Pastel / Pop ;
  *   - "favori"   : roue favorite.
  */
@@ -228,6 +230,17 @@ export async function POST(request: Request) {
       // Retour du paiement « Rejouer » : on vérifie le paiement auprès de Stripe avant de débloquer la roue
       case "rejouer": {
         if (!estRoue(body.roue)) return refus("Roue inconnue");
+        // Admin et ambassadrices rejouent sans payer (vérifié ici, pas dans le navigateur)
+        if (body.sessionId === REJOUER_OFFERT) {
+          const compte = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+          if (!rejouerOffert(compte?.role)) return refus("Rejouer est payant pour ce compte", 402);
+          const ligne = await ligneRoue(userId, body.roue);
+          await prisma.wheelSpinnerRoue.update({
+            where: { id: ligne.id },
+            data: { verrouJour: null, verrouResultat: null, attente: null },
+          });
+          return NextResponse.json({ ok: true }, { status: 200 });
+        }
         const idPaiement = typeof body.sessionId === "string" ? body.sessionId : "";
         if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(idPaiement)) return refus("Paiement manquant", 402);
         let paiement: Stripe.Checkout.Session;

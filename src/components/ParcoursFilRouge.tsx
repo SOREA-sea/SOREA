@@ -34,6 +34,7 @@ import { NOM_JEU } from "@/components/FilRougeVedette";
 import { getAllFilRouges } from "@/lib/favorites-store";
 import { synchroniserFilRouge } from "@/lib/syncFilRouge";
 import { synchroniserWS, verrouDuJour } from "@/lib/wheelSpinnerServeur";
+import { EXTENSION_DROITE, EXTENSION_ECART, EXTENSION_HAUT, EXTENSION_TAILLE, useExtensionAmbianceVisible } from "@/components/ExtensionAmbiance";
 
 const VIOLET = "#7F4DC5";
 const nomJeu = (cle: string) => NOM_JEU[cle] ?? cle;
@@ -59,6 +60,7 @@ const jeuxTermines = (n: number) => (n > 1 ? "jeux terminés" : "jeu terminé");
 
 export default function ParcoursFilRouge() {
   const pathname = usePathname();
+  const extensionAmbiance = useExtensionAmbianceVisible();
   const router = useRouter();
   const [parcours, setParcours] = useState<Parcours | null>(null); // parcours engagé du jour
   const [courant, setCourant] = useState<ModeParcours>("engage"); // parcours lancé en dernier
@@ -289,7 +291,16 @@ export default function ParcoursFilRouge() {
         const faits = terminesAujourdhui;
         const prochain = etapes[faits];
         return (
-          <div ref={temoinRef} className="fixed flex flex-col items-end" style={{ top: 92, right: 24, zIndex: 45 }}>
+          <div
+            ref={temoinRef}
+            className="fixed flex flex-col items-end"
+            style={{
+              top: EXTENSION_HAUT,
+              // Extension du fond sonore installée : le témoin se met à sa gauche
+              right: extensionAmbiance ? EXTENSION_DROITE + EXTENSION_TAILLE + EXTENSION_ECART : EXTENSION_DROITE,
+              zIndex: 45,
+            }}
+          >
             <button
               type="button"
               onClick={() => setMenuOuvert((o) => !o)}

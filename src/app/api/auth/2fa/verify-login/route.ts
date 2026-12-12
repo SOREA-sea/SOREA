@@ -5,6 +5,7 @@ import { userAgentDe } from "@/lib/appareil";
 import { echeanceSession, optionsCookieSession } from "@/lib/session";
 import bcrypt from "bcrypt";
 import { verifyTwoFactorToken, isValidTotpTokenFormat } from "@/app/api/utils/two-factor";
+import { COOKIE_2FA, echecAttente2fa, fermerAttente2fa, lireAttente2fa } from "@/lib/connexion2fa";
 
 /**
  * POST /api/auth/2fa/verify-login
@@ -38,19 +39,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // Récupérer les données de session temporaire depuis Redis/Cache
-    // Pour cette implémentation, on utilise un cookie sécurisé
+    // La connexion en attente est gardée côté serveur (mot de passe déjà vérifié),
+    // et doit venir du même navigateur que celui qui a tapé le mot de passe
     const cookieStore = await cookies();
-    const tempSessionData = cookieStore.get(`2fa_temp_${tempSessionId}`)?.value;
+    const userId = cookieStore.get(COOKIE_2FA)?.value === tempSessionId ? lireAttente2fa(tempSessionId) : null;
 
-    if (!tempSessionData) {
+    if (userId === null) {
       return NextResponse.json(
         { error: "Session temporaire expirée. Veuillez vous reconnecter." },
         { status: 401 }
       );
     }
-
-    const { userId } = JSON.parse(tempSessionData);
 
     // Récupérer l'utilisateur avec le secret 2FA
     const user = await prisma.user.findUnique({
@@ -68,6 +67,7 @@ export async function POST(request: Request) {
     });
 
     if (!user || !user.isActive) {
+      fermerAttente2fa(tempSessionId);
       return NextResponse.json(
         { error: "Utilisateur non trouvé ou inactif" },
         { status: 401 }
@@ -89,15 +89,15 @@ export async function POST(request: Request) {
           const codeMatch = await bcrypt.compare(backupCode, hashedCode);
           if (codeMatch) {
             tokenValid = true;
-            // Supprimer le code de secours utilisé (optionnel)
-            // await prisma.user.update({
-            //   where: { id: userId },
-            //   data: {
-            //     twoFactorBackupCodes: JSON.stringify(
-            //       hashedBackupCodes.filter((h: string) => h !== hashedCode)
-            //     ),
-            //   },
-            // });
+            // Un code de secours ne sert qu'une fois
+            await prisma.user.update({
+              where: { id: userId },
+              data: {
+                twoFactorBackupCodes: JSON.stringify(
+                  hashedBackupCodes.filter((h: string) => h !== hashedCode)
+                ),
+              },
+            });
             break;
           }
         }
@@ -107,8 +107,13 @@ export async function POST(request: Request) {
     }
 
     if (!tokenValid) {
+      const restants = echecAttente2fa(tempSessionId);
       return NextResponse.json(
-        { error: "Code 2FA incorrect ou expiré." },
+        {
+          error: restants > 0
+            ? "Code 2FA incorrect ou expiré."
+            : "Trop d'essais : reconnecte-toi avec ton mot de passe.",
+        },
         { status: 401 }
       );
     }
@@ -127,8 +132,9 @@ export async function POST(request: Request) {
     const cookies_store = await cookies();
     cookies_store.set("sorea_session", session.id, optionsCookieSession());
 
-    // Supprimer le cookie de session temporaire
-    cookies_store.delete(`2fa_temp_${tempSessionId}`);
+    // La connexion en attente est terminée
+    fermerAttente2fa(tempSessionId);
+    cookies_store.delete(COOKIE_2FA);
 
     return NextResponse.json(
       {

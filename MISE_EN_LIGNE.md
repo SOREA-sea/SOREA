@@ -101,7 +101,7 @@ Commence en **mode test** : tu vérifies tout avec la carte 4242 4242 4242 4242 
 
 ### 6. Créer ton compte admin
 La base en ligne part **vide** : aucun compte de test, pas d'admin `admin@sorea.local`.
-**Ne lance jamais le seed en ligne** : il crée un admin au mot de passe connu de tous.
+Il n'y a plus de jeu de données de test (seed) : le premier compte admin se crée avec `scripts/promouvoir-admin.js`.
 1. Inscris-toi normalement sur le site en ligne et confirme ton e-mail.
 2. Sur Railway, ouvre le terminal du service (« … » → « Shell ») et tape :
    `node scripts/promouvoir-admin.js ‹ton adresse e-mail›`

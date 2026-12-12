@@ -5,6 +5,7 @@ import "../lib/globals.css";
 import { AmbianceProvider } from "@/components/AmbianceProvider";
 import GardeAbonnementGlobal from "@/components/GardeAbonnementGlobal";
 import ParcoursFilRouge from "@/components/ParcoursFilRouge";
+import ExtensionAmbiance from "@/components/ExtensionAmbiance";
 
 const inriaSans = Inria_Sans({
   variable: "--font-inria-sans",
@@ -69,9 +70,14 @@ export default function RootLayout({
                 <link rel="stylesheet" href="https://www.dimdams.com/font-awesome/css/all.min.css" />
             </head>
             <body className="min-h-full flex flex-col">
-              <AmbianceProvider>{children}</AmbianceProvider>
-              <GardeAbonnementGlobal />
-              <ParcoursFilRouge />
+              {/* Le fond sonore se règle aussi depuis l'extension et le témoin du Fil Rouge se place à côté d'elle :
+                  tous les deux sont donc dans AmbianceProvider */}
+              <AmbianceProvider>
+                {children}
+                <GardeAbonnementGlobal />
+                <ParcoursFilRouge />
+                <ExtensionAmbiance />
+              </AmbianceProvider>
               {/*<Chatbot />*/}
             </body>
         </html>

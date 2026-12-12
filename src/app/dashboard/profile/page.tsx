@@ -5,10 +5,14 @@ import { createPortal } from "react-dom";
 import BoutonGererAbonnement from "@/components/BoutonGererAbonnement";
 import FrameAbonnement from "@/components/FrameAbonnement";
 import RubriqueMonSuivi from "@/components/RubriqueMonSuivi";
+import RubriqueFondSonore from "@/components/RubriqueFondSonore";
+import { soumisAbonnement } from "@/lib/regleAbonnement";
+import { libelleRoles } from "@/lib/roles";
 import RubriqueMesDonnees from "@/components/MesDonnees";
 import { CarteMotDePasse, CarteConnexions } from "@/components/SecuriteCompte";
 import RognagePhoto from "@/components/RognagePhoto";
 import { EVENEMENT_AVATAR } from "@/components/DashboardSidebar";
+import { AVATAR_PAR_DEFAUT } from "@/lib/avatarParDefaut";
 import { PAYS, FUSEAU_PAR_DEFAUT, nomPays } from "@/lib/pays";
 import { annulerParcours } from "@/lib/parcoursFilRouge";
 import { synchroniserWS } from "@/lib/wheelSpinnerServeur";
@@ -19,6 +23,7 @@ const RUBRIQUES = [
   { id: "securite", titre: "Sécurité" },
   { id: "suivi", titre: "Mon suivi" },
   { id: "abonnement", titre: "Mon abonnement" },
+  { id: "fond-sonore", titre: "Fond sonore" },
   { id: "donnees", titre: "Mes données" },
 ];
 
@@ -246,6 +251,22 @@ export default function ProfilePage() {
     }
   };
 
+  // Photo retirée : la méduse SOREA reprend sa place
+  const retirerAvatar = async () => {
+    setAvatarUploading(true);
+    try {
+      const res = await fetch("/api/dashboard/avatar", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Impossible de retirer la photo.");
+      setProfile((prev) => prev ? { ...prev, avatarUrl: null } : prev);
+      window.dispatchEvent(new CustomEvent(EVENEMENT_AVATAR, { detail: "" })); // barre de gauche
+    } catch (err) {
+      setMessage({ type: "error", text: err instanceof Error ? err.message : "Impossible de retirer la photo." });
+    } finally {
+      setAvatarUploading(false);
+    }
+  };
+
   const handle2FAEnable = async () => {
     setTwoFAProcessing(true);
     setTwoFAMessage(null);
@@ -356,7 +377,7 @@ export default function ProfilePage() {
               aria-label="Modifier la photo"
             >
               <img
-                src={profile.avatarUrl || "/images/logo_sorea.webp"}
+                src={profile.avatarUrl || AVATAR_PAR_DEFAUT}
                 alt="Avatar"
                 className="w-full h-full object-cover transition-opacity group-hover:opacity-70"
               />
@@ -385,6 +406,12 @@ export default function ProfilePage() {
             <p className="text-foreground/40 text-xs mt-0.5">
               {avatarUploading ? "Envoi de la photo…" : "Clique sur la photo pour la changer (JPG, PNG, WebP ou GIF)."}
             </p>
+            {profile.avatarUrl && !avatarUploading && (
+              <button type="button" onClick={retirerAvatar}
+                className="text-xs text-[#6A18A4] hover:underline mt-1 cursor-pointer">
+                Retirer ma photo
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -672,6 +699,11 @@ export default function ProfilePage() {
                       Tu seras redirigée vers Stripe pour résilier, changer de formule, modifier ta carte ou télécharger tes factures.
                     </p>
                   </div>
+                ) : profile && !soumisAbonnement(profile.role) ? (
+                  // Admin, coach et ambassadrice : tout SOREA sans abonnement
+                  <p className="text-sm font-semibold text-[#592592] bg-purple-50/80 border border-purple-200 rounded-2xl px-4 py-3">
+                    Ton statut ({libelleRoles(profile.role)}) te donne accès à tout SOREA sans abonnement 💜
+                  </p>
                 ) : (
                   <button type="button" onClick={() => setShowFrameAbonnement(true)} className="btn-primary text-sm">
                     Choisir mon abonnement
@@ -682,6 +714,9 @@ export default function ProfilePage() {
           })()}
         </div>
       </section>
+
+      {/* ── Fond sonore : volume, arrêt, extension sous la navbar ── */}
+      <RubriqueFondSonore />
 
       {/* ── Rubrique 4 : Mes données (consentement santé, effacement du suivi, suppression du compte) ── */}
       <RubriqueMesDonnees />

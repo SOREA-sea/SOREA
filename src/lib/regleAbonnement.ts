@@ -6,10 +6,11 @@
 // - "suivi"  : le calendrier menstruel (/suivi)
 // - "jeux"   : les challenges (roues, miroir, visualisation...), tout sauf le calendrier
 //
-// Rôles :
-// - admin et ambassadrice (« ambassador ») : jamais soumis à l'abonnement
-// - coach : soumis à l'abonnement seulement pour les jeux, comme une membre
+// Rôles (voir roles.ts) :
+// - admin, coach et ambassadrice (seule ou combinée) : jamais soumis à l'abonnement
 // - membre (« user ») : soumise partout, une fois l'essai de 5 jours terminé
+
+import { rolesDe } from "./roles";
 
 export type ZoneAbonnement = "espace" | "suivi" | "jeux";
 
@@ -29,14 +30,15 @@ export function essaiTermine(user: UtilisateurAbonnement): boolean {
   );
 }
 
-export function soumisAbonnement(role: string | null | undefined, zone: ZoneAbonnement): boolean {
-  if (role === "admin" || role === "ambassador") return false;
-  if (role === "coach") return zone === "jeux";
-  return true;
+// La zone ne change rien pour l'instant : seules les membres paient, partout
+export function soumisAbonnement(role: string | null | undefined): boolean {
+  const roles = rolesDe(role);
+  return !roles.some((r) => r === "admin" || r === "coach" || r === "ambassador");
 }
 
 // Accès bloqué : rôle soumis à l'abonnement dans cette zone ET essai terminé sans abonnement
 export function abonnementBloque(user: UtilisateurAbonnement | null | undefined, zone: ZoneAbonnement): boolean {
   if (!user) return false;
-  return soumisAbonnement(user.role, zone) && essaiTermine(user);
+  void zone; // la zone ne change rien pour l'instant : seules les membres paient, partout
+  return soumisAbonnement(user.role) && essaiTermine(user);
 }
