@@ -18,7 +18,7 @@ const styles = `
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     position: relative;
     min-height: 520px;
     padding: 32px 40px;
@@ -39,7 +39,7 @@ const styles = `
     color: #7B4FC8;
     font-weight: 700;
     font-size: 14px;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -55,7 +55,7 @@ const styles = `
     color: #4A1A8C;
     font-weight: 700;
     font-size: 11.5px;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     padding: 9px 12px;
     cursor: pointer;
     line-height: 1.5;
@@ -159,7 +159,7 @@ const styles = `
     cursor: pointer;
     font-size: 13px;
     font-weight: 700;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     text-align: center;
     display: flex;
     align-items: center;
@@ -185,7 +185,7 @@ const styles = `
   .sorea-heart-label {
     font-size: 14px;
     font-weight: 700;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     margin-top: -8px;
   }
 
@@ -219,7 +219,7 @@ const styles = `
     height: 60px;
     font-size: 13px;
     font-weight: 700;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     border: none;
     cursor: default;
     transition: background 0.35s, color 0.35s, filter 0.35s, transform 0.15s;
@@ -270,7 +270,7 @@ const styles = `
   .sorea-tab {
     font-size: 11px;
     font-weight: 700;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     padding: 5px 14px;
     border-radius: 7px 7px 0 0;
     border: none;
@@ -349,7 +349,7 @@ const styles = `
     font-weight: 700;
     font-size: 14px;
     color: #1A1A2E;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
   }
 
   .sorea-section-back {
@@ -359,7 +359,7 @@ const styles = `
     color: #7B4FC8;
     font-size: 11px;
     font-weight: 700;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
   }
   .sorea-section-back:hover { text-decoration: underline; }
 
@@ -400,7 +400,7 @@ const Heart = memo(({ color, text, textColor }: { color: string; text?: string; 
         y="53%"
         textAnchor="middle"
         dominantBaseline="middle"
-        fontFamily="'Lora', Georgia, serif"
+        fontFamily="var(--font-satoshi)"
         fontWeight={700}
         fontSize={10}
         fill={textColor || '#000'}

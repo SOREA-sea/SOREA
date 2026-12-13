@@ -160,8 +160,6 @@ const wheelDataConfig = {
     <div
       className="relative min-h-screen flex flex-col overflow-x-hidden"
     >
-      <link href="https://fonts.googleapis.com/css2?family=Inria+Sans:wght@400;700&display=swap" rel="stylesheet" />
-      
       <div className="w-full max-w-[1440px] px-6 lg:px-[96px] mx-auto pb-[24px] gap-[50px] pt-8">
         <Navbar />
       </div>
@@ -174,12 +172,12 @@ const wheelDataConfig = {
 
         <div className="flex flex-col items-start gap-7">
             <p className="text-[#7F4DC5] font-bold tracking-[0.32em] uppercase text-sm">Challenge SOREA</p>
-            <h1 className="w-fit text-center text-4xl lg:text-4xl font-bold tracking-[0.02em] text-black leading-tight">Mon potentiel<br />intérieur</h1>
+            <h1 className="w-fit text-left text-4xl lg:text-4xl font-bold tracking-[0.02em] text-black leading-tight">Mon potentiel<br />intérieur</h1>
             <p className="text-[#4b3b5c] text-xl leading-relaxed max-w-[390px]">
               Relève des défis inspirants au fil des jours. Explore tes capacités et révèle progressivement la personne que tu souhaites devenir.
             </p>
             <Link href="/Wheel-Spinner">
-              <button className="bg-SOREA-V1 text-white font-bold px-10 py-5 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl tracking-[0.18em] uppercase cursor-pointer">
+              <button className="bg-SOREA-V1 text-white font-semibold text-sm px-8 py-3 rounded-xl shadow-sm transition-all duration-300 hover:scale-105 hover:shadow-md tracking-[0.18em] uppercase cursor-pointer">
                 Découvrir
               </button>
             </Link>
@@ -191,7 +189,7 @@ const wheelDataConfig = {
 
         <Link href={currentWheelData.href} onClick={protegerClic} className="group block">
           <article
-            className="flex flex-col border-2 border-purple-200 hover:border-[#8B47FF] rounded-2xl p-8 gap-5 transition-all duration-300 relative"
+            className="flex flex-col border-2 border-purple-200 hover:border-[#8B47FF] rounded-2xl p-8 pb-6 gap-5 transition-all duration-300 relative"
             style={{ background: "radial-gradient(ellipse at center, #FEF0F9 0%, #FFFFFF 100%)" }}
           >
             {isLoaded && (
@@ -200,7 +198,7 @@ const wheelDataConfig = {
                 <p className="bg-[#F4EBFF] rounded-2xl p-5 text-[#4b3b5c] leading-relaxed">
                   {currentWheelData.desc}
                 </p>
-                <div className="text-right text-[#7F4DC5] font-bold tracking-wider pt-2">
+                <div className="text-right text-[#7F4DC5] font-bold tracking-wider">
                   Tourner →
                 </div>
               </>

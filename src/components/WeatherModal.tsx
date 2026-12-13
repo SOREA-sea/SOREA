@@ -66,10 +66,10 @@ export default function WeatherModal({ data, onClose, onRetry }:{ data?: Weather
             <i className={wIcon(data.currentCode)} aria-hidden="true" />
           </span>
           <div>
-            <div style={{ fontWeight: 900, fontSize: 22, color: C.textDark, fontFamily: "'DM Sans', sans-serif" }}>
+            <div style={{ fontWeight: 900, fontSize: 22, color: C.textDark, fontFamily: "var(--font-satoshi)" }}>
               {data.currentTemp}°C - {wLabel(data.currentCode)}
             </div>
-            <div style={{ fontSize: 13, color: C.textGray, fontFamily: "'DM Sans', sans-serif" }}>
+            <div style={{ fontSize: 13, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>
               <i className="fa-solid fa-location-dot" aria-hidden="true" /> {" "}{cityName} · Vent {data.windSpeed} km/h
             </div>
           </div>
@@ -77,7 +77,7 @@ export default function WeatherModal({ data, onClose, onRetry }:{ data?: Weather
 
         {hourlyPts.length > 0 && (
           <div style={{ background: "rgba(255,255,255,0.75)", borderRadius: 16, padding: "14px 16px", marginBottom: 16 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: C.textGray, fontFamily: "'DM Sans', sans-serif",
+            <div style={{ fontSize: 11, fontWeight: 800, color: C.textGray, fontFamily: "var(--font-satoshi)",
                 textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>
               Température aujourd&apos;hui
             </div>
@@ -113,7 +113,7 @@ export default function WeatherModal({ data, onClose, onRetry }:{ data?: Weather
             marginBottom: 16, border: "1px dashed #C9A8FF", overflow: "hidden" }}>
           {hasCoords ? (
             <>
-              <div style={{ padding: "8px 12px", fontSize: 12, color: C.textGray, fontFamily: "'DM Sans', sans-serif" }}>
+              <div style={{ padding: "8px 12px", fontSize: 12, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>
                 <i className="fa-solid fa-location-dot" aria-hidden="true" /> {" "}{cityName}
               </div>
               <iframe
@@ -129,14 +129,14 @@ export default function WeatherModal({ data, onClose, onRetry }:{ data?: Weather
               <span style={{ fontSize: 28, color: C.purple }}>
                 <i className="fa-solid fa-map-location-dot" aria-hidden="true" />
               </span>
-              <span style={{ fontSize: 12, color: C.textGray, fontFamily: "'DM Sans', sans-serif" }}>
+              <span style={{ fontSize: 12, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>
                 Coordonnées indisponibles pour afficher la carte
               </span>
             </div>
           )}
         </div>
 
-        <div style={{ fontSize: 11, fontWeight: 800, color: C.textGray, fontFamily: "'DM Sans', sans-serif",
+        <div style={{ fontSize: 11, fontWeight: 800, color: C.textGray, fontFamily: "var(--font-satoshi)",
             textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>
           Prévisions 7 jours
         </div>
@@ -146,22 +146,22 @@ export default function WeatherModal({ data, onClose, onRetry }:{ data?: Weather
                 background: "rgba(255,255,255,0.75)", borderRadius: 12, padding: "9px 14px",
                 border: i === 0 ? `1.5px solid ${C.teal}` : "1px solid transparent" }}>
               <div style={{ width: 38, fontWeight: 800, fontSize: 13,
-                  color: i === 0 ? C.teal : C.textDark, fontFamily: "'DM Sans', sans-serif" }}>
+                  color: i === 0 ? C.teal : C.textDark, fontFamily: "var(--font-satoshi)" }}>
                 {i === 0 ? "Auj." : shortDay(day.date)}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 7, flex: 1, marginLeft: 8 }}>
                 <span style={{ fontSize: 22, color: C.purple }}>
                   <i className={wIcon(day.code)} aria-hidden="true" />
                 </span>
-                <span style={{ fontSize: 12, color: C.textGray, fontFamily: "'DM Sans', sans-serif" }}>{wLabel(day.code)}</span>
+                <span style={{ fontSize: 12, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>{wLabel(day.code)}</span>
               </div>
               <div style={{ textAlign: "center", minWidth: 40 }}>
-                <div style={{ fontSize: 10, color: C.teal, fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>Pluie</div>
-                <div style={{ fontSize: 12, fontWeight: 900, color: C.textDark, fontFamily: "'DM Sans', sans-serif" }}>{day.precipProb}%</div>
+                <div style={{ fontSize: 10, color: C.teal, fontWeight: 700, fontFamily: "var(--font-satoshi)" }}>Pluie</div>
+                <div style={{ fontSize: 12, fontWeight: 900, color: C.textDark, fontFamily: "var(--font-satoshi)" }}>{day.precipProb}%</div>
               </div>
               <div style={{ textAlign: "right", minWidth: 68 }}>
-                <span style={{ fontSize: 13, fontWeight: 900, color: C.purple, fontFamily: "'DM Sans', sans-serif" }}>{day.maxTemp}°</span>
-                <span style={{ fontSize: 12, color: C.textGray, fontFamily: "'DM Sans', sans-serif" }}> / {day.minTemp}°</span>
+                <span style={{ fontSize: 13, fontWeight: 900, color: C.purple, fontFamily: "var(--font-satoshi)" }}>{day.maxTemp}°</span>
+                <span style={{ fontSize: 12, color: C.textGray, fontFamily: "var(--font-satoshi)" }}> / {day.minTemp}°</span>
               </div>
             </div>
           ))}

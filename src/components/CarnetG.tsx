@@ -46,7 +46,7 @@ const styles = `
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     position: relative;
     width: 100%;
   }
@@ -83,7 +83,7 @@ const styles = `
     color: #7B4FC8;
     font-weight: 700;
     font-size: 14px;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -100,7 +100,7 @@ pointer-vents: non;
     color: #4A1A8C;
     font-weight: 700;
     font-size: 11.5px;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     padding: 9px 12px;
     cursor: pointer;
     line-height: 1.5;
@@ -229,7 +229,7 @@ pointer-vents: non;
     font-weight: 700;
     font-size: 15px;
     color: #1A1A2E;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     text-align: center;
   }
 
@@ -238,7 +238,7 @@ pointer-vents: non;
     font-size: 14px;
     color: #1A1A2E;
     margin-bottom: 6px;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -250,7 +250,7 @@ pointer-vents: non;
     line-height: 1.65;
     color: #2D2D2D;
     margin-bottom: 9px;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
   }
   .sorea-savez-expanded p:last-child { margin-bottom: 0; }
 
@@ -265,7 +265,7 @@ pointer-vents: non;
   .sorea-countdown-label {
     font-size: 10px;
     color: #9B7DD4;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     font-weight: 600;
   }
 
@@ -326,7 +326,7 @@ pointer-vents: non;
   .sorea-tab {
     font-size: 11px;
     font-weight: 700;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     padding: 5px 14px;
     border-radius: 7px 7px 0 0;
     border: none;
@@ -368,7 +368,7 @@ pointer-vents: non;
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
     border: none;
     transition: opacity 0.2s, transform 0.2s;
     flex-shrink: 0;
@@ -408,7 +408,7 @@ pointer-vents: non;
     font-weight: 700;
     font-size: 14px;
     color: #1A1A2E;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
   }
 
   .sorea-section-back {
@@ -418,7 +418,7 @@ pointer-vents: non;
     color: #7B4FC8;
     font-size: 11px;
     font-weight: 700;
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-satoshi);
   }
   .sorea-section-back:hover { text-decoration: underline; }
 
@@ -565,7 +565,7 @@ export default function CarnetG({
                       <span className="sorea-savez-collapsed-text">
                         <u>{currentText.title}</u>
                       </span>
-                      <span style={{ fontSize: "10px", color: "#9B7DD4", fontFamily: "'Lora', Georgia, serif" }}>
+                      <span style={{ fontSize: "10px", color: "#9B7DD4", fontFamily: "var(--font-satoshi)" }}>
                         Prochain dans {formatCountdown(secondsLeft)}
                       </span>
                     </>

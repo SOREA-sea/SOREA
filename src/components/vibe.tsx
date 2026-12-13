@@ -222,7 +222,6 @@ export default function SoreaVibe() {
     <>
       <style>{`
         @import url('https://www.dimdams.com/font-awesome/css/all.min.css');
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,900;1,9..40,400&display=swap');
         * { box-sizing: border-box; }
 
         .sorea-navbar-wrapper { position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
@@ -231,11 +230,11 @@ export default function SoreaVibe() {
         .weather-badge-btn:hover { border-color: #38D9C0; box-shadow: 0 0 0 3px rgba(56,217,192,0.18); }
         .arrow-btn { background: none; border: none; color: ${C.purple}; font-size: 32px; font-weight: 900; cursor: pointer; padding: 0 6px; line-height: 1; flex-shrink: 0; user-select: none; transition: transform 0.15s, color 0.15s, filter 0.15s; }
         .arrow-btn:hover { transform: scale(1.3); color: #bf80ff; filter: drop-shadow(0 0 8px rgba(123,63,228,0.75)); }
-        .sorea-cta { display: inline-block; padding: 14px 52px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; letter-spacing: 0.2px; background: ${C.cardBg}; color: ${C.purple}; box-shadow: 0 3px 0 #D8D3E8, 0 2px 12px rgba(0,0,0,0.06); transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease; }
+        .sorea-cta { display: inline-block; padding: 14px 52px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; border: none; font-family: var(--font-satoshi); letter-spacing: 0.2px; background: ${C.cardBg}; color: ${C.purple}; box-shadow: 0 3px 0 #D8D3E8, 0 2px 12px rgba(0,0,0,0.06); transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease; }
         .sorea-cta:hover { background: linear-gradient(93.09deg,#8B47FF 0%,#BA98F4 100%); color: #fff; box-shadow: 0 3px 0 #D8D3E8, 0 6px 22px rgba(123,63,228,0.32); }
       `}</style>
 
-      <div style={{ minHeight: "100vh", background: C.bg, fontFamily: "'DM Sans', sans-serif" }}>
+      <div style={{ minHeight: "100vh", background: C.bg, fontFamily: "var(--font-satoshi)" }}>
         <div ref={navRef} className="sorea-navbar-wrapper"><Navbar /></div>
         <div className="weather-badge-wrapper"><WeatherBadge data={weatherData} onClick={() => setShowWeather(true)} /></div>
         {showWeather && <WeatherModal data={weatherData} onClose={() => setShowWeather(false)} onRetry={fetchWeather} />}

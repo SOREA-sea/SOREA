@@ -24,6 +24,13 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
 
   const [hasNotification, setHasNotification] = useState(false);
 
+  // Menu burger (tablette + mobile)
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  // On ferme le menu quand on change de page
+  useEffect(() => {
+    setMenuOuvert(false);
+  }, [pathname]);
+
   // Badge turquoise de « Mon espace » (synthèse du calendrier enregistrée)
   const [notifEspace, setNotifEspace] = useState(false);
   useEffect(() => {
@@ -153,7 +160,77 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
             </span>
           </Link>
         </div>
+
+        <button
+          type="button"
+          className={`sorea-burger ${menuOuvert ? "sorea-burger--ouvert" : ""}`}
+          aria-label={menuOuvert ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-expanded={menuOuvert}
+          aria-controls="sorea-menu-mobile"
+          onClick={() => setMenuOuvert((o) => !o)}
+        >
+          <span className="sorea-burger-icon" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        </button>
       </header>
+
+      {menuOuvert && (
+        <>
+          <div
+            className="sorea-menu-overlay"
+            aria-hidden="true"
+            onClick={() => setMenuOuvert(false)}
+          />
+          <div id="sorea-menu-mobile" className="sorea-menu-mobile" role="dialog" aria-label="Menu">
+            <nav className="sorea-menu-mobile-nav" aria-label="Navigation principale">
+              {NAV_LINKS.map((link) => {
+                const isMonSuivi = link.href === "/suivi";
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => {
+                      if (isMonSuivi && typeof window !== "undefined") {
+                        setHasNotification(false);
+                        localStorage.removeItem("sorea_has_notification");
+                      }
+                      setMenuOuvert(false);
+                    }}
+                    className={`sorea-menu-mobile-link ${pathname === link.href ? "sorea-menu-mobile-link--active" : ""}`}
+                  >
+                    <span>{link.label}</span>
+                    {isMonSuivi && hasNotification && (
+                      <span className="absolute top-2 right-3 w-2 h-2 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <Link
+              href={ctaHref}
+              className="sorea-cta-btn sorea-menu-mobile-cta relative"
+              onClick={() => {
+                if (isAuthenticated && notifEspace) {
+                  setNotifEspace(false);
+                  effacerNotif(CLE_NOTIF_ESPACE);
+                }
+                setMenuOuvert(false);
+              }}
+            >
+              <span className="relative">
+                {sessionChecked || isAuthenticated ? ctaLabel : "Se connecter"}
+                {isAuthenticated && notifEspace && (
+                  <span className="absolute -top-1.5 -right-3 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+                )}
+              </span>
+            </Link>
+          </div>
+        </>
+      )}
 
       <style>{`
         .sorea-navbar {
@@ -276,6 +353,127 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
 
         .sorea-cta-btn:hover {
           background: #7133b8;
+        }
+
+        /* ===== Menu burger : tablette + mobile (<= 1024px) ===== */
+        .sorea-burger {
+          display: none;
+        }
+
+        .sorea-burger-icon {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 6px;
+          width: 24px;
+          height: 21px;
+        }
+
+        .sorea-burger-icon i {
+          display: block;
+          width: 24px;
+          height: 3px;
+          border-radius: 1px;
+          background: var(--color-SOREA-V1);
+          transition: transform 0.22s ease, opacity 0.18s ease;
+        }
+
+        /* État ouvert : les barres forment une croix */
+        .sorea-burger--ouvert .sorea-burger-icon i:nth-child(1) {
+          transform: translateY(9px) rotate(45deg);
+        }
+        .sorea-burger--ouvert .sorea-burger-icon i:nth-child(2) {
+          opacity: 0;
+        }
+        .sorea-burger--ouvert .sorea-burger-icon i:nth-child(3) {
+          transform: translateY(-9px) rotate(-45deg);
+        }
+
+        .sorea-menu-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 38;
+          background: rgba(35, 18, 58, 0.18);
+          backdrop-filter: blur(1px);
+        }
+
+        .sorea-menu-mobile {
+          position: fixed;
+          top: 78px;
+          left: 0;
+          right: 0;
+          z-index: 39;
+          display: flex;
+          flex-direction: column;
+          padding: 8px 20px 18px;
+          background: #ffffff;
+          border-top: 1px solid rgba(139, 71, 255, 0.12);
+          box-shadow: 0 16px 26px -8px rgba(35, 18, 58, 0.2);
+        }
+
+        .sorea-menu-mobile-nav {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .sorea-menu-mobile-link {
+          position: relative;
+          display: flex;
+          align-items: center;
+          padding: 15px 6px;
+          border-bottom: 1px solid rgba(139, 71, 255, 0.08);
+          color: var(--color-SOREA-V1);
+          font-family: var(--font-inria-sans), serif;
+          font-size: 16px;
+          font-weight: 500;
+          line-height: 1;
+          text-decoration: none;
+          transition: color 0.16s ease;
+        }
+
+        .sorea-menu-mobile-link:hover,
+        .sorea-menu-mobile-link--active {
+          color: var(--color-SOREA-R1);
+        }
+
+        .sorea-menu-mobile-cta {
+          margin-top: 14px;
+          width: 100%;
+          min-width: 0;
+        }
+
+        @media (max-width: 1024px) {
+          .sorea-navbar-panel {
+            display: none;
+          }
+
+          .sorea-burger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            margin-left: auto;
+            flex-shrink: 0;
+            padding: 0;
+            border: none;
+            cursor: pointer;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfaff 55%, #f1ecfa 100%);
+            box-shadow: inset 0 -5.67px 2.83px 0 rgba(171, 160, 189, 0.76), 0 4.25px 19.27px 0 rgba(0, 0, 0, 0.13);
+            transition: transform 0.18s ease;
+          }
+
+          .sorea-burger:active {
+            transform: scale(0.96);
+          }
+        }
+
+        @media (min-width: 1025px) {
+          .sorea-menu-mobile,
+          .sorea-menu-overlay {
+            display: none !important;
+          }
         }
 
         @media (max-width: 768px) {

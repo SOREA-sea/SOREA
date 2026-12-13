@@ -55,6 +55,17 @@
   --font-satoshi: 'Satoshi', sans-serif;
   --font-boska: 'Boska', serif;
 
+  /* Charte SOREA : seules Boska (titres) et Satoshi (corps) sont utilisées.
+     Toutes les autres familles sont redirigées vers ces deux polices. */
+  --font-sans: var(--font-satoshi);
+  --font-serif: var(--font-boska);
+  --font-mono: var(--font-satoshi);
+  --font-inria-sans: var(--font-satoshi);
+  --font-roboto: var(--font-satoshi);
+  --font-nunito: var(--font-satoshi);
+  --font-geist-sans: var(--font-satoshi);
+  --font-geist-mono: var(--font-satoshi);
+
   --btn--violet--degrade :  linear-gradient(93.09deg, #8B47FF 0%, #BA98F4 100%);
 
 }
@@ -209,9 +220,9 @@
   /* Borders */
   --border-1: var(--figma-border-1);
  
-  /* Fonts */
-  --font-inria-sans: var(--figma-font-inria);
-  --fonts-family: var(--figma-font-roboto);
+  /* Fonts — redirigées vers les polices de la charte (Satoshi / Boska) */
+  --font-inria-sans: var(--font-satoshi);
+  --fonts-family: var(--font-satoshi);
  
   /* Font sizes */
   --fs-10: var(--figma-fs-10);
@@ -375,7 +386,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── Buttons ────────────────────────────────────────────────────────────── */
 .btn-connexion {
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--font-satoshi);
   background: #fdf8ff;
   color: var(--color-primary-dark);
   box-shadow: var(--figma-shadow-drop);
