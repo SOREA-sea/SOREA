@@ -14,13 +14,13 @@ import AuthRequiredModal from "@/components/AuthRequiredModal";
 
 const wheelDataConfig = {
   "bien-etre": {
-    img: "/image_Design-Sorea/image_Wheel-Spinner/WS_Bien-être1.svg",
+    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être1.svg",
     title: "Cultive ta paix intérieure",
     desc: "Développe un bien-être durable en apprenant à mieux te connaître, à renforcer ton équilibre émotionnel et à cultiver des habitudes positives qui permettront de révéler ton plein potentiel.",
     href: "/Wheel-Spinner/BienEtre"
   },
   "sport": {
-    img: "/image_Design-Sorea/image_Wheel-Spinner/WS_Sport1.svg",
+    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_Sport1.svg",
     title: "Active ton corps",
     desc: "Fait du mouvement ton allié du bien-être. Bouge à ton rythme, renforce ton corps et booste ton énergie pour révéler pleinement ton potentiel.",
     href: "/Wheel-Spinner/Sport",
@@ -112,7 +112,7 @@ const wheelDataConfig = {
       decouverte: true, // ouvert sans compte : on découvre la page, les fonctionnalités demandent un compte
     },
     {
-      img: "/image_Design-SOREA/Courrier.svg",
+      img: "/image_Design-SOREA/Courrier2.svg",
       alt: "Courrier du futur",
       imgWidth: "280px",
       title: "Au fil de mes mots",
@@ -123,7 +123,7 @@ const wheelDataConfig = {
         </>
       ),
       btnLabel: <>Je laisse parler<br />ma plume</>,
-      href: "/mot-a-moi",
+      href: "/carnet",
       locked: true,
     },
 
@@ -146,7 +146,7 @@ const wheelDataConfig = {
     // « Ton potentiel intérieur » : mis en commentaire
     /*
     {
-      img: "image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead1.svg",
+      img: "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead1.svg",
       alt: "Wheel-Spinner",
       imgWidth: "280px",
       title: "Ton potentiel intérieur",

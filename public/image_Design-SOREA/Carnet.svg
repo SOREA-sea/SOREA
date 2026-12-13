@@ -1,0 +1,67 @@
+<svg width="260" height="260" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="carnet_couverture" x1="70" y1="40" x2="190" y2="214" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B3BEF8"/>
+      <stop offset="0.55" stop-color="#D7BCEA"/>
+      <stop offset="1" stop-color="#F3D4E6"/>
+    </linearGradient>
+    <linearGradient id="carnet_dos" x1="78" y1="52" x2="186" y2="206" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8A5CD8"/>
+      <stop offset="1" stop-color="#6E42BE"/>
+    </linearGradient>
+    <linearGradient id="carnet_coeur" x1="118" y1="104" x2="150" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D4F1FF"/>
+      <stop offset="1" stop-color="#A6DBF0"/>
+    </linearGradient>
+    <linearGradient id="carnet_pages" x1="74" y1="50" x2="74" y2="200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1E8FA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ombre portée -->
+  <ellipse cx="128" cy="216" rx="72" ry="11" fill="#7F4DC5" opacity="0.15"/>
+
+  <!-- Couverture arrière (3/4) -->
+  <rect x="80" y="54" width="104" height="150" rx="13" fill="url(#carnet_dos)"/>
+
+  <!-- Tranche des pages -->
+  <rect x="74" y="50" width="104" height="150" rx="11" fill="url(#carnet_pages)"/>
+  <path d="M168 58 V192" stroke="#E4D7F4" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  <path d="M172 62 V188" stroke="#EADFF7" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Marque-page menthe qui dépasse -->
+  <path d="M150 48 H166 V218 L158 208 L150 218 Z" fill="#BDE5B0"/>
+  <path d="M150 48 H158 V213 L150 218 Z" fill="#A6D79B"/>
+
+  <!-- Couverture avant -->
+  <rect x="66" y="46" width="104" height="150" rx="13" fill="url(#carnet_couverture)"/>
+
+  <!-- Reliure (dos) avec surpiqûres -->
+  <rect x="66" y="46" width="18" height="150" rx="9" fill="#7A47C0"/>
+  <g fill="#C9B3EC">
+    <circle cx="75" cy="64" r="2.4"/>
+    <circle cx="75" cy="86" r="2.4"/>
+    <circle cx="75" cy="108" r="2.4"/>
+    <circle cx="75" cy="130" r="2.4"/>
+    <circle cx="75" cy="152" r="2.4"/>
+    <circle cx="75" cy="174" r="2.4"/>
+  </g>
+
+  <!-- Emblème : cœur de gratitude + étincelle -->
+  <path d="M130 150 C112 136 104 126 104 115 C104 107 110 101 118 101 C123 101 127 104 130 108 C133 104 137 101 142 101 C150 101 156 107 156 115 C156 126 148 136 130 150 Z" fill="url(#carnet_coeur)"/>
+  <path d="M123 110 C123 110 126 106 130 106" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <g fill="#FFFFFF">
+    <path d="M150 92 L152.2 97.8 L158 100 L152.2 102.2 L150 108 L147.8 102.2 L142 100 L147.8 97.8 Z" opacity="0.95"/>
+    <circle cx="112" cy="150" r="2.6" opacity="0.8"/>
+    <circle cx="160" cy="138" r="2" opacity="0.7"/>
+  </g>
+
+  <!-- Élastique de fermeture turquoise -->
+  <rect x="150" y="40" width="9" height="162" rx="3" fill="#7FD6E6"/>
+  <rect x="150" y="40" width="4" height="162" rx="2" fill="#A6E7F2"/>
+
+  <!-- Reflets blancs en diagonale (signature SOREA) -->
+  <path d="M92 70 L112 90" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M90 82 L100 92" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+</svg>

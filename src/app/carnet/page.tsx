@@ -1,108 +1,101 @@
 "use client"
 import { useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CarnetC from "@/components/CarnetC";
 import CarnetG from "@/components/CarnetG";
 
-export default function AboutPage() {
+// Présentation des deux carnets (Challenge et Gratitude), en damier : un panneau coloré avec le carnet
+// et son étiquette manuscrite, à côté d'un bloc de texte. Cliquer « Ouvrir mon carnet » ouvre le carnet.
+export default function CarnetPage() {
     const [openCarnet, setOpenCarnet] = useState<string | null>(null);
 
+    // Un carnet est ouvert : on l'affiche seul, centré.
+    if (openCarnet === "carnet1" || openCarnet === "carnet2") {
+        return (
+            <div className="min-h-screen bg-[#f3eefb]">
+                <Navbar />
+                <div className="h-[78px]" aria-hidden />
+                <main className="flex justify-center px-6 py-12">
+                    {openCarnet === "carnet1"
+                        ? <CarnetC onClose={() => setOpenCarnet(null)} />
+                        : <CarnetG onClose={() => setOpenCarnet(null)} />}
+                </main>
+                <Footer />
+            </div>
+        );
+    }
+
     return (
-        <div className="bg-[#e8e0f0] min-h-screen font-nunito text-[#2A2340]">
-            <main className="max-w-6xl mx-auto px-6 py-16 space-y-20">
-                <section>
-                    <h2 className="text-center md:text-5xl font-Inria_Sans text-[#000000] mb-4 mid underline tracking-wide">Mon carnet</h2>
-                    <h3 className="text-center text-[#000000] mb-6 tracking-wide">Ouvre ton coeur,trace ton chemin et aligne toi à ta valeur</h3>
-                </section>
-                <div className="flex flex-col md:flex-row justify-center items-center gap-10">
-                    <section>
-                        {/* On affiche le carnet 1 si il est sélectionné, sinon on affiche le bouton */}
-                        {openCarnet === 'carnet1' ? (
-                            <div className="flex justify-center">
-                                <CarnetC onClose={() => setOpenCarnet(null)} />
-                            </div>
-                        ) : (
-                            // On n'affiche le bouton QUE si aucun carnet n'est ouvert (null)
-                            openCarnet === null && (
-                                <div className="flex justify-center">
-                                    <button onClick={() => setOpenCarnet('carnet1')}>
-                                        <Image src="/image_carnet/carnet_1.svg" alt="Carnet" width={200} height={150} />
-                                    </button>
-                                </div>
-                            )
-                        )}
-                    </section>
-                    {/* Textes et flèches entre les carnets */}
-                    {openCarnet === null && (
-                        <section className="flex flex-col items-center justify-center gap-6">
-                            <div className="flex flex-col items-center gap-2">
-                                <span className="homemade-apple text-center text-[#6a18a4] font-semibold text-lg">Choisis moi</span>
-                                <Image src="/image_carnet/up-arrow 1.svg" alt="Flèche vers le carnet" width={56} height={56} />
-                            </div>
-                            <div className="flex flex-col items-center gap-2">
-                                <span className="homemade-apple text-center text-[#6a18a4] font-semibold text-lg">Plutôt moi !</span>
-                                <Image src="/image_carnet/scribble 1.svg" alt="Scribble décoratif" width={96} height={72} />
-                            </div>
-                        </section>
-                    )}
-
-                    <section>
-                        {openCarnet === 'carnet2' ? (
-                            <div className="flex justify-center">
-                                <CarnetG onClose={() => setOpenCarnet(null)} />
-                            </div>
-                        ) : (
-                            // On n'affiche le bouton QUE si aucun carnet n'est ouvert (null)
-                            openCarnet === null && (
-                                <div className="flex justify-center">
-                                    <button onClick={() => setOpenCarnet('carnet2')}>
-                                        <Image src="/image_carnet/carnet_2.svg" alt="Carnet" width={200} height={150} />
-                                    </button>
-                                </div>
-                            )
-                        )}
-                    </section>
-                </div>
-
-                <section>
-                    <h2 className="text-center md:text-5xl font-Inria_Sans text-[#000000] mb-4 mid underline tracking-wide">Suivre, écrire, progresser</h2>
-                    <h3 className="text-center text-[#000000] mb-6 tracking-wide">Gratitude, Humeurs, Habitudes, Challenges et Coin divertissement</h3>
-                    <section className="flex justify-center my-10">
-                        {/* On définit la taille désirée ici (par exemple 200px ou plus) */}
-                        <div className="relative group w-[400px] h-[120px] mx-auto flex items-center justify-center">
-
-                            {/* Image par défaut */}
-                            <Image
-                                src="/image_carnet/Stylo_gold_SOREA_sansprix.png"
-                                alt="Pen (No Text)"
-                                className="absolute bottom-0 z-20 w-full h-auto object-contain object-bottom opacity-100 transition-opacity duration-200 group-hover:opacity-0 group-hover:scale-100"
-                                fill
-                            />
-
-                            {/* Image de survol */}
-                            <Image
-                                src="/image_carnet/Stylo_gold_SOREA_avecprix.png"
-                                alt="Pen with Text and Price"
-                                className="absolute bottom-0 z-20 w-full h-auto object-contain object-bottom opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-hover:scale-100"
-                                fill
-                            />
-                        </div>
-                    </section>
-
-                    <Image src="/image_carnet/carnet_3.svg" alt="Stylo" className="object-contain mx-auto" width={400} height={100} />
-                    <div className="flex justify-center gap-8 mt-8">
-                        <button className="w-50 h-12 bg-white cursor-pointer rounded-md border-0 border-[#9748FF] shadow-[inset_0px_0px_0px_1px_#9748FF] group hover:bg-[#9748FF] transition duration-450 ease-in-out"><span className="font-medium text-[#6a18a4] group-hover:text-white">Découvrir mon carnet</span></button>
-                        <button className="w-75 h-12 bg-white cursor-pointer rounded-md border-0 border-[#9748FF] shadow-[inset_0px_0px_0px_1px_#9748FF] group hover:bg-[#9748FF] transition duration-450 ease-in-out"><span className="font-medium text-[#6a18a4] group-hover:text-white">Commander mon Carnet Challenge</span></button>
-                    </div>
-                </section>
-                <Link href="/carnet_contenu" className="inline-block">
-                    <button className="w-50 h-12 bg-[#9748FF] text-white cursor-pointer rounded-md border-0 shadow-sm">Accéder au carnet</button>
-                </Link>
-            </main>
+        <div className="min-h-screen bg-white">
             <Navbar />
+            <div className="h-[78px]" aria-hidden />
+
+            {/* Bandeau titre */}
+            <section className="w-full bg-[#D8CFF2] py-[72px] px-6 text-center">
+                <h1 className="section-title text-4xl md:text-5xl font-bold text-black tracking-[0.06em] mb-5">MON CARNET</h1>
+                <p className="text-xl text-[#3a3550] tracking-wide">Ouvre ton cœur, trace ton chemin et aligne toi à ta valeur</p>
+            </section>
+
+            {/* Les deux carnets, en damier, écarts de 100px */}
+            <main className="w-full max-w-[1200px] mx-auto px-6 lg:px-[100px] py-[100px]">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-[100px] items-stretch">
+
+                    {/* Ligne 1 — panneau cyan (carnet Challenge) */}
+                    <div className="relative bg-[#C7EFE9] rounded-sm flex items-center justify-center min-h-[380px] p-10">
+                        <span className="homemade-apple absolute top-10 left-8 text-[#6a18a4] text-xl">Choisi moi</span>
+                        <Image src="/image_carnet/up-arrow 1.svg" alt="" width={60} height={60}
+                               className="absolute top-[88px] left-10 rotate-[135deg]" />
+                        <Image src="/image_carnet/carnet_1.svg" alt="Carnet Challenge" width={230} height={290}
+                               className="drop-shadow-xl" />
+                    </div>
+
+                    {/* Ligne 1 — texte Carnet Challenge */}
+                    <div className="flex flex-col justify-center gap-6 lg:pr-10">
+                        <h2 className="section-title text-3xl md:text-4xl font-bold text-black tracking-[0.04em]">CARNET CHALLENGE</h2>
+                        <p className="text-lg text-[#555] leading-relaxed max-w-[420px]">
+                            Relève des défis personnels et suis ta progression au quotidien.
+                        </p>
+                        <div className="flex flex-col items-start gap-3">
+                            <button onClick={() => setOpenCarnet("carnet1")}
+                                    className="bg-[#7F4DC5] text-white font-medium px-8 py-3.5 rounded-lg shadow-md hover:bg-[#6a18a4] transition-colors cursor-pointer">
+                                Ouvrir mon carnet
+                            </button>
+                            <a href="/shop" className="text-[#7F4DC5] font-medium hover:underline inline-flex items-center gap-2">
+                                Aussi disponible en version physique <span aria-hidden>→</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* Ligne 2 — texte Carnet Gratitude */}
+                    <div className="flex flex-col justify-center gap-6 lg:order-none order-2 lg:pr-10">
+                        <h2 className="section-title text-3xl md:text-4xl font-bold text-black tracking-[0.04em]">CARNET GRATITUDE</h2>
+                        <p className="text-lg text-[#555] leading-relaxed max-w-[420px]">
+                            Note tes pensées, cultive la gratitude et nourris ton bien-être intérieur.
+                        </p>
+                        <div className="flex flex-col items-start gap-3">
+                            <button onClick={() => setOpenCarnet("carnet2")}
+                                    className="bg-[#7F4DC5] text-white font-medium px-8 py-3.5 rounded-lg shadow-md hover:bg-[#6a18a4] transition-colors cursor-pointer">
+                                Ouvrir mon carnet
+                            </button>
+                            <a href="/shop" className="text-[#7F4DC5] font-medium hover:underline inline-flex items-center gap-2">
+                                Aussi disponible en version physique <span aria-hidden>→</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* Ligne 2 — panneau rose (carnet Gratitude) */}
+                    <div className="relative bg-[#F7D8E7] rounded-sm flex items-center justify-center min-h-[380px] p-10 lg:order-none order-1">
+                        <span className="homemade-apple absolute top-10 right-8 text-[#6a18a4] text-xl">Plutôt moi !</span>
+                        <Image src="/image_carnet/scribble 1.svg" alt="" width={70} height={70}
+                               className="absolute top-[84px] right-10" />
+                        <Image src="/image_carnet/carnet_2.svg" alt="Carnet Gratitude" width={230} height={290}
+                               className="drop-shadow-xl" />
+                    </div>
+                </div>
+            </main>
+
             <Footer />
         </div>
     );
