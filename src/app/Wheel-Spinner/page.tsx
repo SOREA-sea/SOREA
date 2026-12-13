@@ -237,7 +237,7 @@ export default function RouteDesDefis() {
       
       {/* NAVBAR */}
       <div className="w-full">
-        <div className="max-w-[1440px] mx-auto px-[96px] pb-[24px] gap-[50px]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-[96px] pb-[24px] gap-[50px]">
           <Navbar />
         </div>
       </div>

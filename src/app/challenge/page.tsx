@@ -85,14 +85,13 @@ const wheelDataConfig = {
       alt: "miroir",
       imgWidth: "280px",
       title: "Miroir mon beau miroir",
+      href: "mirror/welcomemirror",
       description: (
         <>
           Affirme-toi chaque jour face à ton miroir virtuel. Répète des phrases positives pour{" "}
           <span className="text-[#7F4DC5] font-semibold">renforcer ta confiance</span>.
         </>
       ),
-      btnLabel: <>Affirmer ma<br />lumière intérieure</>,
-      href: "mirror/welcomemirror",
       decouverte: true, // ouvert sans compte : on découvre la page, les fonctionnalités demandent un compte
     },
 
@@ -101,29 +100,27 @@ const wheelDataConfig = {
       alt: "Visualisation de mes possibles",
       imgWidth: "280px",
       title: "Ma projection",
+      href: "visualization/welcomevisualization",
       description: (
         <>
           Ajoute tes images inspirantes et{" "}
           <span className="text-[#7F4DC5] font-semibold">projette-toi dans tes rêves</span> : voyage, projets, instants de gratitude...
         </>
       ),
-      btnLabel: <>Visualisation<br />de mon idéal</>,
-      href: "visualization/welcomevisualization",
       decouverte: true, // ouvert sans compte : on découvre la page, les fonctionnalités demandent un compte
     },
     {
-      img: "/image_Design-SOREA/Courrier2.svg",
-      alt: "Courrier du futur",
+      img: "/image_Design-SOREA/Carnet.svg",
+      alt: "Carnet",
       imgWidth: "280px",
       title: "Au fil de mes mots",
+      href: "/carnet",
       description: (
         <>
           Parle à ta nouvelle version, pousse toi à changer et accomplie enfin tes promesses :{" "}
           <span className="text-[#7F4DC5] font-semibold">développera ta paix intérieure</span>.
         </>
       ),
-      btnLabel: <>Je laisse parler<br />ma plume</>,
-      href: "/carnet",
       locked: true,
     },
 
@@ -132,31 +129,28 @@ const wheelDataConfig = {
       alt: "Mon souffle, mon équilibre",
       imgWidth: "180px",
       title: "Mon souffle, mon équilibre",
+      href: "/wim-hof",
       description: (
         <>
           Plonge dans une expérience de souffle consciente, adaptée pour la stabilité hormonale.
           <span className="text-[#7F4DC5] font-semibold"> Reconnecte-toi à ton équilibre </span>.
         </>
       ),
-      btnLabel: <>Je me lance<br />dans ma séance</>,
-      href: "/wim-hof",
       locked: true,
     },
 
-    // « Ton potentiel intérieur » : mis en commentaire
+    // « Mon potentiel intérieur » : mis en commentaire
     /*
     {
       img: "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead1.svg",
       alt: "Wheel-Spinner",
       imgWidth: "280px",
-      title: "Ton potentiel intérieur",
+      title: "Mon potentiel intérieur",
       description: (
         <>
           Choisis ton défi bien-être parmi <span className="text-[#7F4DC5] font-semibold">plusieurs roues à thèmes</span> et retrouve calme et sérénité grâce aux défis qui te seront proposés. Chaque tirage est une nouvelle occasion de prendre soin de toi, à ton rythme.{" "}
         </>
       ),
-      btnLabel: <>Tourner la roue <br />de mes défis</>,
-      href: '/Wheel-Spinner',
     },
     */
 
@@ -176,13 +170,13 @@ const wheelDataConfig = {
           
           {/*WS */}
         
-        <section className="grid grid-cols-1 xl:grid-cols-[1fr_360px_1fr] items-center gap-12">
+        <section className="grid grid-cols-1 lg:grid-cols-3 items-center gap-8 lg:gap-12">
 
         <div className="flex flex-col items-start gap-7">
             <p className="text-[#7F4DC5] font-bold tracking-[0.32em] uppercase text-sm">Challenge SOREA</p>
-            <h1 className="text-6xl font-bold tracking-[0.08em] text-black">Challenge</h1>
+            <h1 className="w-fit text-center text-4xl lg:text-4xl font-bold tracking-[0.02em] text-black leading-tight">Mon potentiel<br />intérieur</h1>
             <p className="text-[#4b3b5c] text-xl leading-relaxed max-w-[390px]">
-              Choisis ton défi bien-être du jour et avance avec douceur, une action après l&apos;autre.
+              Relève des défis inspirants au fil des jours. Explore tes capacités et révèle progressivement la personne que tu souhaites devenir.
             </p>
             <Link href="/Wheel-Spinner">
               <button className="bg-SOREA-V1 text-white font-bold px-10 py-5 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl tracking-[0.18em] uppercase cursor-pointer">
@@ -192,7 +186,7 @@ const wheelDataConfig = {
           </div>
 
           <div className="flex items-center justify-center">
-            {isLoaded && <img src={currentWheelData.img} alt="roue" style={{ width: "280px", display: "block" }} />}
+            {isLoaded && <img src={currentWheelData.img} alt="roue" style={{ width: "100%", maxWidth: "280px", display: "block" }} />}
           </div>
 
         <Link href={currentWheelData.href} onClick={protegerClic} className="group block">
@@ -200,9 +194,6 @@ const wheelDataConfig = {
             className="flex flex-col border-2 border-purple-200 hover:border-[#8B47FF] rounded-2xl p-8 gap-5 transition-all duration-300 relative"
             style={{ background: "radial-gradient(ellipse at center, #FEF0F9 0%, #FFFFFF 100%)" }}
           >
-            <div className="flex items-center gap-2 text-[#7F4DC5] font-bold text-sm tracking-[0.16em] uppercase whitespace-nowrap">
-            Ton potentiel intérieur
-            </div>
             {isLoaded && (
               <>
                 <h2 className="text-3xl font-bold text-black">{currentWheelData.title}</h2>
@@ -248,7 +239,7 @@ const wheelDataConfig = {
         <section className="flex flex-col gap-8">
           <div className="text-center">
             <h2 className="text-4xl font-bold tracking-[0.16em] text-black">Défis bien-être</h2>
-            <p className="text-[#4b3b5c] text-xl mt-3">Choisis le rituel qui te ressemble aujourd&apos;hui.</p>
+            <p className="mt-5 text-[#7F4DC5] font-bold tracking-[0.32em] uppercase text-sm">Offre-toi un moment rien que pour toi.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -263,12 +254,12 @@ const wheelDataConfig = {
                   }
                   if (!section.decouverte) protegerClic(e);
                 }}
+                aria-label={`Ouvrir ${section.title}`}
                 className={`group relative grid grid-cols-[96px_minmax(0,1fr)] lg:grid-cols-[120px_minmax(0,1fr)] items-center gap-4 bg-white/60 px-4 py-4 shadow-sm border border-[#8B47FF]/20 transition-all duration-300 ${
                   section.locked ? "cursor-default" : "hover:scale-105 hover:shadow-xl hover:border-[#7F4DC5]/55"
                 } focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7F4DC5]/50 ${
                   sections.length % 2 === 1 && i === sections.length - 1 ? "md:col-span-2" : ""
                 }`}
-                aria-label={`Ouvrir ${section.title}`}
               >
                 {section.locked && (
                   <div className="absolute inset-0 bg-black/20 backdrop-grayscale backdrop-blur-[1px] z-20 flex flex-col items-center justify-center">
@@ -285,16 +276,18 @@ const wheelDataConfig = {
                   <p className="w-full bg-[#F4EBFF] rounded-xl px-4 py-3 text-center text-black text-sm lg:text-base leading-relaxed">
                     {section.description}
                   </p>
-                  <span className="bg-[#7F4DC5] text-white font-bold px-7 py-3 rounded-xl shadow-md transition-shadow duration-300 group-hover:shadow-lg ring-0 group-hover:ring-2 group-hover:ring-[#8B47FF]/20 text-xs lg:text-sm text-center leading-tight tracking-[0.14em] uppercase cursor-pointer">
-                    {section.btnLabel}
-                  </span>
                 </div>
               </Link>
             ))}
           </div>
         </section>
 
-        <section className="rounded-2xl border-2 border-[#8B47FF] bg-white/85 shadow-xl shadow-purple-100/70 backdrop-blur overflow-hidden p-8">
+        <section className="flex flex-col gap-8">
+          <div className="group relative bg-white/60 border border-[#8B47FF]/20 shadow-sm overflow-hidden p-8 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:border-[#7F4DC5]/55">
+          <div className="text-center mb-8">
+            <h2 className="text-4xl font-bold tracking-[0.16em] text-black">Mon Fil rouge</h2>
+            <p className="mt-5 text-[#7F4DC5] font-bold tracking-[0.32em] uppercase text-sm">Ta routine douce, jour après jour.</p>
+          </div>
           {isLoaded ? (
             favori ? (
               <div className="flex flex-col gap-6">
@@ -317,6 +310,7 @@ const wheelDataConfig = {
           ) : (
             <div className="py-10 text-center text-purple-400">Chargement de ton Fil Rouge...</div>
           )}
+          </div>
         </section>
 
       </main>

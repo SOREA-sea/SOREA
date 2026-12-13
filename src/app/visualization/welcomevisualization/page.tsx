@@ -16,7 +16,7 @@ export default function VisualisationPage() {
       
       {/* NAVBAR */}
       <div className="w-full relative z-30">
-        <div className="max-w-[1440px] mx-auto px-[96px] pt-[24px]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-[96px] pt-[24px]">
           <Navbar />
         </div>
       </div>
@@ -25,7 +25,7 @@ export default function VisualisationPage() {
       <main className="flex-1 w-full flex flex-col items-center relative">
         
         {/* SECTION HÉRO (Titre + Description + Bouton + Pellicule emprisonnée) */}
-        <section className="w-full max-w-[1440px] mx-auto px-[96px] pt-[60px] pb-[60px] relative flex flex-col lg:flex-row items-center justify-between min-h-[480px] overflow-hidden rounded-3xl">
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] pt-[60px] pb-[60px] relative flex flex-col lg:flex-row items-center justify-between min-h-[480px] overflow-hidden rounded-3xl">
           {/* Dégradés haut et bas (blanc vers transparent) */}
           <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#FBF9FE] to-transparent z-10 pointer-events-none" />
           <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#FBF9FE] to-transparent z-10 pointer-events-none" />
@@ -56,7 +56,7 @@ export default function VisualisationPage() {
         </section>
 
         {/* SECTION APPAREIL PHOTO AVEC DIAPORAMA & GALERIE */}
-        <section id="projection" className="w-full max-w-[1440px] mx-auto px-[96px] py-[60px] flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
+        <section id="projection" className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] py-[60px] flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
           
           {/* Appareil photo interactif avec écran Diaporama */}
           <div className="flex-1 flex justify-center items-center max-w-[500px]">
@@ -74,7 +74,7 @@ export default function VisualisationPage() {
         </section>
 
         {/* SECTION "Les bienfaits de se visualiser" */}
-        <section className="w-full max-w-[1440px] mx-auto px-[96px] py-[80px] flex flex-col items-center">
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] py-[80px] flex flex-col items-center">
           
           {/* Titre avec soulignement */}
           <div className="flex flex-col items-center mb-16">

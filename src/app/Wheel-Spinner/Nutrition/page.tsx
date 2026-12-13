@@ -65,7 +65,7 @@ export default function PageNutrition() {
       
       {/* NAVBAR */}
       <div className="w-full">
-        <div className="max-w-[1440px] mx-auto px-[96px] pb-[24px] pt-[24px]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-[96px] pb-[24px] pt-[24px]">
           <Navbar />
         </div>
       </div>
@@ -103,7 +103,7 @@ export default function PageNutrition() {
         <div className="w-full max-w-[1440px] mx-auto flex flex-col items-center">
           
           {/* Bouton Retour stylé */}
-          <div className="w-full max-w-[1440px] mx-auto px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
+          <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
           <div className="flex flex-col items-start gap-2 pointer-events-auto w-fit">
             <Link 
               href="/Wheel-Spinner" // Lien vers la page de sélection

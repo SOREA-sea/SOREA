@@ -12,11 +12,11 @@ import ZoneReservee from "@/components/ZoneReservee";
 export default function MiroirLandingPage() {
 
   return (
-    <div className="min-h-screen flex flex-col w-full bg-[#fcfbfe] font-sans text-gray-800">
+    <div className="min-h-screen flex flex-col w-full bg-[#fcfbfe] font-sans text-gray-800 overflow-x-hidden">
       
       {/* NAVBAR */}
       <div className="w-full">
-        <div className="max-w-[1440px] mx-auto px-[96px] pt-[24px]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-[96px] pt-[24px]">
           <Navbar />
         </div>
       </div>
@@ -25,7 +25,7 @@ export default function MiroirLandingPage() {
       <main className="flex-1 w-full flex flex-col items-center">
         
         {/* SECTION HÉRO (Haut de page) */}
-        <section className="w-full max-w-[1440px] mx-auto px-[96px] pt-[80px] pb-[60px] flex flex-col lg:flex-row items-center justify-between gap-12">
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] pt-[80px] pb-[60px] flex flex-col lg:flex-row items-center justify-between gap-12">
           
           {/* Texte de gauche */}
           <div className="flex flex-col items-start max-w-[600px] gap-12">
@@ -52,7 +52,7 @@ export default function MiroirLandingPage() {
         </section>
 
         {/* SECTION ÉTAPES (01, 02, 03) */}
-        <section className="w-full max-w-[1440px] mx-auto px-[96px] py-[60px]">
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] py-[60px]">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             
             {/* Étape 1 */}
@@ -87,7 +87,7 @@ export default function MiroirLandingPage() {
 
         {/* SECTION APPEL À L'ACTION FINAL */}
         {/* SECTION : Crée ton Affirmation avec bouton et galerie sur la droite */}
-        <section className="w-full max-w-[1440px] mx-auto px-[96px] py-[40px] flex flex-col lg:flex-row items-center justify-between gap-12 bg-purple-50/50 rounded-3xl my-12 border border-purple-100/60">
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] py-[40px] flex flex-col lg:flex-row items-center justify-between gap-12 bg-purple-50/50 rounded-3xl my-12 border border-purple-100/60">
           
           {/* Colonne de gauche : Titre et Tableau d'affirmation */}
           <div className="flex flex-col items-center justify-center gap-6 flex-1">

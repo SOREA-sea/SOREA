@@ -104,7 +104,7 @@ export default function PageBienEtre() {
           {/* 1. En-tête de la zone de jeu (Retour, Style, Favoris) */}
     
     {/* Bouton Retour stylé */}
-          <div className="w-full max-w-[1440px] mx-auto px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
+          <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
           <div className="flex flex-col items-start gap-2 pointer-events-auto w-fit">
             <Link 
               href="/Wheel-Spinner" // Lien vers la page de sélection

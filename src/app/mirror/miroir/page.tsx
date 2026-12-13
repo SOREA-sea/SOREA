@@ -937,7 +937,7 @@ export default function NouvellePage() {
 
       {/* NAVBAR */}
       <div className="w-full">
-        <div className="max-w-[1440px] mx-auto px-[96px] pb-[24px]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-[96px] pb-[24px]">
           <Navbar />
         </div>
       </div>
@@ -949,7 +949,7 @@ export default function NouvellePage() {
       <main className="flex-1 w-full flex flex-col items-center relative">
         
         {/* Bouton "Retour" positionné en mode flottant sous la Navbar avec les mêmes marges (px-[96px]) */}
-        <div className="w-full max-w-[1440px] mx-auto px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
+        <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
           <div className="flex flex-col items-start gap-2 pointer-events-auto w-fit">
             <Link href="welcomemirror" data-sans-compte>
               <button className="flex items-center gap-2 bg-white text-[#8B47FF] font-bold px-6 py-3 rounded-xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border border-[#8B47FF]">
@@ -959,7 +959,7 @@ export default function NouvellePage() {
           </div>
         </div>
 
-        <div className="w-full max-w-[1440px] mx-auto px-[96px] flex flex-col items-center pt-[100px] pb-[24px]">
+        <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] flex flex-col items-center pt-[100px] pb-[24px]">
           <div className="w-full mb-6 flex flex-col items-start gap-2">
             {/* Le bouton a été remonté en mode flottant */}
           </div>
