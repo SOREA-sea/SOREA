@@ -7,6 +7,12 @@ export function userAgentDe(request: Request): string | null {
   return ua ? ua.slice(0, 300) : null;
 }
 
+// Adresse IP de la requête (premier maillon de x-forwarded-for, posé par Railway), pour la limitation anti-abus.
+// « local » en développement, où l'en-tête est absent.
+export function ipDe(request: Request): string {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+}
+
 // « Chrome sur Windows », « Safari sur iPhone »... (l'ordre des tests compte : Edge et Opera contiennent « Chrome »)
 export function decrireAppareil(ua: string | null | undefined): string {
   if (!ua) return "Appareil inconnu";

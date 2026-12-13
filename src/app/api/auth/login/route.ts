@@ -1,15 +1,29 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
-import { userAgentDe } from "@/lib/appareil";
+import { ipDe, userAgentDe } from "@/lib/appareil";
 import { echeanceSession, optionsCookieSession } from "@/lib/session";
 import bcrypt from "bcrypt";
 import { COOKIE_2FA, DUREE_ATTENTE_2FA_S, ouvrirAttente2fa } from "@/lib/connexion2fa";
+import { checkRateLimit } from "@/lib/rateLimiter";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { email, password } = body;
+
+    // Anti-force-brute : on borne les essais par adresse IP (le point d'entrée) et par e-mail (un compte visé).
+    // Les demandes de réinitialisation ont déjà leur propre limite.
+    const emailNormalise = typeof email === "string" ? email.toLowerCase().trim() : "";
+    const tropDEssais =
+      !checkRateLimit(`login-ip:${ipDe(request)}`, 20, 10 * 60_000).allowed ||
+      (emailNormalise && !checkRateLimit(`login-email:${emailNormalise}`, 8, 15 * 60_000).allowed);
+    if (tropDEssais) {
+      return NextResponse.json(
+        { error: "Trop de tentatives de connexion. Patiente quelques minutes avant de réessayer." },
+        { status: 429 }
+      );
+    }
 
     const blockedEmails1 = [
       "rangassamysharmila@gmail.com",

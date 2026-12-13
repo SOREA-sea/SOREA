@@ -4,11 +4,18 @@ import prisma from "@/lib/prisma";
 import { envoyerLienVerification, origineDe } from "@/lib/verificationEmail";
 import bcrypt from "bcrypt";
 import { validateEmailFormat, validatePassword } from "@/app/api//utils/validation";
+import { ipDe } from "@/lib/appareil";
+import { checkRateLimit } from "@/lib/rateLimiter";
 
 export async function POST(req: NextRequest) {
   try {
+    // Anti-abus : pas de création de comptes en masse depuis une même adresse
+    if (!checkRateLimit(`register-ip:${ipDe(req)}`, 5, 15 * 60_000).allowed) {
+      return NextResponse.json({ error: "Trop de tentatives. Réessaie dans quelques minutes." }, { status: 429 });
+    }
+
     const body = await req.json();
-    const { firstName, lastName, email, password, isCoach, birthDate } = body;
+    const { firstName, lastName, email, password, birthDate } = body;
 //code d'interdiction juste après la récupération de l'email
     const blockedEmails1 = [
       "rangassamysharmila@gmail.com",
@@ -86,7 +93,9 @@ export async function POST(req: NextRequest) {
         lastName: lastName.trim(),
         email: email.toLowerCase().trim(),
         password: passwordHash,
-        role: isCoach ? "coach" : "user",
+        // L'inscription publique crée toujours une membre. Un compte coach est attribué par une administratrice
+        // (page Utilisateurs) : on ne fait jamais confiance à un « isCoach » envoyé par le navigateur.
+        role: "user",
         birthDate: dateAnniversaire,
         twoFactorEnabled: false,
         // Consentement aux données de santé coché à l'inscription (facultatif, RGPD article 9)
@@ -98,12 +107,7 @@ export async function POST(req: NextRequest) {
     // Plus grand rêve : colonne lue et écrite en SQL (pas besoin de régénérer le client Prisma)
     await prisma.$executeRaw`UPDATE "User" SET "plusGrandReve" = ${reve} WHERE id = ${user.id}`;
 
-    // create CoachProfile if needed
-    if (isCoach) {
-      await prisma.coachProfile.create({ data: { userId: user.id } });
-    }
-
-    // Adresse à confirmer avant toute connexion (comme Discord) : lien envoyé par e-mail, pas de session ouverte
+// Adresse à confirmer avant toute connexion (comme Discord) : lien envoyé par e-mail, pas de session ouverte
     // (envoi raté : le compte reste créé, le lien pourra être renvoyé depuis l'écran qui suit ou la connexion)
     try {
       await envoyerLienVerification(user, origineDe(req));
