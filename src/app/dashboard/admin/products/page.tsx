@@ -719,7 +719,7 @@ export default function AdminProductsPage() {
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-700">
+            <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">
               Admin
             </span>
           </div>
@@ -730,7 +730,7 @@ export default function AdminProductsPage() {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="flex items-center bg-white border border-[#8B47FF] rounded-full p-1.5 shadow-xs">
+          <div className="flex items-center bg-white border border-SOREA-V1 rounded-full p-1.5 shadow-xs">
             {(["Jeux", "Shop", "Coaching"] as const).map((tab) => {
               const isActive = activeTab === tab;
               return (
@@ -770,7 +770,7 @@ export default function AdminProductsPage() {
         <div className={`p-4 rounded-2xl text-sm font-medium ${
           message.type === "success"
             ? "bg-green-50/80 text-green-700 border border-green-200"
-            : "bg-red-50/80 text-red-600 border border-red-200"
+            : "bg-red-50/80 text-[var(--color-SOREA-Red)] border border-red-200"
         }`}>
           {message.text}
         </div>
@@ -838,14 +838,14 @@ export default function AdminProductsPage() {
               <button 
                 type="button"
                 onClick={() => setActiveAffirmationTab("galerie")}
-                className={`font-bold pb-1 cursor-pointer transition-colors ${activeAffirmationTab === "galerie" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
+                className={`font-bold pb-1 cursor-pointer transition-colors ${activeAffirmationTab === "galerie" ? "text-SOREA-V1 border-b-2 border-SOREA-V1" : "text-gray-400 hover:text-gray-600"}`}
               >
                 Vente
               </button>
               <button 
                 type="button"
                 onClick={() => setActiveAffirmationTab("corbeille")}
-                className={`font-bold pb-1 cursor-pointer transition-colors ${activeAffirmationTab === "corbeille" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
+                className={`font-bold pb-1 cursor-pointer transition-colors ${activeAffirmationTab === "corbeille" ? "text-SOREA-V1 border-b-2 border-SOREA-V1" : "text-gray-400 hover:text-gray-600"}`}
               >
                 Corbeille
               </button>
@@ -858,7 +858,7 @@ export default function AdminProductsPage() {
                     <div className="flex justify-between items-center">
                       <label className="text-sm font-bold text-gray-900">Créer ta nouvelle affirmation</label>
                       <span className="text-xs text-gray-500 font-medium">
-                        <span className={currentAffirmationTitle.replace(/\s/g, "").length >= 20 ? "text-red-500 font-bold" : ""}>
+                        <span className={currentAffirmationTitle.replace(/\s/g, "").length >= 20 ? "text-[var(--color-SOREA-Red)] font-bold" : ""}>
                           {currentAffirmationTitle.replace(/\s/g, "").length}
                         </span>
                         /30
@@ -878,8 +878,8 @@ export default function AdminProductsPage() {
                       placeholder="Titre de l'affirmaton (ex: Mon abondance)..."
                       className={`w-full bg-white border rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 ${
                         affirmationErrors.title
-                          ? "border-red-500 ring-2 ring-red-500 focus:ring-red-500"
-                          : "border-purple-200 focus:ring-[#8B47FF]"
+                          ? "border-[var(--color-SOREA-Red)] ring-2 ring-[var(--color-SOREA-Red)] focus:ring-[var(--color-SOREA-Red)]"
+                          : "border-purple-200 focus:ring-SOREA-V1"
                       }`}
                       autoFocus
                     />
@@ -895,7 +895,7 @@ export default function AdminProductsPage() {
                         value={currentAffirmationPrice}
                         onChange={(e) => setCurrentAffirmationPrice(e.target.value)}
                         placeholder="Prix de l'affirmation (ex: 0.95)"
-                        className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 pr-10 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#8B47FF]"
+                        className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 pr-10 text-gray-800 focus:outline-none focus:ring-2 focus:ring-SOREA-V1"
                       />
                     </div>
                   </div>
@@ -917,8 +917,8 @@ export default function AdminProductsPage() {
                       placeholder="J'avance vers ce qui me tiens à coeur..."
                       className={`w-full bg-white border rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 h-28 resize-none whitespace-pre-line overflow-y-auto ${
                         affirmationErrors.text
-                          ? "border-red-500 ring-2 ring-red-500 focus:ring-red-500"
-                          : "border-purple-200 focus:ring-[#8B47FF]"
+                          ? "border-[var(--color-SOREA-Red)] ring-2 ring-[var(--color-SOREA-Red)] focus:ring-[var(--color-SOREA-Red)]"
+                          : "border-purple-200 focus:ring-SOREA-V1"
                       }`}
                     />
                   </div>
@@ -926,7 +926,7 @@ export default function AdminProductsPage() {
                     <div className="flex justify-between items-center">
                       <label className="text-sm font-bold text-gray-900">Entrez une description</label>
                       <span className="text-xs text-gray-500 font-medium">
-                        <span className={currentAffirmationDescription.replace(/\s/g, "").length >= 140 ? "text-red-500 font-bold" : "font-medium"}>
+                        <span className={currentAffirmationDescription.replace(/\s/g, "").length >= 140 ? "text-[var(--color-SOREA-Red)] font-bold" : "font-medium"}>
                           {currentAffirmationDescription.replace(/\s/g, "").length}
                         </span>
                         /150
@@ -945,8 +945,8 @@ export default function AdminProductsPage() {
                       placeholder="Adopte un meilleur enthousiasme pour ton quotidien..."
                       className={`w-full bg-white border rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 h-28 resize-none whitespace-pre-line overflow-y-auto ${
                         affirmationErrors.description
-                          ? "border-red-500 ring-2 ring-red-500 focus:ring-red-500"
-                          : "border-purple-200 focus:ring-[#8B47FF]"
+                          ? "border-[var(--color-SOREA-Red)] ring-2 ring-[var(--color-SOREA-Red)] focus:ring-[var(--color-SOREA-Red)]"
+                          : "border-purple-200 focus:ring-SOREA-V1"
                       }`}
                     />
                   </div>
@@ -962,7 +962,7 @@ export default function AdminProductsPage() {
                   </button>
                   <button 
                     type="submit"
-                    className="bg-[#8B47FF] text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors cursor-pointer"
+                    className="bg-SOREA-V1 text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors cursor-pointer"
                   >
                     {editingAffirmationId ? "Mettre à jour" : "Ajouter"}
                   </button>
@@ -987,7 +987,7 @@ export default function AdminProductsPage() {
                           </span>
                         </div>
                         <div className="w-full flex justify-end">
-                          <span className="text-xs font-semibold" style={{ color: "#7F6674" }}>
+                          <span className="text-xs font-semibold" style={{ color: "var(--color-Gris1-SOREA)" }}>
                             {card.price ? card.price.toFixed(2) : "0.95"}€
                           </span>
                         </div>
@@ -1001,20 +1001,20 @@ export default function AdminProductsPage() {
                           {!card.isSent && (
                             <button 
                               onClick={() => sendToShop(card)}
-                              className="flex items-center gap-2 text-xs font-semibold text-[#8B47FF] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                              className="flex items-center gap-2 text-xs font-semibold text-SOREA-V1 hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                             >
                               📤 Envoyer
                             </button>
                           )}
                           <button 
                             onClick={() => startDuplicateAffirmation(card)}
-                            className="flex items-center gap-2 text-xs font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                            className="flex items-center gap-2 text-xs font-semibold text-gray-700 hover:text-SOREA-V1 hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                           >
                             📋 Dupliquer
                           </button>
                           <button 
                             onClick={() => deleteAffirmationCard(card.id)}
-                            className="flex items-center gap-2 text-xs font-semibold text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                            className="flex items-center gap-2 text-xs font-semibold text-[var(--color-SOREA-Red)] hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                           >
                             🗑️ Supprimer
                           </button>
@@ -1057,7 +1057,7 @@ export default function AdminProductsPage() {
                           </button>
                           <button 
                             onClick={() => permanentDeleteAffirmationCard(card.id)}
-                            className="flex items-center gap-2 text-xs font-semibold text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                            className="flex items-center gap-2 text-xs font-semibold text-[var(--color-SOREA-Red)] hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                           >
                             🗑️ Supprimer définitivement
                           </button>
@@ -1095,14 +1095,14 @@ export default function AdminProductsPage() {
               <button 
                 type="button"
                 onClick={() => setActiveVisualisationTab("galerie")}
-                className={`font-bold pb-1 cursor-pointer transition-colors ${activeVisualisationTab === "galerie" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
+                className={`font-bold pb-1 cursor-pointer transition-colors ${activeVisualisationTab === "galerie" ? "text-SOREA-V1 border-b-2 border-SOREA-V1" : "text-gray-400 hover:text-gray-600"}`}
               >
                 Vente
               </button>
               <button 
                 type="button"
                 onClick={() => setActiveVisualisationTab("corbeille")}
-                className={`font-bold pb-1 cursor-pointer transition-colors ${activeVisualisationTab === "corbeille" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
+                className={`font-bold pb-1 cursor-pointer transition-colors ${activeVisualisationTab === "corbeille" ? "text-SOREA-V1 border-b-2 border-SOREA-V1" : "text-gray-400 hover:text-gray-600"}`}
               >
                 Corbeille
               </button>
@@ -1125,7 +1125,7 @@ export default function AdminProductsPage() {
                       <div className="flex justify-between items-center">
                         <label className="text-sm font-bold text-gray-900">Titre de la pellicule</label>
                         <span className="text-xs text-gray-500 font-medium">
-                          <span className={currentVisTitle.replace(/\s/g, "").length >= 20 ? "text-red-500 font-bold" : ""}>
+                          <span className={currentVisTitle.replace(/\s/g, "").length >= 20 ? "text-[var(--color-SOREA-Red)] font-bold" : ""}>
                             {currentVisTitle.replace(/\s/g, "").length}
                           </span>
                           /30
@@ -1145,8 +1145,8 @@ export default function AdminProductsPage() {
                         placeholder="Titre de la pellicule (ex: Voyage de rêve)..."
                         className={`w-full bg-white border rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 ${
                           visErrors.title
-                            ? "border-red-500 ring-2 ring-red-500 focus:ring-red-500"
-                            : "border-purple-200 focus:ring-[#8B47FF]"
+                            ? "border-[var(--color-SOREA-Red)] ring-2 ring-[var(--color-SOREA-Red)] focus:ring-[var(--color-SOREA-Red)]"
+                            : "border-purple-200 focus:ring-SOREA-V1"
                         }`}
                         autoFocus
                       />
@@ -1161,7 +1161,7 @@ export default function AdminProductsPage() {
                         value={currentVisPrice}
                         onChange={(e) => setCurrentVisPrice(e.target.value)}
                         placeholder="Prix (ex: 0.95)"
-                        className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#8B47FF]"
+                        className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-SOREA-V1"
                       />
                     </div>
                   </div>
@@ -1204,7 +1204,7 @@ export default function AdminProductsPage() {
                       }}
                       className={`flex items-center gap-2 border font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer text-sm ${
                         isAdjustMode
-                          ? "bg-[#8B47FF] text-white border-[#8B47FF]"
+                          ? "bg-SOREA-V1 text-white border-SOREA-V1"
                           : "bg-white border-purple-300 text-purple-900 hover:bg-purple-100/50"
                       }`}
                     >
@@ -1252,10 +1252,10 @@ export default function AdminProductsPage() {
                               setDraggedImageIndex(null);
                               setDragOverImageIndex(null);
                             }}
-                            className={`relative flex items-center shrink-0 ${isAdjustMode ? "cursor-pointer ring-2 ring-[#8B47FF] " : ""}`}
+                            className={`relative flex items-center shrink-0 ${isAdjustMode ? "cursor-pointer ring-2 ring-SOREA-V1 " : ""}`}
                           >
                             {!isAdjustMode && dragOverImageIndex === idx && (
-                              <div className="w-1 h-20 bg-[#7F4DC5] rounded-full mr-2 transition-all animate-pulse" />
+                              <div className="w-1 h-20 bg-SOREA-V1 rounded-full mr-2 transition-all animate-pulse" />
                             )}
 
                             <div className="relative w-24 h-24 overflow-hidden border border-purple-200 cursor-grab active:cursor-grabbing group bg-purple-50/50 flex items-center justify-center bg-black/10">
@@ -1275,7 +1275,7 @@ export default function AdminProductsPage() {
                                 <button
                                   type="button"
                                   onClick={() => removeImageFromVisPellicule(idx)}
-                                  className="absolute top-1 right-1 bg-black/60 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 cursor-pointer"
+                                  className="absolute top-1 right-1 bg-black/60 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[var(--color-SOREA-Red)] cursor-pointer"
                                 >
                                   <X size={12} />
                                 </button>
@@ -1292,7 +1292,7 @@ export default function AdminProductsPage() {
                     <div className="flex justify-between items-center">
                       <label className="text-sm font-bold text-gray-900">Entrez une description</label>
                       <span className="text-xs text-gray-500 font-medium">
-                        <span className={currentVisDescription.replace(/\s/g, "").length >= 140 ? "text-red-500 font-bold" : ""}>
+                        <span className={currentVisDescription.replace(/\s/g, "").length >= 140 ? "text-[var(--color-SOREA-Red)] font-bold" : ""}>
                           {currentVisDescription.replace(/\s/g, "").length}
                         </span>
                         /150
@@ -1311,15 +1311,15 @@ export default function AdminProductsPage() {
                       placeholder="Adopte un meilleur enthousiasme pour ton quotidien..."
                       className={`w-full bg-white border rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 h-28 resize-none whitespace-pre-line overflow-y-auto ${
                         visErrors.description
-                          ? "border-red-500 ring-2 ring-red-500 focus:ring-red-500"
-                          : "border-purple-200 focus:ring-[#8B47FF]"
+                          ? "border-[var(--color-SOREA-Red)] ring-2 ring-[var(--color-SOREA-Red)] focus:ring-[var(--color-SOREA-Red)]"
+                          : "border-purple-200 focus:ring-SOREA-V1"
                       }`}
                     />
                   </div>
 
                   {/* Modale plein écran de rognage */}
                   {selectedImageIndex !== null && currentVisImages[selectedImageIndex] && (
-                    <div className="fixed inset-0 z-[200000] bg-[#212121] backdrop-blur-md flex items-center justify-center animate-fade-in select-none">
+                    <div className="fixed inset-0 z-[200000] bg-[var(--text-Ecriture)] backdrop-blur-md flex items-center justify-center animate-fade-in select-none">
                       <h3 className="absolute top-[3vh] left-[3vw] text-white text-lg font-medium tracking-wide z-[100000]">
                         Zoom et maintien pour ajuster
                       </h3>
@@ -1350,7 +1350,7 @@ export default function AdminProductsPage() {
                             step="0.05"
                             value={cropScale}
                             onChange={(e) => setCropScale(parseFloat(e.target.value))}
-                            className="h-44 w-2 accent-[#8B47FF] cursor-pointer bg-white/20 rounded-lg appearance-none my-2"
+                            className="h-44 w-2 accent-SOREA-V1 cursor-pointer bg-white/20 rounded-lg appearance-none my-2"
                             style={{ writingMode: "vertical-lr", direction: "rtl" }}
                           />
                           <span className="text-xs font-bold text-purple-300">
@@ -1375,7 +1375,7 @@ export default function AdminProductsPage() {
                               setCropScale(1);
                               setCropPos({ x: 0, y: 0 });
                             }}
-                            className="bg-[#8B47FF] text-white font-bold px-6 py-2.5 rounded-xl shadow-lg hover:bg-[#7535e6] transition-all cursor-pointer text-xs w-full mt-2"
+                            className="bg-SOREA-V1 text-white font-bold px-6 py-2.5 rounded-xl shadow-lg hover:bg-[#7535e6] transition-all cursor-pointer text-xs w-full mt-2"
                           >
                             Valider
                           </button>
@@ -1430,7 +1430,7 @@ export default function AdminProductsPage() {
                     </button>
                     <button 
                       type="submit"
-                      className="bg-[#8B47FF] text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors cursor-pointer"
+                      className="bg-SOREA-V1 text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors cursor-pointer"
                     >
                       {editingVisId ? "Mettre à jour" : "Ajouter"}
                     </button>
@@ -1484,7 +1484,7 @@ export default function AdminProductsPage() {
                           </div>
                         </div>
                         <div className="w-full flex justify-end mt-1 px-2">
-                          <span className="text-xs font-semibold" style={{ color: "#7F6674" }}>
+                          <span className="text-xs font-semibold" style={{ color: "var(--color-Gris1-SOREA)" }}>
                             {card.price ? card.price.toFixed(2) : "0.95"}€
                           </span>
                         </div>
@@ -1498,20 +1498,20 @@ export default function AdminProductsPage() {
                           {!card.isSent && (
                             <button 
                               onClick={() => sendVisualisationToShop(card)}
-                              className="flex items-center gap-2 text-xs font-semibold text-[#8B47FF] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                              className="flex items-center gap-2 text-xs font-semibold text-SOREA-V1 hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                             >
                               📤 Envoyer
                             </button>
                           )}
                           <button 
                             onClick={() => startDuplicateVisualisation(card)}
-                            className="flex items-center gap-2 text-xs font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                            className="flex items-center gap-2 text-xs font-semibold text-gray-700 hover:text-SOREA-V1 hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                           >
                             📋 Dupliquer
                           </button>
                           <button 
                             onClick={() => deleteVisualisationCard(card.id)}
-                            className="flex items-center gap-2 text-xs font-semibold text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                            className="flex items-center gap-2 text-xs font-semibold text-[var(--color-SOREA-Red)] hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                           >
                             🗑️ Supprimer
                           </button>
@@ -1554,7 +1554,7 @@ export default function AdminProductsPage() {
                           </button>
                           <button 
                             onClick={() => permanentDeleteVisualisationCard(card.id)}
-                            className="flex items-center gap-2 text-xs font-semibold text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                            className="flex items-center gap-2 text-xs font-semibold text-[var(--color-SOREA-Red)] hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                           >
                             🗑️ Supprimer définitivement
                           </button>
@@ -1582,14 +1582,14 @@ export default function AdminProductsPage() {
             <button 
               type="button"
               onClick={() => setActiveShopTab("galerie")}
-              className={`font-bold pb-1 cursor-pointer transition-colors ${activeShopTab === "galerie" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
+              className={`font-bold pb-1 cursor-pointer transition-colors ${activeShopTab === "galerie" ? "text-SOREA-V1 border-b-2 border-SOREA-V1" : "text-gray-400 hover:text-gray-600"}`}
             >
               Catalogue ({products.length})
             </button>
             <button 
               type="button"
               onClick={() => setActiveShopTab("corbeille")}
-              className={`font-bold pb-1 cursor-pointer transition-colors ${activeShopTab === "corbeille" ? "text-[#8B47FF] border-b-2 border-[#8B47FF]" : "text-gray-400 hover:text-gray-600"}`}
+              className={`font-bold pb-1 cursor-pointer transition-colors ${activeShopTab === "corbeille" ? "text-SOREA-V1 border-b-2 border-SOREA-V1" : "text-gray-400 hover:text-gray-600"}`}
             >
               Corbeille ({productTrash.length})
             </button>
@@ -1761,7 +1761,7 @@ export default function AdminProductsPage() {
                   <button
                     onClick={() => deleteProduct(product.id, product.name)}
                     disabled={actionLoading === product.id}
-                    className="p-2 rounded-xl hover:bg-red-50 text-foreground/40 hover:text-red-500 transition-colors cursor-pointer"
+                    className="p-2 rounded-xl hover:bg-red-50 text-foreground/40 hover:text-[var(--color-SOREA-Red)] transition-colors cursor-pointer"
                     title="Supprimer"
                   >
                     <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -1809,7 +1809,7 @@ export default function AdminProductsPage() {
                             <p className="font-bold text-foreground truncate">{product.name}</p>
                             <p className="text-purple-600 font-bold text-sm">{product.price} €</p>
                           </div>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 bg-red-100 text-red-700">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 bg-red-100 text-[var(--color-SOREA-Red)]">
                             Supprimé
                           </span>
                         </div>
@@ -1828,7 +1828,7 @@ export default function AdminProductsPage() {
                       <button
                         onClick={() => permanentDeleteProduct(product.id, product.name)}
                         disabled={actionLoading === product.id}
-                        className="text-xs font-semibold text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                        className="text-xs font-semibold text-[var(--color-SOREA-Red)] hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
                       >
                         Supprimer définitivement
                       </button>

@@ -57,14 +57,14 @@ export default function JeLaisseParleMaPlume() {
             <main className="flex flex-col flex-grow items-center mx-auto w-[1440px] pt-[50px] pr-[96px] pb-[24px] pl-[96px]">
                 <div className="w-full mb-6">
                     <Link href="/mot-a-moi">
-                        <button className="flex items-center gap-2 bg-white text-[#8B47FF] font-bold px-6 py-3 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border-2 border-[#8B47FF]">
+                        <button className="flex items-center gap-2 bg-white text-SOREA-V1 font-bold px-6 py-3 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border-2 border-SOREA-V1">
                             ← Retour
                         </button>
                     </Link>
                 </div>
 
                 <div className="flex-grow flex flex-col items-center justify-center min-h-[400px] gap-8 w-full max-w-2xl">
-                    <h1 className="text-4xl font-bold text-[#8B47FF] text-center">Je laisse parler ma plume</h1>
+                    <h1 className="text-4xl font-bold text-SOREA-V1 text-center">Je laisse parler ma plume</h1>
                     <p className="text-center text-gray-600 max-w-2xl">
                         Réécris la phrase affichée. Les lettres incorrectes deviennent rouges et la validation se fait automatiquement.
                     </p>
@@ -74,7 +74,7 @@ export default function JeLaisseParleMaPlume() {
                             Phrase du jour :
                         </label>
                         <div className="relative">
-                            <div className="pointer-events-none absolute inset-0 min-h-[140px] w-full p-4 border-2 border-[#8B47FF] rounded-2xl bg-white text-left text-lg leading-7 font-sans whitespace-pre-wrap break-words z-10">
+                            <div className="pointer-events-none absolute inset-0 min-h-[140px] w-full p-4 border-2 border-SOREA-V1 rounded-2xl bg-white text-left text-lg leading-7 font-sans whitespace-pre-wrap break-words z-10">
                                 {currentSentence.split('').map((char, index) => {
                                     const isTyped = index < userInput.length;
                                     const expected = currentSentence[index];
@@ -87,7 +87,7 @@ export default function JeLaisseParleMaPlume() {
                                             key={`${char}-${index}`}
                                             className={
                                                 isErrorChar
-                                                    ? 'text-red-500'
+                                                    ? 'text-[var(--color-SOREA-Red)]'
                                                     : isCorrectChar
                                                         ? 'text-violet-600'
                                                         : 'text-gray-300'
@@ -141,7 +141,7 @@ export default function JeLaisseParleMaPlume() {
 
                     {!isLoading && feedback === 'incorrect' && (
                         <div className="w-full bg-red-50 border-2 border-red-400 rounded-2xl p-4 text-center">
-                            <p className="text-lg font-bold text-red-700">Ce n&apos;est pas tout à fait ça...</p>
+                            <p className="text-lg font-bold text-[var(--color-SOREA-Red)]">Ce n&apos;est pas tout à fait ça...</p>
                         </div>
                     )}
 
@@ -158,7 +158,7 @@ export default function JeLaisseParleMaPlume() {
                     </div>
 
                     {!isLoading && error && (
-                        <p className="text-center text-red-600 text-sm">{error}</p>
+                        <p className="text-center text-[var(--color-SOREA-Red)] text-sm">{error}</p>
                     )}
 
                     {isComplete && (

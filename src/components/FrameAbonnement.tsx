@@ -10,7 +10,7 @@ const HAUTEUR = 1920;
 // Taille maximale d'affichage (1 = taille de la maquette). Monte pour agrandir, baisse pour réduire.
 const ECHELLE_MAX = 0.6;
 
-const VIOLET = "#7F4DC5";
+const VIOLET = "var(--color-SOREA-V1)";
 const ROSE = "#E055B0";
 
 type Formule = "mensuel" | "annuel";
@@ -179,7 +179,7 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
                 style={{ left: 35, top: ligne.top, height: ligne.lignes.length * 24 }}
               >
                 <img src="/image_icone/LotusPuce.svg" alt="" style={{ width: 28, height: 28 }} />
-                <span style={{ marginLeft: 21, fontSize: 20, lineHeight: "24px", letterSpacing: "0.1em", color: "#212121" }}>
+                <span style={{ marginLeft: 21, fontSize: 20, lineHeight: "24px", letterSpacing: "0.1em", color: "var(--text-Ecriture)" }}>
                   {ligne.lignes.map((texte, i) => (
                     <span key={i}>
                       {i > 0 && <br />}
@@ -200,8 +200,8 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
           />
 
           {/* Séparateur avec étoile */}
-          <div className="absolute" style={{ left: 45, top: 1039, width: 405, borderTop: "2px dotted #8B47FF" }} />
-          <div className="absolute" style={{ left: 568, top: 1039, width: 400, borderTop: "2px dotted #8B47FF" }} />
+          <div className="absolute" style={{ left: 45, top: 1039, width: 405, borderTop: "2px dotted var(--color-SOREA-V1)" }} />
+          <div className="absolute" style={{ left: 568, top: 1039, width: 400, borderTop: "2px dotted var(--color-SOREA-V1)" }} />
           <svg className="absolute" style={{ left: 477, top: 1009, width: 62, height: 62 }} viewBox="0 0 24 24" fill={VIOLET}>
             <path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" />
           </svg>
@@ -241,7 +241,7 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
                       width: 28,
                       height: 28,
                       borderRadius: 9999,
-                      border: `2px solid ${choisie ? VIOLET : "#7F6674"}`,
+                      border: `2px solid ${choisie ? VIOLET : "var(--color-Gris1-SOREA)"}`,
                     }}
                   >
                     {choisie && <span style={{ width: 14, height: 14, borderRadius: 9999, background: VIOLET }} />}
@@ -250,7 +250,7 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
                   {/* Titre (+ pastille « Économisez 50% » pour l'annuel) */}
                   <span
                     className="absolute font-bold whitespace-nowrap"
-                    style={{ left: f.texteGauche - 2, top: 52 - 2 - 17, fontSize: 26, lineHeight: "34px", letterSpacing: "0.1em", color: "#212121" }}
+                    style={{ left: f.texteGauche - 2, top: 52 - 2 - 17, fontSize: 26, lineHeight: "34px", letterSpacing: "0.1em", color: "var(--text-Ecriture)" }}
                   >
                     {f.titre}
                   </span>
@@ -263,9 +263,9 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
                         width: 263,
                         height: 29,
                         borderRadius: 6,
-                        border: "1.5px solid #E256B3",
+                        border: "1.5px solid var(--color-SOREA-R1)",
                         background: "#FFF0F8",
-                        color: "#E256B3",
+                        color: "var(--color-SOREA-R1)",
                         fontSize: 20,
                         letterSpacing: "0.08em",
                       }}
@@ -275,7 +275,7 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
                   )}
                   <span
                     className="absolute whitespace-nowrap"
-                    style={{ left: f.texteGauche - 2, top: 97 - 2 - 17, fontSize: 25, lineHeight: "34px", letterSpacing: "0.08em", color: "#7F6674" }}
+                    style={{ left: f.texteGauche - 2, top: 97 - 2 - 17, fontSize: 25, lineHeight: "34px", letterSpacing: "0.08em", color: "var(--color-Gris1-SOREA)" }}
                   >
                     {f.detail}
                   </span>
@@ -283,7 +283,7 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
                   {/* Prix */}
                   <span
                     className="absolute font-bold whitespace-nowrap"
-                    style={{ right: 44 - 2, top: 75 - 2 - 17, fontSize: 26, lineHeight: "34px", letterSpacing: "0.06em", color: "#212121" }}
+                    style={{ right: 44 - 2, top: 75 - 2 - 17, fontSize: 26, lineHeight: "34px", letterSpacing: "0.06em", color: "var(--text-Ecriture)" }}
                   >
                     {f.prix}
                   </span>
@@ -296,7 +296,7 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
           {erreur && (
             <div
               className="absolute text-center"
-              style={{ left: 0, top: 1470, width: 1016, fontSize: 18, lineHeight: "24px", letterSpacing: "0.05em", color: "#C0392B" }}
+              style={{ left: 0, top: 1470, width: 1016, fontSize: 18, lineHeight: "24px", letterSpacing: "0.05em", color: "var(--color-SOREA-Red)" }}
             >
               {erreur}
             </div>
@@ -334,7 +334,7 @@ export default function FrameAbonnement({ onClose }: { onClose?: () => void }) {
           />
           <div
             className="absolute whitespace-nowrap"
-            style={{ left: 192, top: 1644, fontSize: 20, lineHeight: "30px", letterSpacing: "0.08em", color: "#7F6674" }}
+            style={{ left: 192, top: 1644, fontSize: 20, lineHeight: "30px", letterSpacing: "0.08em", color: "var(--color-Gris1-SOREA)" }}
           >
             Paiement sécurisé • Résiliation selon les conditions de l’offre
           </div>

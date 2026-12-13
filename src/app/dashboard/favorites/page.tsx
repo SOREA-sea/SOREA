@@ -180,7 +180,7 @@ export default function FavoritesPage() {
                   </div>
                   <button
                     onClick={() => removeFavorite(fav.id, "product")}
-                    className="self-start p-2 rounded-xl hover:bg-red-50 text-foreground/40 hover:text-red-500 transition-colors cursor-pointer shrink-0"
+                    className="self-start p-2 rounded-xl hover:bg-red-50 text-foreground/40 hover:text-[var(--color-SOREA-Red)] transition-colors cursor-pointer shrink-0"
                     title="Retirer des favoris"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -235,7 +235,7 @@ export default function FavoritesPage() {
                     </div>
                     <button
                       onClick={() => removeFavorite(fav.id, fav.type)}
-                      className="self-start p-2 rounded-xl hover:bg-red-50 text-foreground/40 hover:text-red-500 transition-colors cursor-pointer shrink-0"
+                      className="self-start p-2 rounded-xl hover:bg-red-50 text-foreground/40 hover:text-[var(--color-SOREA-Red)] transition-colors cursor-pointer shrink-0"
                       title="Retirer des favoris"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

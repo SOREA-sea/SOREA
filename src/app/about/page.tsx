@@ -9,7 +9,7 @@ export default function AboutPage() {
 
       <main className="max-w-6xl mx-auto px-6 py-16 space-y-20">
         <section>
-          <h1 className="text-center md:text-5xl font-bold text-[#000000] mb-4 mid underline tracking-wider">À propos</h1>
+          <h1 className="text-center md:text-5xl font-bold text-[var(--text-Ecriture)] mb-4 mid underline tracking-wider">À propos</h1>
           <h2 className="flex justify-center items-center">
           <Image src="/image_about_svg/Fleur_Fond 1.svg" alt="À propos" className="object-contain" width={360} height={360} />
           </h2>

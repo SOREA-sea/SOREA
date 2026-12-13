@@ -990,7 +990,7 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment,
                     key={`dot-${i}`}
                     className="absolute w-[8px] h-[8px] rounded-full z-[3] transition-colors duration-500"
                     style={{
-                      background: isYellow ? 'radial-gradient(circle, #FFFFFF 0%, #FDCF5A 100%)' : `radial-gradient(circle, #FFFFFF 0%, ${theme.borderCarte} 100%)`,
+                      background: isYellow ? 'radial-gradient(circle, #FFFFFF 0%, var(--color-SOREA-J1) 100%)' : `radial-gradient(circle, #FFFFFF 0%, ${theme.borderCarte} 100%)`,
                       transform: `rotate(${i * largeurCase}deg) translateY(-159px) translateZ(3px)`,
                       transformOrigin: 'center center'
                     }}

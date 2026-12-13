@@ -49,7 +49,7 @@ export default function MotDePasseOubliePage() {
           {message && (
             <div
               role={message.type === "erreur" ? "alert" : "status"}
-              className={`p-4 rounded-2xl text-sm font-medium ${message.type === "ok" ? "bg-green-50/80 text-green-700 border border-green-200" : "bg-red-50/80 text-red-600 border border-red-200"}`}
+              className={`p-4 rounded-2xl text-sm font-medium ${message.type === "ok" ? "bg-green-50/80 text-green-700 border border-green-200" : "bg-red-50/80 text-[var(--color-SOREA-Red)] border border-red-200"}`}
             >
               {message.texte}
             </div>

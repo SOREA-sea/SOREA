@@ -29,11 +29,11 @@ export default function MiroirLandingPage() {
           
           {/* Texte de gauche */}
           <div className="flex flex-col items-start max-w-[600px] gap-12">
-            <h1 className="text-4xl lg:text-3xl font-extrabold text-[#212121] tracking-tight">
+            <h1 className="text-4xl lg:text-3xl font-extrabold text-[var(--text-Ecriture)] tracking-tight">
               Prête à t'affirmer avec bienveillance ?
             </h1>
             <Link href="miroir">
-              <button className="bg-[#7F4DC5] text-white font-bold px-8 py-4 rounded-2xl shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
+              <button className="bg-SOREA-V1 text-white font-bold px-8 py-4 rounded-2xl shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
                 Activer mon miroir
               </button>
             </Link>
@@ -42,7 +42,7 @@ export default function MiroirLandingPage() {
           {/* Miroir de droite */}
           <div className="relative w-full max-w-[450px] h-[450px] flex items-center justify-center p-6">
             {/* Fond ovale lumineux avec dégradé et flou */}
-            <div className="absolute inset-0 m-auto w-[500px] h-[600px] rounded-[50%] bg-[#C0BBFC] blur-3xl opacity-85 pointer-events-none"></div>
+            <div className="absolute inset-0 m-auto w-[500px] h-[600px] rounded-[50%] bg-[var(--color-SOREA-V2)] blur-3xl opacity-85 pointer-events-none"></div>
             <img
               src="/image_Design-SOREA/miroir.svg"
               alt="Miroir affirmation"
@@ -57,7 +57,7 @@ export default function MiroirLandingPage() {
             
             {/* Étape 1 */}
             <div className="bg-white border border-purple-100 rounded-3xl p-8 shadow-sm flex flex-col gap-4">
-              <span className="text-2xl font-bold text-[#8B47FF]">01</span>
+              <span className="text-2xl font-bold text-SOREA-V1">01</span>
               <h3 className="text-xl font-bold text-gray-900">Inaugure ton miroir</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
                 Active ta caméra locale et ton micro intelligent, observe ton jolie reflet.
@@ -66,7 +66,7 @@ export default function MiroirLandingPage() {
 
             {/* Étape 2 */}
             <div className="bg-white border border-purple-100 rounded-3xl p-8 shadow-sm flex flex-col gap-4">
-              <span className="text-2xl font-bold text-[#8B47FF]">02</span>
+              <span className="text-2xl font-bold text-SOREA-V1">02</span>
               <h3 className="text-xl font-bold text-gray-900">Accueille de belles valeurs</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
                 Installe toi confortablement et répète des affirmations. Fais rayonner ton état d'esprit.
@@ -75,7 +75,7 @@ export default function MiroirLandingPage() {
 
             {/* Étape 3 */}
             <div className="bg-white border border-purple-100 rounded-3xl p-8 shadow-sm flex flex-col gap-4">
-              <span className="text-2xl font-bold text-[#8B47FF]">03</span>
+              <span className="text-2xl font-bold text-SOREA-V1">03</span>
               <h3 className="text-xl font-bold text-gray-900">Personnalise ton univers</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
                 Personnalise tes propres affirmations, inspirées de qui tu es, de la personne que tu souhaites devenir et de tes convictions propres.
@@ -91,7 +91,7 @@ export default function MiroirLandingPage() {
           
           {/* Colonne de gauche : Titre et Tableau d'affirmation */}
           <div className="flex flex-col items-center justify-center gap-6 flex-1">
-            <h2 className="text-xl lg:text-2xl font-bold text-[#212121] text-center">
+            <h2 className="text-xl lg:text-2xl font-bold text-[var(--text-Ecriture)] text-center">
               ↓ Crée ton Affirmation de cette manière ↓
             </h2>
             <AffirmationTable />
@@ -106,7 +106,7 @@ export default function MiroirLandingPage() {
 
         </section>
 <Link href="miroir">
-              <button className="bg-[#7F4DC5] text-white font-bold px-8 py-4 rounded-2xl shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
+              <button className="bg-SOREA-V1 text-white font-bold px-8 py-4 rounded-2xl shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
                 Activer mon miroir
               </button>
             </Link>

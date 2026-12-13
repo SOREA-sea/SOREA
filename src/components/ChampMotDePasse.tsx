@@ -15,7 +15,7 @@ export default function ChampMotDePasse({ className = "", ...props }: Omit<Input
         aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
         aria-pressed={visible}
         title={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#7F6674] hover:text-[#6A18A4] transition-colors cursor-pointer"
+        className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--color-Gris1-SOREA)] hover:text-[#6A18A4] transition-colors cursor-pointer"
       >
         {visible ? <EyeOff size={24} /> : <Eye size={24} />}
       </button>

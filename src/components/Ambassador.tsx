@@ -47,7 +47,7 @@ const SectionHero = () => (
 /* ─── Dot de la frise avec icône ─── */
 const FriseDot = ({ icon = "/image_ambassadrice_svg/TimeLine1.svg" }: { icon?: string }) => (
   <div className="w-20 h-20 bg-[#BEA7E3] rounded-full flex items-center justify-center flex-shrink-0">
-    <div className="w-[42px] h-[42px] bg-[#FEF0F9] rounded-full flex items-center justify-center">
+    <div className="w-[42px] h-[42px] bg-[var(--color-Rose-feature)] rounded-full flex items-center justify-center">
       <Image src={icon} alt="icone" width={23} height={23} className="object-contain" />
     </div>
   </div>
@@ -114,7 +114,7 @@ function DevenirAmbassadriceBtn() {
       className="border-none px-7 h-[50px] bg-white shadow-[0_3px_3.1px_rgba(186,152,244,0.7)]
       rounded-[10px] cursor-pointer font-['Roboto',sans-serif] font-black text-[16px] tracking-[0.1em]
       text-[#6a18a4] transition-[box-shadow,transform] duration-200 hover:shadow-[0_6px_16px_rgba(186,152,244,0.9)]
-      hover:-translate-y-0.5 hover:bg-gradient-to-r hover:from-[#8B47FF] hover:to-[#BA98F4] hover:text-white
+      hover:-translate-y-0.5 hover:bg-gradient-to-r hover:from-SOREA-V1 hover:to-[#BA98F4] hover:text-white
       hover:shadow-[0_0_0_4px_rgba(59,7,100,0.25),0_0_18px_rgba(59,7,100,0.5)] whitespace-nowrap disabled:opacity-50"
     >
       {isLoading ? "Vérification..." : "Je veux être membre de SOREA !"}
@@ -347,7 +347,7 @@ const SectionRejoindre = () => (
       <h1 className="text-[50px] font-bold tracking-[0.13em] underline text-center text-[#1a0533] max-w-[688px]">
         Rejoindre la communauté SOREA
       </h1>
-      <p className="text-[24px] tracking-[0.1em] text-black text-center">
+      <p className="text-[24px] tracking-[0.1em] text-[var(--text-Ecriture)] text-center">
         Rejoins nous et incarne nos valeurs en tant qu'ambassadrice.
       </p>
     </div>

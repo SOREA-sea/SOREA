@@ -132,7 +132,7 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
 
       {/* 🌟 NOUVEAU : Affichage du badge de notification sur "Mon suivi" */}
       {isMonSuivi && hasNotification && (
-        <span className="absolute top-0 -right-2 w-2 h-2 bg-[#00CEC9] rounded-full animate-pulse shrink-0 pointer-events-none" />
+        <span className="absolute top-0 -right-2 w-2 h-2 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse shrink-0 pointer-events-none" />
       )}
 
     </Link>
@@ -155,7 +155,7 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
               {sessionChecked || isAuthenticated ? ctaLabel : "Se connecter"}
               {/* Badge : synthèse du calendrier enregistrée (« Enregistrer les symptômes ») */}
               {isAuthenticated && notifEspace && (
-                <span className="absolute -top-1.5 -right-3 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+                <span className="absolute -top-1.5 -right-3 w-2.5 h-2.5 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse pointer-events-none" />
               )}
             </span>
           </Link>
@@ -203,7 +203,7 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
                   >
                     <span>{link.label}</span>
                     {isMonSuivi && hasNotification && (
-                      <span className="absolute top-2 right-3 w-2 h-2 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+                      <span className="absolute top-2 right-3 w-2 h-2 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse pointer-events-none" />
                     )}
                   </Link>
                 );
@@ -224,7 +224,7 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
               <span className="relative">
                 {sessionChecked || isAuthenticated ? ctaLabel : "Se connecter"}
                 {isAuthenticated && notifEspace && (
-                  <span className="absolute -top-1.5 -right-3 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+                  <span className="absolute -top-1.5 -right-3 w-2.5 h-2.5 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse pointer-events-none" />
                 )}
               </span>
             </Link>
@@ -316,7 +316,7 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
           bottom: -7px;
           height: 2px;
           border-radius: 999px;
-          background: linear-gradient(90deg, #8b47ff, #ff80c4);
+          background: linear-gradient(90deg, var(--color-SOREA-V1), #ff80c4);
           opacity: 0;
           transition: opacity 0.18s ease;
         }

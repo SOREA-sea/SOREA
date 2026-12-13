@@ -135,7 +135,7 @@ export default function RognagePhoto({ fichier, onAnnuler, onValider }: Props) {
         <p className="text-sm text-gray-600 mt-2">Déplace ta photo et zoome pour la placer dans le cercle.</p>
 
         {erreur ? (
-          <p className="text-sm text-red-600 mt-6">Impossible d&apos;ouvrir cette image. Essaie avec une autre photo.</p>
+          <p className="text-sm text-[var(--color-SOREA-Red)] mt-6">Impossible d&apos;ouvrir cette image. Essaie avec une autre photo.</p>
         ) : (
           <>
             <div
@@ -178,7 +178,7 @@ export default function RognagePhoto({ fichier, onAnnuler, onValider }: Props) {
                 step={0.01}
                 value={zoom}
                 onChange={(e) => changerZoom(Number(e.target.value))}
-                className="flex-1 accent-[#8B47FF] cursor-pointer"
+                className="flex-1 accent-[var(--color-SOREA-V1)] cursor-pointer"
                 aria-label="Zoom"
               />
               <span aria-hidden>+</span>
@@ -191,7 +191,7 @@ export default function RognagePhoto({ fichier, onAnnuler, onValider }: Props) {
             type="button"
             onClick={onAnnuler}
             disabled={envoi}
-            className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer disabled:opacity-60"
+            className="flex-1 rounded-2xl border border-[var(--color-SOREA-V1)] text-[var(--color-SOREA-V1)] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer disabled:opacity-60"
           >
             Annuler
           </button>
@@ -199,7 +199,7 @@ export default function RognagePhoto({ fichier, onAnnuler, onValider }: Props) {
             type="button"
             onClick={valider}
             disabled={!image || erreur || envoi}
-            className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer disabled:opacity-60"
+            className="flex-1 rounded-2xl bg-[var(--color-SOREA-V1)] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer disabled:opacity-60"
           >
             {envoi ? "Envoi…" : "Valider"}
           </button>

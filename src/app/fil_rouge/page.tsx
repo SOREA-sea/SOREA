@@ -209,14 +209,14 @@ export default function FilRougeDiscoverPage() {
               <button
                 type="button"
                 onClick={() => setEngagement(null)}
-                className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+                className="flex-1 rounded-2xl border border-SOREA-V1 text-SOREA-V1 font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="button"
                 onClick={confirmerEngagement}
-                className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+                className="flex-1 rounded-2xl bg-SOREA-V1 text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
               >
                 Mettre en favori
               </button>
@@ -252,7 +252,7 @@ export default function FilRougeDiscoverPage() {
       <main className="flex-1 mx-auto w-full max-w-[1200px] px-4 xl:px-[240px] pb-10" style={{ paddingTop: 110 }} /* sous la navbar fixe (78 px) */>
       {/* Titre et icône d'aide (explication du Fil Rouge) à sa droite */}
       <div className="flex items-center justify-center mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold" style={{ color: "#212121" }}>Ta Routine, ton Fil Rouge</h1>
+        <h1 className="text-3xl md:text-4xl font-bold" style={{ color: "var(--text-Ecriture)" }}>Ta Routine, ton Fil Rouge</h1>
         <AideFilRouge />
       </div>
 
@@ -324,7 +324,7 @@ export default function FilRougeDiscoverPage() {
                           onDelete={() => handleDelete(item.id)}
                           onEdit={() => !filRougeProtege(item.id, "modifier", () => setEditingId(item.id)) && setEditingId(item.id)}
                           fondBouton="rgba(255,255,255,0.75)"
-                          couleurBouton="#7F4DC5"
+                          couleurBouton="var(--color-SOREA-V1)"
                           style={{ top: 14, right: 14 }}
                         />
                       }
@@ -520,13 +520,13 @@ function FilRougeEditor({
 
   const numeros = steps.length >= 1 && steps.length <= 5 ? `/image_Design-SOREA/FilRougePurple${steps.length}.svg` : null;
   const champ =
-    "w-full border border-[#7F4DC5]/40 bg-white/85 text-gray-800 placeholder:text-[#7F6674] rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#8B47FF] focus:ring-2 focus:ring-purple-200";
+    "w-full border border-SOREA-V1/40 bg-white/85 text-gray-800 placeholder:text-[var(--color-Gris1-SOREA)] rounded-xl px-4 py-2.5 focus:outline-none focus:border-SOREA-V1 focus:ring-2 focus:ring-purple-200";
 
   return (
     <div
       ref={editeurRef}
       className="relative w-full flex flex-col md:flex-row shadow-lg"
-      style={{ backgroundColor: "#FBFAFF", borderRadius: 20, minHeight: 300, border: "1px solid #7F4DC5" }}
+      style={{ backgroundColor: "#FBFAFF", borderRadius: 20, minHeight: 300, border: "1px solid var(--color-SOREA-V1)" }}
     >
       {/* Deux halos doux derrière le verre, comme sur les cartes Fil Rouge : bleu en haut à gauche, violet en bas
           (rognés aux coins de la carte) */}
@@ -587,7 +587,7 @@ function FilRougeEditor({
                 onClick={() => ajouter(f.key)}
                 title={`Ajouter « ${NOM_JEU[f.key] ?? f.alt} »`}
                 aria-label={`Ajouter l'étape ${NOM_JEU[f.key] ?? f.alt}`}
-                className="w-16 h-16 p-2 rounded-xl border border-[#7F4DC5]/30 bg-white/80 hover:bg-white hover:border-[#8B47FF] hover:-translate-y-0.5 transition-all cursor-pointer"
+                className="w-16 h-16 p-2 rounded-xl border border-SOREA-V1/30 bg-white/80 hover:bg-white hover:border-SOREA-V1 hover:-translate-y-0.5 transition-all cursor-pointer"
               >
                 <div className="relative w-full h-full pointer-events-none">
                   <Image src={f.src} alt="" fill sizes="48px" className="object-contain" draggable={false} />
@@ -595,7 +595,7 @@ function FilRougeEditor({
               </button>
             ))}
             {disponibles.length === 0 && (
-              <p className="text-sm italic text-[#7F6674] self-center">Toutes les étapes sont dans ton Fil Rouge.</p>
+              <p className="text-sm italic text-[var(--color-Gris1-SOREA)] self-center">Toutes les étapes sont dans ton Fil Rouge.</p>
             )}
           </div>
         </div>
@@ -613,7 +613,7 @@ function FilRougeEditor({
             transform: "rotate(180deg)",
             letterSpacing: "0.35em",
             fontSize: 16,
-            color: "#7F4DC5",
+            color: "var(--color-SOREA-V1)",
             opacity: 0.85,
           }}
         >
@@ -647,16 +647,16 @@ function FilRougeEditor({
                         onClick={() => retirer(key)}
                         title={`Retirer « ${nom} » (glisser pour changer l'ordre)`}
                         aria-label={`Retirer l'étape ${nom}`}
-                        className="group relative w-[72px] h-[72px] p-2 rounded-xl border border-[#7F4DC5]/25 bg-white hover:border-[#E256B3] cursor-grab active:cursor-grabbing transition-colors"
+                        className="group relative w-[72px] h-[72px] p-2 rounded-xl border border-SOREA-V1/25 bg-white hover:border-[var(--color-SOREA-R1)] cursor-grab active:cursor-grabbing transition-colors"
                       >
                         <div className="relative w-full h-full pointer-events-none">
                           <Image src={jeu.src} alt="" fill sizes="56px" className="object-contain drop-shadow-md" draggable={false} />
                         </div>
-                        <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#E256B3] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+                        <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[var(--color-SOREA-R1)] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
                           <X size={12} />
                         </span>
                       </button>
-                      <span className="text-xs text-center leading-tight text-[#7F4DC5]">{nom}</span>
+                      <span className="text-xs text-center leading-tight text-SOREA-V1">{nom}</span>
                       {jeuReglable(key) && (
                         <ReglageJeuFilRouge cle={key} nom={nom} reglage={reglages[key]} onChange={(r) => changerReglage(key, r)} />
                       )}
@@ -666,7 +666,7 @@ function FilRougeEditor({
                           onClick={() => moveStep(index, -1)}
                           disabled={index === 0}
                           aria-label={`Avancer « ${nom} » d'une place`}
-                          className="text-[#8B47FF] hover:text-[#592592] disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                          className="text-SOREA-V1 hover:text-[#592592] disabled:opacity-25 cursor-pointer disabled:cursor-default"
                         >
                           ◁
                         </button>
@@ -675,7 +675,7 @@ function FilRougeEditor({
                           onClick={() => moveStep(index, 1)}
                           disabled={index === steps.length - 1}
                           aria-label={`Reculer « ${nom} » d'une place`}
-                          className="text-[#8B47FF] hover:text-[#592592] disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                          className="text-SOREA-V1 hover:text-[#592592] disabled:opacity-25 cursor-pointer disabled:cursor-default"
                         >
                           ▷
                         </button>
@@ -689,11 +689,11 @@ function FilRougeEditor({
         </div>
 
         <div className="flex justify-end items-center gap-3 mt-4">
-          {!pret && <span className="text-xs italic text-[#7F6674] mr-auto">{manque}</span>}
+          {!pret && <span className="text-xs italic text-[var(--color-Gris1-SOREA)] mr-auto">{manque}</span>}
           <button
             type="button"
             onClick={onCancel}
-            className="px-5 py-2 rounded-full border border-[#7F4DC5]/40 text-[#7F4DC5] hover:bg-purple-50 transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-full border border-SOREA-V1/40 text-SOREA-V1 hover:bg-purple-50 transition-colors cursor-pointer"
           >
             Annuler
           </button>
@@ -711,7 +711,7 @@ function FilRougeEditor({
               })
             }
             disabled={!pret}
-            className="bg-[#8B47FF] text-white font-bold px-6 py-2 rounded-full disabled:opacity-40 hover:shadow-md transition-all cursor-pointer disabled:cursor-default"
+            className="bg-SOREA-V1 text-white font-bold px-6 py-2 rounded-full disabled:opacity-40 hover:shadow-md transition-all cursor-pointer disabled:cursor-default"
           >
             Enregistrer
           </button>

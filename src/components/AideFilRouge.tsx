@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
-const VIOLET = "#7F4DC5";
+const VIOLET = "var(--color-SOREA-V1)";
 const VIOLET_FONCE = "#592592";
 
 // Icône d'aide à droite du titre de /fil_rouge : explique ce qu'est un Fil Rouge, son lien avec SOREA,
@@ -99,7 +99,7 @@ export default function AideFilRouge() {
                 <p>
                   Parce que la régularité fait la différence. En revenant chaque jour sur ton Fil Rouge, tu installes une
                   routine qui te fait du bien, et ta série te montre tout le chemin parcouru.{" "}
-                  <strong style={{ color: "#E256B3" }}>#renforcer_sa_discipline</strong>
+                  <strong style={{ color: "var(--color-SOREA-R1)" }}>#renforcer_sa_discipline</strong>
                 </p>
               )}
 
@@ -110,7 +110,7 @@ export default function AideFilRouge() {
                     Choisis ton Fil Rouge favori avec l&apos;étoile, puis clique sur <strong>« Je m&apos;engage »</strong>{" "}
                     sur sa carte : tu t&apos;engages avec lui pour <strong>7 jours</strong>. Il s&apos;ajoute tout seul à
                     ton Quotidien : il est dans ta Todo-List chaque jour, avec ta progression du jour (par exemple{" "}
-                    <strong style={{ color: "#DD2F2F" }}>1/3</strong>), et ton bouton devient « Continuer mon Fil Rouge ».
+                    <strong style={{ color: "var(--color-SOREA-Red)" }}>1/3</strong>), et ton bouton devient « Continuer mon Fil Rouge ».
                   </li>
                   <li>
                     Pendant ces 7 jours, cette tâche ne se supprime pas et ne se retire pas, et ton favori ne change pas.

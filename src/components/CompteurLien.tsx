@@ -27,7 +27,7 @@ export default function CompteurLien({ fin, onFin, texte = "Ton lien expire dans
       suppressHydrationWarning
       role="timer"
       aria-live="off"
-      className={`text-sm font-semibold p-3 rounded-2xl text-center border ${bientot ? "bg-red-50/80 text-red-600 border-red-200" : "bg-purple-50/80 text-[#6A18A4] border-purple-100"}`}
+      className={`text-sm font-semibold p-3 rounded-2xl text-center border ${bientot ? "bg-red-50/80 text-[var(--color-SOREA-Red)] border-red-200" : "bg-purple-50/80 text-[#6A18A4] border-purple-100"}`}
     >
       {reste > 0 ? (
         <>

@@ -263,13 +263,13 @@ export default function RouteDesDefis() {
                 <div className="flex gap-4 w-full justify-center">
                   <button 
                     onClick={consigne.fermer}
-                    className="px-8 py-2.5 bg-[#8B47FF] text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
+                    className="px-8 py-2.5 bg-SOREA-V1 text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
                   >
                     OK
                   </button>
                   <button 
                     onClick={consigne.nePlusAfficher}
-                    className="px-4 py-2.5 bg-transparent text-gray-400 font-medium hover:text-[#8B47FF] transition-colors text-sm underline underline-offset-2 cursor-pointer"
+                    className="px-4 py-2.5 bg-transparent text-gray-400 font-medium hover:text-SOREA-V1 transition-colors text-sm underline underline-offset-2 cursor-pointer"
                   >
                     Ne plus afficher
                   </button>
@@ -303,7 +303,7 @@ export default function RouteDesDefis() {
                   <div
                     className="absolute inset-0 z-0 pointer-events-none"
                     style={{
-                      background: "linear-gradient(to bottom, #F4C4E4 0%, rgba(244, 196, 228, 0.1) 100%)",
+                      background: "linear-gradient(to bottom, var(--color-SOREA-R2) 0%, rgba(244, 196, 228, 0.1) 100%)",
                       clipPath: survol === 'nutrition' ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)',
                       transition: 'clip-path 300ms ease-out',
                     }}
@@ -390,7 +390,7 @@ export default function RouteDesDefis() {
                   <div
                     className="absolute inset-0 z-0 pointer-events-none"
                     style={{
-                      background: "linear-gradient(to bottom, #B7F8F5 0%, rgba(183, 248, 245, 0.1) 100%)",
+                      background: "linear-gradient(to bottom, var(--color-Bleu-UX) 0%, rgba(183, 248, 245, 0.1) 100%)",
                       clipPath: survol === 'sport' ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)',
                       transition: 'clip-path 300ms ease-out',
                     }}

@@ -11,7 +11,7 @@ const HAUTEUR = 1621;
 // Taille maximale d'affichage (1 = taille de la maquette). Monte pour agrandir, baisse pour réduire.
 const ECHELLE_MAX = 0.5;
 
-const VIOLET = "#7F4DC5";
+const VIOLET = "var(--color-SOREA-V1)";
 
 export default function OffreSeptJours({ onClose }: { onClose: () => void }) {
   const [echelle, setEchelle] = useState(1);
@@ -137,7 +137,7 @@ export default function OffreSeptJours({ onClose }: { onClose: () => void }) {
             ].map((ligne) => (
               <div key={ligne.texte} className="absolute flex items-center whitespace-nowrap" style={{ left: 35, top: ligne.top, height: 28 }}>
                 <img src="/image_icone/LotusPuce.svg" alt="" style={{ width: 28, height: 28 }} />
-                <span style={{ marginLeft: 21, fontSize: 20, letterSpacing: "0.1em", color: "#212121" }}>{ligne.texte}</span>
+                <span style={{ marginLeft: 21, fontSize: 20, letterSpacing: "0.1em", color: "var(--text-Ecriture)" }}>{ligne.texte}</span>
               </div>
             ))}
           </div>
@@ -182,14 +182,14 @@ export default function OffreSeptJours({ onClose }: { onClose: () => void }) {
           />
           <div
             className="absolute whitespace-nowrap"
-            style={{ left: 192, top: 1112, fontSize: 20, lineHeight: "30px", letterSpacing: "0.08em", color: "#7F6674" }}
+            style={{ left: 192, top: 1112, fontSize: 20, lineHeight: "30px", letterSpacing: "0.08em", color: "var(--color-Gris1-SOREA)" }}
           >
             Paiement sécurisé • Résiliation selon les conditions de l’offre
           </div>
 
           {/* Séparateur avec étoile */}
-          <div className="absolute" style={{ left: 45, top: 1209, width: 405, borderTop: "2px dotted #8B47FF" }} />
-          <div className="absolute" style={{ left: 568, top: 1209, width: 400, borderTop: "2px dotted #8B47FF" }} />
+          <div className="absolute" style={{ left: 45, top: 1209, width: 405, borderTop: "2px dotted var(--color-SOREA-V1)" }} />
+          <div className="absolute" style={{ left: 568, top: 1209, width: 400, borderTop: "2px dotted var(--color-SOREA-V1)" }} />
           <svg className="absolute" style={{ left: 477, top: 1179, width: 62, height: 62 }} viewBox="0 0 24 24" fill={VIOLET}>
             <path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" />
           </svg>
@@ -218,7 +218,7 @@ export default function OffreSeptJours({ onClose }: { onClose: () => void }) {
           {/* Information sur la croix (ou erreur si le paiement ne démarre pas) */}
           <div
             className="absolute text-center"
-            style={{ left: 0, top: 1392, width: 1016, fontSize: 18, lineHeight: "24px", letterSpacing: "0.05em", color: erreur ? "#C0392B" : "#7F6674" }}
+            style={{ left: 0, top: 1392, width: 1016, fontSize: 18, lineHeight: "24px", letterSpacing: "0.05em", color: erreur ? "var(--color-SOREA-Red)" : "var(--color-Gris1-SOREA)" }}
           >
             {erreur ?? "Tu peux aussi fermer cette fenêtre : tes 5 jours offerts démarrent dans tous les cas."}
           </div>

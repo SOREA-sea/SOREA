@@ -443,7 +443,7 @@ export default function VisualisationGallery({
         <div className="flex flex-col items-center justify-center gap-6 w-full lg:w-auto">
           <button
             onClick={() => setIsOpen(true)}
-            className="bg-[#7F4DC5] text-white font-bold px-8 py-4 rounded-2xl shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer"
+            className="bg-[var(--color-SOREA-V1)] text-white font-bold px-8 py-4 rounded-2xl shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer"
           >
             Personnaliser mes projections
           </button>
@@ -456,13 +456,13 @@ export default function VisualisationGallery({
                 onClick={() => setPreviewTab("album")}
                 className={`relative font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${
                   previewTab === "album"
-                    ? "text-[#8B47FF] border-b-2 border-[#8B47FF]"
+                    ? "text-[var(--color-SOREA-V1)] border-b-2 border-[var(--color-SOREA-V1)]"
                     : "text-gray-400 hover:text-gray-600"
                 }`}
               >
                 Album
                 {hasPurchaseNotif && (
-                  <span className="absolute -top-1 -right-3 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+                  <span className="absolute -top-1 -right-3 w-2.5 h-2.5 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse pointer-events-none" />
                 )}
               </button>
               <button
@@ -471,7 +471,7 @@ export default function VisualisationGallery({
                 onClick={() => setPreviewTab("boutique")}
                 className={`font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${
                   previewTab === "boutique"
-                    ? "text-[#8B47FF] border-b-2 border-[#8B47FF]"
+                    ? "text-[var(--color-SOREA-V1)] border-b-2 border-[var(--color-SOREA-V1)]"
                     : "text-gray-400 hover:text-gray-600"
                 }`}
               >
@@ -483,7 +483,7 @@ export default function VisualisationGallery({
                 onClick={() => setPreviewTab("corbeille")}
                 className={`font-bold pb-2 -mb-[13px] cursor-pointer transition-colors ${
                   previewTab === "corbeille"
-                    ? "text-[#8B47FF] border-b-2 border-[#8B47FF]"
+                    ? "text-[var(--color-SOREA-V1)] border-b-2 border-[var(--color-SOREA-V1)]"
                     : "text-gray-400 hover:text-gray-600"
                 }`}
               >
@@ -556,9 +556,9 @@ export default function VisualisationGallery({
 
                   <button
                     onClick={() => setIsOpen(true)}
-                    className="aspect-square bg-[#FAF5FF] border-2 border-dashed border-purple-200 rounded-2xl flex items-center justify-center text-purple-300 hover:bg-purple-50 hover:border-[#7F4DC5] hover:text-[#7F4DC5] transition-colors cursor-pointer group"
+                    className="aspect-square bg-[#FAF5FF] border-2 border-dashed border-purple-200 rounded-2xl flex items-center justify-center text-purple-300 hover:bg-purple-50 hover:border-[var(--color-SOREA-V1)] hover:text-[var(--color-SOREA-V1)] transition-colors cursor-pointer group"
                   >
-                    <span className="text-4xl font-light group-hover:text-[#7F4DC5]">+</span>
+                    <span className="text-4xl font-light group-hover:text-[var(--color-SOREA-V1)]">+</span>
                   </button>
                 </>
               ) : previewTab === "boutique" ? (
@@ -673,7 +673,7 @@ export default function VisualisationGallery({
               </div>
 
               {stockagePlein && (
-                <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-2xl px-4 py-3">
+                <p role="alert" className="text-sm text-[var(--color-SOREA-Red)] bg-red-50 border border-red-200 rounded-2xl px-4 py-3">
                   Il n&apos;y a plus de place dans ce navigateur : ta dernière modification n&apos;est pas enregistrée.
                   Supprime définitivement des pellicules de la Corbeille ou retire quelques photos, puis réessaie.
                 </p>
@@ -686,13 +686,13 @@ export default function VisualisationGallery({
                   onClick={() => setActiveTab("album")}
                   className={`relative font-bold pb-1 cursor-pointer transition-colors ${
                     activeTab === "album"
-                      ? "text-[#8B47FF] border-b-2 border-[#8B47FF]"
+                      ? "text-[var(--color-SOREA-V1)] border-b-2 border-[var(--color-SOREA-V1)]"
                       : "text-gray-400 hover:text-gray-600"
                   }`}
                 >
                   Album
                   {hasPurchaseNotif && (
-                    <span className="absolute -top-1 -right-3 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+                    <span className="absolute -top-1 -right-3 w-2.5 h-2.5 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse pointer-events-none" />
                   )}
                 </button>
                 <button
@@ -701,7 +701,7 @@ export default function VisualisationGallery({
                   onClick={() => setActiveTab("boutique")}
                   className={`font-bold pb-1 cursor-pointer transition-colors ${
                     activeTab === "boutique"
-                      ? "text-[#8B47FF] border-b-2 border-[#8B47FF]"
+                      ? "text-[var(--color-SOREA-V1)] border-b-2 border-[var(--color-SOREA-V1)]"
                       : "text-gray-400 hover:text-gray-600"
                   }`}
                 >
@@ -713,7 +713,7 @@ export default function VisualisationGallery({
                   onClick={() => setActiveTab("corbeille")}
                   className={`font-bold pb-1 cursor-pointer transition-colors ${
                     activeTab === "corbeille"
-                      ? "text-[#8B47FF] border-b-2 border-[#8B47FF]"
+                      ? "text-[var(--color-SOREA-V1)] border-b-2 border-[var(--color-SOREA-V1)]"
                       : "text-gray-400 hover:text-gray-600"
                   }`}
                 >
@@ -737,7 +737,7 @@ export default function VisualisationGallery({
                     <div className="flex justify-between items-center">
                       <label className="text-sm font-bold text-gray-900">Titre de la pellicule</label>
                       <span className="text-xs text-gray-500 font-medium">
-                        <span className={currentTitle.replace(/\s/g, "").length >= 20 ? "text-red-500 font-bold" : ""}>
+                        <span className={currentTitle.replace(/\s/g, "").length >= 20 ? "text-[var(--color-SOREA-Red)] font-bold" : ""}>
                           {currentTitle.replace(/\s/g, "").length}
                         </span>
                         /30
@@ -752,7 +752,7 @@ export default function VisualisationGallery({
                         }
                       }}
                       placeholder="Titre de la pellicule (ex: Voyage de rêve, Projets 2026)..."
-                      className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#8B47FF]"
+                      className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--color-SOREA-V1)]"
                       autoFocus
                     />
                   </div>
@@ -777,7 +777,7 @@ export default function VisualisationGallery({
                       }}
                       className={`flex items-center gap-2 border font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer text-sm ${
                         isAdjustMode
-                          ? "bg-[#8B47FF] text-white border-[#8B47FF]"
+                          ? "bg-[var(--color-SOREA-V1)] text-white border-[var(--color-SOREA-V1)]"
                           : "bg-white border-purple-300 text-purple-900 hover:bg-purple-100/50"
                       }`}
                     >
@@ -827,11 +827,11 @@ export default function VisualisationGallery({
             setDraggedImageIndex(null);
             setDragOverImageIndex(null);
           }}
-          className={`relative flex items-center shrink-0 ${isAdjustMode ? "cursor-pointer ring-2 ring-[#8B47FF] rounded-xl" : ""}`}
+          className={`relative flex items-center shrink-0 ${isAdjustMode ? "cursor-pointer ring-2 ring-[var(--color-SOREA-V1)] rounded-xl" : ""}`}
         >
           {/* Trait vertical indicateur au survol de glissement */}
           {!isAdjustMode && dragOverImageIndex === idx && (
-            <div className="w-1 h-20 bg-[#7F4DC5] rounded-full mr-2 transition-all animate-pulse" />
+            <div className="w-1 h-20 bg-[var(--color-SOREA-V1)] rounded-full mr-2 transition-all animate-pulse" />
           )}
 
           <div className="relative w-24 h-24 rounded-xl overflow-hidden border border-purple-200 cursor-grab active:cursor-grabbing group bg-purple-50/50 flex items-center justify-center bg-black/10">
@@ -851,7 +851,7 @@ export default function VisualisationGallery({
               <button
                 type="button"
                 onClick={() => removeImageFromPellicule(idx)}
-                className="absolute top-1 right-1 bg-black/60 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 cursor-pointer"
+                className="absolute top-1 right-1 bg-black/60 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[var(--color-SOREA-Red)] cursor-pointer"
               >
                 <X size={12} />
               </button>
@@ -866,7 +866,7 @@ export default function VisualisationGallery({
 
 {/* MODAL FULLSCREEN DE ROGNAGE & AJUSTEMENT (COPIE DU SYSTÈME DE PAGE.TSX) */}
       {selectedImageIndex !== null && currentImages[selectedImageIndex] && (
-        <div className="fixed inset-0 z-[200000] bg-[#212121] backdrop-blur-md flex items-center justify-center animate-fade-in select-none">
+        <div className="fixed inset-0 z-[200000] bg-[var(--text-Ecriture)] backdrop-blur-md flex items-center justify-center animate-fade-in select-none">
           
           {/* Titre en haut à gauche */}
           <h3 className="absolute top-[3vh] left-[3vw] text-white text-lg font-medium tracking-wide z-[100000]">
@@ -900,7 +900,7 @@ export default function VisualisationGallery({
                 step="0.05"
                 value={cropScale}
                 onChange={(e) => setCropScale(parseFloat(e.target.value))}
-                className="h-44 w-2 accent-[#8B47FF] cursor-pointer bg-white/20 rounded-lg appearance-none my-2"
+                className="h-44 w-2 accent-[var(--color-SOREA-V1)] cursor-pointer bg-white/20 rounded-lg appearance-none my-2"
                 style={{ writingMode: "vertical-lr", direction: "rtl" }}
               />
               <span className="text-xs font-bold text-purple-300">
@@ -925,7 +925,7 @@ export default function VisualisationGallery({
                   setCropScale(1);
                   setCropPos({ x: 0, y: 0 });
                 }}
-                className="bg-[#8B47FF] text-white font-bold px-6 py-2.5 rounded-xl shadow-lg hover:bg-[#7535e6] transition-all cursor-pointer text-xs w-full mt-2"
+                className="bg-[var(--color-SOREA-V1)] text-white font-bold px-6 py-2.5 rounded-xl shadow-lg hover:bg-[#7535e6] transition-all cursor-pointer text-xs w-full mt-2"
               >
                 Valider
               </button>
@@ -987,7 +987,7 @@ export default function VisualisationGallery({
                     </button>
                     <button
                       type="submit"
-                      className="bg-[#8B47FF] text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors"
+                      className="bg-[var(--color-SOREA-V1)] text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors"
                     >
                       {editingId ? "Mettre à jour" : "Ajouter"}
                     </button>
@@ -1023,7 +1023,7 @@ export default function VisualisationGallery({
                         setDragOverIndex(null);
                       }}
                       className={`relative transition-all ${
-                        dragOverIndex === index ? "border-l-4 border-[#7F4DC5] pl-1" : ""
+                        dragOverIndex === index ? "border-l-4 border-[var(--color-SOREA-V1)] pl-1" : ""
                       }`}
                     >
                       {/* PELLICULE DE VISUALISATION (Directement comme carte) */}
@@ -1101,19 +1101,19 @@ export default function VisualisationGallery({
                          <button
                             type="button"
                             onClick={() => selectForProjection(card)}
-                            className="flex items-center gap-2 text-xs font-semibold text-[#8B47FF] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer w-full"
+                            className="flex items-center gap-2 text-xs font-semibold text-[var(--color-SOREA-V1)] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer w-full"
                           >
                             🖼️ Me projeter
                           </button>
                           <button
                             onClick={() => startEdit(card)}
-                            className="flex items-center gap-2 text-xs font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                            className="flex items-center gap-2 text-xs font-semibold text-gray-700 hover:text-[var(--color-SOREA-V1)] hover:bg-purple-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                           >
                             <Edit2 size={14} /> Modifier
                           </button>
                           <button
                             onClick={() => deleteCard(card.id)}
-                            className="flex items-center gap-2 text-xs font-semibold text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                            className="flex items-center gap-2 text-xs font-semibold text-[var(--color-SOREA-Red)] hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                           >
                             <Trash2 size={14} /> Supprimer
                           </button>
@@ -1212,7 +1212,7 @@ export default function VisualisationGallery({
 
                       {/* Prix en bas à droite */}
                       <div className="w-full flex justify-end mt-1 px-2">
-                        <span className="text-xs font-semibold" style={{ color: "#7F6674" }}>
+                        <span className="text-xs font-semibold" style={{ color: "var(--color-Gris1-SOREA)" }}>
                           {card.price ? card.price.toFixed(2) : "0.95"}€
                         </span>
                       </div>
@@ -1245,7 +1245,7 @@ export default function VisualisationGallery({
                         </button>
                         <button
                           onClick={() => permanentDeleteCard(card.id)}
-                          className="flex items-center gap-2 text-xs font-semibold text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
+                          className="flex items-center gap-2 text-xs font-semibold text-[var(--color-SOREA-Red)] hover:bg-red-50 p-2 rounded-lg transition-colors text-left cursor-pointer"
                         >
                           <Trash2 size={14} /> Supprimer définitivement
                         </button>

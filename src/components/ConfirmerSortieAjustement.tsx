@@ -36,14 +36,14 @@ export default function ConfirmerSortieAjustement({ onRester, onQuitter }: { onR
             type="button"
             autoFocus
             onClick={onRester}
-            className="w-full rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+            className="w-full rounded-2xl bg-SOREA-V1 text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
           >
             Continuer l&apos;ajustement
           </button>
           <button
             type="button"
             onClick={onQuitter}
-            className="w-full rounded-2xl text-red-500 font-bold py-3 hover:bg-red-50 transition-colors cursor-pointer"
+            className="w-full rounded-2xl text-[var(--color-SOREA-Red)] font-bold py-3 hover:bg-red-50 transition-colors cursor-pointer"
           >
             Quitter sans enregistrer
           </button>

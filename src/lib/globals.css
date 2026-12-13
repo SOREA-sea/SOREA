@@ -66,7 +66,7 @@
   --font-geist-sans: var(--font-satoshi);
   --font-geist-mono: var(--font-satoshi);
 
-  --btn--violet--degrade :  linear-gradient(93.09deg, #8B47FF 0%, #BA98F4 100%);
+  --btn--violet--degrade :  linear-gradient(93.09deg, var(--color-SOREA-V1) 0%, #BA98F4 100%);
 
 }
 
@@ -109,7 +109,7 @@
   --figma-gradient-1: linear-gradient(-90deg, #fbf7f2, #e2dbef);
   --figma-gradient-2: linear-gradient(180deg, #e4d5be, #e1a662);
   --figma-gradient-3: linear-gradient(90deg, rgba(75, 85, 99, 0.2), rgba(152, 173, 201, 0.2));
-  --figma-rubrique2: linear-gradient(259.12deg, #8b47ff, #f498c5);
+  --figma-rubrique2: linear-gradient(259.12deg, var(--color-SOREA-V1), #f498c5);
 
   /* Shadows */
   --figma-shadow-drop: 0px 3px 3.1px #ba98f4;
@@ -396,7 +396,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: 'Homemade Apple', cursive;
 }
 .btn-connexion:hover {
-  background: linear-gradient(90deg, #8B47FF 0%, #BA98F4 100%);
+  background: linear-gradient(90deg, var(--color-SOREA-V1) 0%, #BA98F4 100%);
   color: var(--color-SORA-R1);
   transform: translateY(-1px);
 }

@@ -37,14 +37,14 @@ export default function BulleBoucle({ quoi, filRouge, onFermer, className = "" }
       </p>
       {filRouge && (
         <p className="text-xs text-gray-700 mt-2 leading-relaxed">
-          <span className="font-semibold text-[#7F4DC5]">Fil Rouge :</span> ce jeu se terminera quand tu
+          <span className="font-semibold text-SOREA-V1">Fil Rouge :</span> ce jeu se terminera quand tu
           désactiveras la boucle.
         </p>
       )}
       <button
         type="button"
         onClick={onFermer}
-        className="mt-3 w-full rounded-xl bg-[#8B47FF] text-white text-xs font-bold py-2 hover:bg-[#7535e6] transition-colors cursor-pointer"
+        className="mt-3 w-full rounded-xl bg-SOREA-V1 text-white text-xs font-bold py-2 hover:bg-[#7535e6] transition-colors cursor-pointer"
       >
         Compris
       </button>

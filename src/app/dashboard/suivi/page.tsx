@@ -135,7 +135,7 @@ export default function SuiviPage() {
 // Cartes de téléchargement vers lesquelles l'aide « Le montrer à qui ? » peut mener
 type CarteDocument = "rapport" | "cycle" | "periode";
 
-// Contour turquoise (#00CEC9) qui clignote autour d'une carte ciblée par l'aide
+// Contour turquoise (var(--color-SOREA-B1)) qui clignote autour d'une carte ciblée par l'aide
 const STYLE_CONTOUR_AIDE = `
 @keyframes contour-aide-cible {
   0%, 100% { box-shadow: 0 0 0 3px rgba(0, 206, 201, 1); }
@@ -584,7 +584,7 @@ function SuiviContenu() {
   // ── Documents PDF (A4) ─────────────────────────────────────────────────────
   // Affichés d'abord dans la visionneuse (VisionneuseDocuments), téléchargés en PDF ou imprimés depuis elle.
   // Le nom du fichier (titre du document) ne contient jamais le nom de l'utilisatrice.
-  // Mise en page commune : en-tête centré, bandeau d'identité, chiffres clés, titres de partie centrés (#7F4DC5).
+  // Mise en page commune : en-tête centré, bandeau d'identité, chiffres clés, titres de partie centrés (var(--color-SOREA-V1)).
   const construireDocument = (
     id: string,
     theme: string,
@@ -615,28 +615,28 @@ function SuiviContenu() {
           .feuille, .feuille * { box-sizing: border-box; }
           /* Feuille A4 : 210 mm de large (794 px à l'écran), marges de 16 mm sur les côtés.
              Polices de SOREA : Satoshi pour le texte, Boska pour les titres */
-          .feuille { width: 794px; margin: 0 auto; padding: 14mm 16mm 12mm; background: #ffffff; font-family: "Satoshi", Arial, sans-serif; font-weight: 400; color: #212121; font-size: 11.5px; line-height: 1.45; text-align: left; }
+          .feuille { width: 794px; margin: 0 auto; padding: 14mm 16mm 12mm; background: #ffffff; font-family: "Satoshi", Arial, sans-serif; font-weight: 400; color: var(--text-Ecriture); font-size: 11.5px; line-height: 1.45; text-align: left; }
           .feuille b, .feuille th, .feuille h4 { font-weight: 700; }
           .feuille p { margin: 0; }
           @media print { .feuille { width: auto; padding: 0 16mm; } }
 
           .feuille .entete { text-align: center; padding-bottom: 10px; border-bottom: 2px solid #E3D5FF; }
-          .feuille .logo { font-size: 26px; font-weight: bold; color: #8B47FF; letter-spacing: 2px; }
-          .feuille .titre-doc { font-size: 16px; font-weight: bold; color: #7F4DC5; margin-top: 2px; }
-          .feuille .identite { display: flex; justify-content: space-between; gap: 12px; background: #FAF8FC; border-radius: 0 0 10px 10px; padding: 7px 12px; font-size: 10.5px; color: #7F6674; margin-bottom: 16px; }
-          .feuille .identite b { color: #212121; }
+          .feuille .logo { font-size: 26px; font-weight: bold; color: var(--color-SOREA-V1); letter-spacing: 2px; }
+          .feuille .titre-doc { font-size: 16px; font-weight: bold; color: var(--color-SOREA-V1); margin-top: 2px; }
+          .feuille .identite { display: flex; justify-content: space-between; gap: 12px; background: #FAF8FC; border-radius: 0 0 10px 10px; padding: 7px 12px; font-size: 10.5px; color: var(--color-Gris1-SOREA); margin-bottom: 16px; }
+          .feuille .identite b { color: var(--text-Ecriture); }
 
           .feuille .tuiles { display: flex; gap: 10px; }
           .feuille .tuile { flex: 1; background: #FAF8FC; border: 1px solid #E2DBEF; border-radius: 12px; padding: 10px 6px; text-align: center; }
-          .feuille .tuile b { display: block; font-size: 19px; color: #7F4DC5; line-height: 1.2; }
+          .feuille .tuile b { display: block; font-size: 19px; color: var(--color-SOREA-V1); line-height: 1.2; }
           .feuille .tuile b.petit { font-size: 14px; padding: 3px 0; }
-          .feuille .tuile span { display: block; font-size: 10px; color: #7F6674; margin-top: 2px; }
-          .feuille .tuile small { display: block; font-size: 9.5px; color: #B9ADB4; }
-          .feuille .ligne-info { text-align: center; font-size: 10.5px; color: #7F6674; margin-top: 8px; }
+          .feuille .tuile span { display: block; font-size: 10px; color: var(--color-Gris1-SOREA); margin-top: 2px; }
+          .feuille .tuile small { display: block; font-size: 9.5px; color: var(--color-Gris2-SOREA); }
+          .feuille .ligne-info { text-align: center; font-size: 10.5px; color: var(--color-Gris1-SOREA); margin-top: 8px; }
           .feuille .alerte { background: #FCEFF7; color: #B03A8A; border-radius: 10px; padding: 7px 12px; text-align: center; font-size: 11px; margin-top: 10px; }
-          .feuille .vide { color: #B9ADB4; font-style: italic; text-align: center; }
+          .feuille .vide { color: var(--color-Gris2-SOREA); font-style: italic; text-align: center; }
 
-          .feuille .section { background: #F4EBFF; border-radius: 8px; padding: 7px; text-align: center; color: #7F4DC5; font-weight: bold; font-size: 13px; margin: 20px 0 10px; }
+          .feuille .section { background: #F4EBFF; border-radius: 8px; padding: 7px; text-align: center; color: var(--color-SOREA-V1); font-weight: bold; font-size: 13px; margin: 20px 0 10px; }
 
           /* Historique : pastilles reliées par un trait, 4 par ligne au plus */
           .feuille .historique { display: flex; flex-wrap: wrap; row-gap: 14px; }
@@ -645,22 +645,22 @@ function SuiviContenu() {
           .feuille .etape.premiere:before { left: 50%; }
           .feuille .etape.derniere:before { right: 50%; }
           .feuille .pastille { position: relative; display: inline-block; border: 1px solid #CDB6FF; background: #F4EBFF; color: #5B2DB0; border-radius: 99px; padding: 3px 10px; font-weight: bold; font-size: 10.5px; }
-          .feuille .pastille.active { background: #8B47FF; border-color: #8B47FF; color: #ffffff; }
-          .feuille .etape .info { margin-top: 5px; font-size: 10.5px; color: #212121; }
-          .feuille .etape .info div { color: #7F6674; }
-          .feuille .etape .info .retard { color: #E256B3; font-weight: bold; }
+          .feuille .pastille.active { background: var(--color-SOREA-V1); border-color: var(--color-SOREA-V1); color: #ffffff; }
+          .feuille .etape .info { margin-top: 5px; font-size: 10.5px; color: var(--text-Ecriture); }
+          .feuille .etape .info div { color: var(--color-Gris1-SOREA); }
+          .feuille .etape .info .retard { color: var(--color-SOREA-R1); font-weight: bold; }
 
           /* Frise des phases (seule jauge des documents) */
           .feuille .frise { position: relative; display: flex; height: 16px; border-radius: 99px; overflow: hidden; }
           .feuille .frise div { height: 16px; }
-          .feuille .legende-frise { display: flex; font-size: 9.5px; color: #7F6674; margin-top: 4px; text-align: center; }
+          .feuille .legende-frise { display: flex; font-size: 9.5px; color: var(--color-Gris1-SOREA); margin-top: 4px; text-align: center; }
           .feuille .repere { position: absolute; top: -4px; width: 3px; height: 24px; background: #5B2DB0; border-radius: 2px; }
           .feuille .cadre-frise { position: relative; padding-top: 4px; }
 
           /* Ce qui revient le plus souvent : trois colonnes d'étiquettes */
           .feuille .colonnes { display: flex; gap: 10px; }
           .feuille .colonne { flex: 1; border: 1px solid #EEE6FA; border-radius: 12px; padding: 9px 8px; text-align: center; }
-          .feuille .colonne h4 { margin: 0 0 7px; font-size: 11px; color: #7F4DC5; }
+          .feuille .colonne h4 { margin: 0 0 7px; font-size: 11px; color: var(--color-SOREA-V1); }
           .feuille .puce { display: inline-block; border-radius: 99px; padding: 2px 9px; margin: 2px; font-size: 10.5px; }
           .feuille .puce b { font-weight: bold; }
 
@@ -670,14 +670,14 @@ function SuiviContenu() {
           .feuille .tag { display: inline-block; border-radius: 99px; padding: 1px 8px; font-size: 10px; }
 
           .feuille table { width: 100%; border-collapse: collapse; }
-          .feuille th { background: #FAF8FC; color: #7F4DC5; text-align: left; font-size: 10.5px; padding: 6px; border: 1px solid #E2DBEF; }
+          .feuille th { background: #FAF8FC; color: var(--color-SOREA-V1); text-align: left; font-size: 10.5px; padding: 6px; border: 1px solid #E2DBEF; }
           .feuille td { font-size: 10.5px; padding: 6px; border: 1px solid #EEE6FA; vertical-align: top; }
           .feuille tr { page-break-inside: avoid; break-inside: avoid; }
           .feuille .c { text-align: center; }
-          .feuille .sous { display: block; color: #7F6674; font-size: 9.5px; }
+          .feuille .sous { display: block; color: var(--color-Gris1-SOREA); font-size: 9.5px; }
           .feuille .ressenti { font-style: italic; color: #4A4458; white-space: pre-line; }
 
-          .feuille .pied { text-align: center; font-size: 9.5px; color: #7F6674; font-style: italic; border-top: 1px solid #EEE6FA; padding-top: 8px; margin-top: 22px; }
+          .feuille .pied { text-align: center; font-size: 9.5px; color: var(--color-Gris1-SOREA); font-style: italic; border-top: 1px solid #EEE6FA; padding-top: 8px; margin-top: 22px; }
           .feuille .logo, .feuille .titre-doc, .feuille .section { font-family: "Boska", Georgia, serif; font-weight: 700; }
           /* PDF : jsPDF place le texte un peu trop bas dans les étiquettes arrondies → recentré (copie du PDF seulement) */
           .feuille.pour-pdf .pastille { padding: 1px 10px 5px; }
@@ -1161,25 +1161,25 @@ function SuiviContenu() {
           <div className="flex flex-col gap-1 text-sm">
             {j.flow && (
               <p>
-                <span className="font-bold text-[#7F6674]">Flux : </span>
-                <span className="text-[#E256B3]">{j.flow}</span>
+                <span className="font-bold text-[var(--color-Gris1-SOREA)]">Flux : </span>
+                <span className="text-[var(--color-SOREA-R1)]">{j.flow}</span>
               </p>
             )}
             {j.mood && (
               <p>
-                <span className="font-bold text-[#7F6674]">Humeur : </span>
+                <span className="font-bold text-[var(--color-Gris1-SOREA)]">Humeur : </span>
                 <span className="text-gray-800">{listeValeurs(j.mood).map(humeurActuelle).join(", ")}</span>
               </p>
             )}
             {j.physicalSymptoms && (
               <p>
-                <span className="font-bold text-[#7F6674]">Symptômes : </span>
+                <span className="font-bold text-[var(--color-Gris1-SOREA)]">Symptômes : </span>
                 <span className="text-gray-800">{j.physicalSymptoms}</span>
               </p>
             )}
             {j.note && (
               <p>
-                <span className="font-bold text-[#7F6674]">Ressenti : </span>
+                <span className="font-bold text-[var(--color-Gris1-SOREA)]">Ressenti : </span>
                 <span className="text-gray-800 whitespace-pre-line">{j.note}</span>
               </p>
             )}
@@ -1193,7 +1193,7 @@ function SuiviContenu() {
     <button
       type="button"
       onClick={onClick}
-      className="text-[#E256B3] hover:text-[#c73e99] hover:scale-110 transition-all cursor-pointer p-2"
+      className="text-[var(--color-SOREA-R1)] hover:text-[#c73e99] hover:scale-110 transition-all cursor-pointer p-2"
       title={title}
     >
       <Download className="w-6 h-6" />
@@ -1222,7 +1222,7 @@ function SuiviContenu() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center bg-white border border-[#8B47FF] rounded-full p-1.5 shadow-xs" style={{ flex: 1 }}>
+          <div className="flex items-center bg-white border border-SOREA-V1 rounded-full p-1.5 shadow-xs" style={{ flex: 1 }}>
             {(["Liste", "Par date"] as const).map((tab) => {
               const isActive = activeTab === tab;
               return (
@@ -1249,7 +1249,7 @@ function SuiviContenu() {
           <button
             type="button"
             onClick={() => setSortOrder(prev => prev === "Plus récents" ? "Plus anciens" : "Plus récents")}
-            className="w-12 h-12 bg-white border border-[#8B47FF] rounded-full hover:bg-[#F4EBFF] transition-all shadow-xs cursor-pointer flex items-center justify-center shrink-0"
+            className="w-12 h-12 bg-white border border-SOREA-V1 rounded-full hover:bg-[#F4EBFF] transition-all shadow-xs cursor-pointer flex items-center justify-center shrink-0"
             title={`${sortOrder} d'abord (cliquer pour inverser)`}
             aria-label={`Tri : ${sortOrder} d'abord`}
           >
@@ -1265,12 +1265,12 @@ function SuiviContenu() {
       {/* Rapport pour le médecin : une seule ligne (nombre de cycles + téléchargement) */}
       <div
         id="carte-document-rapport"
-        className={`w-full bg-white rounded-xl border border-[#8B47FF] shadow-sm flex items-center gap-3${contourCible("rapport")}`}
+        className={`w-full bg-white rounded-xl border border-SOREA-V1 shadow-sm flex items-center gap-3${contourCible("rapport")}`}
         style={{ padding: "10px 12px 10px 18px" }}
       >
-        <Stethoscope className="w-6 h-6 text-[#8B47FF] shrink-0" aria-hidden="true" />
+        <Stethoscope className="w-6 h-6 text-SOREA-V1 shrink-0" aria-hidden="true" />
         <div className="min-w-0" style={{ flex: 1 }}>
-          <h3 className="text-lg font-bold text-[#8B47FF]">Rapport pour le médecin</h3>
+          <h3 className="text-lg font-bold text-SOREA-V1">Rapport pour le médecin</h3>
           <p className="text-xs text-gray-500">
             {modeSansCycle
               ? `${jours.length} synthèse${jours.length > 1 ? "s" : ""} enregistrée${jours.length > 1 ? "s" : ""}`
@@ -1280,7 +1280,7 @@ function SuiviContenu() {
         <select
           value={nbCyclesRapport}
           onChange={(e) => setNbCyclesRapport(Number(e.target.value) as 3 | 6 | 12)}
-          className="rounded-full border border-[#8B47FF] bg-[#F4EBFF] text-sm font-semibold text-gray-900 outline-none cursor-pointer shrink-0"
+          className="rounded-full border border-SOREA-V1 bg-[#F4EBFF] text-sm font-semibold text-gray-900 outline-none cursor-pointer shrink-0"
           style={{ padding: "6px 10px" }}
           aria-label={modeSansCycle ? "Nombre de mois du rapport" : "Nombre de cycles du rapport"}
         >
@@ -1317,11 +1317,11 @@ function SuiviContenu() {
                 <div
                   key={cycle.key}
                   id={indexCycle === 0 ? "carte-document-cycle" : undefined}
-                  className={`w-full bg-white rounded-xl border-2 border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4 transition-all animate-in fade-in duration-300${indexCycle === 0 ? contourCible("cycle") : ""}`}
+                  className={`w-full bg-white rounded-xl border-2 border-SOREA-V1 p-6 shadow-sm flex flex-col gap-4 transition-all animate-in fade-in duration-300${indexCycle === 0 ? contourCible("cycle") : ""}`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1 min-w-0">
-                      <h3 className="text-xl font-bold text-[#8B47FF]">{titreCycle(cycle)}</h3>
+                      <h3 className="text-xl font-bold text-SOREA-V1">{titreCycle(cycle)}</h3>
                       {!jaugeCycle(cycle) && <p className="text-sm font-semibold text-gray-800">{detailCycle(cycle)}</p>}
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
@@ -1355,7 +1355,7 @@ function SuiviContenu() {
                         >
                           <div
                             className="h-full rounded-full transition-all"
-                            style={{ width: `${j.pourcentage}%`, backgroundColor: j.depasse ? "#E256B3" : "#C0ACFF" }}
+                            style={{ width: `${j.pourcentage}%`, backgroundColor: j.depasse ? "var(--color-SOREA-R1)" : "#C0ACFF" }}
                           />
                         </div>
                         {j.regles && <p className="text-xs text-gray-500">{j.regles}</p>}
@@ -1364,7 +1364,7 @@ function SuiviContenu() {
                   })()}
 
                   {retardDuCycle(cycle) && (
-                    <p className="text-sm font-semibold text-[#E256B3]">{texteRetard(retardDuCycle(cycle)!, cycle.enCours)}</p>
+                    <p className="text-sm font-semibold text-[var(--color-SOREA-R1)]">{texteRetard(retardDuCycle(cycle)!, cycle.enCours)}</p>
                   )}
 
                   <div className="flex items-center justify-between gap-3">
@@ -1380,7 +1380,7 @@ function SuiviContenu() {
                       <button
                         type="button"
                         onClick={() => basculerCycle(cycle.key)}
-                        className="flex items-center gap-2 text-sm font-semibold text-[#8B47FF] hover:text-[#7535e6] transition-colors cursor-pointer"
+                        className="flex items-center gap-2 text-sm font-semibold text-SOREA-V1 hover:text-[#7535e6] transition-colors cursor-pointer"
                       >
                         {ouvert ? "Masquer les jours" : `Voir les ${cycle.jours.length} jour${cycle.jours.length > 1 ? "s" : ""}`}
                         <img
@@ -1394,10 +1394,10 @@ function SuiviContenu() {
                   </div>
 
                   {rappelFinRegles && (
-                    <p className="text-xs text-[#7F6674] bg-[#FAF8FC] border border-[#E2DBEF] rounded-xl p-3">
+                    <p className="text-xs text-[var(--color-Gris1-SOREA)] bg-[#FAF8FC] border border-[#E2DBEF] rounded-xl p-3">
                       La durée de vos règles est estimée. Quand elles s’arrêtent, ouvrez dans le calendrier le premier jour
                       sans règles et cliquez sur
-                      <span className="font-bold text-[#8B47FF]"> « Mes règles sont finies » </span>
+                      <span className="font-bold text-SOREA-V1"> « Mes règles sont finies » </span>
                       (onglet Paramètre), même quelques jours plus tard : vos synthèses et votre rapport seront plus précis.
                     </p>
                   )}
@@ -1431,7 +1431,7 @@ function SuiviContenu() {
               {/* Un seul bloc : mois (flèches), choix libre de la période, puis les jours */}
               <div
                 id="carte-document-periode"
-                className={`w-full bg-white rounded-xl border-2 border-[#8B47FF] p-6 shadow-sm flex flex-col gap-4${contourCible("periode")}`}
+                className={`w-full bg-white rounded-xl border-2 border-SOREA-V1 p-6 shadow-sm flex flex-col gap-4${contourCible("periode")}`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <button
@@ -1447,7 +1447,7 @@ function SuiviContenu() {
                       className="w-6 h-6 object-contain"
                     />
                   </button>
-                  <h2 className="text-2xl font-bold text-[#8B47FF] text-center">{titrePeriode}</h2>
+                  <h2 className="text-2xl font-bold text-SOREA-V1 text-center">{titrePeriode}</h2>
                   <button
                     type="button"
                     onClick={() => changerMois(1)}
@@ -1463,24 +1463,24 @@ function SuiviContenu() {
                 </div>
 
                 <div className="flex flex-wrap items-end gap-4 rounded-xl bg-[#FAF8FC]" style={{ padding: "12px 14px" }}>
-                  <label className="flex flex-col gap-1 text-sm font-bold text-[#7F6674]">
+                  <label className="flex flex-col gap-1 text-sm font-bold text-[var(--color-Gris1-SOREA)]">
                     Du
                     <input
                       type="date"
                       value={periodeDu}
                       max={periodeAu}
                       onChange={(e) => e.target.value && setPeriodeDu(e.target.value)}
-                      className="px-4 py-2 rounded-full border border-[#8B47FF] bg-white text-sm font-medium text-gray-800 outline-none focus:bg-[#F4EBFF] cursor-pointer"
+                      className="px-4 py-2 rounded-full border border-SOREA-V1 bg-white text-sm font-medium text-gray-800 outline-none focus:bg-[#F4EBFF] cursor-pointer"
                     />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm font-bold text-[#7F6674]">
+                  <label className="flex flex-col gap-1 text-sm font-bold text-[var(--color-Gris1-SOREA)]">
                     Au
                     <input
                       type="date"
                       value={periodeAu}
                       min={periodeDu}
                       onChange={(e) => e.target.value && setPeriodeAu(e.target.value)}
-                      className="px-4 py-2 rounded-full border border-[#8B47FF] bg-white text-sm font-medium text-gray-800 outline-none focus:bg-[#F4EBFF] cursor-pointer"
+                      className="px-4 py-2 rounded-full border border-SOREA-V1 bg-white text-sm font-medium text-gray-800 outline-none focus:bg-[#F4EBFF] cursor-pointer"
                     />
                   </label>
                   <div className="flex items-center gap-2 ml-auto">
@@ -1491,7 +1491,7 @@ function SuiviContenu() {
                   </div>
                 </div>
                 {!periodeValide && (
-                  <p className="text-sm text-[#E256B3]">La date de début doit être avant la date de fin.</p>
+                  <p className="text-sm text-[var(--color-SOREA-R1)]">La date de début doit être avant la date de fin.</p>
                 )}
 
                 {joursPeriode.length === 0 ? (

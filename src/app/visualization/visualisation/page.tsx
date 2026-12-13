@@ -447,7 +447,7 @@ return (
 <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
           <div className="flex flex-col items-start gap-2 pointer-events-auto w-fit">
             <Link href="welcomevisualization">
-              <button className="flex items-center gap-2 bg-white text-[#8B47FF] font-bold px-6 py-3 rounded-xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border border-[#8B47FF]">
+              <button className="flex items-center gap-2 bg-white text-SOREA-V1 font-bold px-6 py-3 rounded-xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border border-SOREA-V1">
                 ← Retour
               </button>
             </Link>
@@ -463,16 +463,16 @@ return (
           {/* GROUPE "VISUALISATION" ET LES 2 BOUTONS STYLISÉS À GAUCHE */}
           <div className="flex flex-col items-center gap-10">
             <div className="flex flex-col items-center text-center gap-4">
-              <h1 className="text-3xl md:text-4xl font-serif font-light text-[#212121] tracking-wider whitespace-nowrap">
+              <h1 className="text-3xl md:text-4xl font-serif font-light text-[var(--text-Ecriture)] tracking-wider whitespace-nowrap">
                 Visualisation
               </h1>
               {activeMode === "album" && activePellicule && (
-                <h2 className="text-2xl font-semibold text-[#7F4DC5] italic">
+                <h2 className="text-2xl font-semibold text-SOREA-V1 italic">
                   {activePellicule.title}
                 </h2>
               )}
               {activeMode === "favoris" && activeFavoriteCard && (
-                <h2 className="text-2xl font-semibold text-[#7F4DC5] italic">
+                <h2 className="text-2xl font-semibold text-SOREA-V1 italic">
                   {activeFavoriteCard.title}
                 </h2>
               )}
@@ -488,7 +488,7 @@ return (
                 }}
                 className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-2 ${
                   activeMode === "aleatoire"
-                    ? "bg-purple-100 text-[#7F4DC5] font-bold"
+                    ? "bg-purple-100 text-SOREA-V1 font-bold"
                     : "text-gray-800 hover:bg-purple-50"
                 }`}
               >
@@ -503,7 +503,7 @@ return (
                 }}
                 className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer text-center px-2 ${
                   activeMode === "favoris"
-                    ? "bg-purple-100 text-[#7F4DC5] font-bold"
+                    ? "bg-purple-100 text-SOREA-V1 font-bold"
                     : "text-gray-800 hover:bg-purple-50"
                 }`}
               >
@@ -521,13 +521,13 @@ return (
                 }}
                 className={`relative flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors cursor-pointer text-center px-2 ${
                   activeMode === "album"
-                    ? "bg-purple-100 text-[#7F4DC5] font-bold"
+                    ? "bg-purple-100 text-SOREA-V1 font-bold"
                     : "text-gray-800 hover:bg-purple-50"
                 }`}
               >
                Album
                {hasPurchaseNotif && (
-                 <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+                 <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse pointer-events-none" />
                )}
               </button>
               </ZoneReservee>
@@ -603,7 +603,7 @@ return (
 
       {/* OVERLAY PLEIN ÉCRAN (Fond gris semi-transparent et flouté) */}
       {isFullscreen && typeof window !== "undefined" && createPortal(
-        <div className="fixed inset-0 z-[99999] bg-[#212121] backdrop-blur-md flex items-center justify-center animate-fade-in">
+        <div className="fixed inset-0 z-[99999] bg-[var(--text-Ecriture)] backdrop-blur-md flex items-center justify-center animate-fade-in">
           
           {/* Bouton Croix pour fermer adaptatif au zoom (taille et marge en vh/vw) */}
                 <button
@@ -631,7 +631,7 @@ return (
           {/* Compteur : position dans la pellicule, ou ∞ quand la Boucle fait défiler les images sans fin */}
           {totalReal > 0 && bordPellicule !== null && (
             <div
-              className="absolute top-[3vh] -translate-x-1/2 z-[100000] font-boska font-bold text-[#B9ADB4] text-[3.6vh] leading-none h-[6.4vh] flex items-center select-none pointer-events-none whitespace-nowrap"
+              className="absolute top-[3vh] -translate-x-1/2 z-[100000] font-boska font-bold text-[var(--color-Gris2-SOREA)] text-[3.6vh] leading-none h-[6.4vh] flex items-center select-none pointer-events-none whitespace-nowrap"
               style={{ left: bordPellicule / 2 }}
               aria-live="polite"
               aria-label={boucleActive ? `Boucle : ${totalReal} images` : `Image ${position + 1} sur ${totalReal}`}
@@ -755,7 +755,7 @@ return (
               <button
                 type="button"
                 onClick={() => setFelicitations(null)}
-                className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+                className="flex-1 rounded-2xl border border-SOREA-V1 text-SOREA-V1 font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
               >
                 Fermer
               </button>
@@ -765,7 +765,7 @@ return (
                   setFelicitations(null);
                   setIsFullscreen(true);
                 }}
-                className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+                className="flex-1 rounded-2xl bg-SOREA-V1 text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
               >
                 Recommencer
               </button>

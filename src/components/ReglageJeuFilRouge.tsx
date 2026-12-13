@@ -9,7 +9,7 @@ import type { ReglageJeu } from "@/lib/reglagesJeux";
 // Éditeur d'un Fil Rouge : point de départ d'un jeu de la routine (voir src/lib/reglagesJeux.ts).
 // Le bouton affiche le réglage choisi ; un clic ouvre la fenêtre des choix.
 
-const VIOLET = "#7F4DC5";
+const VIOLET = "var(--color-SOREA-V1)";
 
 function cartesDuJeu(cle: string): CarteReglable[] {
   return cle === "miroire" ? affirmationsDisponibles() : cle === "appareil" ? pelliculesDisponibles() : [];
@@ -106,14 +106,14 @@ export default function ReglageJeuFilRouge({
       aria-checked={estChoisie(o)}
       onClick={() => choisir(o)}
       className={`w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border transition-colors cursor-pointer ${
-        estChoisie(o) ? "border-[#8B47FF] bg-purple-50" : "border-[#7F4DC5]/20 bg-white hover:bg-purple-50/60"
+        estChoisie(o) ? "border-[var(--color-SOREA-V1)] bg-purple-50" : "border-[var(--color-SOREA-V1)]/20 bg-white hover:bg-purple-50/60"
       }`}
     >
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-semibold text-[#592592] truncate">{o.titre}</span>
-        {o.detail && <span className="block text-xs text-[#7F6674]">{o.detail}</span>}
+        {o.detail && <span className="block text-xs text-[var(--color-Gris1-SOREA)]">{o.detail}</span>}
       </span>
-      {estChoisie(o) && <Check size={16} className="shrink-0" style={{ color: "#8B47FF" }} aria-hidden="true" />}
+      {estChoisie(o) && <Check size={16} className="shrink-0" style={{ color: "var(--color-SOREA-V1)" }} aria-hidden="true" />}
     </button>
   );
 
@@ -124,7 +124,7 @@ export default function ReglageJeuFilRouge({
         onClick={() => setOuvert(true)}
         title={`Choisir comment s'ouvre « ${nom} »`}
         aria-label={`Point de départ de ${nom} : ${libelleReglage(cle, reglage, cartes)}. Modifier`}
-        className="max-w-full px-2 py-0.5 rounded-full border border-[#7F4DC5]/30 bg-white/80 text-[11px] leading-tight text-[#7F4DC5] hover:border-[#8B47FF] hover:bg-white transition-colors cursor-pointer truncate"
+        className="max-w-full px-2 py-0.5 rounded-full border border-[var(--color-SOREA-V1)]/30 bg-white/80 text-[11px] leading-tight text-[var(--color-SOREA-V1)] hover:border-[var(--color-SOREA-V1)] hover:bg-white transition-colors cursor-pointer truncate"
       >
         {libelleReglage(cle, reglage, cartes)}
       </button>
@@ -147,14 +147,14 @@ export default function ReglageJeuFilRouge({
                 type="button"
                 onClick={() => setOuvert(false)}
                 aria-label="Fermer"
-                className="absolute top-3 right-3 text-[#7F4DC5] hover:text-[#592592] cursor-pointer"
+                className="absolute top-3 right-3 text-[var(--color-SOREA-V1)] hover:text-[#592592] cursor-pointer"
               >
                 <X size={20} />
               </button>
               <h3 id="reglage-jeu-titre" className="text-xl font-bold text-[#592592] pr-6" style={{ fontFamily: "Boska, serif" }}>
                 {nom} : point de départ
               </h3>
-              <p className="text-xs text-[#7F6674] mt-1 mb-4">
+              <p className="text-xs text-[var(--color-Gris1-SOREA)] mt-1 mb-4">
                 Quand ta routine lance ce jeu, il s&apos;ouvre directement ici. Tu pourras toujours changer en mettant sur pause.
               </p>
               <div role="radiogroup" aria-label="Mode" className="flex flex-col gap-2">
@@ -165,7 +165,7 @@ export default function ReglageJeuFilRouge({
                   <p className="text-sm font-semibold text-[#592592] mt-5 mb-2">{titreCartes}</p>
                   <div role="radiogroup" aria-label={titreCartes} className="flex flex-col gap-2">
                     {options.slice(modes.length).map(bouton)}
-                    {cartes.length === 0 && <p className="text-xs italic text-[#7F6674]">Rien pour l&apos;instant.</p>}
+                    {cartes.length === 0 && <p className="text-xs italic text-[var(--color-Gris1-SOREA)]">Rien pour l&apos;instant.</p>}
                   </div>
                 </>
               )}

@@ -77,7 +77,7 @@ export default function FormulaireReinitialisation({ token, expireLe }: { token:
       {expireLe !== null && <CompteurLien fin={expireLe} onFin={marquerExpire} />}
 
       {erreur && (
-        <div role="alert" className="p-4 rounded-2xl text-sm font-medium bg-red-50/80 text-red-600 border border-red-200">
+        <div role="alert" className="p-4 rounded-2xl text-sm font-medium bg-red-50/80 text-[var(--color-SOREA-Red)] border border-red-200">
           {erreur}
           {/expiré|valide/.test(erreur) && (
             <>

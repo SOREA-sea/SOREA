@@ -71,7 +71,7 @@ export default function RubriqueMonSuivi() {
 
       <div className="glass-panel rounded-3xl p-8 space-y-4">
         {erreurChargement ? (
-          <p className="text-sm text-red-600">Impossible de charger ton suivi pour le moment. Recharge la page pour réessayer.</p>
+          <p className="text-sm text-[var(--color-SOREA-Red)]">Impossible de charger ton suivi pour le moment. Recharge la page pour réessayer.</p>
         ) : !profil ? (
           <div className="w-6 h-6 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin" />
         ) : (

@@ -65,7 +65,7 @@ function decrireAbonnement(a: StatutAbonnement) {
   }
   if (a.statut === "past_due" || a.statut === "unpaid" || a.statut === "incomplete") {
     return {
-      badge: "Paiement en échec", couleur: "bg-red-100 text-red-600", formule,
+      badge: "Paiement en échec", couleur: "bg-red-100 text-[var(--color-SOREA-Red)]", formule,
       detail: "Le dernier paiement n'est pas passé. Mets à jour ton moyen de paiement pour garder l'accès.",
     };
   }
@@ -422,7 +422,7 @@ export default function ProfilePage() {
         <h3 className="text-xl font-bold">Modifier mes informations</h3>
 
         {message && (
-          <div className={`p-4 rounded-2xl text-sm font-medium ${message.type === "success" ? "bg-green-50/80 text-green-700 border border-green-200" : "bg-red-50/80 text-red-600 border border-red-200"}`}>
+          <div className={`p-4 rounded-2xl text-sm font-medium ${message.type === "success" ? "bg-green-50/80 text-green-700 border border-green-200" : "bg-red-50/80 text-[var(--color-SOREA-Red)] border border-red-200"}`}>
             {message.text}
           </div>
         )}
@@ -558,14 +558,14 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setConfirmerPays(false)}
-                  className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+                  className="flex-1 rounded-2xl border border-SOREA-V1 text-SOREA-V1 font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
                 >
                   Garder mon pays
                 </button>
                 <button
                   type="button"
                   onClick={() => void enregistrer()}
-                  className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+                  className="flex-1 rounded-2xl bg-SOREA-V1 text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
                 >
                   Changer quand même
                 </button>
@@ -596,7 +596,7 @@ export default function ProfilePage() {
         </div>
 
         {twoFAMessage && (
-          <div className={`p-3 rounded-2xl text-sm font-medium ${twoFAMessage.type === "success" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
+          <div className={`p-3 rounded-2xl text-sm font-medium ${twoFAMessage.type === "success" ? "bg-green-50 text-green-700" : "bg-red-50 text-[var(--color-SOREA-Red)]"}`}>
             {twoFAMessage.text}
           </div>
         )}
@@ -634,7 +634,7 @@ export default function ProfilePage() {
           )
         ) : (
           !showDisable2FA ? (
-            <button onClick={() => setShowDisable2FA(true)} className="px-6 py-3 bg-red-50 text-red-600 rounded-full font-medium hover:bg-red-100 transition-all">
+            <button onClick={() => setShowDisable2FA(true)} className="px-6 py-3 bg-red-50 text-[var(--color-SOREA-Red)] rounded-full font-medium hover:bg-red-100 transition-all">
               Désactiver la 2FA
             </button>
           ) : (
@@ -648,7 +648,7 @@ export default function ProfilePage() {
                 className="w-full p-4 rounded-full border border-white/80 bg-white/75 outline-none focus:ring-2 focus:ring-red-200"
               />
               <div className="flex gap-3">
-                <button onClick={handle2FADisable} disabled={twoFAProcessing} className="flex-1 py-3 bg-red-500 text-white rounded-full font-medium hover:bg-red-600 transition-all">
+                <button onClick={handle2FADisable} disabled={twoFAProcessing} className="flex-1 py-3 bg-[var(--color-SOREA-Red)] text-white rounded-full font-medium hover:bg-[var(--color-SOREA-Red)] transition-all">
                   {twoFAProcessing ? "Traitement..." : "Confirmer"}
                 </button>
                 <button onClick={() => { setShowDisable2FA(false); setDisablePassword(""); }} className="flex-1 py-3 bg-white/60 rounded-full hover:bg-white/80 transition-all font-medium">
@@ -674,7 +674,7 @@ export default function ProfilePage() {
 
         <div className="glass-panel rounded-3xl p-8 space-y-5">
           {abonnementErreur ? (
-            <p className="text-sm text-red-600">Impossible de charger ton abonnement pour le moment. Recharge la page pour réessayer.</p>
+            <p className="text-sm text-[var(--color-SOREA-Red)]">Impossible de charger ton abonnement pour le moment. Recharge la page pour réessayer.</p>
           ) : !abonnement ? (
             <div className="w-6 h-6 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin" />
           ) : (() => {

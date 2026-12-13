@@ -36,7 +36,7 @@ import { synchroniserFilRouge } from "@/lib/syncFilRouge";
 import { synchroniserWS, verrouDuJour } from "@/lib/wheelSpinnerServeur";
 import { EXTENSION_DROITE, EXTENSION_ECART, EXTENSION_HAUT, EXTENSION_TAILLE, useExtensionAmbianceVisible } from "@/components/ExtensionAmbiance";
 
-const VIOLET = "#7F4DC5";
+const VIOLET = "var(--color-SOREA-V1)";
 const nomJeu = (cle: string) => NOM_JEU[cle] ?? cle;
 
 // libre : parcours joué librement (« Je me lance ! ») : pas de série, pas de journée validée
@@ -267,14 +267,14 @@ export default function ParcoursFilRouge() {
       <button
         type="button"
         onClick={secondaire.action}
-        className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+        className="flex-1 rounded-2xl border border-[var(--color-SOREA-V1)] text-[var(--color-SOREA-V1)] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
       >
         {secondaire.texte}
       </button>
       <button
         type="button"
         onClick={principal.action}
-        className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+        className="flex-1 rounded-2xl bg-[var(--color-SOREA-V1)] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
       >
         {principal.texte}
       </button>
@@ -325,7 +325,7 @@ export default function ParcoursFilRouge() {
               >
                 <div className="px-4 pt-3 pb-2 border-b border-purple-50">
                   <p className="text-sm font-bold" style={{ color: "#592592" }}>{titre}</p>
-                  <p className="text-xs font-semibold mt-0.5" style={{ color: "#E256B3" }}>
+                  <p className="text-xs font-semibold mt-0.5" style={{ color: "var(--color-SOREA-R1)" }}>
                     {`Jour ${engage.jour}/${JOURS_ENGAGEMENT} de ton engagement`}
                   </p>
                   <p className="text-xs text-gray-500 mt-0.5">
@@ -358,7 +358,7 @@ export default function ParcoursFilRouge() {
                     setConfirmerAbandon(true);
                   }}
                   className="w-full text-left px-4 py-2.5 text-sm font-semibold hover:bg-pink-50 cursor-pointer"
-                  style={{ color: "#DD2F2F" }}
+                  style={{ color: "var(--color-SOREA-Red)" }}
                 >
                   Abandonner mon Fil Rouge du jour
                 </button>
@@ -388,7 +388,7 @@ export default function ParcoursFilRouge() {
                 ✓ Ta journée d&apos;aujourd&apos;hui est déjà validée : elle reste acquise, même si tu abandonnes.
               </p>
             ) : (
-              <p className="text-sm font-semibold mt-3 leading-relaxed" style={{ color: "#E256B3" }}>
+              <p className="text-sm font-semibold mt-3 leading-relaxed" style={{ color: "var(--color-SOREA-R1)" }}>
                 ⚠️ Ta journée ne sera pas validée : sans Fil Rouge terminé avant minuit, ta série repartira de zéro.
               </p>
             )}
@@ -413,7 +413,7 @@ export default function ParcoursFilRouge() {
             <button
               type="button"
               onClick={() => setEtoile(null)}
-              className="w-full mt-7 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+              className="w-full mt-7 rounded-2xl bg-[var(--color-SOREA-V1)] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
             >
               J&apos;ai compris
             </button>
@@ -436,7 +436,7 @@ export default function ParcoursFilRouge() {
             <button
               type="button"
               onClick={fermerSerieRompue}
-              className="w-full mt-7 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+              className="w-full mt-7 rounded-2xl bg-[var(--color-SOREA-V1)] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
             >
               J&apos;ai compris
             </button>
@@ -486,7 +486,7 @@ export default function ParcoursFilRouge() {
             <button
               type="button"
               onClick={() => setProtege(null)}
-              className="w-full mt-7 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+              className="w-full mt-7 rounded-2xl bg-[var(--color-SOREA-V1)] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
             >
               J&apos;ai compris
             </button>
@@ -597,7 +597,7 @@ export default function ParcoursFilRouge() {
               <button
                 type="button"
                 onClick={() => setChoixSerie(null)}
-                className="w-full mt-7 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+                className="w-full mt-7 rounded-2xl bg-[var(--color-SOREA-V1)] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
               >
                 Super !
               </button>
@@ -640,7 +640,7 @@ export default function ParcoursFilRouge() {
               Le jeu <strong style={{ color: VIOLET }}>{nomJeu(parcours.etapes[parcours.termines])}</strong>{" "}n&apos;est pas encore
               terminé. Les jeux déjà faits sont gardés et tu pourras reprendre ici plus tard.
             </p>
-            <p className="text-sm font-semibold mt-3 leading-relaxed" style={{ color: "#E256B3" }}>
+            <p className="text-sm font-semibold mt-3 leading-relaxed" style={{ color: "var(--color-SOREA-R1)" }}>
               ⚠️ Si ton Fil Rouge n&apos;est pas terminé avant minuit, ta journée ne sera pas validée et ta série repartira de
               zéro.
             </p>

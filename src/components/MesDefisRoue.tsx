@@ -95,7 +95,7 @@ export default function MesDefisRoue({
           <div className="flex items-center gap-3">
             <img src={image} alt="" className="w-12 h-12 object-contain shrink-0" />
             <div>
-              <p className="text-xs font-semibold text-[#8B47FF]">Défis du {dateAffichee}</p>
+              <p className="text-xs font-semibold text-SOREA-V1">Défis du {dateAffichee}</p>
               <h2 id="mes-defis-titre" className="text-2xl font-bold text-gray-900">Mes défis {nom}</h2>
             </div>
           </div>
@@ -132,7 +132,7 @@ export default function MesDefisRoue({
                   {/* Rubrique où se trouve le défi */}
                   <span
                     className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold"
-                    style={{ color: rubrique === "quotidien" ? couleurQuotidien : "#7F4DC5" }}
+                    style={{ color: rubrique === "quotidien" ? couleurQuotidien : "var(--color-SOREA-V1)" }}
                   >
                     {rubrique === "quotidien" ? "Quotidien" : "Todo-List"}
                   </span>
@@ -165,10 +165,10 @@ export default function MesDefisRoue({
                           }}
                           className={`flex items-center gap-2 text-xs p-2 rounded-lg transition-colors text-left ${
                             actif
-                              ? "bg-purple-100 text-[#7F4DC5] font-bold cursor-pointer"
+                              ? "bg-purple-100 text-SOREA-V1 font-bold cursor-pointer"
                               : bloque
                                 ? "font-semibold text-gray-300 cursor-default"
-                                : "font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50 cursor-pointer"
+                                : "font-semibold text-gray-700 hover:text-SOREA-V1 hover:bg-purple-50 cursor-pointer"
                           }`}
                         >
                           {c.icone} {c.libelle}

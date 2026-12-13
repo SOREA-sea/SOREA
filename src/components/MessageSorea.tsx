@@ -48,7 +48,7 @@ export default function MessageSorea({ message, onFermer }: { message: Message |
                 <Link
                   href={lien.href}
                   onClick={onFermer}
-                  className="font-semibold text-[#8B47FF] underline underline-offset-2 hover:text-[#7535e6]"
+                  className="font-semibold text-[var(--color-SOREA-V1)] underline underline-offset-2 hover:text-[#7535e6]"
                 >
                   {lien.texte}
                 </Link>
@@ -61,7 +61,7 @@ export default function MessageSorea({ message, onFermer }: { message: Message |
           type="button"
           autoFocus
           onClick={onFermer}
-          className="w-full mt-6 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+          className="w-full mt-6 rounded-2xl bg-[var(--color-SOREA-V1)] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
         >
           D&apos;accord
         </button>

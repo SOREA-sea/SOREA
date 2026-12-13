@@ -85,9 +85,9 @@ export default function Chatbot() {
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
       {isOpen ? (
         <div className="w-80 md:w-96 h-96 rounded-2xl shadow-2xl flex flex-col overflow-hidden mb-4 border border-[rgba(117,94,173,0.16)]">
-          <div className="bg-gradient-to-r from-[#8B47FF] to-[#BA98F4] p-4 text-white flex justify-between items-center shadow-sm">
+          <div className="bg-gradient-to-r from-SOREA-V1 to-[#BA98F4] p-4 text-white flex justify-between items-center shadow-sm">
             <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-gradient-to-r from-[#C0ACFF] to-[#F4C4E4] p-[1.5px] flex items-center justify-center">
+              <div className="w-5 h-5 rounded-full bg-gradient-to-r from-[#C0ACFF] to-[var(--color-SOREA-R2)] p-[1.5px] flex items-center justify-center">
                 <div className="w-full h-full rounded-full flex items-center justify-center overflow-hidden">
                   <img src="/image_Design-SOREA/meduse_bulle.png" alt="Meduse" className="w-full h-full object-cover" />
                 </div>
@@ -115,7 +115,7 @@ export default function Chatbot() {
                       <User size={16} />
                     </div>
                   ) : (
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-r from-[#C0ACFF] to-[#F4C4E4] p-[2px] flex items-center justify-center">
+                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-r from-[#C0ACFF] to-[var(--color-SOREA-R2)] p-[2px] flex items-center justify-center">
                       <div className="w-full h-full rounded-full flex items-center justify-center overflow-hidden">
                         <img src="/image_Design-SOREA/meduse.png" alt="Meduse" className="w-full h-full object-cover" />
                       </div>
@@ -144,7 +144,7 @@ export default function Chatbot() {
                 ))}
                 {isLoading && (
                   <div className="flex gap-2 max-w-[85%] mr-auto">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-r from-[#C0ACFF] to-[#F4C4E4] p-[2px] flex items-center justify-center">
+                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-r from-[#C0ACFF] to-[var(--color-SOREA-R2)] p-[2px] flex items-center justify-center">
                       <div className="w-full h-full rounded-full flex items-center justify-center overflow-hidden">
                         <img src="/image_Design-SOREA/meduse.png" alt="Meduse" className="w-full h-full object-cover" />
                       </div>
@@ -172,7 +172,7 @@ export default function Chatbot() {
                 <button
                   onClick={sendMessage}
                   disabled={isLoading || !input.trim()}
-                  className="w-10 h-10 rounded-full bg-gradient-to-r from-[#8B47FF] to-[#BA98F4] text-white flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-50"
+                  className="w-10 h-10 rounded-full bg-gradient-to-r from-SOREA-V1 to-[#BA98F4] text-white flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
                   <Send size={18} className="ml-1" />
                 </button>
@@ -180,7 +180,7 @@ export default function Chatbot() {
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-[#faf7ff]">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-r from-[#C0ACFF] to-[#F4C4E4] p-[3px] flex items-center justify-center mb-4">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-r from-[#C0ACFF] to-[var(--color-SOREA-R2)] p-[3px] flex items-center justify-center mb-4">
                 <div className="w-full h-full rounded-full flex items-center justify-center overflow-hidden">
                   <img src="/image_Design-SOREA/meduse.png" alt="Meduse" className="w-full h-full object-cover" />
                 </div>
@@ -191,7 +191,7 @@ export default function Chatbot() {
               </p>
               <Link 
                 href="/login"
-                className="bg-gradient-to-r from-[#8B47FF] to-[#BA98F4] text-white px-6 py-2.5 rounded-full font-medium hover:opacity-90 transition-opacity text-sm shadow-sm"
+                className="bg-gradient-to-r from-SOREA-V1 to-[#BA98F4] text-white px-6 py-2.5 rounded-full font-medium hover:opacity-90 transition-opacity text-sm shadow-sm"
                 onClick={() => setIsOpen(false)}
               >
                 Se connecter
@@ -202,7 +202,7 @@ export default function Chatbot() {
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="w-14 h-14 bg-gradient-to-r from-[#8B47FF] to-[#BA98F4] rounded-full shadow-[0_20px_60px_rgba(67,56,114,0.12)] flex items-center justify-center text-white hover:scale-105 transition-all duration-300"
+          className="w-14 h-14 bg-gradient-to-r from-SOREA-V1 to-[#BA98F4] rounded-full shadow-[0_20px_60px_rgba(67,56,114,0.12)] flex items-center justify-center text-white hover:scale-105 transition-all duration-300"
           aria-label="Ouvrir l'assistant"
         >
           <div className="rounded-full flex items-center justify-center overflow-hidden p-1">

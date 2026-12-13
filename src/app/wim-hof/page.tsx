@@ -61,7 +61,7 @@ export default function WimHofPage({
             <h1 className="text-4xl font-bold tracking-[0.24em] md:text-5xl">Hook text</h1>
             <Link
               href="#seances"
-              className="mt-2 inline-flex w-fit items-center gap-2 rounded-md bg-[#8B47FF] px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-md transition-shadow hover:ring-2 hover:ring-white/70"
+              className="mt-2 inline-flex w-fit items-center gap-2 rounded-md bg-SOREA-V1 px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-md transition-shadow hover:ring-2 hover:ring-white/70"
             >
               Commencer ma séance
             </Link>
@@ -69,18 +69,18 @@ export default function WimHofPage({
         </section>
 
         <section className="relative overflow-hidden rounded-t-2xl border-t-[12px] border-[#8F8F98] bg-white px-6 py-10 shadow-sm md:px-12 lg:min-h-[390px]">
-          <span className="pointer-events-none absolute right-0 top-0 h-44 w-44 rounded-full bg-[#8B47FF]/35 blur-3xl" />
-          <span className="pointer-events-none absolute right-16 top-24 h-56 w-56 rounded-full bg-[#8B47FF]/25 blur-3xl" />
+          <span className="pointer-events-none absolute right-0 top-0 h-44 w-44 rounded-full bg-SOREA-V1/35 blur-3xl" />
+          <span className="pointer-events-none absolute right-16 top-24 h-56 w-56 rounded-full bg-SOREA-V1/25 blur-3xl" />
 
           <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1fr_420px]">
             <div className="flex flex-col items-start gap-7">
-              <h2 className="text-5xl font-bold tracking-[0.18em] text-black">Title</h2>
+              <h2 className="text-5xl font-bold tracking-[0.18em] text-[var(--text-Ecriture)]">Title</h2>
               <p className="w-full max-w-[410px] bg-[#9E9E9E] px-8 py-8 text-center text-sm font-semibold text-[#201A2B]">
                 {mainSession.text}
               </p>
               <Link
                 href="#seances"
-                className="inline-flex items-center gap-2 rounded-md bg-[#8F8F8F] px-8 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white transition-shadow hover:ring-2 hover:ring-[#8B47FF]/45"
+                className="inline-flex items-center gap-2 rounded-md bg-[#8F8F8F] px-8 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white transition-shadow hover:ring-2 hover:ring-SOREA-V1/45"
               >
                 <Play size={14} fill="currentColor" />
                 CTA
@@ -102,10 +102,10 @@ export default function WimHofPage({
         <section id="seances" className="rounded-xl border border-[#DABFFF] bg-white px-5 py-5 shadow-sm md:px-6">
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold tracking-[0.1em] text-black">Title</h2>
+              <h2 className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Title</h2>
               <p className="mt-1 text-sm text-[#201A2B]">Some text</p>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#F4EBFF] px-3 py-1 text-xs font-bold text-[#8B47FF]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#F4EBFF] px-3 py-1 text-xs font-bold text-SOREA-V1">
               <Star size={12} fill="currentColor" /> Populaire
             </span>
           </div>
@@ -118,14 +118,14 @@ export default function WimHofPage({
                 className="group grid grid-cols-[42px_1fr_auto] items-center gap-4 border-t border-[#B9B9B9] py-3 transition-colors hover:bg-[#F9F4FF]"
                 aria-label={`Ouvrir la séance ${session.title}`}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E5D8FF] text-base font-bold text-[#8B47FF]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E5D8FF] text-base font-bold text-SOREA-V1">
                   {index + 1}
                 </span>
                 <span>
                   <span className="block text-sm font-bold text-[#201A2B]">{session.title}</span>
                   <span className="block text-xs text-[#201A2B]/60">{session.text}</span>
                 </span>
-                <span className="rounded-full bg-[#DABFFF] px-3 py-1 text-xs font-bold text-[#8B47FF] transition-shadow group-hover:ring-2 group-hover:ring-[#8B47FF]/25">
+                <span className="rounded-full bg-[#DABFFF] px-3 py-1 text-xs font-bold text-SOREA-V1 transition-shadow group-hover:ring-2 group-hover:ring-SOREA-V1/25">
                   {session.duration}
                 </span>
               </Link>

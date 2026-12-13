@@ -92,7 +92,7 @@ export default function WheelSpinnerNutritionPayment({
         </div>
 
         {/* Badge NUTRITION */}
-        <div className="bg-[#E9DDF8] text-[#7F4DC5] text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-full mb-4">
+        <div className="bg-[#E9DDF8] text-[var(--color-SOREA-V1)] text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-full mb-4">
           NUTRITION
         </div>
 
@@ -127,7 +127,7 @@ export default function WheelSpinnerNutritionPayment({
         </div>
 
         {/* Prix fixe (offert pour l'admin et les ambassadrices) */}
-        <div className="text-2xl font-bold text-[#7F4DC5] my-4">
+        <div className="text-2xl font-bold text-[var(--color-SOREA-V1)] my-4">
           {offert ? "Offert" : "0.99 €"}
         </div>
 

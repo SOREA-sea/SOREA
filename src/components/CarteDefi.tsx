@@ -7,18 +7,18 @@ export type CategorieCarteDefi = "bien-etre" | "sport" | "nutrition";
 // Ce qui change d'une roue à l'autre dans la card du défi : halo de l'icône, couleur du titre, séparateur
 const COULEURS_CARTE: Record<CategorieCarteDefi, { halo: string; titre: string; separateur: string }> = {
   "bien-etre": {
-    halo: "radial-gradient(circle, #7F4DC5 0%, rgba(127,77,197,0.5) 50%, rgba(127,77,197,0) 100%)",
-    titre: "#7F4DC5",
+    halo: "radial-gradient(circle, var(--color-SOREA-V1) 0%, rgba(127,77,197,0.5) 50%, rgba(127,77,197,0) 100%)",
+    titre: "var(--color-SOREA-V1)",
     separateur: "/image_Design-SOREA/DividingLinePurple.svg",
   },
   nutrition: {
-    halo: "radial-gradient(circle, #E256B3 25%, rgba(226,86,179,0) 100%)",
-    titre: "#E256B3",
+    halo: "radial-gradient(circle, var(--color-SOREA-R1) 25%, rgba(226,86,179,0) 100%)",
+    titre: "var(--color-SOREA-R1)",
     separateur: "/image_Design-SOREA/DividingLinePink.svg",
   },
   sport: {
-    halo: "radial-gradient(circle, #00CEC9 0%, rgba(0,206,201,0) 100%)",
-    titre: "#00CEC9",
+    halo: "radial-gradient(circle, var(--color-SOREA-B1) 0%, rgba(0,206,201,0) 100%)",
+    titre: "var(--color-SOREA-B1)",
     separateur: "/image_Design-SOREA/DividingLineBlue.svg",
   },
 };
@@ -100,7 +100,7 @@ export default function CarteDefi({
         </div>
       </div>
 
-      <div className="text-[20px] font-semibold text-[#212121] text-center mb-[20px] leading-[1.4] px-[10px]">
+      <div className="text-[20px] font-semibold text-[var(--text-Ecriture)] text-center mb-[20px] leading-[1.4] px-[10px]">
         <span>Défi du jour :</span> <br />
         <span className="text-[20px] text-left font-medium mt-1 inline-block">{defiDuJour}</span>
       </div>

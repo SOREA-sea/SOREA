@@ -37,7 +37,7 @@ export default function ExtensionAmbiance() {
         width: EXTENSION_TAILLE,
         height: EXTENSION_TAILLE,
         zIndex: 45,
-        color: fond.actif ? "#7F4DC5" : "#9CA3AF",
+        color: fond.actif ? "var(--color-SOREA-V1)" : "#9CA3AF",
       }}
     >
       {fond.actif ? <Volume2 size={22} /> : <VolumeX size={22} />}

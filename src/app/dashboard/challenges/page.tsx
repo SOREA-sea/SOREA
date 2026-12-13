@@ -35,7 +35,7 @@ export default async function MonParcoursPage() {
       {/* Son plus grand rêve, en titre centré */}
       {reve && (
         <h2
-          className="text-center text-3xl sm:text-4xl font-bold text-[#7F4DC5] py-4 break-words"
+          className="text-center text-3xl sm:text-4xl font-bold text-SOREA-V1 py-4 break-words"
           style={{ fontFamily: "Boska, serif" }}
         >
           {reve}
@@ -50,7 +50,7 @@ export default async function MonParcoursPage() {
         role="img"
       >
         <img src="/image_icone/MedalYes.svg" alt="" className="w-14 h-14 object-contain shrink-0" />
-        <span className="text-4xl font-black text-[#7F4DC5] leading-none">{medailles}</span>
+        <span className="text-4xl font-black text-SOREA-V1 leading-none">{medailles}</span>
       </div>
     </div>
   );

@@ -141,7 +141,7 @@ export default async function CoachProfilePage({ params }: { params: Promise<{ i
 
             {/* Boîte Vidéo */}
             <div className="bg-gradient-to-br from-[#c8a9c2] to-[#dfc4d5] shadow-sm flex flex-col items-center justify-center flex-1 min-h-[220px] relative group cursor-pointer">
-              <div className="bg-red-600 text-white rounded-xl py-3 px-5 shadow-lg group-hover:scale-105 transition-transform duration-300">
+              <div className="bg-[var(--color-SOREA-Red)] text-white rounded-xl py-3 px-5 shadow-lg group-hover:scale-105 transition-transform duration-300">
                  {/* Bouton de lecture style YouTube */}
                 <svg viewBox="0 0 24 24" fill="currentColor" className="w-8 h-8">
                   <path d="M8 5v14l11-7z" />

@@ -135,8 +135,8 @@ const COULEURS_QUOTIDIEN: Record<CouleurQuotidien, { nom: string; fond: string; 
   // Fond violet pâle : le même que les anciens défis Bien-être de la Todo-List
   violet: { nom: "Violet", fond: "rgba(139, 71, 255, 0.15)", trait: "#C0ACFF", chiffre: "#8B47FF", image: "/image_icone/ColorPurple.svg", fete: "Purple" },
   // Fonds pâles : les mêmes que les anciens défis Nutrition (rose) et Sport (bleu) de la Todo-List
-  rose: { nom: "Rose", fond: "#FFE8F7", trait: "#F2A7D6", chiffre: "#E256B3", image: "/image_icone/ColorPink.svg", fete: "Pink" },
-  bleu: { nom: "Bleu", fond: "#CEFFFD", trait: "#00CEC9", chiffre: "#2A9D99", image: "/image_icone/ColorBlue.svg", fete: "Blue" },
+  rose: { nom: "Rose", fond: "#FFE8F7", trait: "#F2A7D6", chiffre: "var(--color-SOREA-R1)", image: "/image_icone/ColorPink.svg", fete: "Pink" },
+  bleu: { nom: "Bleu", fond: "#CEFFFD", trait: "var(--color-SOREA-B1)", chiffre: "#2A9D99", image: "/image_icone/ColorBlue.svg", fete: "Blue" },
 };
 const estCouleurQuotidien = (v: unknown): v is CouleurQuotidien => v === 'violet' || v === 'rose' || v === 'bleu';
 
@@ -264,7 +264,7 @@ const lancerVisualisation = (titre: string) => {
 // Jeux qui ajoutent une tâche depuis l'onglet Bien-être (Miroir, Visualisation, Fil Rouge)
 type TypeJeu = 'affirmation' | 'visualisation' | 'filrouge';
 
-// Début du texte d'une tâche de jeu, suivi du titre de l'affirmation ou de la pellicule (affiché en #7F4DC5)
+// Début du texte d'une tâche de jeu, suivi du titre de l'affirmation ou de la pellicule (affiché en var(--color-SOREA-V1))
 const DEBUT_TACHE_JEU: Record<'affirmation' | 'visualisation', string> = {
   affirmation: "Affirmation : Me répéter",
   visualisation: "Visualisation : Un petit pas vers",
@@ -740,18 +740,18 @@ export default function MenstrualCalendar() {
             onClick={() => enregistrerParametresJour(jour)}
             className={`px-8 py-2 text-sm font-bold rounded-2xl shadow-lg transition-all ${
               modifie && statut !== 'enCours'
-                ? 'bg-[#8B47FF] hover:bg-[#7535e6] text-white cursor-pointer'
+                ? 'bg-SOREA-V1 hover:bg-[#7535e6] text-white cursor-pointer'
                 : 'bg-gray-100 text-gray-400 cursor-default'
             }`}
           >
             {statut === 'enCours' ? 'Enregistrement...' : 'Valider'}
           </button>
           {statut === 'erreur' ? (
-            <p className="text-xs font-semibold text-red-500">L&apos;enregistrement a échoué, réessaie.</p>
+            <p className="text-xs font-semibold text-[var(--color-SOREA-Red)]">L&apos;enregistrement a échoué, réessaie.</p>
           ) : modifie ? (
-            <p className="text-xs text-[#7F6674]">Modifications non enregistrées : clique sur « Valider ».</p>
+            <p className="text-xs text-[var(--color-Gris1-SOREA)]">Modifications non enregistrées : clique sur « Valider ».</p>
           ) : statut === 'ok' ? (
-            <p className="text-xs text-[#7F6674]">Enregistré.</p>
+            <p className="text-xs text-[var(--color-Gris1-SOREA)]">Enregistré.</p>
           ) : null}
         </div>
       </>
@@ -2196,7 +2196,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       let phaseColor = "bg-white text-gray-800 hover:bg-gray-50";
       let icon: React.ReactNode = null;
       if (phase === "Hiver") {
-        phaseColor = "text-[#8B47FF] hover:bg-[#E8D9FF]";
+        phaseColor = "text-SOREA-V1 hover:bg-[#E8D9FF]";
         icon = (
           <img 
             src={isSnowflakeMode ? "/image_icone/Flocon.svg" : phaseIcons[phase]} 
@@ -2205,13 +2205,13 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
           />
         );
       } else if (phase === "Printemps") {
-        phaseColor = "text-[#8B47FF] hover:bg-[#E8D9FF]";
+        phaseColor = "text-SOREA-V1 hover:bg-[#E8D9FF]";
         icon = <img src={phaseIcons[phase]} alt="Icône Printemps" className="w-6 h-6 absolute bottom-1 right-1" />;
       } else if (phase === "Été") {
-        phaseColor = "text-[#8B47FF] hover:bg-[#E8D9FF]";
+        phaseColor = "text-SOREA-V1 hover:bg-[#E8D9FF]";
         icon = <img src={phaseIcons[phase]} alt="Icône Été" className="w-6 h-6 absolute bottom-1 right-1" />;
       } else if (phase === "Automne") {
-        phaseColor = "text-[#8B47FF] hover:bg-[#E8D9FF]";
+        phaseColor = "text-SOREA-V1 hover:bg-[#E8D9FF]";
         icon = <img src={phaseIcons[phase]} alt="Icône Automne" className="w-6 h-6 absolute bottom-1 right-1" />;
       }
       const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -2253,10 +2253,10 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         (day === anniversaire.jour || (anniversaire.mois === 1 && anniversaire.jour === 29 && day === 28 && daysInMonth === 28));
 
       if (isToday) {
-        phaseColor = "bg-[#E8D9FF] text-[#8B47FF]";
+        phaseColor = "bg-[#E8D9FF] text-SOREA-V1";
       }
       if (isSelected) {
-        phaseColor = "ring-2 ring-[#8B47FF] z-10";
+        phaseColor = "ring-2 ring-SOREA-V1 z-10";
       }
       days.push(
         <div
@@ -2266,7 +2266,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         >
 {/*Badge de notification sur la date du jour uniquement dans l'Agenda Todo-List */}
     {isToday && hasNotif && activeTab === 'todo' && (
-      <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse z-10" />
+      <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse z-10" />
     )}
 
           {showCheckmark && (
@@ -2296,7 +2296,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
           )}
           {/* Pastille violette : une tâche (hors Quotidien) est à faire ce jour-là. Même place que le badge turquoise
               (nouvelle notification), juste en dessous : quand les deux sont là, le turquoise passe devant */}
-          {showPurpleDot && <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-[#8B47FF] shadow-sm" />}
+          {showPurpleDot && <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-SOREA-V1 shadow-sm" />}
           {/* 7e jour d'une série Fil Rouge : médaille en bas à droite, dans l'agenda Todo-List seulement.
               MedalYes : série réussie (elle reste après la série) ; MedalNo : 7e jour de la série en cours, pas encore validé */}
           {activeTab === 'todo' && (medaillesFR.includes(dateKey) || (engagementFR?.statut === 'actif' && dateKey === engagementFR.fin)) && (
@@ -2309,7 +2309,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
             />
           )}
           <span 
-            className="text-sm font-semibold text-[#8B47FF]"
+            className="text-sm font-semibold text-SOREA-V1"
             style={{
               color: (() => {
                 if (activeTab !== 'todo') return undefined;
@@ -2319,7 +2319,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
                 const allSelectedCompleted = quotIds.every((id) => listeDuJour.some((t) => t.id === id && t.completed));
                 // Si tout est coché : couleur normale ; sinon, trait de la couleur choisie pour le Quotidien
                 return allSelectedCompleted ? undefined : teinteQuotidien.chiffre;
-              })() ?? (estAnniversaire ? teinteQuotidien.chiffre : "#212121"), // jour de son anniversaire : couleur de la palette // numéro du jour en #212121 ; couleur choisie pour le Quotidien si des tâches du Quotidien restent à faire
+              })() ?? (estAnniversaire ? teinteQuotidien.chiffre : "var(--text-Ecriture)"), // jour de son anniversaire : couleur de la palette // numéro du jour en var(--text-Ecriture) ; couleur choisie pour le Quotidien si des tâches du Quotidien restent à faire
             }}
           >
             {day}
@@ -2334,8 +2334,8 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
               title={getFertiliteForDay(dateKey) === 'pic' ? 'Pic de fertilité' : 'Fenêtre fertile'}
               className={`absolute bottom-1.5 left-1.5 rounded-full ${
                 getFertiliteForDay(dateKey) === 'pic'
-                  ? 'w-3 h-3 bg-[#00B8B3] ring-2 ring-[#B7F8F5]'
-                  : 'w-2.5 h-2.5 bg-[#B7F8F5]'
+                  ? 'w-3 h-3 bg-[#00B8B3] ring-2 ring-[var(--color-Bleu-UX)]'
+                  : 'w-2.5 h-2.5 bg-[var(--color-Bleu-UX)]'
               }`}
             />
           )}
@@ -2347,7 +2347,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
                 className="w-6 h-6 absolute bottom-1 right-1 object-contain"
               />
             ) : (
-              <span className="absolute bottom-1 right-1.5 font-bold leading-none text-[14px] text-[#E256B3]">
+              <span className="absolute bottom-1 right-1.5 font-bold leading-none text-[14px] text-[var(--color-SOREA-R1)]">
                 {`T${grossesseJour.trimestre}`}
               </span>
             )
@@ -2360,7 +2360,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
                 className="w-6 h-6 absolute bottom-1 right-1 object-contain"
               />
             ) : (
-              <span className="absolute bottom-1 right-1.5 font-bold leading-none text-[14px] text-[#E256B3]">
+              <span className="absolute bottom-1 right-1.5 font-bold leading-none text-[14px] text-[var(--color-SOREA-R1)]">
                 {`S${infosPostpartum(dateKey)!.semaine}`}
               </span>
             )
@@ -2381,8 +2381,8 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
 
 return (
     <div
-      className="bg-white rounded-3xl p-10 shadow-sm w-full max-w-2xl mx-auto border-2 border-[#E256B3] relative overflow-hidden"
-      style={{ background: "radial-gradient(ellipse at center, #FEF0F9 0%, #FFFFFF 100%)" }}
+      className="bg-white rounded-3xl p-10 shadow-sm w-full max-w-2xl mx-auto border-2 border-[var(--color-SOREA-R1)] relative overflow-hidden"
+      style={{ background: "radial-gradient(ellipse at center, var(--color-Rose-feature) 0%, #FFFFFF 100%)" }}
     >
       {/* Engagement Fil Rouge : petit avertissement en douceur (suppression, retrait, doublon) */}
       {/* « incomplet » : pour toute tâche Fil Rouge, en série ou non (pas besoin d'engagement) */}
@@ -2430,7 +2430,7 @@ return (
               <button
                 type="button"
                 onClick={() => setAvertissementFR(null)}
-                className="w-full mt-6 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+                className="w-full mt-6 rounded-2xl bg-SOREA-V1 text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
               >
                 J&apos;ai compris
               </button>
@@ -2442,23 +2442,23 @@ return (
       {/* BLOC : En-tête dynamique (change selon l'onglet actif) */}
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-black font-boska">
+          <h1 className="text-3xl font-bold text-[var(--text-Ecriture)] font-boska">
             {activeTab === 'calendar' ? 'Mon rythme' : 'Agenda Todo-List'}
           </h1>
           {activeTab === 'calendar' ? (
             situation === 'enceinte' ? (
-              <p className="text-black font-medium mt-1">Suivi de grossesse</p>
+              <p className="text-[var(--text-Ecriture)] font-medium mt-1">Suivi de grossesse</p>
             ) : situation === 'menopausee' ? (
-              <p className="text-black font-medium mt-1">Suivi ménopause</p>
+              <p className="text-[var(--text-Ecriture)] font-medium mt-1">Suivi ménopause</p>
             ) : situation === 'postpartum' ? (
-              <p className="text-black font-medium mt-1">Suivi post-partum</p>
+              <p className="text-[var(--text-Ecriture)] font-medium mt-1">Suivi post-partum</p>
             ) : profile?.isActive ? (
-              <p className="text-black font-medium mt-1">Suivi menstruel activé</p>
+              <p className="text-[var(--text-Ecriture)] font-medium mt-1">Suivi menstruel activé</p>
             ) : (
-              <p className="text-black font-medium mt-1">Suivi menstruel désactivé</p>
+              <p className="text-[var(--text-Ecriture)] font-medium mt-1">Suivi menstruel désactivé</p>
             )
           ) : (
-            <p className="text-black font-medium mt-1">Gérez vos tâches par date</p>
+            <p className="text-[var(--text-Ecriture)] font-medium mt-1">Gérez vos tâches par date</p>
           )}
         </div>
         <div className="flex items-center gap-3">
@@ -2466,7 +2466,7 @@ return (
           {activeTab === 'calendar' && (
             <button
               onClick={basculerModeDiscret}
-              className="px-4 py-3.5 bg-white border border-[#8B47FF] text-[#8B47FF] font-bold rounded-[5px] hover:bg-[#F4EBFF] transition-all duration-300 shadow-sm text-sm cursor-pointer"
+              className="px-4 py-3.5 bg-white border border-SOREA-V1 text-SOREA-V1 font-bold rounded-[5px] hover:bg-[#F4EBFF] transition-all duration-300 shadow-sm text-sm cursor-pointer"
             >
               Mode{isSnowflakeMode ? "❄️Saison" : "🩸Phase"}
             </button>
@@ -2522,7 +2522,7 @@ return (
               }, 0);
             }}
             className={`relative inline-flex h-8 w-16 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none shadow-sm items-center px-1 ${
-              suiviAllume ? 'bg-[#22C55E]' : 'bg-[#EF4444]'
+              suiviAllume ? 'bg-[#22C55E]' : 'bg-[var(--color-SOREA-Red)]'
             }`}
             title="Activer ou désactiver le suivi"
           >
@@ -2542,7 +2542,7 @@ return (
       {/* BLOC GROSSESSE : filtre par trimestre */}
       {activeTab === 'calendar' && situation === 'enceinte' && (
         <div className="w-full mb-8 flex flex-col gap-4">
-          <h3 className="text-xl font-bold text-[#7F4DC5] underline underline-offset-4 font-satoshi">
+          <h3 className="text-xl font-bold text-SOREA-V1 underline underline-offset-4 font-satoshi">
             Je filtre mes trimestres
           </h3>
           {(() => {
@@ -2563,7 +2563,7 @@ return (
                 onClick={() => togglePhaseFilter(cle)}
                 className={`px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer ${
                   phaseFilters.includes(cle)
-                    ? 'border-[#8B47FF] shadow-sm ring-2 ring-[#8B47FF]/20'
+                    ? 'border-SOREA-V1 shadow-sm ring-2 ring-SOREA-V1/20'
                     : 'text-gray-800 hover:bg-[#FAF4FF]'
                 }`}
               >
@@ -2576,7 +2576,7 @@ return (
               <button
                 type="button"
                 onClick={() => setPhaseFilters([])}
-                className="text-xs font-semibold text-[#8B47FF] underline hover:text-[#6f37e6] transition-colors cursor-pointer"
+                className="text-xs font-semibold text-SOREA-V1 underline hover:text-[#6f37e6] transition-colors cursor-pointer"
               >
                 Réinitialiser les filtres
               </button>
@@ -2589,8 +2589,8 @@ return (
       {activeTab === 'calendar' && situation === 'postpartum' && (() => {
         const infos = infosPostpartum(localDay(new Date()));
         return (
-          <div className="w-full mb-8 p-5 rounded-2xl border border-[#E256B3] bg-white text-sm text-gray-800 leading-relaxed">
-            <p className="font-bold text-[#7F4DC5] mb-1">Post-partum{allaitement === 'oui' ? ' · Allaitement' : ''}</p>
+          <div className="w-full mb-8 p-5 rounded-2xl border border-[var(--color-SOREA-R1)] bg-white text-sm text-gray-800 leading-relaxed">
+            <p className="font-bold text-SOREA-V1 mb-1">Post-partum{allaitement === 'oui' ? ' · Allaitement' : ''}</p>
             {infos ? (
               <p>Semaine {infos.semaine} depuis la naissance de ton bébé (jour {infos.jours + 1}).</p>
             ) : (
@@ -2614,17 +2614,17 @@ return (
 
       {/* BLOC MÉNOPAUSE : pas de phases */}
       {activeTab === 'calendar' && situation === 'menopausee' && (
-        <div className="w-full mb-8 p-5 rounded-2xl border border-[#E256B3] bg-white text-sm text-gray-800 leading-relaxed">
-          <p className="font-bold text-[#7F4DC5] mb-1">Ménopause : plus de cycle à suivre</p>
+        <div className="w-full mb-8 p-5 rounded-2xl border border-[var(--color-SOREA-R1)] bg-white text-sm text-gray-800 leading-relaxed">
+          <p className="font-bold text-SOREA-V1 mb-1">Ménopause : plus de cycle à suivre</p>
           <p>Clique sur un jour pour noter ton humeur et tes symptômes (bouffées de chaleur, sommeil, sueurs nocturnes…) et repérer ce qui revient.</p>
         </div>
       )}
 
       {/* BLOC RETARD : « Mes règles sont en retard » validé, et pas de nouveau début de règles depuis */}
       {activeTab === 'calendar' && retardRegles && (
-        <div className="w-full mb-8 p-5 rounded-2xl border border-[#E256B3] bg-white text-sm text-gray-800 leading-relaxed flex flex-col gap-4">
+        <div className="w-full mb-8 p-5 rounded-2xl border border-[var(--color-SOREA-R1)] bg-white text-sm text-gray-800 leading-relaxed flex flex-col gap-4">
           <div>
-            <p className="font-bold text-[#7F4DC5] mb-1">
+            <p className="font-bold text-SOREA-V1 mb-1">
               Règles en retard · {retardRegles.jours} jour{retardRegles.jours > 1 ? 's' : ''}
             </p>
             <p>
@@ -2641,7 +2641,7 @@ return (
             <button
               type="button"
               onClick={() => startNewCycle(localDay(new Date()))}
-              className="p-3 rounded-2xl border border-gray-300 bg-white hover:border-[#8B47FF] text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
+              className="p-3 rounded-2xl border border-gray-300 bg-white hover:border-SOREA-V1 text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
             >
               Mes règles ont commencé aujourd’hui
             </button>
@@ -2651,7 +2651,7 @@ return (
                 setSurveyView('principal');
                 setShowSurveyModal(true);
               }}
-              className="p-3 rounded-2xl border border-gray-300 bg-white hover:border-[#8B47FF] text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
+              className="p-3 rounded-2xl border border-gray-300 bg-white hover:border-SOREA-V1 text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
             >
               Je n’ai plus de cycle
             </button>
@@ -2665,7 +2665,7 @@ return (
           
           {/* En-tête : Titre et Icône Help cliquable */}
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold text-[#7F4DC5] underline underline-offset-4 font-satoshi">
+            <h3 className="text-xl font-bold text-SOREA-V1 underline underline-offset-4 font-satoshi">
               Je filtre mes phases
             </h3>
 
@@ -2690,8 +2690,8 @@ return (
               onClick={() => togglePhaseFilter("Printemps")}
               className={`flex items-center gap-4 px-5 py-4 rounded-2xl text-sm font-medium transition-all cursor-pointer text-left ${
                 phaseFilters.includes("Printemps")
-                  ? " border-[#8B47FF] shadow-sm ring-2 ring-[#8B47FF]/20"
-                  : " text-gray-800 hover:bg-[#FAF4FF] hover:border-[#8B47FF]/100"
+                  ? " border-SOREA-V1 shadow-sm ring-2 ring-SOREA-V1/20"
+                  : " text-gray-800 hover:bg-[#FAF4FF] hover:border-SOREA-V1/100"
               }`}
             >
               <div className="w-6 h-6 shrink-0 flex items-center justify-center">
@@ -2706,8 +2706,8 @@ return (
               onClick={() => togglePhaseFilter("Automne")}
               className={`flex items-center gap-4 px-5 py-4 rounded-2xl text-sm font-medium transition-all cursor-pointer text-left ${
                 phaseFilters.includes("Automne")
-                  ? " border-[#8B47FF] shadow-sm ring-2 ring-[#8B47FF]/20"
-                  : " text-gray-800 hover:bg-[#FAF4FF] hover:border-[#8B47FF]/100"
+                  ? " border-SOREA-V1 shadow-sm ring-2 ring-SOREA-V1/20"
+                  : " text-gray-800 hover:bg-[#FAF4FF] hover:border-SOREA-V1/100"
               }`}
             >
               <div className="w-6 h-6 shrink-0 flex items-center justify-center">
@@ -2722,8 +2722,8 @@ return (
               onClick={() => togglePhaseFilter("Été")}
               className={`flex items-center gap-4 px-5 py-4 rounded-2xl text-sm font-medium transition-all cursor-pointer text-left ${
                 phaseFilters.includes("Été")
-                  ? " border-[#8B47FF] shadow-sm ring-2 ring-[#8B47FF]/20"
-                  : " text-gray-800 hover:bg-[#FAF4FF] hover:border-[#8B47FF]/100"
+                  ? " border-SOREA-V1 shadow-sm ring-2 ring-SOREA-V1/20"
+                  : " text-gray-800 hover:bg-[#FAF4FF] hover:border-SOREA-V1/100"
               }`}
             >
               <div className="w-6 h-6 shrink-0 flex items-center justify-center">
@@ -2738,8 +2738,8 @@ return (
               onClick={() => togglePhaseFilter("Hiver")}
               className={`flex items-center gap-4 px-5 py-4 rounded-2xl text-sm font-medium transition-all cursor-pointer text-left ${
                 phaseFilters.includes("Hiver")
-                  ? " border-[#8B47FF] shadow-sm ring-2 ring-[#8B47FF]/20"
-                  : " text-gray-800 hover:bg-[#FAF4FF] hover:border-[#8B47FF]/100"
+                  ? " border-SOREA-V1 shadow-sm ring-2 ring-SOREA-V1/20"
+                  : " text-gray-800 hover:bg-[#FAF4FF] hover:border-SOREA-V1/100"
               }`}
             >
               <div className="w-6 h-6 shrink-0 flex items-center justify-center">
@@ -2760,7 +2760,7 @@ return (
               <button
                 type="button"
                 onClick={() => setPhaseFilters([])}
-                className="text-xs font-semibold text-[#8B47FF] underline hover:text-[#6f37e6] transition-colors cursor-pointer"
+                className="text-xs font-semibold text-SOREA-V1 underline hover:text-[#6f37e6] transition-colors cursor-pointer"
               >
                 Réinitialiser les filtres
               </button>
@@ -2778,8 +2778,8 @@ return (
         const fmt = (j: string) =>
           new Date(j + 'T00:00:00').toLocaleDateString("fr-FR", { day: 'numeric', month: 'long' });
         return (
-          <div className="w-full mb-6 p-5 rounded-2xl border border-[#E256B3] bg-white text-sm text-gray-800 leading-relaxed">
-            <p className="font-bold text-[#7F4DC5] mb-1">Périménopause : des cycles qui varient, c'est normal</p>
+          <div className="w-full mb-6 p-5 rounded-2xl border border-[var(--color-SOREA-R1)] bg-white text-sm text-gray-800 leading-relaxed">
+            <p className="font-bold text-SOREA-V1 mb-1">Périménopause : des cycles qui varient, c'est normal</p>
             {jours >= 0 && <p>Jour {jours + 1} depuis le début de tes dernières règles.</p>}
             {jours <= d.maxi ? (
               <p>
@@ -2802,7 +2802,7 @@ return (
                 <button
                   type="button"
                   onClick={() => choisirSituation('menopausee')}
-                  className="mt-2 px-4 py-2 rounded-xl border border-[#8B47FF] text-[#8B47FF] font-semibold hover:bg-[#F4EBFF] transition-all cursor-pointer"
+                  className="mt-2 px-4 py-2 rounded-xl border border-SOREA-V1 text-SOREA-V1 font-semibold hover:bg-[#F4EBFF] transition-all cursor-pointer"
                 >
                   Passer en Ménopausée
                 </button>
@@ -2816,10 +2816,10 @@ return (
       {activeTab === 'calendar' && situation === 'projet' && (
         <div className="w-full mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-800">
           <span className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#B7F8F5]" /> Fenêtre fertile
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-[var(--color-Bleu-UX)]" /> Fenêtre fertile
           </span>
           <span className="flex items-center gap-2">
-            <span className="inline-block w-3 h-3 rounded-full bg-[#00B8B3] ring-2 ring-[#B7F8F5]" /> Pic de fertilité
+            <span className="inline-block w-3 h-3 rounded-full bg-[#00B8B3] ring-2 ring-[var(--color-Bleu-UX)]" /> Pic de fertilité
           </span>
           <span className="w-full text-xs text-gray-500">
             Estimations d'après ton cycle : elles ne constituent pas une contraception.
@@ -2831,10 +2831,10 @@ return (
         <button
           type="button"
           onClick={() => setActiveTab('calendar')}
-          className={`w-full h-[42px] px-6 rounded-[5px] border border-[#E256B3] font-semibold text-base transition-all duration-200 cursor-pointer ${
+          className={`w-full h-[42px] px-6 rounded-[5px] border border-[var(--color-SOREA-R1)] font-semibold text-base transition-all duration-200 cursor-pointer ${
             activeTab === 'calendar' 
-              ? 'bg-[#FCE7F3] text-black shadow-sm' 
-              : 'bg-white text-black hover:bg-[#FCE7F3]'
+              ? 'bg-[#FCE7F3] text-[var(--text-Ecriture)] shadow-sm' 
+              : 'bg-white text-[var(--text-Ecriture)] hover:bg-[#FCE7F3]'
           }`}
         >
           Calendrier Menstruel
@@ -2846,31 +2846,31 @@ return (
             // Le clic sert uniquement à basculer sur l'onglet sans effacer le badge
             setActiveTab('todo');
           }}
-          className={`w-full h-[42px] px-6 rounded-[5px] border border-[#00CEC9] font-semibold text-base transition-all duration-200 cursor-pointer relative ${
+          className={`w-full h-[42px] px-6 rounded-[5px] border border-[var(--color-SOREA-B1)] font-semibold text-base transition-all duration-200 cursor-pointer relative ${
             activeTab === 'todo' 
-              ? 'bg-[#E0F2FE] text-black shadow-sm' 
-              : 'bg-white text-black hover:bg-[#E0F2FE]'
+              ? 'bg-[#E0F2FE] text-[var(--text-Ecriture)] shadow-sm' 
+              : 'bg-white text-[var(--text-Ecriture)] hover:bg-[#E0F2FE]'
           }`}
         >
           <span>Agenda Todo-List</span>
 
           {/* Le badge reste visible sur le bouton */}
           {hasNotif && (
-            <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+            <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse pointer-events-none" />
           )}
         </button>
       </div>
 
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
         <div className="flex justify-between items-center mb-6 px-2">
-          <span className="font-bold text-2xl text-black">
+          <span className="font-bold text-2xl text-[var(--text-Ecriture)]">
             {currentMonth.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
           </span>
           <div className="flex gap-4 text-gray-400">
-            <button onClick={() => changeMonth(-1)} className="hover:text-black transition-colors">
+            <button onClick={() => changeMonth(-1)} className="hover:text-[var(--text-Ecriture)] transition-colors">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <button onClick={() => changeMonth(1)} className="hover:text-black transition-colors">
+            <button onClick={() => changeMonth(1)} className="hover:text-[var(--text-Ecriture)] transition-colors">
               <ChevronRight className="w-6 h-6" />
             </button>
           </div>
@@ -2890,14 +2890,14 @@ return (
       </div>
 
       {!loggedUser && (
-        <div className="mt-8 rounded-3xl border border-dashed border-[#8B47FF]/40 bg-[#FAF6FF] p-6 text-center text-sm text-[#5E4DA4]">
+        <div className="mt-8 rounded-3xl border border-dashed border-SOREA-V1/40 bg-[#FAF6FF] p-6 text-center text-sm text-[#5E4DA4]">
           Connectez-vous pour activer la todo list du calendrier.
         </div>
       )}
 
       {loggedUser && showTodoModal && selectedTodoDate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div data-cadre-taches className="w-full max-w-2xl rounded-3xl border border-[#8B47FF] bg-white p-6 shadow-2xl relative">
+          <div data-cadre-taches className="w-full max-w-2xl rounded-3xl border border-SOREA-V1 bg-white p-6 shadow-2xl relative">
             {/* Bouton croix sans bordure (stroke), hover bg-[#C0ACFF] et icône blanche */}
             <button
               onClick={closeTodoModal}
@@ -2908,10 +2908,10 @@ return (
 
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pr-12">
               <div>
-                <p className="text-xs font-semibold text-[#8B47FF]">
+                <p className="text-xs font-semibold text-SOREA-V1">
                   Tâches du {selectedTodoDate.split('-').reverse().join('/')}
                 </p>
-                <p className="text-2xl font-bold text-black font-boska">
+                <p className="text-2xl font-bold text-[var(--text-Ecriture)] font-boska">
                   {new Date(selectedTodoDate).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
                 </p>
               </div>
@@ -3070,11 +3070,11 @@ return (
                   }
                 }}
                 placeholder={todoModalTab === 'todo' ? "Ajouter une tâche..." : "Ajouter une tâche quotidienne..."}
-                className="flex-1 min-w-0 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-black outline-none transition-all"
+                className="flex-1 min-w-0 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-[var(--text-Ecriture)] outline-none transition-all"
               />
               <button
                 onClick={todoModalTab === 'todo' ? addTodo : addQuotidienTodo}
-                className="rounded-2xl bg-[#8B47FF] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#6f37e6] cursor-pointer"
+                className="rounded-2xl bg-SOREA-V1 px-6 py-3 text-sm font-bold text-white transition hover:bg-[#6f37e6] cursor-pointer"
               >
                 Ajouter
               </button>
@@ -3147,7 +3147,7 @@ return (
                   max={quotidienAu || undefined}
                   onChange={(e) => setQuotidienDu(e.target.value)}
                   aria-label="Date de début de la tâche quotidienne"
-                  className="rounded-xl border border-gray-200 bg-white px-2 py-1 text-xs text-gray-900 outline-none focus:border-[#7F4DC5]"
+                  className="rounded-xl border border-gray-200 bg-white px-2 py-1 text-xs text-gray-900 outline-none focus:border-SOREA-V1"
                 />
                 <span>au</span>
                 <input
@@ -3156,7 +3156,7 @@ return (
                   min={quotidienDu && quotidienDu > aujourdhuiTexte() ? quotidienDu : aujourdhuiTexte()}
                   onChange={(e) => setQuotidienAu(e.target.value)}
                   aria-label="Date de fin de la tâche quotidienne"
-                  className="rounded-xl border border-gray-200 bg-white px-2 py-1 text-xs text-gray-900 outline-none focus:border-[#7F4DC5]"
+                  className="rounded-xl border border-gray-200 bg-white px-2 py-1 text-xs text-gray-900 outline-none focus:border-SOREA-V1"
                 />
                 <span className="text-gray-400">(sans date de fin : tous les jours, sans limite)</span>
               </div>
@@ -3288,7 +3288,7 @@ return (
                             }}
                             onBlur={() => modifierTache(todo.id, editionTache?.texte ?? "")}
                             aria-label="Modifier la tâche"
-                            className="flex-1 min-w-0 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-sm text-gray-900 outline-none focus:border-[#7F4DC5]"
+                            className="flex-1 min-w-0 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-sm text-gray-900 outline-none focus:border-SOREA-V1"
                           />
                         ) : (
                         // Texte de la tâche, suivi de la flèche des sous-tâches collée à sa droite
@@ -3335,14 +3335,14 @@ return (
                                   {todo.jeu.type === 'filrouge' ? (
                                     // Fil Rouge : « Titre du fil rouge » pour « objectif »
                                     <>
-                                      <span style={todo.completed ? undefined : { color: "#7F4DC5", fontWeight: 600 }}>{todo.jeu.titre}</span>
+                                      <span style={todo.completed ? undefined : { color: "var(--color-SOREA-V1)", fontWeight: 600 }}>{todo.jeu.titre}</span>
                                       {" pour "}
                                       {todo.jeu.objectif || "…"}
                                     </>
                                   ) : (
                                     <>
                                       {DEBUT_TACHE_JEU[todo.jeu.type]}{" "}
-                                      <span style={todo.completed ? undefined : { color: "#7F4DC5", fontWeight: 600 }}>{todo.jeu.titre}</span>
+                                      <span style={todo.completed ? undefined : { color: "var(--color-SOREA-V1)", fontWeight: 600 }}>{todo.jeu.titre}</span>
                                     </>
                                   )}
                                 </>
@@ -3469,7 +3469,7 @@ return (
                         <span
                           title="Jeux du Fil Rouge terminés ce jour-là"
                           className="text-sm"
-                          style={{ fontWeight: 700, color: todo.completed ? "#9CA3AF" : "#DD2F2F" }}
+                          style={{ fontWeight: 700, color: todo.completed ? "#9CA3AF" : "var(--color-SOREA-Red)" }}
                         >
                           {progressionFilRouge(todo, selectedTodoDate)}
                         </span>
@@ -3510,7 +3510,7 @@ return (
                           aria-label="Options de la tâche"
                           aria-haspopup="menu"
                           aria-expanded={menuTache?.id === todo.id}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-purple-50 hover:text-[#7F4DC5] cursor-pointer"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-purple-50 hover:text-SOREA-V1 cursor-pointer"
                         >
                           <MoreHorizontal className="h-5 w-5" />
                         </button>
@@ -3518,7 +3518,7 @@ return (
                         // Tâche du Quotidien dans la Todo-List : seulement la poubelle (retirée de ce jour-là)
                         <button
                           onClick={() => deleteTodo(todo.id)}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:text-red-600 cursor-pointer"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:text-[var(--color-SOREA-Red)] cursor-pointer"
                         >
                           <Trash2 className="h-5 w-5" />
                         </button>
@@ -3549,7 +3549,7 @@ return (
                             max={todo.bornes?.au || undefined}
                             onChange={(e) => changerDates(todo.id, e.target.value, todo.bornes?.au)}
                             aria-label="Date de début"
-                            className="rounded-lg border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-900 outline-none focus:border-[#7F4DC5]"
+                            className="rounded-lg border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-900 outline-none focus:border-SOREA-V1"
                           />
                           <span>au</span>
                           <input
@@ -3560,7 +3560,7 @@ return (
                               changerDates(todo.id, todo.bornes?.du || (e.target.value ? aujourdhuiTexte() : ""), e.target.value)
                             }
                             aria-label="Date de fin"
-                            className="rounded-lg border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-900 outline-none focus:border-[#7F4DC5]"
+                            className="rounded-lg border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-900 outline-none focus:border-SOREA-V1"
                           />
                           {todo.bornes && (
                             <button
@@ -3568,7 +3568,7 @@ return (
                               onClick={() => changerDates(todo.id, "")}
                               title="Retirer les dates"
                               aria-label="Retirer les dates"
-                              className="flex h-5 w-5 items-center justify-center rounded-full text-gray-400 hover:text-red-500 cursor-pointer"
+                              className="flex h-5 w-5 items-center justify-center rounded-full text-gray-400 hover:text-[var(--color-SOREA-Red)] cursor-pointer"
                             >
                               <X className="h-3.5 w-3.5" />
                             </button>
@@ -3665,7 +3665,7 @@ return (
                                   }}
                                   onBlur={() => modifierSousTache(todo.id, s.id, editionSousTache.texte)}
                                   aria-label="Modifier la sous-tâche"
-                                  className="flex-1 min-w-0 rounded-lg border border-purple-200 bg-white px-2 py-1 text-sm text-gray-900 outline-none focus:border-[#7F4DC5]"
+                                  className="flex-1 min-w-0 rounded-lg border border-purple-200 bg-white px-2 py-1 text-sm text-gray-900 outline-none focus:border-SOREA-V1"
                                 />
                               ) : (
                                 <span className={`flex-1 ${!isQuotidienTab && s.completed ? "text-gray-400 line-through" : "text-gray-700"}`}>
@@ -3683,7 +3683,7 @@ return (
                                     }}
                                     title="Modifier cette sous-tâche"
                                     aria-label={`Modifier la sous-tâche ${s.text}`}
-                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-300 transition hover:text-[#7F4DC5] cursor-pointer"
+                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-300 transition hover:text-SOREA-V1 cursor-pointer"
                                   >
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
@@ -3695,7 +3695,7 @@ return (
                                     }}
                                     title="Supprimer cette sous-tâche"
                                     aria-label={`Supprimer la sous-tâche ${s.text}`}
-                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-300 transition hover:text-red-500 cursor-pointer"
+                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-300 transition hover:text-[var(--color-SOREA-Red)] cursor-pointer"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -3768,7 +3768,7 @@ return (
                                 }}
                                 placeholder="Nouvelle sous-tâche (Entrée pour ajouter)"
                                 aria-label="Nouvelle sous-tâche"
-                                className="flex-1 min-w-0 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-sm text-gray-900 outline-none focus:border-[#7F4DC5]"
+                                className="flex-1 min-w-0 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-sm text-gray-900 outline-none focus:border-SOREA-V1"
                               />
                               <button
                                 type="button"
@@ -3776,7 +3776,7 @@ return (
                                   ajouterSousTache(todo.id, ajoutSousTache?.texte ?? "");
                                   setAjoutSousTache(null);
                                 }}
-                                className="rounded-xl bg-[#7F4DC5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#6a3cb0] transition cursor-pointer"
+                                className="rounded-xl bg-SOREA-V1 px-3 py-1.5 text-xs font-bold text-white hover:bg-[#6a3cb0] transition cursor-pointer"
                               >
                                 Ajouter
                               </button>
@@ -3838,7 +3838,7 @@ return (
                 action();
               }}
               className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition cursor-pointer ${
-                danger ? "text-red-600 hover:bg-red-50" : "text-gray-700 hover:bg-purple-50 hover:text-[#7F4DC5]"
+                danger ? "text-[var(--color-SOREA-Red)] hover:bg-red-50" : "text-gray-700 hover:bg-purple-50 hover:text-SOREA-V1"
               }`}
             >
               {icone}
@@ -3986,7 +3986,7 @@ return (
 
         return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-[#8B47FF] bg-white p-8 shadow-2xl relative">
+          <div className="w-full max-w-2xl rounded-3xl border border-SOREA-V1 bg-white p-8 shadow-2xl relative">
             
             {/* En-tête */}
             <div className="flex items-center justify-between gap-4 mb-6">
@@ -3994,16 +3994,16 @@ return (
                 <p className="text-sm font-semibold text-[#5B3ABC]">
                   Suivi quotidien
                 </p>
-                <p className="text-2xl font-bold text-black">
+                <p className="text-2xl font-bold text-[var(--text-Ecriture)]">
                   {selectedDate.toLocaleDateString("fr-FR", { weekday: 'long', day: 'numeric', month: 'long' })}
                 </p>
                 {infosGrossesse(localDay(selectedDate)) && (
-                  <p className="text-sm font-semibold text-[#E256B3] mt-1">
+                  <p className="text-sm font-semibold text-[var(--color-SOREA-R1)] mt-1">
                     Semaine {infosGrossesse(localDay(selectedDate))!.semaines} · Trimestre {infosGrossesse(localDay(selectedDate))!.trimestre}
                   </p>
                 )}
                 {infosPostpartum(localDay(selectedDate)) && (
-                  <p className="text-sm font-semibold text-[#E256B3] mt-1">
+                  <p className="text-sm font-semibold text-[var(--color-SOREA-R1)] mt-1">
                     Semaine {infosPostpartum(localDay(selectedDate))!.semaine} après l'accouchement
                   </p>
                 )}
@@ -4015,7 +4015,7 @@ return (
               </div>
               <button
                 onClick={() => setSelectedDate(null)}
-                className="rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:border-[#8B47FF] hover:text-black cursor-pointer"
+                className="rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:border-SOREA-V1 hover:text-[var(--text-Ecriture)] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -4078,8 +4078,8 @@ return (
                             }}
                             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                               isSelected 
-                                ? 'bg-[#8B47FF] text-white shadow-sm' 
-                                : 'bg-white text-gray-700 border border-gray-200 hover:border-[#8B47FF]'
+                                ? 'bg-SOREA-V1 text-white shadow-sm' 
+                                : 'bg-white text-gray-700 border border-gray-200 hover:border-SOREA-V1'
                             }`}
                           >
                             {m}
@@ -4107,8 +4107,8 @@ return (
                             }}
                             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                               isSelected 
-                                ? 'bg-[#8B47FF] text-white shadow-sm' 
-                                : 'bg-white text-gray-700 border border-gray-200 hover:border-[#8B47FF]'
+                                ? 'bg-SOREA-V1 text-white shadow-sm' 
+                                : 'bg-white text-gray-700 border border-gray-200 hover:border-SOREA-V1'
                             }`}
                           >
                             {m}
@@ -4137,8 +4137,8 @@ return (
                                 }}
                                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer pr-5 ${
                                   isSelected 
-                                    ? 'bg-[#8B47FF] text-white shadow-sm' 
-                                    : 'bg-white text-gray-700 border border-gray-200 hover:border-[#8B47FF]'
+                                    ? 'bg-SOREA-V1 text-white shadow-sm' 
+                                    : 'bg-white text-gray-700 border border-gray-200 hover:border-SOREA-V1'
                                 }`}
                               >
                                 {cm}
@@ -4150,7 +4150,7 @@ return (
                                   e.stopPropagation();
                                   handleRemoveCustomMood(cm);
                                 }}
-                                className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-red-500 hover:text-white flex items-center justify-center text-[10px] font-bold opacity-0 group-hover/mood:opacity-100 transition-opacity cursor-pointer"
+                                className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[10px] font-bold opacity-0 group-hover/mood:opacity-100 transition-opacity cursor-pointer"
                                 title="Supprimer cette humeur"
                               >
                                 ×
@@ -4191,7 +4191,7 @@ return (
                         setIsMoodValidated(true);
                       }}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition-all ${
-                        isMoodValidated || !customMood.trim() ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+                        isMoodValidated || !customMood.trim() ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-SOREA-V1 text-white hover:bg-[#7535e6] cursor-pointer'
                       }`}
                     >
                       Ok
@@ -4208,7 +4208,7 @@ return (
                         setIsMoodValidated(true);
                       }}
                       className={`px-8 py-2 text-white text-sm font-bold rounded-2xl shadow-lg transition-all ${
-                        isMoodValidated ? 'bg-[#C4B5FD] cursor' : 'bg-[#8B47FF] hover:bg-[#7535e6] cursor-pointer'
+                        isMoodValidated ? 'bg-[#C4B5FD] cursor' : 'bg-SOREA-V1 hover:bg-[#7535e6] cursor-pointer'
                       }`}
                     >
                       Valider
@@ -4267,8 +4267,8 @@ return (
                                 onClick={() => setOpenCategory(isOpen ? null : cat.category)}
                                 className={`w-full p-4 text-center text-xs font-semibold transition-all cursor-pointer flex flex-col items-center justify-between min-h-[75px] bg-white ${
                                   isOpen
-                                    ? 'border-2 border-b-0 border-[#8B47FF] rounded-t-2xl rounded-b-none bg-[#F4EBFF] text-[#8B47FF]'
-                                    : 'border border-gray-300 rounded-2xl text-gray-800 hover:border-[#8B47FF]'
+                                    ? 'border-2 border-b-0 border-SOREA-V1 rounded-t-2xl rounded-b-none bg-[#F4EBFF] text-SOREA-V1'
+                                    : 'border border-gray-300 rounded-2xl text-gray-800 hover:border-SOREA-V1'
                                 }`}
                               >
                                 <span className="leading-tight">{cat.category}</span>
@@ -4285,7 +4285,7 @@ return (
 
                               {/* Menu déroulant, de la largeur du bouton */}
                               {isOpen && (
-                                <div className="w-full border-2 border-t-0 border-[#8B47FF] rounded-b-2xl bg-white max-h-[220px] overflow-y-auto custom-scrollbar shadow-sm animate-in fade-in duration-200">
+                                <div className="w-full border-2 border-t-0 border-SOREA-V1 rounded-b-2xl bg-white max-h-[220px] overflow-y-auto custom-scrollbar shadow-sm animate-in fade-in duration-200">
                                   {cat.items.map((item, idx) => {
                                     const isSelected = tempSelectedPhysicalSymptoms.includes(item);
                                     return (
@@ -4302,7 +4302,7 @@ return (
                                           idx !== cat.items.length - 1 ? 'border-b border-gray-200' : ''
                                         } ${
                                           isSelected
-                                            ? 'bg-[#8B47FF] text-white font-semibold'
+                                            ? 'bg-SOREA-V1 text-white font-semibold'
                                             : 'bg-white text-gray-800 hover:bg-purple-50'
                                         }`}
                                       >
@@ -4337,8 +4337,8 @@ return (
                                   }}
                                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer pr-5 ${
                                     isSelected 
-                                      ? 'bg-[#8B47FF] text-white shadow-sm' 
-                                      : 'bg-white text-gray-700 border border-gray-200 hover:border-[#8B47FF]'
+                                      ? 'bg-SOREA-V1 text-white shadow-sm' 
+                                      : 'bg-white text-gray-700 border border-gray-200 hover:border-SOREA-V1'
                                   }`}
                                 >
                                   {cp}
@@ -4350,7 +4350,7 @@ return (
                                     e.stopPropagation();
                                     handleRemoveCustomPhysical(cp);
                                   }}
-                                  className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-red-500 hover:text-white flex items-center justify-center text-[10px] font-bold opacity-0 group-hover/physical:opacity-100 transition-opacity cursor-pointer"
+                                  className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[10px] font-bold opacity-0 group-hover/physical:opacity-100 transition-opacity cursor-pointer"
                                   title="Supprimer ce symptôme"
                                 >
                                   ×
@@ -4391,7 +4391,7 @@ return (
                           setIsPhysicalValidated(true);
                         }}
                         className={`px-4 py-2 text-xs font-bold rounded-xl transition-all ${
-                          isPhysicalValidated || !customPhysical.trim() ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+                          isPhysicalValidated || !customPhysical.trim() ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-SOREA-V1 text-white hover:bg-[#7535e6] cursor-pointer'
                         }`}
                       >
                         Ok
@@ -4408,7 +4408,7 @@ return (
                           setIsPhysicalValidated(true);
                         }}
                         className={`px-8 py-2 text-white text-sm font-bold rounded-2xl shadow-lg transition-all ${
-                          isPhysicalValidated ? 'bg-[#C4B5FD] cursor' : 'bg-[#8B47FF] hover:bg-[#7535e6] cursor-pointer'
+                          isPhysicalValidated ? 'bg-[#C4B5FD] cursor' : 'bg-SOREA-V1 hover:bg-[#7535e6] cursor-pointer'
                         }`}
                       >
                         Valider
@@ -4421,10 +4421,10 @@ return (
               {/* ONGLET 3 : PARAMÈTRE — GROSSESSE */}
               {symptomTab === 'rectifier' && situation === 'enceinte' && (
                 <div className="flex flex-col gap-4">
-                  <div className="p-4 rounded-2xl border border-[#E256B3] bg-white text-sm text-gray-800 leading-relaxed">
+                  <div className="p-4 rounded-2xl border border-[var(--color-SOREA-R1)] bg-white text-sm text-gray-800 leading-relaxed">
                     {infosGrossesse(localDay(selectedDate)) ? (
                       <>
-                        <p className="font-bold text-[#7F4DC5] mb-1">
+                        <p className="font-bold text-SOREA-V1 mb-1">
                           Semaine {infosGrossesse(localDay(selectedDate))!.semaines} (SA) · Trimestre {infosGrossesse(localDay(selectedDate))!.trimestre}
                         </p>
                         <p>Accouchement prévu vers {new Date(ajouterJours(ddrGrossesse, 280) + 'T00:00:00').toLocaleDateString("fr-FR", { month: 'long', year: 'numeric' })}</p>
@@ -4444,14 +4444,14 @@ return (
                       setPregnancyError("");
                       setShowPregnancyModal(true);
                     }}
-                    className="p-4 rounded-2xl border border-gray-300 bg-white hover:border-[#8B47FF] text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
+                    className="p-4 rounded-2xl border border-gray-300 bg-white hover:border-SOREA-V1 text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
                   >
                     Modifier ma date de grossesse
                   </button>
                   <button
                     type="button"
                     onClick={changerDeSituation}
-                    className="p-4 rounded-2xl border border-gray-300 bg-white hover:border-[#8B47FF] text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
+                    className="p-4 rounded-2xl border border-gray-300 bg-white hover:border-SOREA-V1 text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
                   >
                     Ma grossesse est terminée !
                   </button>
@@ -4463,10 +4463,10 @@ return (
               {/* ONGLET 3 : PARAMÈTRE — POST-PARTUM */}
               {symptomTab === 'rectifier' && situation === 'postpartum' && (
                 <div className="flex flex-col gap-4">
-                  <div className="p-4 rounded-2xl border border-[#E256B3] bg-white text-sm text-gray-800 leading-relaxed">
+                  <div className="p-4 rounded-2xl border border-[var(--color-SOREA-R1)] bg-white text-sm text-gray-800 leading-relaxed">
                     {infosPostpartum(localDay(selectedDate)) ? (
                       <>
-                        <p className="font-bold text-[#7F4DC5] mb-1">
+                        <p className="font-bold text-SOREA-V1 mb-1">
                           Semaine {infosPostpartum(localDay(selectedDate))!.semaine} · jour {infosPostpartum(localDay(selectedDate))!.jours + 1} après l'accouchement
                         </p>
                         <p>Accouchement le {new Date(dateAccouchement + 'T00:00:00').toLocaleDateString("fr-FR", { day: 'numeric', month: 'long', year: 'numeric' })}</p>
@@ -4485,7 +4485,7 @@ return (
                         setPostpartumError("");
                         setShowPostpartumModal(true);
                       }}
-                      className="p-4 rounded-2xl border border-gray-300 bg-white hover:border-[#8B47FF] text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
+                      className="p-4 rounded-2xl border border-gray-300 bg-white hover:border-SOREA-V1 text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
                     >
                       Modifier mon post-partum
                     </button>
@@ -4497,8 +4497,8 @@ return (
                         isFutureDate
                           ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                           : actionChoisie(jourSelection, 'revenues')
-                          ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
-                          : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
+                          ? 'border-SOREA-V1 bg-purple-100 text-purple-950 cursor-pointer'
+                          : 'border-gray-300 bg-white hover:border-SOREA-V1 text-gray-800 cursor-pointer'
                       }`}
                     >
                       Mes règles sont revenues
@@ -4511,7 +4511,7 @@ return (
                       setStatutValider(null);
                     }}
                     className={`p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm ${
-                      allaitementEnAttente ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer' : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
+                      allaitementEnAttente ? 'border-SOREA-V1 bg-purple-100 text-purple-950 cursor-pointer' : 'border-gray-300 bg-white hover:border-SOREA-V1 text-gray-800 cursor-pointer'
                     }`}
                   >
                     {allaitement === 'oui' ? "Je n'allaite plus" : "J'allaite"}
@@ -4523,14 +4523,14 @@ return (
               {/* ONGLET 3 : PARAMÈTRE — MÉNOPAUSE */}
               {symptomTab === 'rectifier' && situation === 'menopausee' && (
                 <div className="flex flex-col gap-4">
-                  <div className="p-4 rounded-2xl border border-[#E256B3] bg-white text-sm text-gray-800 leading-relaxed">
-                    <p className="font-bold text-[#7F4DC5] mb-1">Ménopause</p>
+                  <div className="p-4 rounded-2xl border border-[var(--color-SOREA-R1)] bg-white text-sm text-gray-800 leading-relaxed">
+                    <p className="font-bold text-SOREA-V1 mb-1">Ménopause</p>
                     <p>Pas de cycle à rectifier : utilise les onglets Humeur et Symptôme physique pour noter chaque jour ce que tu ressens.</p>
                   </div>
                   <button
                     type="button"
                     onClick={changerDeSituation}
-                    className="p-4 rounded-2xl border border-gray-300 bg-white hover:border-[#8B47FF] text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
+                    className="p-4 rounded-2xl border border-gray-300 bg-white hover:border-SOREA-V1 text-sm font-semibold text-gray-800 transition-all cursor-pointer shadow-sm text-center"
                   >
                     Ma situation a changé
                   </button>
@@ -4549,8 +4549,8 @@ return (
                       !canDebuterRegles
                         ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                         : actionChoisie(jourSelection, 'debut')
-                        ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
-                        : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
+                        ? 'border-SOREA-V1 bg-purple-100 text-purple-950 cursor-pointer'
+                        : 'border-gray-300 bg-white hover:border-SOREA-V1 text-gray-800 cursor-pointer'
                     }`}
                     onClick={() => basculerActionRegles(jourSelection, 'debut')}
                   >
@@ -4565,7 +4565,7 @@ return (
                     <span
                       id="infobulle-regles-prevues"
                       role="tooltip"
-                      className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2 whitespace-nowrap rounded-lg bg-[#7F4DC5] px-3 py-1.5 text-xs font-semibold text-white shadow-lg opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 z-10"
+                      className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2 whitespace-nowrap rounded-lg bg-SOREA-V1 px-3 py-1.5 text-xs font-semibold text-white shadow-lg opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 z-10"
                     >
                       Règles prévues le {prochainesRegles.slice(8, 10)}/{prochainesRegles.slice(5, 7)}
                     </span>
@@ -4583,8 +4583,8 @@ return (
                       !canSignalerRetard
                         ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                         : retardActif
-                        ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
-                        : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
+                        ? 'border-SOREA-V1 bg-purple-100 text-purple-950 cursor-pointer'
+                        : 'border-gray-300 bg-white hover:border-SOREA-V1 text-gray-800 cursor-pointer'
                     }`}
                   >
                     Mes règles sont en retard
@@ -4599,8 +4599,8 @@ return (
                       !canUpdatePeriod
                         ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                         : actionChoisie(jourSelection, 'continuent')
-                        ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
-                        : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
+                        ? 'border-SOREA-V1 bg-purple-100 text-purple-950 cursor-pointer'
+                        : 'border-gray-300 bg-white hover:border-SOREA-V1 text-gray-800 cursor-pointer'
                     }`}
                   >
                     Mes règles continuent
@@ -4614,8 +4614,8 @@ return (
                       !canEndPeriod
                         ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                         : actionChoisie(jourSelection, 'finies')
-                        ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
-                        : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
+                        ? 'border-SOREA-V1 bg-purple-100 text-purple-950 cursor-pointer'
+                        : 'border-gray-300 bg-white hover:border-SOREA-V1 text-gray-800 cursor-pointer'
                     }`}
                   >
                     Mes règles sont finies
@@ -4628,13 +4628,13 @@ return (
                       setSurveyView('principal');
                       setShowSurveyModal(true);
                     }}
-                    className="sm:col-span-2 p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer"
+                    className="sm:col-span-2 p-4 rounded-2xl border text-sm font-semibold transition-all text-center shadow-sm border-gray-300 bg-white hover:border-SOREA-V1 text-gray-800 cursor-pointer"
                   >
                     Je n’ai plus de cycle
                   </button>
                   {/* Retard signalé après coup : enregistré directement à la date prévue des règles */}
                   {retardApresCoup && (
-                    <p className="sm:col-span-2 text-xs text-[#7F6674] text-center">
+                    <p className="sm:col-span-2 text-xs text-[var(--color-Gris1-SOREA)] text-center">
                       {retardEnAttente
                         ? retardActif
                           ? `Le retard sera enregistré au ${formatJourFr(jourPrevuRegles!)}, date prévue de tes règles, quand tu cliqueras sur « Valider ».`
@@ -4656,8 +4656,8 @@ return (
                           isFutureDate
                             ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                             : projetByDay[localDay(selectedDate)]?.test
-                            ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
-                            : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
+                            ? 'border-SOREA-V1 bg-purple-100 text-purple-950 cursor-pointer'
+                            : 'border-gray-300 bg-white hover:border-SOREA-V1 text-gray-800 cursor-pointer'
                         }`}
                       >
                         Test d'ovulation positif
@@ -4672,8 +4672,8 @@ return (
                           isFutureDate
                             ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-default select-none'
                             : projetByDay[localDay(selectedDate)]?.rapport
-                            ? 'border-[#8B47FF] bg-purple-100 text-purple-950 cursor-pointer'
-                            : 'border-gray-300 bg-white hover:border-[#8B47FF] text-gray-800 cursor-pointer'
+                            ? 'border-SOREA-V1 bg-purple-100 text-purple-950 cursor-pointer'
+                            : 'border-gray-300 bg-white hover:border-SOREA-V1 text-gray-800 cursor-pointer'
                         }`}
                       >
                         Rapport
@@ -4736,7 +4736,7 @@ return (
                     {/* Section des humeurs sélectionnées avec croix de suppression au survol */}
                     {selectedMoods.length > 0 && (
                       <div>
-                        <h4 className="text-lg font-bold text-[#7F4DC5] mb-3">Humeur</h4>
+                        <h4 className="text-lg font-bold text-SOREA-V1 mb-3">Humeur</h4>
                         <div className="flex flex-wrap gap-2">
                           {selectedMoods.map((mood) => {
                             const isPositive = POSITIVE_MOODS.includes(mood);
@@ -4762,7 +4762,7 @@ return (
                                     setTempSelectedMoods(prev => prev.filter(m => m !== mood));
                                     setIsMoodValidated(false);
                                   }}
-                                  className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-red-500 hover:text-white flex items-center justify-center text-[10px] font-bold opacity-0 group-hover/resultmood:opacity-100 transition-opacity cursor-pointer"
+                                  className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[10px] font-bold opacity-0 group-hover/resultmood:opacity-100 transition-opacity cursor-pointer"
                                   title="Supprimer cette humeur"
                                 >
                                   ×
@@ -4777,7 +4777,7 @@ return (
                     {/* Section des symptômes physiques groupés par catégorie avec ":" */}
                     {selectedPhysicalSymptoms.length > 0 && (
                       <div className="space-y-4">
-                        <h4 className="text-lg font-bold text-[#7F4DC5]">Symptômes physiques</h4>
+                        <h4 className="text-lg font-bold text-SOREA-V1">Symptômes physiques</h4>
                         
                         {categoriesData.map((cat) => {
                           const matchedItems = cat.items.filter(item => selectedPhysicalSymptoms.includes(item));
@@ -4785,7 +4785,7 @@ return (
 
                           return (
                             <div key={cat.category} className="flex flex-wrap items-center gap-3">
-                              <span className="font-bold text-[#7F6674] text-sm">{cat.category} :</span>
+                              <span className="font-bold text-[var(--color-Gris1-SOREA)] text-sm">{cat.category} :</span>
                               <div className="flex flex-wrap gap-2">
                                 {matchedItems.map((item) => (
                                   <div key={item} className="relative group/physitem inline-flex items-center">
@@ -4799,7 +4799,7 @@ return (
                                     setTempSelectedPhysicalSymptoms(prev => prev.filter(i => i !== item));
                                     setIsPhysicalValidated(false);
                                   }}
-                                  className="absolute right-1 w-3.5 h-3.5 rounded-full bg-gray-200 text-gray-600 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] font-bold opacity-0 group-hover/physitem:opacity-100 transition-opacity cursor-pointer"
+                                  className="absolute right-1 w-3.5 h-3.5 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[9px] font-bold opacity-0 group-hover/physitem:opacity-100 transition-opacity cursor-pointer"
                                 >
                                   ×
                                 </button>
@@ -4813,7 +4813,7 @@ return (
                         {/* Affichage des éléments "Autre" personnalisés */}
                         {customPhysicalsList.filter(cp => selectedPhysicalSymptoms.includes(cp)).length > 0 && (
                           <div className="flex flex-wrap items-center gap-3">
-                            <span className="font-bold text-[#7F6674] text-sm">Autre :</span>
+                            <span className="font-bold text-[var(--color-Gris1-SOREA)] text-sm">Autre :</span>
                             <div className="flex flex-wrap gap-2">
                               {customPhysicalsList
                                 .filter(cp => selectedPhysicalSymptoms.includes(cp))
@@ -4829,7 +4829,7 @@ return (
                                         setTempSelectedPhysicalSymptoms(prev => prev.filter(i => i !== cp));
                                         setIsPhysicalValidated(false);
                                       }}
-                                      className="absolute right-1 w-3.5 h-3.5 rounded-full bg-gray-200 text-gray-600 hover:bg-red-500 hover:text-white flex items-center justify-center text-[9px] font-bold opacity-0 group-hover/customphys:opacity-100 transition-opacity cursor-pointer"
+                                      className="absolute right-1 w-3.5 h-3.5 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[9px] font-bold opacity-0 group-hover/customphys:opacity-100 transition-opacity cursor-pointer"
                                     >
                                       ×
                                     </button>
@@ -4843,17 +4843,17 @@ return (
 
                     {confirmedFlux && (
                       <div>
-                        <h4 className="text-lg font-bold text-[#7F4DC5] mb-3">Flux</h4>
+                        <h4 className="text-lg font-bold text-SOREA-V1 mb-3">Flux</h4>
                         <div className="flex flex-col gap-3">
                           <div className="flex items-center gap-6 text-sm">
-                            <span className="font-bold text-[#7F6674]">Mon flux est</span>
-                            <span className=" text-[#E256B3]">{confirmedFlux}</span>
-                            <span className="font-bold text-[#7F6674]">à</span>
+                            <span className="font-bold text-[var(--color-Gris1-SOREA)]">Mon flux est</span>
+                            <span className=" text-[var(--color-SOREA-R1)]">{confirmedFlux}</span>
+                            <span className="font-bold text-[var(--color-Gris1-SOREA)]">à</span>
                             <span className="text-gray-800">{fluxTime}</span>
                           </div>
                           {fluxCustom.trim() && (
                             <div className="flex flex-wrap gap-2">
-                              <span className="px-4 py-1.5 rounded-[0px] text-xs font-medium border border-[#E256B3] bg-white text-gray-800 shadow-sm">
+                              <span className="px-4 py-1.5 rounded-[0px] text-xs font-medium border border-[var(--color-SOREA-R1)] bg-white text-gray-800 shadow-sm">
                                 {fluxCustom.trim()}
                               </span>
                             </div>
@@ -4864,7 +4864,7 @@ return (
 
                     <div>
                       {/* Grossesse, ménopause, post-partum : pas de période menstruelle, on parle de la journée */}
-                      <h4 className="text-lg font-bold text-[#7F4DC5] mb-3">
+                      <h4 className="text-lg font-bold text-SOREA-V1 mb-3">
                         {situationSansCycle ? "Comment s’est passée ta journée ?" : "Comment s’est passée ta période menstruelle ?"}
                       </h4>
                       <div className="p-4 rounded-2xl border border-gray-300 bg-white">
@@ -4908,13 +4908,13 @@ return (
                       className={`w-full py-4 rounded-2xl font-bold shadow-lg transition-all text-base ${
                         isSavingSymptom || !syntheseModifiee()
                           ? 'bg-[#C4B5FD] text-white cursor-default'
-                          : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+                          : 'bg-SOREA-V1 text-white hover:bg-[#7535e6] cursor-pointer'
                       }`}
                     >
                       {isSavingSymptom ? 'Enregistrement...' : 'Enregistrer les symptômes'}
                     </button>
                     {erreurSynthese && (
-                      <p role="alert" className="text-sm text-center text-red-600 bg-red-50 rounded-2xl px-4 py-3">
+                      <p role="alert" className="text-sm text-center text-[var(--color-SOREA-Red)] bg-red-50 rounded-2xl px-4 py-3">
                         Tes symptômes n&apos;ont pas pu être enregistrés. Vérifie ta connexion internet, puis réessaie : tes choix sont gardés.
                       </p>
                     )}
@@ -4931,8 +4931,8 @@ return (
 
       {showSettings && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-lg relative border-2 border-[#8B47FF]">
-            <button onClick={() => setShowSettings(false)} className="absolute top-4 right-4 p-2 text-gray-400 hover:text-black transition-colors cursor-pointer">
+          <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-lg relative border-2 border-SOREA-V1">
+            <button onClick={() => setShowSettings(false)} className="absolute top-4 right-4 p-2 text-gray-400 hover:text-[var(--text-Ecriture)] transition-colors cursor-pointer">
               <X className="w-6 h-6" />
             </button>
             
@@ -4941,25 +4941,25 @@ return (
                 <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
                   {/* Titre et Input nombre de jours avec flèches */}
                   <div className="space-y-4">
-                    <label className="block text-lg font-bold text-[#7F4DC5] text-center font-boska">
+                    <label className="block text-lg font-bold text-SOREA-V1 text-center font-boska">
                       Combien de jours durent vos règles ?
                     </label>
                     <div className="flex items-center justify-center">
                       <button
                         type="button"
                         onClick={() => { setPeriodLengthForm((v) => Math.max(1, Number(v) - 1)); setPeriodMode("exact"); }}
-                        className="w-10 h-10 rounded-full border border-[#8B47FF] text-[#8B47FF] font-bold text-lg bg-white hover:bg-[#F4EBFF] transition-all cursor-pointer"
+                        className="w-10 h-10 rounded-full border border-SOREA-V1 text-SOREA-V1 font-bold text-lg bg-white hover:bg-[#F4EBFF] transition-all cursor-pointer"
                         aria-label="Diminuer la durée des règles"
                       >
                         −
                       </button>
-                      <div className="w-16 h-12 mx-3 border border-gray-400 rounded-lg bg-white text-black flex items-center justify-center font-bold text-base shadow-sm select-none pointer-events-none">
+                      <div className="w-16 h-12 mx-3 border border-gray-400 rounded-lg bg-white text-[var(--text-Ecriture)] flex items-center justify-center font-bold text-base shadow-sm select-none pointer-events-none">
                         {periodLengthForm}
                       </div>
                       <button
                         type="button"
                         onClick={() => { setPeriodLengthForm((v) => Math.min(10, Number(v) + 1)); setPeriodMode("exact"); }}
-                        className="w-10 h-10 rounded-full border border-[#8B47FF] text-[#8B47FF] font-bold text-lg bg-white hover:bg-[#F4EBFF] transition-all cursor-pointer"
+                        className="w-10 h-10 rounded-full border border-SOREA-V1 text-SOREA-V1 font-bold text-lg bg-white hover:bg-[#F4EBFF] transition-all cursor-pointer"
                         aria-label="Augmenter la durée des règles"
                       >
                         +
@@ -4973,8 +4973,8 @@ return (
                         onClick={() => { setPeriodLengthForm(5); setPeriodMode("unknown"); }}
                         className={`px-5 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer shadow-sm ${
                           periodMode === "unknown"
-                            ? "border-[#8B47FF] bg-[#F4EBFF] text-[#7F4DC5]"
-                            : "border-[#E256B3] bg-white text-[#7F4DC5] hover:bg-pink-50"
+                            ? "border-SOREA-V1 bg-[#F4EBFF] text-SOREA-V1"
+                            : "border-[var(--color-SOREA-R1)] bg-white text-SOREA-V1 hover:bg-pink-50"
                         }`}
                       >
                         Je ne sais pas
@@ -4984,8 +4984,8 @@ return (
                         onClick={() => { setPeriodLengthForm(5); setPeriodMode("variable"); }}
                         className={`px-5 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer shadow-sm ${
                           periodMode === "variable"
-                            ? "border-[#8B47FF] bg-[#F4EBFF] text-[#7F4DC5]"
-                            : "border-[#E256B3] bg-white text-[#7F4DC5] hover:bg-pink-50"
+                            ? "border-SOREA-V1 bg-[#F4EBFF] text-SOREA-V1"
+                            : "border-[var(--color-SOREA-R1)] bg-white text-SOREA-V1 hover:bg-pink-50"
                         }`}
                       >
                         C’est variable
@@ -5005,7 +5005,7 @@ return (
 
                   {/* Début des dernières règles */}
                   <div className="space-y-2 pt-2">
-                    <label className="block text-lg font-bold text-[#7F4DC5] text-center font-boska">
+                    <label className="block text-lg font-bold text-SOREA-V1 text-center font-boska">
                       Début des dernières règles
                     </label>
                     <div className="flex items-center gap-3">
@@ -5017,7 +5017,7 @@ return (
                             setLastPeriodStartForm(e.target.value);
                             setDebutPreRempli("");
                           }}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-2xl bg-white text-black focus:border-[#8B47FF] outline-none transition-all shadow-sm"
+                          className="w-full px-4 py-3 border border-gray-300 rounded-2xl bg-white text-[var(--text-Ecriture)] focus:border-SOREA-V1 outline-none transition-all shadow-sm"
                         />
                       </div>
                       <button
@@ -5028,8 +5028,8 @@ return (
                         }}
                         className={`shrink-0 px-4 py-3 rounded-2xl border text-xs font-semibold transition-all cursor-pointer shadow-sm ${
                           lastPeriodStartForm === ""
-                            ? "border-[#8B47FF] bg-[#F4EBFF] text-[#7F4DC5]"
-                            : "border-[#E256B3] bg-white text-[#7F4DC5] hover:bg-pink-50"
+                            ? "border-SOREA-V1 bg-[#F4EBFF] text-SOREA-V1"
+                            : "border-[var(--color-SOREA-R1)] bg-white text-SOREA-V1 hover:bg-pink-50"
                         }`}
                       >
                         Je ne sais pas
@@ -5051,7 +5051,7 @@ return (
 
               <button
                 onClick={saveSettings}
-                className="w-full py-4 bg-white border-2 border-[#8B47FF] text-[#8B47FF] rounded-2xl font-bold shadow-md hover:bg-[#F4EBFF] transition-all text-base cursor-pointer"
+                className="w-full py-4 bg-white border-2 border-SOREA-V1 text-SOREA-V1 rounded-2xl font-bold shadow-md hover:bg-[#F4EBFF] transition-all text-base cursor-pointer"
               >
                 Enregistrer
               </button>
@@ -5064,7 +5064,7 @@ return (
                     setShowSettings(false);
                     setShowSurveyModal(true);
                   }}
-                  className="text-xs font-semibold text-gray-500 hover:text-[#7F4DC5] hover:underline transition-all cursor-pointer"
+                  className="text-xs font-semibold text-gray-500 hover:text-SOREA-V1 hover:underline transition-all cursor-pointer"
                 >
                   ← Précédent
                 </button>
@@ -5077,14 +5077,14 @@ return (
       {/* Modale "Vous êtes..." s'ouvre à l'activation du suivi */}
       {showSurveyModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-lg relative border-2 border-[#8B47FF]">
+          <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-lg relative border-2 border-SOREA-V1">
             <button 
               onClick={() => setShowSurveyModal(false)} 
-              className="absolute top-4 right-4 p-2 text-gray-400 hover:text-black transition-colors"
+              className="absolute top-4 right-4 p-2 text-gray-400 hover:text-[var(--text-Ecriture)] transition-colors"
             >
               <X className="w-6 h-6" />
             </button>
-            <h3 className="text-2xl font-bold mb-8 text-[#7F4DC5] text-center font-boska">Vous êtes...</h3>
+            <h3 className="text-2xl font-bold mb-8 text-SOREA-V1 text-center font-boska">Vous êtes...</h3>
             
             <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 ${surveyView === 'principal' ? '' : 'hidden'}`}>
               <button
@@ -5102,28 +5102,28 @@ return (
                   }
                   setShowSettings(true); // Ouvre la modale des paramètres (2e image)
                 }}
-                className="p-5 rounded-xl border-2 border-[#8B47FF] bg-white text-black font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
+                className="p-5 rounded-xl border-2 border-SOREA-V1 bg-white text-[var(--text-Ecriture)] font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
               >
                 Réglée
               </button>
               <button
                 type="button"
                 onClick={() => choisirSituation('enceinte')}
-                className="p-5 rounded-xl border-2 border-[#8B47FF] bg-white text-black font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
+                className="p-5 rounded-xl border-2 border-SOREA-V1 bg-white text-[var(--text-Ecriture)] font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
               >
                 Enceinte
               </button>
               <button
                 type="button"
                 onClick={() => choisirSituation('menopausee')}
-                className="p-5 rounded-xl border-2 border-[#8B47FF] bg-white text-black font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
+                className="p-5 rounded-xl border-2 border-SOREA-V1 bg-white text-[var(--text-Ecriture)] font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
               >
                 Ménopausée
               </button>
               <button
                 type="button"
                 onClick={() => setSurveyView('autres')}
-                className="p-5 rounded-xl border-2 border-[#8B47FF] bg-white text-black font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
+                className="p-5 rounded-xl border-2 border-SOREA-V1 bg-white text-[var(--text-Ecriture)] font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
               >
                 Autres
               </button>
@@ -5139,14 +5139,14 @@ return (
                     setShowSurveyModal(false);
                     setShowSettings(true); // même parcours que « Réglée » : on renseigne le début des dernières règles
                   }}
-                  className="p-5 rounded-xl border-2 border-[#8B47FF] bg-white text-black font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
+                  className="p-5 rounded-xl border-2 border-SOREA-V1 bg-white text-[var(--text-Ecriture)] font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
                 >
                   En projet de grossesse
                 </button>
                 <button
                   type="button"
                   onClick={() => choisirSituation('postpartum')}
-                  className="p-5 rounded-xl border-2 border-[#8B47FF] bg-white text-black font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
+                  className="p-5 rounded-xl border-2 border-SOREA-V1 bg-white text-[var(--text-Ecriture)] font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
                 >
                   post-partum / Allaitante
                 </button>
@@ -5157,14 +5157,14 @@ return (
                     setShowSurveyModal(false);
                     setShowSettings(true); // même parcours que « Réglée » : on renseigne le début des dernières règles
                   }}
-                  className="p-5 rounded-xl border-2 border-[#8B47FF] bg-white text-black font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
+                  className="p-5 rounded-xl border-2 border-SOREA-V1 bg-white text-[var(--text-Ecriture)] font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
                 >
                   Périménopausée
                 </button>
                 <button
                   type="button"
                   onClick={() => setSurveyView('principal')}
-                  className="p-5 rounded-xl border-2 border-[#8B47FF] bg-white text-black font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
+                  className="p-5 rounded-xl border-2 border-SOREA-V1 bg-white text-[var(--text-Ecriture)] font-semibold text-base hover:bg-[#F4EBFF] transition-all cursor-pointer text-center shadow-sm"
                 >
                   Autres
                 </button>
@@ -5176,8 +5176,8 @@ return (
       {/* Modale GROSSESSE : date des dernières règles ou date prévue d'accouchement */}
       {showPregnancyModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-lg relative border-2 border-[#8B47FF]">
-            <h3 className="text-2xl font-bold mb-2 text-[#7F4DC5] text-center font-boska">Ma grossesse</h3>
+          <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-lg relative border-2 border-SOREA-V1">
+            <h3 className="text-2xl font-bold mb-2 text-SOREA-V1 text-center font-boska">Ma grossesse</h3>
             <p className="text-sm text-gray-600 text-center mb-6">
               Renseigne l'une des deux dates pour suivre ta semaine de grossesse et ton trimestre.
             </p>
@@ -5190,10 +5190,10 @@ return (
                   value={ddrForm}
                   max={localDay(new Date())}
                   onChange={(e) => { setDdrForm(e.target.value); setDdrPreRemplie(""); if (e.target.value) setDpaForm(""); }}
-                  className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-[#8B47FF]"
+                  className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-SOREA-V1"
                 />
                 {ddrPreRemplie && ddrForm === ddrPreRemplie && (
-                  <span className="text-xs font-normal text-[#7F6674]">
+                  <span className="text-xs font-normal text-[var(--color-Gris1-SOREA)]">
                     Reprise de tes dernières règles enregistrées dans le calendrier. Modifie-la si elle n&apos;est pas juste.
                   </span>
                 )}
@@ -5213,12 +5213,12 @@ return (
                     setDpaForm(formate);
                     if (formate) setDdrForm("");
                   }}
-                  className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-[#8B47FF]"
+                  className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-SOREA-V1"
                 />
               </label>
             </div>
 
-            {pregnancyError && <p className="text-sm font-semibold text-red-500 mb-4">{pregnancyError}</p>}
+            {pregnancyError && <p className="text-sm font-semibold text-[var(--color-SOREA-Red)] mb-4">{pregnancyError}</p>}
 
             <div className="flex justify-end gap-3">
               <button
@@ -5234,7 +5234,7 @@ return (
               <button
                 type="button"
                 onClick={validerGrossesse}
-                className="bg-[#8B47FF] text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors cursor-pointer"
+                className="bg-SOREA-V1 text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors cursor-pointer"
               >
                 Valider
               </button>
@@ -5246,8 +5246,8 @@ return (
       {/* Modale POST-PARTUM : date d'accouchement + allaitement */}
       {showPostpartumModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-lg relative border-2 border-[#8B47FF]">
-            <h3 className="text-2xl font-bold mb-2 text-[#7F4DC5] text-center font-boska">Mon post-partum</h3>
+          <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-lg relative border-2 border-SOREA-V1">
+            <h3 className="text-2xl font-bold mb-2 text-SOREA-V1 text-center font-boska">Mon post-partum</h3>
             <p className="text-sm text-gray-600 text-center mb-6">
               Renseigne la date de ton accouchement pour suivre tes semaines et le retour de tes règles.
             </p>
@@ -5260,7 +5260,7 @@ return (
                   value={accouchementForm}
                   max={localDay(new Date())}
                   onChange={(e) => setAccouchementForm(e.target.value)}
-                  className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-[#8B47FF]"
+                  className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-gray-800 font-normal focus:outline-none focus:ring-2 focus:ring-SOREA-V1"
                 />
               </label>
               <div className="flex flex-col gap-1.5 text-sm font-bold text-gray-900">
@@ -5273,8 +5273,8 @@ return (
                       onClick={() => setAllaitementForm(choix)}
                       className={`p-3 rounded-xl border-2 font-semibold transition-all cursor-pointer ${
                         allaitementForm === choix
-                          ? 'border-[#8B47FF] bg-[#F4EBFF] text-[#5B3ABC]'
-                          : 'border-gray-200 bg-white text-gray-700 hover:border-[#8B47FF]'
+                          ? 'border-SOREA-V1 bg-[#F4EBFF] text-[#5B3ABC]'
+                          : 'border-gray-200 bg-white text-gray-700 hover:border-SOREA-V1'
                       }`}
                     >
                       {choix === 'oui' ? 'Oui' : 'Non'}
@@ -5284,7 +5284,7 @@ return (
               </div>
             </div>
 
-            {postpartumError && <p className="text-sm font-semibold text-red-500 mb-4">{postpartumError}</p>}
+            {postpartumError && <p className="text-sm font-semibold text-[var(--color-SOREA-Red)] mb-4">{postpartumError}</p>}
 
             <div className="flex justify-end gap-3">
               <button
@@ -5300,7 +5300,7 @@ return (
               <button
                 type="button"
                 onClick={validerPostpartum}
-                className="bg-[#8B47FF] text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors cursor-pointer"
+                className="bg-SOREA-V1 text-white px-6 py-2 rounded-xl font-bold shadow-md hover:bg-[#7535e6] transition-colors cursor-pointer"
               >
                 Valider
               </button>
@@ -5315,7 +5315,7 @@ return (
           <div className="bg-white p-8 rounded-xl shadow-2xl w-full max-w-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar">
             <button 
               onClick={() => setShowCalendarHelpModal(false)} 
-              className="absolute top-0 right-0 p-2 text-gray-400 hover:text-black transition-colors cursor-pointer"
+              className="absolute top-0 right-0 p-2 text-gray-400 hover:text-[var(--text-Ecriture)] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5 " />
             </button>
@@ -5332,17 +5332,17 @@ return (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-0 pt-2 relative">
 
                 {/*Ligne horizontale centrale (limitée proprement entre les cartes) */}
-  <div className="absolute left-2 right-2 top-[235px] h-[2px] bg-[#7F4DC5] -translate-y-1/2 pointer-events-none hidden md:block z-10"></div>
+  <div className="absolute left-2 right-2 top-[235px] h-[2px] bg-SOREA-V1 -translate-y-1/2 pointer-events-none hidden md:block z-10"></div>
   
   {/*Ligne verticale centrale (limitée proprement du haut en bas) */}
-  <div className="absolute top-4 bottom-2 left-1/2 w-[2px] bg-[#7F4DC5] -translate-x-1/2 pointer-events-none hidden md:block z-10"></div>
+  <div className="absolute top-4 bottom-2 left-1/2 w-[2px] bg-SOREA-V1 -translate-x-1/2 pointer-events-none hidden md:block z-10"></div>
                 
                 {/* Phase Printemps / Folliculaire */}
                 <div className=" p-4 rounded-2xl flex flex-col items-center">
                   <div className="w-8 h-8 mb-2">
                     <img src={phaseIcons["Printemps"]} alt="Printemps" className="w-full h-full object-contain" />
                   </div>
-                  <h4 className="font-bold text-[#7F4DC5] text-base mb-1 text-center">Phase Folliculaire <br /> <span className="block font-bold text-sm">(Le Printemps du cycle)</span></h4>
+                  <h4 className="font-bold text-SOREA-V1 text-base mb-1 text-center">Phase Folliculaire <br /> <span className="block font-bold text-sm">(Le Printemps du cycle)</span></h4>
                   <p className="text-xs text-gray-700 leading-relaxed mt-2">
                     Le corps se prépare à libérer un ovule et l'utérus commence à fabriquer une nouvelle muqueuse irriguée par le sang. Durant cette période l'énergie remonte doucement, favorisant un sentiment de dynamisme.
                   </p>
@@ -5353,7 +5353,7 @@ return (
                   <div className="w-8 h-8 mb-2">
                     <img src={phaseIcons["Été"]} alt="Été" className="w-full h-full object-contain" />
                   </div>
-                  <h4 className="font-bold text-[#7F4DC5] text-base mb-1 text-center">Phase Ovulatoire <br /> <span className="block font-bold text-sm">(L'Été du cycle)</span></h4>
+                  <h4 className="font-bold text-SOREA-V1 text-base mb-1 text-center">Phase Ovulatoire <br /> <span className="block font-bold text-sm">(L'Été du cycle)</span></h4>
                   <p className="text-xs text-gray-700 leading-relaxed mt-2">
                     C'est le moment où l'ovaire libère l'ovule pour la fécondation. Cette phase correspond généralement à un pic d'énergie maximale, facilitant la communication, le rayonnement et l'assurance.
                   </p>
@@ -5364,7 +5364,7 @@ return (
                   <div className="w-8 h-8 mb-2">
                     <img src={phaseIcons["Automne"]} alt="Automne" className="w-full h-full object-contain" />
                   </div>
-                  <h4 className="font-bold text-[#7F4DC5] text-base mb-1 text-center">Phase Lutéale <br /> <span className="block font-bold text-sm">(L'Automne du cycle)</span></h4>
+                  <h4 className="font-bold text-SOREA-V1 text-base mb-1 text-center">Phase Lutéale <br /> <span className="block font-bold text-sm">(L'Automne du cycle)</span></h4>
                   <p className="text-xs text-gray-700 leading-relaxed mt-2">
                     L'ovule libéré n'a pas été fécondé. Les niveaux d'énergie commencent à baisser, incitant naturellement à se tourner vers soi. Les premiers signes du syndrome prémenstruel (SPM) peuvent faire leur apparition chez certaines personnes.
                   </p>
@@ -5379,7 +5379,7 @@ return (
                       className="w-full h-full object-contain" 
                     />
                   </div>
-                  <h4 className="font-bold text-[#7F4DC5] text-base mb-1 text-center">Phase Menstruelle <br /> <span className="block font-bold text-sm">(L'Hiver du cycle)</span></h4>
+                  <h4 className="font-bold text-SOREA-V1 text-base mb-1 text-center">Phase Menstruelle <br /> <span className="block font-bold text-sm">(L'Hiver du cycle)</span></h4>
                   <p className="text-xs text-gray-700 leading-relaxed mt-2">
                     Cette période correspond au début des règles et au "nettoyage" de l'utérus. Le corps exprime un besoin accru de repos, de douceur et d'un rythme plus lent pour se régénérer pleinement.
                   </p>

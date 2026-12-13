@@ -84,7 +84,7 @@ export default function AdminVibePage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-700">Admin</span>
+          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">Admin</span>
           <h1 className="text-3xl md:text-4xl font-black section-title mt-3">Actualités Vibe</h1>
           <p className="text-foreground/60 mt-2">Rédigez un texte qui apparaîtra dans la partie News de Vibe.</p>
         </div>
@@ -119,7 +119,7 @@ export default function AdminVibePage() {
           <span className="block text-right text-xs text-foreground/40">{content.length} / 10 000</span>
         </label>
         {message && <p className="text-green-700 bg-green-50 rounded-xl px-4 py-3">{message}</p>}
-        {error && <p className="text-red-700 bg-red-50 rounded-xl px-4 py-3">{error}</p>}
+        {error && <p className="text-[var(--color-SOREA-Red)] bg-red-50 rounded-xl px-4 py-3">{error}</p>}
         <button disabled={saving} className="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white font-bold shadow-lg disabled:opacity-50">
           {saving ? "Publication…" : "Publier dans les news"}
         </button>
@@ -150,7 +150,7 @@ export default function AdminVibePage() {
                   <button onClick={() => toggle(item)} className="px-4 py-2 rounded-xl bg-white/70 text-sm font-semibold hover:bg-white">
                     {item.isPublished ? "Masquer" : "Publier"}
                   </button>
-                  <button onClick={() => remove(item.id)} className="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100">
+                  <button onClick={() => remove(item.id)} className="px-4 py-2 rounded-xl bg-red-50 text-[var(--color-SOREA-Red)] text-sm font-semibold hover:bg-red-100">
                     Supprimer
                   </button>
                 </div>

@@ -133,7 +133,7 @@ export default function VisualisationPayment({
         {/* Tag / Badge CATEGORIE */}
         <div
           className="absolute flex items-center justify-center font-bold"
-          style={{ left: L(355), top: T(233), width: px(248), height: px(50), borderRadius: "9999px", background: "#DBCEEF", color: "#7F4DC5", fontSize: px(30), letterSpacing: "0.07em" }}
+          style={{ left: L(355), top: T(233), width: px(248), height: px(50), borderRadius: "9999px", background: "#DBCEEF", color: "var(--color-SOREA-V1)", fontSize: px(30), letterSpacing: "0.07em" }}
         >
           Visualisation
         </div>
@@ -148,7 +148,7 @@ export default function VisualisationPayment({
 
         {/* Titre de l'achat */}
         <h2
-          className="absolute font-bold text-black text-center"
+          className="absolute font-bold text-[var(--text-Ecriture)] text-center"
           style={{ left: L(90), top: T(324), width: px(780), margin: 0, fontSize: px(50), lineHeight: px(60), letterSpacing: "0.07em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
         >
           {data.title || "Titre de l'achat"}
@@ -209,7 +209,7 @@ export default function VisualisationPayment({
         {/* Badge N+1 images */}
         <div
           className="absolute flex items-center justify-center font-semibold"
-          style={{ left: L(371), top: T(855), width: px(299), height: px(58), background: "#FBFAFF", color: "#7F4DC5", fontSize: px(31), letterSpacing: "0.07em" }}
+          style={{ left: L(371), top: T(855), width: px(299), height: px(58), background: "#FBFAFF", color: "var(--color-SOREA-V1)", fontSize: px(31), letterSpacing: "0.07em" }}
         >
           {data.imagesCount ?? 0} {(data.imagesCount ?? 0) > 1 ? "images" : "image"}
         </div>
@@ -250,7 +250,7 @@ export default function VisualisationPayment({
         {/* Prix */}
         <div
           className="absolute w-full text-center font-bold"
-          style={{ left: 0, top: T(1208), transform: "translateY(-50%)", paddingLeft: px(25), boxSizing: "border-box", color: "#7F4DC5", fontSize: px(50), lineHeight: 1, letterSpacing: "0.07em" }}
+          style={{ left: 0, top: T(1208), transform: "translateY(-50%)", paddingLeft: px(25), boxSizing: "border-box", color: "var(--color-SOREA-V1)", fontSize: px(50), lineHeight: 1, letterSpacing: "0.07em" }}
         >
           {displayPrice} €
         </div>
@@ -268,7 +268,7 @@ export default function VisualisationPayment({
             paddingTop: px(6),
             boxSizing: "border-box",
             borderRadius: px(25),
-            background: "#E256B3",
+            background: "var(--color-SOREA-R1)",
             color: "#FBFAFF",
             fontSize: px(29.5),
             letterSpacing: "0.08em",
@@ -284,7 +284,7 @@ export default function VisualisationPayment({
           style={{ left: L(347), top: T(1427), transform: "translateY(-50%)", gap: px(26) }}
         >
           <img src="/image_icone/ClosedPadlockG1.svg" alt="Cadenas" style={{ width: px(21), height: px(29), objectFit: "contain" }} />
-          <span style={{ color: "#7F6674", fontSize: px(25.6), letterSpacing: "0.07em", lineHeight: 1 }}>
+          <span style={{ color: "var(--color-Gris1-SOREA)", fontSize: px(25.6), letterSpacing: "0.07em", lineHeight: 1 }}>
             Paiement sécurisé
           </span>
         </div>

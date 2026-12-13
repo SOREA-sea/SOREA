@@ -221,7 +221,7 @@ export default function CartDropdown() {
                     <div className="flex flex-col items-end justify-between shrink-0">
                       <button
                         onClick={() => removeItem(item.id)}
-                        className="p-1 rounded-lg hover:bg-red-50 text-foreground/30 hover:text-red-500 transition-colors cursor-pointer"
+                        className="p-1 rounded-lg hover:bg-red-50 text-foreground/30 hover:text-[var(--color-SOREA-Red)] transition-colors cursor-pointer"
                         title="Retirer"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

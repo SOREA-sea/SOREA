@@ -69,7 +69,7 @@ export default function MenstrualFlux({
           {/* Ligne de fond horizontale de couleur #C0ACFF */}
           <div className="absolute left-6 right-6 h-1.5 bg-[#C0ACFF] rounded-full z-0">
             <div 
-              className={`h-full rounded-full transition-all duration-300 ${isSnowflakeMode ? 'bg-[#00CEC9]' : 'bg-[#F95C5C]'}`}
+              className={`h-full rounded-full transition-all duration-300 ${isSnowflakeMode ? 'bg-[var(--color-SOREA-B1)]' : 'bg-[#F95C5C]'}`}
               style={{ width: `${((currentFlux - 1) / 4) * 100}%` }}
             />
           </div>
@@ -87,8 +87,8 @@ export default function MenstrualFlux({
                   isCurrent 
                     ? 'bg-transparent shadow-none' 
                     : isReached 
-                    ? (isSnowflakeMode ? 'bg-[#B7F8F5]' : 'bg-[#F48B8B]') 
-                    : 'bg-[#7F4DC5]'
+                    ? (isSnowflakeMode ? 'bg-[var(--color-Bleu-UX)]' : 'bg-[#F48B8B]') 
+                    : 'bg-SOREA-V1'
                 }`}
               >
                 {/* L'icône remplace le point sélectionné */}
@@ -106,15 +106,15 @@ export default function MenstrualFlux({
       </div>
 
       {/* Étiquette du niveau sélectionné */}
-      <div className="px-6 py-2 bg-[#EADBC8]/40 border border-purple-200 text-[#7F4DC5] rounded-full font-bold text-sm shadow-sm">
+      <div className="px-6 py-2 bg-[#EADBC8]/40 border border-purple-200 text-SOREA-V1 rounded-full font-bold text-sm shadow-sm">
         {currentFlux === 1 ? "Très léger" : currentFlux === 2 ? "Léger" : currentFlux === 3 ? "Modéré" : currentFlux === 4 ? "Abondant" : "Très abondant"}
       </div>
 
       {/* Champ de précision "Plus de précisions..." */}
-      {/* « Ok » (ou Entrée) confirme la précision : le contour passe en rose (#E256B3) jusqu'à la prochaine modification */}
+      {/* « Ok » (ou Entrée) confirme la précision : le contour passe en rose (var(--color-SOREA-R1)) jusqu'à la prochaine modification */}
       <div
         className="w-full p-4 rounded-2xl border bg-white shadow-sm mb-2 flex items-center gap-3 transition-colors"
-        style={{ borderColor: precisionOk || isGlobalValidated ? '#E256B3' : '#D1D5DB' }}
+        style={{ borderColor: precisionOk || isGlobalValidated ? 'var(--color-SOREA-R1)' : '#D1D5DB' }}
       >
         <input
           type="text"
@@ -139,7 +139,7 @@ export default function MenstrualFlux({
           disabled={precisionOk || !tempCustom.trim()}
           onClick={confirmerPrecision}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition-all ${
-            precisionOk || !tempCustom.trim() ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+            precisionOk || !tempCustom.trim() ? 'bg-[#C4B5FD] text-white shadow-sm cursor-default' : 'bg-SOREA-V1 text-white hover:bg-[#7535e6] cursor-pointer'
           }`}
         >
           Ok
@@ -162,7 +162,7 @@ export default function MenstrualFlux({
             }
           }}
           className={`w-full py-3 text-sm font-bold rounded-2xl shadow-lg transition-all ${
-            isGlobalValidated ? 'bg-[#C4B5FD] text-white cursor' : 'bg-[#8B47FF] text-white hover:bg-[#7535e6] cursor-pointer'
+            isGlobalValidated ? 'bg-[#C4B5FD] text-white cursor' : 'bg-SOREA-V1 text-white hover:bg-[#7535e6] cursor-pointer'
           }`}
         >
           Valider

@@ -61,7 +61,7 @@ export default function WimHofPlayer({ session }: { session: PlayerSession }) {
         <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
           <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="6" />
           <circle
-            cx="50" cy="50" r="45" fill="none" stroke="#8B47FF" strokeWidth="6"
+            cx="50" cy="50" r="45" fill="none" stroke="#7F4DC5" strokeWidth="6"
             strokeDasharray={2 * Math.PI * 45}
             strokeDashoffset={2 * Math.PI * 45 * (1 - progress / 100)}
             strokeLinecap="round"
@@ -82,7 +82,7 @@ export default function WimHofPlayer({ session }: { session: PlayerSession }) {
       ) : (
         <button
           onClick={handleFinish}
-          className="flex items-center gap-2 bg-[#8B47FF] text-white font-bold px-8 py-3 rounded-full shadow-lg hover:scale-105 transition-transform"
+          className="flex items-center gap-2 bg-[var(--color-SOREA-V1)] text-white font-bold px-8 py-3 rounded-full shadow-lg hover:scale-105 transition-transform"
         >
           Terminer la séance
         </button>

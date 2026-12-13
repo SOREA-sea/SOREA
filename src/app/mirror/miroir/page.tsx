@@ -30,7 +30,7 @@ import { useConsigne } from "@/lib/consignes";
 // --- Karaoké du micro intelligent ---
 // L'affirmation affichée est découpée en mots. Chaque mot reconnu à voix haute, dans l'ordre, passe en turquoise
 // d'un coup, avec un petit « pop » ; le ✓ du début s'allume en dernier, puis l'affirmation suivante arrive.
-const COULEUR_KARAOKE = "#00CEC9";
+const COULEUR_KARAOKE = "var(--color-SOREA-B1)";
 const DUREE_POP = 100; // ms : durée du « pop » d'un mot qui s'allume (et du ✓)
 const PAUSE_APRES_CHECK = 350; // ms entre le ✓ allumé et le passage à l'affirmation suivante
 const DELAI_SUIVANTE_VOIX = 300; // ms pour afficher l'affirmation suivante quand c'est la voix qui fait avancer
@@ -952,7 +952,7 @@ export default function NouvellePage() {
         <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-[96px] sticky top-[85px] z-40 pointer-events-none mb-[-60px]">
           <div className="flex flex-col items-start gap-2 pointer-events-auto w-fit">
             <Link href="welcomemirror" data-sans-compte>
-              <button className="flex items-center gap-2 bg-white text-[#8B47FF] font-bold px-6 py-3 rounded-xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border border-[#8B47FF]">
+              <button className="flex items-center gap-2 bg-white text-SOREA-V1 font-bold px-6 py-3 rounded-xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border border-SOREA-V1">
                 ← Retour
               </button>
             </Link>
@@ -974,21 +974,21 @@ export default function NouvellePage() {
  {/* Groupe "Affirmation" et les 3 boutons placés strictement à gauche du miroir */}
 <div className="absolute left-[-380px] top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-14">
   <div className="flex flex-col items-center text-center gap-10">
-    <h1 className="text-3xl md:text-4xl font-serif font-light text-[#212121] tracking-wider whitespace-nowrap">
+    <h1 className="text-3xl md:text-4xl font-serif font-light text-[var(--text-Ecriture)] tracking-wider whitespace-nowrap">
       Affirmation
     </h1>
     {activeMode === "default" && activeFavoriteCard && (
-      <h2 className="text-4xl font-semibold text-[#7F4DC5] italic">
+      <h2 className="text-4xl font-semibold text-SOREA-V1 italic">
         {activeFavoriteCard.title}
       </h2>
     )}
     {activeMode === "custom" && activeCustomCard && (
-      <h2 className="text-4xl font-semibold text-[#7F4DC5] italic">
+      <h2 className="text-4xl font-semibold text-SOREA-V1 italic">
         {activeCustomCard.title}
       </h2>
     )}
     {activeMode === "cycle" && profile?.isActive && (
-      <h2 className="text-4xl font-semibold text-[#7F4DC5] italic">
+      <h2 className="text-4xl font-semibold text-SOREA-V1 italic">
         {isSnowflakeMode 
           ? currentPhase 
           : (currentPhase === "Printemps" ? "Phase Folliculaire" 
@@ -1013,7 +1013,7 @@ export default function NouvellePage() {
         if (!isPlaying) changerDeMode("cycle");
       }}
       className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer disabled:cursor-default disabled:pointer-events-none text-center px-1 ${
-        activeMode === "cycle" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
+        activeMode === "cycle" ? "bg-purple-100 text-SOREA-V1 font-bold" : "text-gray-800 hover:bg-purple-50"
       }`}
     >
       {profile?.isActive ? "Mon rythme" : "Par défaut"}
@@ -1028,7 +1028,7 @@ export default function NouvellePage() {
         setActiveFavoriteCard(lireCarteFavorite());
       }}
       className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer disabled:cursor-default disabled:pointer-events-none text-center px-1 ${
-        activeMode === "default" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
+        activeMode === "default" ? "bg-purple-100 text-SOREA-V1 font-bold" : "text-gray-800 hover:bg-purple-50"
       }`}
     >
       Favoris
@@ -1043,12 +1043,12 @@ export default function NouvellePage() {
         setIsCustomModalOpen(true);
       }}
       className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors border-r border-[#9b6fd9] cursor-pointer disabled:cursor-default disabled:pointer-events-none text-center px-1 ${
-        activeMode === "custom" ? "bg-purple-100 text-[#7F4DC5] font-bold relative" : "text-gray-800 hover:bg-purple-50 relative"
+        activeMode === "custom" ? "bg-purple-100 text-SOREA-V1 font-bold relative" : "text-gray-800 hover:bg-purple-50 relative"
       }`}
     >
       Galerie
       {hasPurchaseNotif && (
-        <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+        <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse pointer-events-none" />
       )}
     </button>
   </div>
@@ -1130,7 +1130,7 @@ export default function NouvellePage() {
                     </div>
                   </div>
                   {/* Trait horizontal séparateur */}
-                  <div className="w-full border-b border-[#7F4DC5]/50" />
+                  <div className="w-full border-b border-SOREA-V1/50" />
                 </div>
 
                 {/* Élément central cliquable avec bascule Play / Pause (indépendant du micro) */}
@@ -1156,7 +1156,7 @@ export default function NouvellePage() {
                   <button
                     onClick={cliquerSuivant}
                     disabled={!suivantActif}
-                    className={`flex-1 bg-[#8B47FF] text-white font-bold py-3 rounded-xl shadow-lg transition-all duration-300 text-center ${
+                    className={`flex-1 bg-SOREA-V1 text-white font-bold py-3 rounded-xl shadow-lg transition-all duration-300 text-center ${
                       !suivantActif ? "opacity-40 cursor-default" : "hover:scale-105 hover:shadow-xl cursor-pointer"
                     }`}
                     title={
@@ -1286,15 +1286,15 @@ export default function NouvellePage() {
 
             {/* Micro impossible à activer : explication */}
             {erreurMicro && (
-              <div className="max-w-[400px] text-center bg-red-50 border border-red-300 text-red-600 text-sm font-medium px-4 py-3 rounded-2xl">
+              <div className="max-w-[400px] text-center bg-red-50 border border-red-300 text-[var(--color-SOREA-Red)] text-sm font-medium px-4 py-3 rounded-2xl">
                 {erreurMicro}
               </div>
             )}
 
             {/* Consigne sous le miroir */}
             {affirmation && (
-              <div className="flex items-center gap-2 px-4 py-1.5 bg-purple-100 text-[#8B47FF] rounded-full text-sm font-semibold">
-                <span className="w-2 h-2 rounded-full bg-[#8B47FF]"></span>
+              <div className="flex items-center gap-2 px-4 py-1.5 bg-purple-100 text-SOREA-V1 rounded-full text-sm font-semibold">
+                <span className="w-2 h-2 rounded-full bg-SOREA-V1"></span>
                 {microActive 
                   ? (isListening ? "Répète à haute voix pour passer à la suivante..." : "Micro en attente...")
                   : "Clique sur « Suivant » pour passer à la phrase suivante"}
@@ -1333,7 +1333,7 @@ export default function NouvellePage() {
               <button
                 type="button"
                 onClick={() => setFelicitations(null)}
-                className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+                className="flex-1 rounded-2xl border border-SOREA-V1 text-SOREA-V1 font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
               >
                 Fermer
               </button>
@@ -1343,7 +1343,7 @@ export default function NouvellePage() {
                   setFelicitations(null);
                   togglePlayPause();
                 }}
-                className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+                className="flex-1 rounded-2xl bg-SOREA-V1 text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
               >
                 Recommencer
               </button>
@@ -1388,7 +1388,7 @@ export default function NouvellePage() {
                 <div className="flex w-full justify-center">
                   <button 
                     onClick={() => setInstructionStep(2)}
-                    className="px-8 py-2.5 bg-[#8B47FF] text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
+                    className="px-8 py-2.5 bg-SOREA-V1 text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
                   >
                     OK
                   </button>
@@ -1406,13 +1406,13 @@ export default function NouvellePage() {
                 <div className="flex gap-4 w-full justify-center">
                   <button 
                     onClick={consigne.fermer}
-                    className="px-8 py-2.5 bg-[#8B47FF] text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
+                    className="px-8 py-2.5 bg-SOREA-V1 text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
                   >
                     OK
                   </button>
                   <button 
                     onClick={consigne.nePlusAfficher}
-                    className="px-4 py-2.5 bg-transparent text-gray-400 font-medium hover:text-[#8B47FF] transition-colors text-sm underline underline-offset-2 cursor-pointer"
+                    className="px-4 py-2.5 bg-transparent text-gray-400 font-medium hover:text-SOREA-V1 transition-colors text-sm underline underline-offset-2 cursor-pointer"
                   >
                     Ne plus afficher
                   </button>

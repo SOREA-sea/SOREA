@@ -14,7 +14,7 @@ function Interrupteur({ id, actif, onChange, libelle }: { id: string; actif: boo
       aria-label={libelle}
       onClick={() => onChange(!actif)}
       className="relative shrink-0 w-12 h-7 rounded-full transition-colors cursor-pointer"
-      style={{ background: actif ? "#7F4DC5" : "#D1D5DB" }}
+      style={{ background: actif ? "var(--color-SOREA-V1)" : "#D1D5DB" }}
     >
       <span
         className="absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform"
@@ -42,7 +42,7 @@ export default function RubriqueFondSonore() {
         {/* Activer / couper */}
         <div className="flex items-center justify-between gap-4">
           <label htmlFor="fond-actif" className="flex items-center gap-3 font-semibold cursor-pointer">
-            {fond.actif ? <Volume2 className="w-5 h-5 text-[#7F4DC5]" /> : <VolumeX className="w-5 h-5 text-gray-400" />}
+            {fond.actif ? <Volume2 className="w-5 h-5 text-[var(--color-SOREA-V1)]" /> : <VolumeX className="w-5 h-5 text-gray-400" />}
             {fond.actif ? "Fond sonore activé" : "Fond sonore coupé"}
           </label>
           <Interrupteur id="fond-actif" actif={fond.actif} onChange={(v) => changerFond({ actif: v })} libelle="Fond sonore" />
@@ -52,7 +52,7 @@ export default function RubriqueFondSonore() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label htmlFor="fond-volume" className="text-sm font-semibold text-foreground/70">Volume</label>
-            <span className="text-sm font-bold text-[#7F4DC5]">{pct}%</span>
+            <span className="text-sm font-bold text-[var(--color-SOREA-V1)]">{pct}%</span>
           </div>
           <input
             id="fond-volume"
@@ -62,7 +62,7 @@ export default function RubriqueFondSonore() {
             step="0.05"
             value={fond.volume}
             onChange={(e) => changerFond({ volume: parseFloat(e.target.value) })}
-            className="w-full cursor-pointer accent-[#7F4DC5]"
+            className="w-full cursor-pointer accent-[var(--color-SOREA-V1)]"
           />
         </div>
 

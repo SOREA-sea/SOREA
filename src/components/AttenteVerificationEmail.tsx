@@ -54,14 +54,14 @@ export default function AttenteVerificationEmail({
   return (
     <div ref={panneau} className="flex flex-col gap-6" role="status">
       <div className="flex flex-col gap-4">
-        <h2 className="text-2xl font-bold tracking-[0.13em] underline text-[#212121] font-['Inria_Sans']">
+        <h2 className="text-2xl font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)] font-['Inria_Sans']">
           Vérifie ta boîte mail
         </h2>
-        <p className="text-xl tracking-[0.05em] text-[#7F6674] font-['Inria_Sans']">
+        <p className="text-xl tracking-[0.05em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans']">
           Nous avons envoyé un lien de confirmation à <strong className="text-[#6A18A4] break-words">{email}</strong>.
           Clique dessus pour activer ton compte : il est valable 24 heures.
         </p>
-        <p className="text-base tracking-[0.05em] text-[#7F6674] font-['Inria_Sans']">
+        <p className="text-base tracking-[0.05em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans']">
           Rien reçu ? Regarde dans tes courriers indésirables (spam) ou dans l&apos;onglet « Promotions ».
           L&apos;e-mail a pour objet « SOREA : confirme ton adresse e-mail ».
         </p>
@@ -70,7 +70,7 @@ export default function AttenteVerificationEmail({
       {message && (
         <div
           className={`p-3 text-sm rounded-[15px] text-center border ${
-            message.type === "succes" ? "text-green-700 bg-green-50/60 border-green-200" : "text-red-500 bg-red-50/50 border-red-200"
+            message.type === "succes" ? "text-green-700 bg-green-50/60 border-green-200" : "text-[var(--color-SOREA-Red)] bg-red-50/50 border-red-200"
           }`}
         >
           {message.texte}

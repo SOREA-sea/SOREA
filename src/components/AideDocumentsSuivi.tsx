@@ -88,13 +88,13 @@ export default function AideDocumentsSuivi({
         <button
           type="button"
           onClick={onFermer}
-          className="absolute top-4 right-4 p-2 text-gray-400 hover:text-black transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-2 text-gray-400 hover:text-[var(--text-Ecriture)] transition-colors cursor-pointer"
           aria-label="Fermer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h2 id="aide-documents-titre" className="text-2xl font-bold text-[#8B47FF] text-center">
+        <h2 id="aide-documents-titre" className="text-2xl font-bold text-SOREA-V1 text-center">
           Le montrer à qui ?
         </h2>
         <p className="text-sm font-semibold text-center mt-1" style={{ color: "#E53935" }}>
@@ -107,11 +107,11 @@ export default function AideDocumentsSuivi({
               key={d.id}
               type="button"
               onClick={() => onChoisir(d.id)}
-              className="w-full text-left bg-[#FAF8FC] border border-[#8B47FF] rounded-xl p-5 hover:bg-[#F4EBFF] transition-colors cursor-pointer"
+              className="w-full text-left bg-[#FAF8FC] border border-SOREA-V1 rounded-xl p-5 hover:bg-[#F4EBFF] transition-colors cursor-pointer"
             >
               <span className="flex items-center justify-between gap-3">
-                <span className="text-lg font-bold text-[#7F4DC5]">{d.titre}</span>
-                <span className="text-xs font-semibold text-[#E256B3] shrink-0">
+                <span className="text-lg font-bold text-SOREA-V1">{d.titre}</span>
+                <span className="text-xs font-semibold text-[var(--color-SOREA-R1)] shrink-0">
                   Voir le document →
                 </span>
               </span>
@@ -128,7 +128,7 @@ export default function AideDocumentsSuivi({
         </div>
 
         <div className="mt-6 rounded-xl p-4 text-sm text-gray-800 leading-relaxed" style={{ backgroundColor: "#FCEFF7" }}>
-          <strong className="text-[#E256B3]">💗 À garder en tête :</strong> la synthèse du cycle et la période contiennent
+          <strong className="text-[var(--color-SOREA-R1)]">💗 À garder en tête :</strong> la synthèse du cycle et la période contiennent
           tes ressentis écrits. Relis-les avant de les montrer, pour être sûre de vouloir partager ces notes. Le rapport,
           lui, ne donne que des chiffres et les symptômes les plus fréquents.
         </div>

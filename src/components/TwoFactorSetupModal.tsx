@@ -118,7 +118,7 @@ const handleVerifyCode = async (e: React.FormEvent) => {
       <div className="bg-white rounded-[20px] max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-[#212121]">
+          <h2 className="text-2xl font-bold text-[var(--text-Ecriture)]">
             {step === "setup" && "Sécurisez votre compte"}
             {step === "verify" && "Vérifiez votre code"}
             {step === "backup" && "Codes de secours"}
@@ -139,7 +139,7 @@ const handleVerifyCode = async (e: React.FormEvent) => {
           {step === "setup" && twoFactorData && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg font-semibold text-[#212121] mb-4">
+                <h3 className="text-lg font-semibold text-[var(--text-Ecriture)] mb-4">
                   Authentification à deux facteurs (2FA)
                 </h3>
                 <p className="text-gray-600 mb-4">
@@ -183,7 +183,7 @@ const handleVerifyCode = async (e: React.FormEvent) => {
 
               {/* Error */}
               {error && (
-                <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-[10px]">
+                <div className="p-3 text-sm text-[var(--color-SOREA-Red)] bg-red-50 border border-red-200 rounded-[10px]">
                   {error}
                 </div>
               )}
@@ -208,7 +208,7 @@ const handleVerifyCode = async (e: React.FormEvent) => {
           {step === "verify" && (
             <form onSubmit={handleVerifyCode} className="space-y-6">
               <div>
-                <h3 className="text-lg font-semibold text-[#212121] mb-3">
+                <h3 className="text-lg font-semibold text-[var(--text-Ecriture)] mb-3">
                   Vérifiez votre code 2FA
                 </h3>
                 <p className="text-gray-600 text-sm">
@@ -217,13 +217,13 @@ const handleVerifyCode = async (e: React.FormEvent) => {
               </div>
 
               {error && (
-                <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-[10px]">
+                <div className="p-3 text-sm text-[var(--color-SOREA-Red)] bg-red-50 border border-red-200 rounded-[10px]">
                   {error}
                 </div>
               )}
 
               <div className="space-y-3">
-                <label className="text-lg font-semibold text-[#212121]">Code TOTP</label>
+                <label className="text-lg font-semibold text-[var(--text-Ecriture)]">Code TOTP</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -231,7 +231,7 @@ const handleVerifyCode = async (e: React.FormEvent) => {
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                   placeholder="000000"
-                  className="w-full h-[55px] px-4 rounded-[10px] border-2 border-gray-300 text-2xl text-center tracking-[0.2em] font-mono font-bold text-[#212121] outline-none focus:border-[#6A18A4] transition-colors"
+                  className="w-full h-[55px] px-4 rounded-[10px] border-2 border-gray-300 text-2xl text-center tracking-[0.2em] font-mono font-bold text-[var(--text-Ecriture)] outline-none focus:border-[#6A18A4] transition-colors"
                 />
               </div>
 
@@ -240,7 +240,7 @@ const handleVerifyCode = async (e: React.FormEvent) => {
                   type="button"
                   onClick={() => setStep("setup")}
                   disabled={verifyLoading}
-                  className="flex-1 h-[50px] bg-gray-300 text-[#212121] rounded-[10px] font-bold text-lg hover:opacity-80 disabled:opacity-50 transition-opacity"
+                  className="flex-1 h-[50px] bg-gray-300 text-[var(--text-Ecriture)] rounded-[10px] font-bold text-lg hover:opacity-80 disabled:opacity-50 transition-opacity"
                 >
                   Retour
                 </button>
@@ -264,7 +264,7 @@ const handleVerifyCode = async (e: React.FormEvent) => {
           {step === "backup" && twoFactorData && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg font-semibold text-[#212121] mb-3">
+                <h3 className="text-lg font-semibold text-[var(--text-Ecriture)] mb-3">
                   ✅ 2FA Activée avec succès!
                 </h3>
                 <p className="text-gray-600 text-sm">

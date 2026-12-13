@@ -102,7 +102,7 @@ export default function CoachSessionCreator() {
             <input name="capacity" type="number" min="1" step="1" className="w-full rounded-2xl border border-white/60 bg-white/80 px-4 py-3 outline-none focus:border-purple-400" placeholder="10" />
           </label>
 
-          {error && <p className="text-sm text-red-600 md:col-span-2">{error}</p>}
+          {error && <p className="text-sm text-[var(--color-SOREA-Red)] md:col-span-2">{error}</p>}
 
           <div className="md:col-span-2 flex justify-end gap-3 pt-2">
             <button type="button" className="btn-secondary" onClick={() => setIsOpen(false)}>

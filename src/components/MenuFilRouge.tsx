@@ -47,7 +47,7 @@ export function TitreFilRouge({
 
 // Choix du menu « … » (même style que les menus Todo-List / Quotidien)
 export const CLASSE_CHOIX =
-  "flex items-center gap-3 text-base font-bold text-[#2D2A3E] p-3 rounded-xl transition-colors text-left cursor-pointer hover:text-[#8B47FF] hover:bg-purple-50";
+  "flex items-center gap-3 text-base font-bold text-[#2D2A3E] p-3 rounded-xl transition-colors text-left cursor-pointer hover:text-SOREA-V1 hover:bg-purple-50";
 
 // Bouton « … » des cartes de /fil_rouge et son menu : lancer (« Je m'engage », « Continuer mon Fil Rouge » ou
 // « Je me lance ! »), « Modifier », « Supprimer ». Fermé par un clic ailleurs ou par Échap.
@@ -130,7 +130,7 @@ export function MenuFilRouge({
               type="button"
               role="menuitem"
               onClick={() => choisir(onDelete)}
-              className={`${CLASSE_CHOIX} !text-red-500 hover:!bg-red-50`}
+              className={`${CLASSE_CHOIX} !text-[var(--color-SOREA-Red)] hover:!bg-red-50`}
             >
               <Trash2 size={18} /> Supprimer
             </button>

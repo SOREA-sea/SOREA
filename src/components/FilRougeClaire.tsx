@@ -6,7 +6,7 @@ import { FilRougeItem, getFeature } from "../lib/favorites-store";
 import { NOM_JEU } from "./FilRougeVedette";
 import { TitreFilRouge } from "./MenuFilRouge";
 
-export const VIOLET = "#7F4DC5";
+export const VIOLET = "var(--color-SOREA-V1)";
 
 // Couleurs : carte claire (Fils Rouges non favoris) ou couleurs du favori (comme sa carte de /challenge)
 const THEMES = {
@@ -33,7 +33,7 @@ const THEMES = {
     reflet1: "rgba(226,86,179,0.22)",
     reflet2: "rgba(192,172,255,0.55)",
     titre: "#FBFAFF",
-    texte: "#FEF0F9",
+    texte: "var(--color-Rose-feature)",
     etoile: "#FBFAFF",
     pour: "/image_Design-SOREA/PourFilRougeFavoris.svg",
     numeros: "/image_Design-SOREA/FilRougePink",
@@ -42,7 +42,7 @@ const THEMES = {
 
 // Carte claire d'un Fil Rouge, version claire de la carte du favori de /challenge. La même carte sert dans
 // « Mon fil rouge » (/suivi, tous les Fils Rouges, favori compris) et dans /fil_rouge (Fils Rouges non favoris) :
-// partie gauche en verre violet (#7F4DC5 à 20 %) avec le titre, l'image « pour » et l'objectif,
+// partie gauche en verre violet (var(--color-SOREA-V1) à 20 %) avec le titre, l'image « pour » et l'objectif,
 // partie droite #FBFAFF avec les numéros manuscrits rouges au-dessus des jeux, et « SOREA » à la verticale.
 // - Le favori (dans /suivi) prend les couleurs du favori : fond violet, textes blancs, « pour » turquoise,
 //   numéros roses, comme sa carte de /challenge et de /fil_rouge.
@@ -114,7 +114,7 @@ export default function FilRougeClaire({
         />
       </span>
 
-      {/* PARTIE GAUCHE : verre violet (#7F4DC5 à 20 %, lumière -45°, givre, réfraction) */}
+      {/* PARTIE GAUCHE : verre violet (var(--color-SOREA-V1) à 20 %, lumière -45°, givre, réfraction) */}
       <div
         className="relative flex flex-col justify-center md:shrink-0"
         style={{

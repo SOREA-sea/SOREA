@@ -154,7 +154,7 @@ export default async function AdminOverviewPage() {
       {/* Header */}
       <header>
         <div className="flex items-center gap-3 mb-1">
-          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-700">
+          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">
             Admin
           </span>
         </div>
@@ -263,7 +263,7 @@ export default async function AdminOverviewPage() {
                   <td className="px-6 py-4 hidden sm:table-cell">
                     <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                       u.role?.split(',').includes("admin")
-                        ? "bg-red-100 text-red-700"
+                        ? "bg-red-100 text-[var(--color-SOREA-Red)]"
                         : u.role?.split(',').includes("coach")
                           ? "bg-blue-100 text-blue-700"
                           : "bg-gray-100 text-gray-600"
@@ -272,7 +272,7 @@ export default async function AdminOverviewPage() {
                     </span>
                   </td>
                   <td className="px-6 py-4 hidden md:table-cell">
-                    <span className={`flex items-center gap-1.5 text-xs font-medium ${u.isActive ? "text-green-600" : "text-red-500"}`}>
+                    <span className={`flex items-center gap-1.5 text-xs font-medium ${u.isActive ? "text-green-600" : "text-[var(--color-SOREA-Red)]"}`}>
                       <span className={`w-2 h-2 rounded-full ${u.isActive ? "bg-green-400" : "bg-red-400"}`}></span>
                       {u.isActive ? "Actif" : "Inactif"}
                     </span>

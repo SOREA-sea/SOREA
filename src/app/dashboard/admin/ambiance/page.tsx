@@ -7,12 +7,12 @@ import { SONS, useAmbiance } from "@/components/AmbianceProvider";
 const MARGE = "clamp(16px, 4vw, 48px)";
 
 // Jauge de volume verticale dessinée à la main (le style natif du navigateur impose un support noir avec contour) :
-// - partie remplie et bouton : lavande #C0ACFF, violet #7F4DC5 au survol ;
+// - partie remplie et bouton : lavande #C0ACFF, violet var(--color-SOREA-V1) au survol ;
 // - support : gris foncé #6B6B6B, sans contour, identique au survol.
 // --jauge-pct (posée sur chaque jauge) = volume en %, pour la hauteur de la partie remplie.
 const STYLE_JAUGE = `
 .jauge-volume { -webkit-appearance: none; appearance: none; background: transparent; --jauge-couleur: #C0ACFF; }
-.jauge-volume:hover { --jauge-couleur: #7F4DC5; }
+.jauge-volume:hover { --jauge-couleur: var(--color-SOREA-V1); }
 .jauge-volume:focus { outline: none; }
 .jauge-volume::-webkit-slider-runnable-track {
   block-size: 10px; border: none; border-radius: 9999px;
@@ -54,14 +54,14 @@ export default function AmbiancePage() {
           type="button"
           onClick={arreter}
           disabled={nombreActifs === 0}
-          className="px-4 py-2 rounded-full text-sm font-semibold border border-[#8B47FF] text-[#8B47FF] hover:bg-[#F4EBFF] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-default shrink-0"
+          className="px-4 py-2 rounded-full text-sm font-semibold border border-SOREA-V1 text-SOREA-V1 hover:bg-[#F4EBFF] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-default shrink-0"
         >
           Tout arrêter
         </button>
       </div>
 
       {erreur && (
-        <p className="text-sm text-red-600 bg-red-50 rounded-2xl px-4 py-3">{erreur}</p>
+        <p className="text-sm text-[var(--color-SOREA-Red)] bg-red-50 rounded-2xl px-4 py-3">{erreur}</p>
       )}
 
       {/* Liste des sons : un tore par son, dans l'ordre de SONS (2 colonnes, 1 sur mobile) */}
@@ -71,7 +71,7 @@ export default function AmbiancePage() {
           const volumeSon = sonsActifs[son.id];
           const actif = volumeSon !== undefined;
           // Contours et fond du tore : lavande au repos, violet quand le son est en cours
-          const contour = actif ? "#7F4DC5" : "#C0ACFF";
+          const contour = actif ? "var(--color-SOREA-V1)" : "#C0ACFF";
           const fond = actif ? "#C0ACFF" : "#FBFAFF";
           const transition = "fill 0.3s ease, stroke 0.3s ease";
           return (
@@ -101,7 +101,7 @@ export default function AmbiancePage() {
                   </span>
                   <div className="flex flex-col items-center gap-2">
                   {/* Largeur fixe (place de « 100% ») : le groupe ne bouge pas quand le pourcentage gagne un chiffre */}
-                  <span className="text-sm font-bold text-[#7F4DC5] text-center" style={{ width: 44 }}>
+                  <span className="text-sm font-bold text-SOREA-V1 text-center" style={{ width: 44 }}>
                     {Math.round(volumeSon * 100)}%
                   </span>
                   <input
@@ -147,7 +147,7 @@ export default function AmbiancePage() {
                 {/* Lecture / pause, dans le trou du tore */}
                 <span
                   className="absolute inset-0 flex items-center justify-center pointer-events-none"
-                  style={{ color: "#7F4DC5" }}
+                  style={{ color: "var(--color-SOREA-V1)" }}
                 >
                   {actif ? (
                     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

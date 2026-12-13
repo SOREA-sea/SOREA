@@ -34,7 +34,7 @@ export default function RayonneSection() {
             <span className="text-xs md:text-sm font-medium tracking-wider text-[#2A2340]/70 uppercase">
               Rejoins la communauté SOREA
             </span>
-            <h2 className="text-4xl md:text-5xl font-normal tracking-wide text-[#8B47FF] font-serif">
+            <h2 className="text-4xl md:text-5xl font-normal tracking-wide text-SOREA-V1 font-serif">
               Rayonne
             </h2>
           </div>
@@ -183,7 +183,7 @@ export default function RayonneSection() {
       <div className="flex justify-center mt-6">
         <button
           onClick={() => router.push("/ambassadrice-bientot")}
-          className="px-8 py-3 bg-[#8B47FF] hover:bg-[#7833ee] text-white text-sm font-medium rounded-full transition-colors shadow-sm"
+          className="px-8 py-3 bg-SOREA-V1 hover:bg-[#7833ee] text-white text-sm font-medium rounded-full transition-colors shadow-sm"
         >
           Devenir ambassadrice
         </button>

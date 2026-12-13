@@ -124,7 +124,7 @@ export default function AffirmationPayment({
           <div className="flex items-center" style={{ gap: px(25), height: px(50) }}>
             <div
               className="flex items-center justify-center font-bold"
-              style={{ width: px(235), height: px(50), borderRadius: "9999px", background: "#DBCEEF", color: "#7F4DC5", fontSize: px(30), letterSpacing: "0.07em" }}
+              style={{ width: px(235), height: px(50), borderRadius: "9999px", background: "#DBCEEF", color: "var(--color-SOREA-V1)", fontSize: px(30), letterSpacing: "0.07em" }}
             >
               Affirmation
             </div>
@@ -139,7 +139,7 @@ export default function AffirmationPayment({
 
           {/* Titre */}
           <h2
-            className="font-bold text-black"
+            className="font-bold text-[var(--text-Ecriture)]"
             style={{ marginTop: px(41), maxWidth: "100%", fontSize: px(50), lineHeight: px(60), letterSpacing: "0.07em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
           >
             {data.title}
@@ -151,7 +151,7 @@ export default function AffirmationPayment({
               <div
                 key={idx}
                 className="w-full font-semibold italic truncate"
-                style={{ height: px(52), lineHeight: px(52), color: "#7F4DC5", fontSize: px(30), letterSpacing: "0.07em" }}
+                style={{ height: px(52), lineHeight: px(52), color: "var(--color-SOREA-V1)", fontSize: px(30), letterSpacing: "0.07em" }}
               >
                 {quote}
               </div>
@@ -162,7 +162,7 @@ export default function AffirmationPayment({
           {data.totalQuotesCount && (
             <div
               className="flex items-center justify-center font-semibold"
-              style={{ marginTop: px(34), marginLeft: px(102), width: px(299), height: px(58), background: "#FBFAFF", color: "#7F4DC5", fontSize: px(31), letterSpacing: "0.07em" }}
+              style={{ marginTop: px(34), marginLeft: px(102), width: px(299), height: px(58), background: "#FBFAFF", color: "var(--color-SOREA-V1)", fontSize: px(31), letterSpacing: "0.07em" }}
             >
               {data.totalQuotesCount} {data.totalQuotesCount > 1 ? "affirmations" : "affirmation"}
             </div>
@@ -204,7 +204,7 @@ export default function AffirmationPayment({
         {/* Prix */}
         <div
           className="absolute w-full text-center font-bold"
-          style={{ left: 0, top: T(926), transform: "translateY(-50%)", color: "#7F4DC5", fontSize: px(50), lineHeight: 1, letterSpacing: "0.07em" }}
+          style={{ left: 0, top: T(926), transform: "translateY(-50%)", color: "var(--color-SOREA-V1)", fontSize: px(50), lineHeight: 1, letterSpacing: "0.07em" }}
         >
           {displayPrice} €
         </div>
@@ -221,7 +221,7 @@ export default function AffirmationPayment({
             height: px(100),
             paddingBottom: px(6),
             borderRadius: px(25),
-            background: "#E256B3",
+            background: "var(--color-SOREA-R1)",
             color: "#FBFAFF",
             fontSize: px(29.5),
             letterSpacing: "0.08em",
@@ -237,7 +237,7 @@ export default function AffirmationPayment({
           style={{ left: L(346), top: T(1148), transform: "translateY(-50%)", gap: px(15) }}
         >
           <img src="/image_icone/ClosedPadlockG1.svg" alt="Cadenas" style={{ width: px(22), height: px(27), objectFit: "contain" }} />
-          <span style={{ color: "#7F6674", fontSize: px(25.6), letterSpacing: "0.07em", lineHeight: 1 }}>
+          <span style={{ color: "var(--color-Gris1-SOREA)", fontSize: px(25.6), letterSpacing: "0.07em", lineHeight: 1 }}>
             Paiement sécurisé
           </span>
         </div>

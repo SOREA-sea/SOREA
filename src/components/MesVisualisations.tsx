@@ -115,7 +115,7 @@ export default function MesVisualisations({
                     {rubriqueDe(card.title) && (
                       <span
                         className="absolute rounded-full bg-white px-3 py-1 text-xs font-semibold shadow-sm"
-                        style={{ top: 36, right: 6, zIndex: 30, color: rubriqueDe(card.title) === "quotidien" ? couleurQuotidien : "#7F4DC5" }}
+                        style={{ top: 36, right: 6, zIndex: 30, color: rubriqueDe(card.title) === "quotidien" ? couleurQuotidien : "var(--color-SOREA-V1)" }}
                       >
                         {rubriqueDe(card.title) === "quotidien" ? "Quotidien" : "Todo-List"}
                       </span>
@@ -185,7 +185,7 @@ export default function MesVisualisations({
                             aria-pressed={actif}
                             onClick={() => (actif ? setMenuOuvert(null) : onAjouter(choix.cible, card.title))}
                             className={`flex items-center gap-2 text-xs p-2 rounded-lg transition-colors text-left cursor-pointer ${
-                              actif ? "bg-purple-100 text-[#7F4DC5] font-bold" : "font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50"
+                              actif ? "bg-purple-100 text-[var(--color-SOREA-V1)] font-bold" : "font-semibold text-gray-700 hover:text-[var(--color-SOREA-V1)] hover:bg-purple-50"
                             }`}
                           >
                             {choix.icone} {choix.libelle}

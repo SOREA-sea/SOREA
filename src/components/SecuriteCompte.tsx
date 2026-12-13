@@ -71,7 +71,7 @@ export function CarteMotDePasse({ onChange }: { onChange?: () => void }) {
       {message && (
         <div
           role={message.type === "erreur" ? "alert" : "status"}
-          className={`p-4 rounded-2xl text-sm font-medium ${message.type === "ok" ? "bg-green-50/80 text-green-700 border border-green-200" : "bg-red-50/80 text-red-600 border border-red-200"}`}
+          className={`p-4 rounded-2xl text-sm font-medium ${message.type === "ok" ? "bg-green-50/80 text-green-700 border border-green-200" : "bg-red-50/80 text-[var(--color-SOREA-Red)] border border-red-200"}`}
         >
           {message.texte}
         </div>
@@ -186,14 +186,14 @@ export function CarteConnexions({ actualisation = 0 }: { actualisation?: number 
             type="button"
             onClick={() => fermer({ autres: true }, "autres")}
             disabled={enCours !== null}
-            className="px-5 py-2.5 bg-red-50 text-red-600 rounded-full text-sm font-medium hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer"
+            className="px-5 py-2.5 bg-red-50 text-[var(--color-SOREA-Red)] rounded-full text-sm font-medium hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer"
           >
             {enCours === "autres" ? "Déconnexion…" : "Déconnecter tous les autres appareils"}
           </button>
         )}
       </div>
 
-      {erreur && <p role="alert" className="text-sm text-red-600">{erreur}</p>}
+      {erreur && <p role="alert" className="text-sm text-[var(--color-SOREA-Red)]">{erreur}</p>}
 
       {!connexions ? (
         !erreur && <div className="w-6 h-6 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin" />

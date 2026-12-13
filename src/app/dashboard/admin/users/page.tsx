@@ -81,10 +81,10 @@ function RoleSelector({ currentRoles, onSave, disabled, openUpwards }: { current
             
             <div className="h-px bg-gray-100 my-1"></div>
             
-            <label className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${rolesArray.includes('admin') ? 'bg-red-50 text-red-700' : 'hover:bg-gray-50 text-gray-700'}`}>
+            <label className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${rolesArray.includes('admin') ? 'bg-red-50 text-[var(--color-SOREA-Red)]' : 'hover:bg-gray-50 text-gray-700'}`}>
               <input 
                 type="checkbox" 
-                className="rounded border-red-300 text-red-600 focus:ring-red-500 cursor-pointer"
+                className="rounded border-red-300 text-[var(--color-SOREA-Red)] focus:ring-[var(--color-SOREA-Red)] cursor-pointer"
                 checked={rolesArray.includes('admin')}
                 onChange={() => toggleRole('admin')}
               />
@@ -208,7 +208,7 @@ export default function AdminUsersPage() {
     <div className="space-y-6">
       <header>
         <div className="flex items-center gap-3 mb-1">
-          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-700">
+          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">
             Admin
           </span>
         </div>
@@ -222,7 +222,7 @@ export default function AdminUsersPage() {
         <div className={`p-4 rounded-2xl text-sm font-medium ${
           message.type === "success"
             ? "bg-green-50/80 text-green-700 border border-green-200"
-            : "bg-red-50/80 text-red-600 border border-red-200"
+            : "bg-red-50/80 text-[var(--color-SOREA-Red)] border border-red-200"
         }`}>
           {message.text}
         </div>
@@ -332,7 +332,7 @@ export default function AdminUsersPage() {
                       <button
                         onClick={() => deleteUser(u.id, `${u.firstName} ${u.lastName}`)}
                         disabled={actionLoading === u.id}
-                        className="p-2 rounded-xl hover:bg-red-50 text-foreground/40 hover:text-red-500 transition-colors cursor-pointer"
+                        className="p-2 rounded-xl hover:bg-red-50 text-foreground/40 hover:text-[var(--color-SOREA-Red)] transition-colors cursor-pointer"
                         title="Supprimer"
                       >
                         <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

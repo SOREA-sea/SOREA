@@ -65,7 +65,7 @@ export default function MotAMoiPage() {
     if (!file || !previewUrl) {
       return (
         <div className="flex min-h-[170px] flex-col items-center justify-center gap-3 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#8B47FF]/10 text-[#8B47FF]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-SOREA-V1/10 text-SOREA-V1">
             <Upload className="h-7 w-7" />
           </div>
           <p className="text-sm font-bold text-[#2f2238]">Ajoute une photo, un audio ou une vidéo.</p>
@@ -83,7 +83,7 @@ export default function MotAMoiPage() {
     if (file.type.startsWith("audio/")) {
       return (
         <div className="flex min-h-[170px] flex-col items-center justify-center gap-4">
-          <FileAudio className="h-12 w-12 text-[#8B47FF]" />
+          <FileAudio className="h-12 w-12 text-SOREA-V1" />
           <p className="text-center text-sm font-bold text-[#2f2238]">{file.name}</p>
           <audio controls src={previewUrl} className="w-full max-w-md" />
         </div>
@@ -94,7 +94,7 @@ export default function MotAMoiPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#F4EBFF_0%,#FFFFFF_45%,#FEF0F9_100%)] text-[#2f2238]">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#F4EBFF_0%,#FFFFFF_45%,var(--color-Rose-feature)_100%)] text-[#2f2238]">
       <div className="mx-auto w-full max-w-[1440px] px-4 pb-6 md:px-12 lg:px-[96px]">
         <Navbar />
       </div>
@@ -102,35 +102,35 @@ export default function MotAMoiPage() {
       <main className="mx-auto w-full max-w-[860px] px-5 pb-16 pt-28 md:pt-36">
         <Link
           href="/challenge"
-          className="mb-6 inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-xs font-bold text-[#8B47FF] shadow-sm ring-1 ring-[#8B47FF]/20 transition-all hover:-translate-y-0.5 hover:bg-[#F4EBFF] hover:shadow-md"
+          className="mb-6 inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-xs font-bold text-SOREA-V1 shadow-sm ring-1 ring-SOREA-V1/20 transition-all hover:-translate-y-0.5 hover:bg-[#F4EBFF] hover:shadow-md"
           aria-label="Retour"
         >
           <span aria-hidden="true">←</span>
           Retour
         </Link>
 
-        <p className="mb-5 text-lg font-bold tracking-[0.12em] text-[#8B47FF]/70">Mots à moi</p>
+        <p className="mb-5 text-lg font-bold tracking-[0.12em] text-SOREA-V1/70">Mots à moi</p>
 
-        <nav className="mx-auto flex max-w-[690px] items-center justify-between rounded-full bg-[#F4EBFF] px-3 py-1 shadow-sm ring-1 ring-[#8B47FF]/15">
+        <nav className="mx-auto flex max-w-[690px] items-center justify-between rounded-full bg-[#F4EBFF] px-3 py-1 shadow-sm ring-1 ring-SOREA-V1/15">
           {navItems.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className="rounded-full px-4 py-2 text-xs font-bold tracking-[0.12em] text-[#8B47FF] transition-colors hover:bg-white"
+              className="rounded-full px-4 py-2 text-xs font-bold tracking-[0.12em] text-SOREA-V1 transition-colors hover:bg-white"
             >
               {item.label}
             </Link>
           ))}
           <Link
             href="/challenge"
-            className="rounded-full bg-[#8B47FF] px-6 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white transition-shadow hover:ring-2 hover:ring-[#8B47FF]/30"
+            className="rounded-full bg-SOREA-V1 px-6 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white transition-shadow hover:ring-2 hover:ring-SOREA-V1/30"
           >
             CTA
           </Link>
         </nav>
 
         <section className="mx-auto mt-24 max-w-[430px] text-center">
-          <h1 className="text-3xl font-bold tracking-[0.08em] text-black">Headline/tittle</h1>
+          <h1 className="text-3xl font-bold tracking-[0.08em] text-[var(--text-Ecriture)]">Headline/tittle</h1>
           <p className="mt-6 text-base leading-relaxed tracking-[0.04em] text-[#7d53b2]">
             Please add your content here. Keep it short and simple. And smile :)
           </p>
@@ -138,9 +138,9 @@ export default function MotAMoiPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="mx-auto mt-20 max-w-[700px] border-[4px] border-[#8B47FF] bg-white p-2 shadow-xl shadow-purple-100"
+          className="mx-auto mt-20 max-w-[700px] border-[4px] border-SOREA-V1 bg-white p-2 shadow-xl shadow-purple-100"
         >
-          <section className="border-2 border-dotted border-[#8B47FF]/70 px-6 py-5">
+          <section className="border-2 border-dotted border-SOREA-V1/70 px-6 py-5">
             <input
               ref={fileInputRef}
               type="file"
@@ -160,7 +160,7 @@ export default function MotAMoiPage() {
                       key={option.label}
                       type="button"
                       onClick={() => openPicker(option.accept)}
-                      className="flex items-center justify-center gap-2 rounded-lg bg-white px-3 py-3 text-xs font-bold text-[#8B47FF] shadow-sm transition-shadow hover:ring-2 hover:ring-[#8B47FF]/30"
+                      className="flex items-center justify-center gap-2 rounded-lg bg-white px-3 py-3 text-xs font-bold text-SOREA-V1 shadow-sm transition-shadow hover:ring-2 hover:ring-SOREA-V1/30"
                     >
                       <Icon className="h-4 w-4" />
                       <span>{option.label}</span>
@@ -182,7 +182,7 @@ export default function MotAMoiPage() {
                   type="date"
                   value={deliveryDate}
                   onChange={(event) => setDeliveryDate(event.target.value)}
-                  className="rounded-lg bg-[#8B47FF] px-4 py-4 text-sm font-bold text-white outline-none transition-shadow hover:ring-2 hover:ring-[#8B47FF]/30"
+                  className="rounded-lg bg-SOREA-V1 px-4 py-4 text-sm font-bold text-white outline-none transition-shadow hover:ring-2 hover:ring-SOREA-V1/30"
                 />
               </div>
             </div>
@@ -190,14 +190,14 @@ export default function MotAMoiPage() {
             <div className="flex flex-wrap items-center justify-center gap-5 py-8">
               <button
                 type="submit"
-                className="rounded-lg bg-[#8B47FF] px-7 py-4 text-xs font-bold text-white shadow-md shadow-purple-200 transition-shadow hover:ring-2 hover:ring-[#8B47FF]/35"
+                className="rounded-lg bg-SOREA-V1 px-7 py-4 text-xs font-bold text-white shadow-md shadow-purple-200 transition-shadow hover:ring-2 hover:ring-SOREA-V1/35"
               >
                 Sceller son mot
               </button>
               <button
                 type="button"
                 onClick={() => setMessage("Brouillon enregistré.")}
-                className="text-xs font-semibold text-[#8B47FF]/70 transition-colors hover:text-[#8B47FF]"
+                className="text-xs font-semibold text-SOREA-V1/70 transition-colors hover:text-SOREA-V1"
               >
                 Enregistrer en brouillon
               </button>
@@ -217,7 +217,7 @@ export default function MotAMoiPage() {
           </p>
           <Link
             href="/challenge"
-            className="mt-5 inline-flex rounded-lg bg-[#8B47FF] px-10 py-4 text-xs font-bold text-white shadow-md shadow-purple-200 transition-shadow hover:ring-2 hover:ring-[#8B47FF]/35"
+            className="mt-5 inline-flex rounded-lg bg-SOREA-V1 px-10 py-4 text-xs font-bold text-white shadow-md shadow-purple-200 transition-shadow hover:ring-2 hover:ring-SOREA-V1/35"
           >
             Retour au Challenge
           </Link>

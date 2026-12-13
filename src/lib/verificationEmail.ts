@@ -41,7 +41,7 @@ export async function envoyerLienVerification(user: { id: number; email: string;
       `<div style="font-family:Arial,sans-serif;color:#212121;line-height:1.5;max-width:520px">` +
       `<p>Bonjour ${prenom},</p>` +
       `<p>Bienvenue sur SOREA ! Pour terminer ton inscription, confirme ton adresse e-mail (lien valable 24 heures) :</p>` +
-      `<p style="margin:28px 0"><a href="${lien}" style="background:#8B47FF;color:#ffffff;padding:12px 26px;border-radius:999px;text-decoration:none;font-weight:bold">Confirmer mon adresse e-mail</a></p>` +
+      `<p style="margin:28px 0"><a href="${lien}" style="background:#7F4DC5;color:#ffffff;padding:12px 26px;border-radius:999px;text-decoration:none;font-weight:bold">Confirmer mon adresse e-mail</a></p>` +
       `<p style="font-size:13px;color:#666">Si le bouton ne marche pas, copie ce lien dans ton navigateur :<br>${lien}</p>` +
       `<p style="font-size:13px;color:#666">Si tu ne t'es pas inscrite sur SOREA, ignore simplement cet e-mail : aucun compte ne sera activé.</p>` +
       `<p>L'équipe SOREA</p></div>`,
@@ -92,7 +92,7 @@ export async function envoyerLienChangementEmail(
       `<div style="font-family:Arial,sans-serif;color:#212121;line-height:1.5;max-width:520px">` +
       `<p>Bonjour ${prenom},</p>` +
       `<p>Tu as demandé à utiliser cette adresse pour ton compte SOREA. Confirme-la (lien valable 24 heures) :</p>` +
-      `<p style="margin:28px 0"><a href="${lien}" style="background:#8B47FF;color:#ffffff;padding:12px 26px;border-radius:999px;text-decoration:none;font-weight:bold">Confirmer ma nouvelle adresse</a></p>` +
+      `<p style="margin:28px 0"><a href="${lien}" style="background:#7F4DC5;color:#ffffff;padding:12px 26px;border-radius:999px;text-decoration:none;font-weight:bold">Confirmer ma nouvelle adresse</a></p>` +
       `<p style="font-size:13px;color:#666">Si le bouton ne marche pas, copie ce lien dans ton navigateur :<br>${lien}</p>` +
       `<p style="font-size:13px;color:#666">Tant que tu n'as pas confirmé, ton ancienne adresse reste celle de ton compte. Si ce n'est pas toi, ignore simplement cet e-mail.</p>` +
       `<p>L'équipe SOREA</p></div>`,

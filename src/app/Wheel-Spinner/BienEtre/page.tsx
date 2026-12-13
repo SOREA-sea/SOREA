@@ -81,13 +81,13 @@ export default function PageBienEtre() {
                 <div className="flex gap-4 w-full justify-center">
                   <button 
                     onClick={consigne.fermer}
-                    className="px-8 py-2.5 bg-[#8B47FF] text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
+                    className="px-8 py-2.5 bg-SOREA-V1 text-white font-bold rounded-full hover:bg-[#7a3be6] transition-colors shadow-md text-sm cursor-pointer"
                   >
                     OK
                   </button>
                   <button 
                     onClick={consigne.nePlusAfficher}
-                    className="px-4 py-2.5 bg-transparent text-gray-400 font-medium hover:text-[#8B47FF] transition-colors text-sm underline underline-offset-2 cursor-pointer"
+                    className="px-4 py-2.5 bg-transparent text-gray-400 font-medium hover:text-SOREA-V1 transition-colors text-sm underline underline-offset-2 cursor-pointer"
                   >
                     Ne plus afficher
                   </button>
@@ -108,7 +108,7 @@ export default function PageBienEtre() {
           <div className="flex flex-col items-start gap-2 pointer-events-auto w-fit">
             <Link 
               href="/Wheel-Spinner" // Lien vers la page de sélection
-              className="text-[#8B47FF] font-bold px-6 py-2 rounded-2xl border border-[#8B47FF] hover:bg-[#8B47FF] hover:text-white transition-all shadow-sm flex items-center gap-2 bg-white cursor-pointer"
+              className="text-SOREA-V1 font-bold px-6 py-2 rounded-2xl border border-SOREA-V1 hover:bg-SOREA-V1 hover:text-white transition-all shadow-sm flex items-center gap-2 bg-white cursor-pointer"
             >
               ← Retour aux choix
             </Link>
@@ -124,12 +124,12 @@ export default function PageBienEtre() {
             {/* Bloc de gauche : Titre et boutons de sélection */}
             <div className="relative flex flex-col items-center text-center gap-8 shrink-0 translate-x-[80px] -mt-[40px]">
               <div className="flex flex-col items-center text-center gap-4">
-                <h1 className="text-3xl md:text-4xl font-serif font-light text-[#212121] tracking-wider whitespace-nowrap">
+                <h1 className="text-3xl md:text-4xl font-serif font-light text-[var(--text-Ecriture)] tracking-wider whitespace-nowrap">
                   Défis<br />Bien-être
                 </h1>
                 {/* Affichage dynamique de la phase si le mode "cycle" est actif */}
                 {activeMode === "cycle" && (
-                  <h2 className="text-3xl font-semibold text-[#7F4DC5] italic">
+                  <h2 className="text-3xl font-semibold text-SOREA-V1 italic">
                     {nomPhase(currentPhase, isSnowflakeMode)}
                   </h2>
                 )}
@@ -158,7 +158,7 @@ export default function PageBienEtre() {
                         !isCalendarActive 
                           ? "bg-gray-100 text-gray-400 cursor-pointer" 
                           : activeMode === "cycle" 
-                          ? "bg-purple-100 text-[#7F4DC5] font-bold cursor-pointer" 
+                          ? "bg-purple-100 text-SOREA-V1 font-bold cursor-pointer" 
                           : "text-gray-800 hover:bg-purple-50 cursor-pointer"
                       }`}
                     >
@@ -173,7 +173,7 @@ export default function PageBienEtre() {
                       if (!roueTourne) setActiveMode("default");
                     }}
                     className={`flex-1 h-full flex items-center justify-center text-xs font-medium transition-colors cursor-pointer text-center px-1 ${
-                      activeMode === "default" ? "bg-purple-100 text-[#7F4DC5] font-bold" : "text-gray-800 hover:bg-purple-50"
+                      activeMode === "default" ? "bg-purple-100 text-SOREA-V1 font-bold" : "text-gray-800 hover:bg-purple-50"
                     }`}
                   >
                     Par défaut

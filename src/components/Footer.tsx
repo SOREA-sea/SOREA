@@ -161,7 +161,7 @@ export default function Footer() {
                         className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white p-2.5 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg active:scale-95 lg:justify-self-end cursor-pointer"
                         style={{
                             border: '3px solid transparent',
-                            backgroundImage: 'linear-gradient(white, white), linear-gradient(to right, #F4C4E4, #C0BBFC, #B7F8F5)',
+                            backgroundImage: 'linear-gradient(white, white), linear-gradient(to right, var(--color-SOREA-R2), var(--color-SOREA-V2), var(--color-Bleu-UX))',
                             backgroundOrigin: 'border-box',
                             backgroundClip: 'padding-box, border-box',
                         }}

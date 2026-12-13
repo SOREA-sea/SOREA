@@ -34,7 +34,7 @@ export default function CarnetPage() {
 
             {/* Bandeau titre */}
             <section className="w-full bg-[#D8CFF2] py-[72px] px-6 text-center">
-                <h1 className="section-title text-4xl md:text-5xl font-bold text-black tracking-[0.06em] mb-5">MON CARNET</h1>
+                <h1 className="section-title text-4xl md:text-5xl font-bold text-[var(--text-Ecriture)] tracking-[0.06em] mb-5">MON CARNET</h1>
                 <p className="text-xl text-[#3a3550] tracking-wide">Ouvre ton cœur, trace ton chemin et aligne toi à ta valeur</p>
             </section>
 
@@ -53,16 +53,16 @@ export default function CarnetPage() {
 
                     {/* Ligne 1 — texte Carnet Challenge */}
                     <div className="flex flex-col justify-center gap-6 lg:pr-10">
-                        <h2 className="section-title text-3xl md:text-4xl font-bold text-black tracking-[0.04em]">CARNET CHALLENGE</h2>
+                        <h2 className="section-title text-3xl md:text-4xl font-bold text-[var(--text-Ecriture)] tracking-[0.04em]">CARNET CHALLENGE</h2>
                         <p className="text-lg text-[#555] leading-relaxed max-w-[420px]">
                             Relève des défis personnels et suis ta progression au quotidien.
                         </p>
                         <div className="flex flex-col items-start gap-3">
                             <button onClick={() => setOpenCarnet("carnet1")}
-                                    className="bg-[#7F4DC5] text-white font-medium px-8 py-3.5 rounded-lg shadow-md hover:bg-[#6a18a4] transition-colors cursor-pointer">
+                                    className="bg-SOREA-V1 text-white font-medium px-8 py-3.5 rounded-lg shadow-md hover:bg-[#6a18a4] transition-colors cursor-pointer">
                                 Ouvrir mon carnet
                             </button>
-                            <a href="/shop" className="text-[#7F4DC5] font-medium hover:underline inline-flex items-center gap-2">
+                            <a href="/shop" className="text-SOREA-V1 font-medium hover:underline inline-flex items-center gap-2">
                                 Aussi disponible en version physique <span aria-hidden>→</span>
                             </a>
                         </div>
@@ -70,16 +70,16 @@ export default function CarnetPage() {
 
                     {/* Ligne 2 — texte Carnet Gratitude */}
                     <div className="flex flex-col justify-center gap-6 lg:order-none order-2 lg:pr-10">
-                        <h2 className="section-title text-3xl md:text-4xl font-bold text-black tracking-[0.04em]">CARNET GRATITUDE</h2>
+                        <h2 className="section-title text-3xl md:text-4xl font-bold text-[var(--text-Ecriture)] tracking-[0.04em]">CARNET GRATITUDE</h2>
                         <p className="text-lg text-[#555] leading-relaxed max-w-[420px]">
                             Note tes pensées, cultive la gratitude et nourris ton bien-être intérieur.
                         </p>
                         <div className="flex flex-col items-start gap-3">
                             <button onClick={() => setOpenCarnet("carnet2")}
-                                    className="bg-[#7F4DC5] text-white font-medium px-8 py-3.5 rounded-lg shadow-md hover:bg-[#6a18a4] transition-colors cursor-pointer">
+                                    className="bg-SOREA-V1 text-white font-medium px-8 py-3.5 rounded-lg shadow-md hover:bg-[#6a18a4] transition-colors cursor-pointer">
                                 Ouvrir mon carnet
                             </button>
-                            <a href="/shop" className="text-[#7F4DC5] font-medium hover:underline inline-flex items-center gap-2">
+                            <a href="/shop" className="text-SOREA-V1 font-medium hover:underline inline-flex items-center gap-2">
                                 Aussi disponible en version physique <span aria-hidden>→</span>
                             </a>
                         </div>

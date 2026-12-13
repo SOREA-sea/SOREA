@@ -195,28 +195,28 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
         className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all ${
           isActive
             ? isAdminItem
-              ? "bg-red-50/80 shadow-sm text-red-700"
+              ? "bg-red-50/80 shadow-sm text-[var(--color-SOREA-Red)]"
               : "bg-white/80 shadow-sm text-purple-700"
             : isAdminItem
-              ? "text-foreground/70 hover:bg-red-50/40 hover:text-red-700"
+              ? "text-foreground/70 hover:bg-red-50/40 hover:text-[var(--color-SOREA-Red)]"
               : "text-foreground/70 hover:bg-white/40 hover:text-foreground"
         }`}
       >
-        <span className={isActive ? (isAdminItem ? "text-red-600" : "text-purple-600") : "text-foreground/50"}>
+        <span className={isActive ? (isAdminItem ? "text-[var(--color-SOREA-Red)]" : "text-purple-600") : "text-foreground/50"}>
           {item.icon}
         </span>
         <span className="flex-1">
           <span className="relative">
             {item.label}
             {item.href === "/dashboard/suivi" && notifSuivi && (
-              <span className="absolute -top-1 -right-3 w-2.5 h-2.5 bg-[#00CEC9] rounded-full animate-pulse pointer-events-none" />
+              <span className="absolute -top-1 -right-3 w-2.5 h-2.5 bg-[var(--color-SOREA-B1)] rounded-full animate-pulse pointer-events-none" />
             )}
           </span>
         </span>
         {count !== undefined && count > 0 && (
           <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
             isActive
-              ? isAdminItem ? "bg-red-100 text-red-700" : "bg-purple-100 text-purple-700"
+              ? isAdminItem ? "bg-red-100 text-[var(--color-SOREA-Red)]" : "bg-purple-100 text-purple-700"
               : "bg-white/60 text-foreground/50"
           }`}>
             {count}
@@ -252,7 +252,7 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
         <span
           className={`mt-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
             isAdmin
-              ? "bg-red-100 text-red-700"
+              ? "bg-red-100 text-[var(--color-SOREA-Red)]"
               : isCoach
                 ? "bg-blue-100 text-blue-700"
                 : "bg-purple-100 text-purple-700"
@@ -363,7 +363,7 @@ export default function DashboardSidebar({ user, notificationsCount = 0 }: Dashb
       <div className="pt-6 border-t border-white/30 mt-6">
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium text-red-500 hover:bg-red-50/60 transition-all w-full cursor-pointer"
+          className="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium text-[var(--color-SOREA-Red)] hover:bg-red-50/60 transition-all w-full cursor-pointer"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

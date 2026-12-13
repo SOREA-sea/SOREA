@@ -25,7 +25,7 @@ export default function BoutonGererAbonnement() {
       <button type="button" onClick={ouvrir} disabled={chargement} className="btn-primary text-sm">
         {chargement ? "Redirection…" : "Gérer mon abonnement"}
       </button>
-      {erreur && <p className="text-sm text-red-600 mt-2">{erreur}</p>}
+      {erreur && <p className="text-sm text-[var(--color-SOREA-Red)] mt-2">{erreur}</p>}
     </div>
   );
 }

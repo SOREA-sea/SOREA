@@ -32,7 +32,7 @@ export default function VisualisationPage() {
           
           {/* Texte de gauche */}
           <div className="flex flex-col items-start max-w-[540px] z-10 gap-6 py-25">
-            <h1 className="text-4xl lg:text-5xl font-extrabold text-[#212121] tracking-tight leading-tight">
+            <h1 className="text-4xl lg:text-5xl font-extrabold text-[var(--text-Ecriture)] tracking-tight leading-tight">
               Visualise et <br /> projette-toi
             </h1>
             
@@ -41,7 +41,7 @@ export default function VisualisationPage() {
             </p>
 
             <Link href="/visualization/visualisation">
-              <button className="bg-[#7F4DC5] hover:bg-[#6a3db0] text-white font-medium px-7 py-3.5 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-lg cursor-pointer">
+              <button className="bg-SOREA-V1 hover:bg-[#6a3db0] text-white font-medium px-7 py-3.5 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-lg cursor-pointer">
                 Lancer la projection
               </button>
             </Link>
@@ -81,7 +81,7 @@ export default function VisualisationPage() {
             <h2 className="text-3xl font-extrabold text-[#7030A0] text-center">
               Les bienfait de se visualiser
             </h2>
-            <div className="w-16 h-1 bg-[#C0BBFC] rounded-full mt-3"></div>
+            <div className="w-16 h-1 bg-[var(--color-SOREA-V2)] rounded-full mt-3"></div>
           </div>
 
           {/* 3 colonnes de bienfaits avec Wheel-Spinner */}

@@ -42,7 +42,7 @@ export default function Home() {
 
               <button
                 onClick={() => router.push("/shop")}
-                className="mt-2 px-8 py-3 bg-[#8B47FF] hover:bg-[#7833ee] text-white text-sm md:text-base font-medium rounded-full transition-all shadow-md"
+                className="mt-2 px-8 py-3 bg-SOREA-V1 hover:bg-[#7833ee] text-white text-sm md:text-base font-medium rounded-full transition-all shadow-md"
               >
                 Je commence
               </button>
@@ -55,7 +55,7 @@ export default function Home() {
             <div className="flex flex-col items-center text-center gap-3">
               <h2 className="text-3xl md:text-4xl font-semibold tracking-wide text-[#2A2340]">
                 L&apos;UNIVERS QUE VOUS PROPOSE{" "}
-                <span className="text-[#8B47FF]">SOREA</span>
+                <span className="text-SOREA-V1">SOREA</span>
               </h2>
               <p className="text-base md:text-lg text-[#2A2340]/80 font-medium">
                 Ton kit, ton espace, ton coaching, ton bien-être sur mesure.
@@ -83,7 +83,7 @@ export default function Home() {
                   </p>
                   <button
                     onClick={() => router.push("/shop")}
-                    className="w-full py-2 bg-[#8B47FF] hover:bg-[#7833ee] text-[var(--color-Blanc-Violet)] text-xs font-medium rounded-full transition-colors"
+                    className="w-full py-2 bg-SOREA-V1 hover:bg-[#7833ee] text-[var(--color-Blanc-Violet)] text-xs font-medium rounded-full transition-colors"
                   >
                     En savoir plus
                   </button>
@@ -108,7 +108,7 @@ export default function Home() {
                   </p>
                   <button
                     onClick={() => router.push("/carnet")}
-                    className="w-full py-2 bg-[#8B47FF] hover:bg-[#7833ee] text-[var(--color-Blanc-Violet)] text-xs font-medium rounded-full transition-colors"
+                    className="w-full py-2 bg-SOREA-V1 hover:bg-[#7833ee] text-[var(--color-Blanc-Violet)] text-xs font-medium rounded-full transition-colors"
                   >
                     En savoir plus
                   </button>
@@ -133,7 +133,7 @@ export default function Home() {
                   </p>
                   <button
                     onClick={() => router.push("/coaching")}
-                    className="w-full py-2 bg-[#8B47FF] hover:bg-[#7833ee] text-[var(--color-Blanc-Violet)] text-xs font-medium rounded-full transition-colors"
+                    className="w-full py-2 bg-SOREA-V1 hover:bg-[#7833ee] text-[var(--color-Blanc-Violet)] text-xs font-medium rounded-full transition-colors"
                   >
                     En savoir plus
                   </button>
@@ -167,7 +167,7 @@ export default function Home() {
               {/* Contenu Texte + Tag + Bouton (Droite) */}
               <div className="w-full md:w-1/2 flex flex-col items-center md:items-start text-center md:text-left gap-5">
                 <h2 className="text-2xl md:text-4xl font-semibold tracking-wide text-[#2A2340]">
-                  LES CHALLENGES ET SURPRISES <span className="text-[#7F4DC5]">SOREA</span>
+                  LES CHALLENGES ET SURPRISES <span className="text-SOREA-V1">SOREA</span>
                 </h2>
 
                 <p className="text-sm md:text-base text-[#2A2340]/80 font-normal max-w-md">
@@ -183,7 +183,7 @@ export default function Home() {
                     height={50}
                     className="w-9 h-9 object-contain shrink-0"
                   />
-                  <span className="text-[#7F4DC5] text-sm font-medium">
+                  <span className="text-SOREA-V1 text-sm font-medium">
                     Exemple de défis
                   </span>
                 </div>
@@ -191,7 +191,7 @@ export default function Home() {
                 {/* Bouton Commencer */}
                 <button
                   onClick={() => router.push("/challenge")}
-                  className="mt-1 px-8 py-3 bg-[#8B47FF] hover:bg-[#7833ee] text-white text-sm font-medium rounded-full transition-colors shadow-sm"
+                  className="mt-1 px-8 py-3 bg-SOREA-V1 hover:bg-[#7833ee] text-white text-sm font-medium rounded-full transition-colors shadow-sm"
                 >
                   Découvrir mes routines 
                 </button>

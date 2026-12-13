@@ -96,7 +96,7 @@ function CarteFilRouge({
                 aria-pressed={actif}
                 onClick={() => (actif ? onBasculerMenu() : onChoisir(c.cible))}
                 className={`flex items-center gap-2 text-xs p-2 rounded-lg transition-colors text-left cursor-pointer ${
-                  actif ? "bg-purple-100 text-[#7F4DC5] font-bold" : "font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50"
+                  actif ? "bg-purple-100 text-[var(--color-SOREA-V1)] font-bold" : "font-semibold text-gray-700 hover:text-[var(--color-SOREA-V1)] hover:bg-purple-50"
                 }`}
               >
                 {c.icone} {c.libelle}
@@ -108,7 +108,7 @@ function CarteFilRouge({
             <button
               type="button"
               onClick={sEngagerIci}
-              className="flex items-center gap-2 text-xs p-2 rounded-lg transition-colors text-left cursor-pointer font-semibold text-gray-700 hover:text-[#8B47FF] hover:bg-purple-50"
+              className="flex items-center gap-2 text-xs p-2 rounded-lg transition-colors text-left cursor-pointer font-semibold text-gray-700 hover:text-[var(--color-SOREA-V1)] hover:bg-purple-50"
             >
               <Play size={14} /> {engage ? "Continuer mon Fil Rouge" : "Je m'engage"}
             </button>
@@ -244,14 +244,14 @@ export default function MesFilsRouges({
                 <button
                   type="button"
                   onClick={() => setEngagement(null)}
-                  className="flex-1 rounded-2xl border border-[#8B47FF] text-[#8B47FF] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+                  className="flex-1 rounded-2xl border border-[var(--color-SOREA-V1)] text-[var(--color-SOREA-V1)] font-bold py-3 hover:bg-purple-50 transition-colors cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   type="button"
                   onClick={confirmerEngagement}
-                  className="flex-1 rounded-2xl bg-[#8B47FF] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
+                  className="flex-1 rounded-2xl bg-[var(--color-SOREA-V1)] text-white font-bold py-3 hover:bg-[#7535e6] transition-colors cursor-pointer"
                 >
                   Mettre en favori
                 </button>

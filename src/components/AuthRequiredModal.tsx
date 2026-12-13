@@ -45,7 +45,7 @@ export default function AuthRequiredModal({ isOpen, onClose }: AuthRequiredModal
           </svg>
         </button>
 
-        <h2 id="auth-required-title" className="text-2xl font-bold text-black tracking-[0.06em] pt-2">
+        <h2 id="auth-required-title" className="text-2xl font-bold text-[var(--text-Ecriture)] tracking-[0.06em] pt-2">
           Connecte-toi pour continuer
         </h2>
         <p className="text-[#4b3b5c] leading-relaxed">
@@ -55,13 +55,13 @@ export default function AuthRequiredModal({ isOpen, onClose }: AuthRequiredModal
         <div className="flex flex-col sm:flex-row gap-3 w-full pt-2">
           <Link
             href="/login"
-            className="flex-1 text-center bg-[#7F4DC5] text-white font-bold px-6 py-3 rounded-xl shadow-md hover:opacity-90 transition-opacity"
+            className="flex-1 text-center bg-SOREA-V1 text-white font-bold px-6 py-3 rounded-xl shadow-md hover:opacity-90 transition-opacity"
           >
             Se connecter
           </Link>
           <Link
             href="/login?tab=inscription"
-            className="flex-1 text-center bg-white text-[#7F4DC5] font-bold px-6 py-3 rounded-xl border-2 border-[#7F4DC5] hover:bg-[#F4EBFF] transition-colors"
+            className="flex-1 text-center bg-white text-SOREA-V1 font-bold px-6 py-3 rounded-xl border-2 border-SOREA-V1 hover:bg-[#F4EBFF] transition-colors"
           >
             S&apos;inscrire
           </Link>

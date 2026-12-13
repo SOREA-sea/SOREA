@@ -58,7 +58,7 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
       curseur.setDate(curseur.getDate() - 1);
     }
 
-    const CERCLE = "#FEF0F9"; // même fond pour tous les cercles, fleur ouverte comprise
+    const CERCLE = "var(--color-Rose-feature)"; // même fond pour tous les cercles, fleur ouverte comprise
     // Tailles qui s'adaptent à la hauteur de l'écran (vh) : le streak entier reste visible sous la navbar
     const TAILLE_CERCLE = "clamp(26px, 4.4vh, 40px)";
     const ESPACE = "clamp(6px, 1.7vh, 18px)";
@@ -98,7 +98,7 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
               width: 3,
               transform: "translateX(-50%)",
               borderRadius: 3,
-              background: "linear-gradient(180deg, #7F4DC5 50%, #E87EC0 100%)",
+              background: "linear-gradient(180deg, var(--color-SOREA-V1) 50%, #E87EC0 100%)",
             }}
           />
           {joursSemaineBase.map((jour, index) => {
@@ -125,7 +125,7 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
         </div>
 
         <div className="text-right">
-          <p className="font-bold" style={{ color: "#7F4DC5", fontSize: 15, margin: 0 }}>Magnifique !</p>
+          <p className="font-bold" style={{ color: "var(--color-SOREA-V1)", fontSize: 15, margin: 0 }}>Magnifique !</p>
           <p style={{ color: "#1E1E1E", fontSize: 12, margin: "10px 0 0", lineHeight: 1.5 }}>
             Continue tes efforts,
             <br />

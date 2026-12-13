@@ -28,7 +28,7 @@ const IMAGE_NUMEROS: Record<number, string> = {
 
 // Couleurs du design : gros titre et reste des textes
 const BLANC_TITRE = "#FBFAFF";
-const BLANC_TEXTE = "#FEF0F9";
+const BLANC_TEXTE = "var(--color-Rose-feature)";
 
 // Fil Rouge mis en favori, mis en avant sur /challenge et en tête de /fil_rouge (même carte, mêmes règles) :
 // partie gauche en verre (nom du Fil Rouge en gros titre, image « pour » centrée sous lui, objectif dans la
@@ -114,7 +114,7 @@ export default function FilRougeVedette({ item, onEdit, onDelete }: Props) {
       aria-expanded={avecMenu ? undefined : !!volet}
       aria-label={`Fil Rouge favori : ${item.title}`}
       className={`relative w-full flex flex-col md:flex-row overflow-hidden ${avecMenu ? "" : "cursor-pointer transition-transform hover:-translate-y-0.5"}`}
-      style={{ backgroundColor: "#7F4DC5", borderRadius: 20, minHeight: 300 }}
+      style={{ backgroundColor: "var(--color-SOREA-V1)", borderRadius: 20, minHeight: 300 }}
     >
       {/* /challenge : volet des deux choix */}
       {volet && (

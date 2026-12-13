@@ -84,7 +84,7 @@ export default function CartPage() {
                   <span className="text-sm text-foreground/60">Qté: {item.quantity}</span>
                   <button 
                     onClick={() => handleRemoveItem(item.id)}
-                    className="p-2 text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                    className="p-2 text-[var(--color-SOREA-Red)] hover:bg-red-50 rounded-xl transition-all"
                     title="Supprimer"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

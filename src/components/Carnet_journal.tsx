@@ -250,7 +250,7 @@ export default function MonJournal({
                                 </div>
                                 <button
                                     onClick={() => handleSupprimerNote(note.id)}
-                                    className="text-gray-400 hover:text-red-500 transition underline cursor-pointer"
+                                    className="text-gray-400 hover:text-[var(--color-SOREA-Red)] transition underline cursor-pointer"
                                 >
                                     Supprimer
                                 </button>

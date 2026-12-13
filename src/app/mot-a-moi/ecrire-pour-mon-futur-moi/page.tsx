@@ -42,7 +42,7 @@ export default function EcrirePourMonFuturMoi() {
             <main className="flex flex-col flex-grow items-center mx-auto w-[1440px] pt-[50px] pr-[96px] pb-[24px] pl-[96px]">
                 <div className="w-full mb-6">
                     <Link href="/mot-a-moi">
-                        <button className="flex items-center gap-2 bg-white text-[#8B47FF] font-bold px-6 py-3 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border-2 border-[#8B47FF]">
+                        <button className="flex items-center gap-2 bg-white text-SOREA-V1 font-bold px-6 py-3 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer border-2 border-SOREA-V1">
                             ← Retour
                         </button>
                     </Link>
@@ -50,7 +50,7 @@ export default function EcrirePourMonFuturMoi() {
 
                 <div className="flex-grow flex flex-col items-center justify-start w-full gap-8">
                     <div className="text-center">
-                        <h1 className="text-4xl font-bold text-[#8B47FF] mb-2">Écrire pour mon futur moi</h1>
+                        <h1 className="text-4xl font-bold text-SOREA-V1 mb-2">Écrire pour mon futur moi</h1>
                         <p className="text-gray-600 text-lg">Écrivez des messages encourageants à votre futur vous-même </p>
                     </div>
 
@@ -61,7 +61,7 @@ export default function EcrirePourMonFuturMoi() {
                     )}
 
                     <div className="w-full max-w-2xl">
-                        <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-[#8B47FF]">
+                        <div className="bg-white rounded-2xl p-8 shadow-lg border-2 border-SOREA-V1">
                             <label className="block text-lg font-semibold text-gray-800 mb-4">
                                 Votre message :
                             </label>
@@ -69,7 +69,7 @@ export default function EcrirePourMonFuturMoi() {
                                 value={message}
                                 onChange={(e) => setMessage(e.target.value)}
                                 placeholder="Écrivez ce que vous aimeriez dire à votre futur moi. Soyez sincère, encourageante, aimable..."
-                                className="w-full p-4 border-2 border-[#8B47FF] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#8B47FF] resize-none text-gray-700"
+                                className="w-full p-4 border-2 border-SOREA-V1 rounded-2xl focus:outline-none focus:ring-2 focus:ring-SOREA-V1 resize-none text-gray-700"
                                 rows={6}
                             />
                             <div className="mt-4 text-sm text-gray-500">
@@ -77,7 +77,7 @@ export default function EcrirePourMonFuturMoi() {
                             </div>
                             <button
                                 onClick={handleSave}
-                                className="w-full mt-6 bg-gradient-to-r from-[#8B47FF] to-[#6D3AE0] text-white font-bold px-6 py-3 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer"
+                                className="w-full mt-6 bg-gradient-to-r from-SOREA-V1 to-[#6D3AE0] text-white font-bold px-6 py-3 rounded-2xl shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer"
                             >
                                 Sauvegarder le message
                             </button>
@@ -86,7 +86,7 @@ export default function EcrirePourMonFuturMoi() {
 
                     {savedMessages.length > 0 && (
                         <div className="w-full max-w-2xl">
-                            <h2 className="text-2xl font-bold text-[#8B47FF] mb-4">Mes messages sauvegardés ({savedMessages.length})</h2>
+                            <h2 className="text-2xl font-bold text-SOREA-V1 mb-4">Mes messages sauvegardés ({savedMessages.length})</h2>
                             <div className="flex flex-col gap-4">
                                 {savedMessages.map((msg) => (
                                     <div key={msg.id} className="bg-white rounded-2xl p-6 shadow-lg border-2 border-[#E8D5F2]">
@@ -94,7 +94,7 @@ export default function EcrirePourMonFuturMoi() {
                                             <p className="text-sm text-gray-500 font-medium">{msg.date}</p>
                                             <button
                                                 onClick={() => handleDelete(msg.id)}
-                                                className="text-red-500 hover:text-red-700 font-bold text-lg transition-colors"
+                                                className="text-[var(--color-SOREA-Red)] hover:text-[var(--color-SOREA-Red)] font-bold text-lg transition-colors"
                                             >
                                                 ✕
                                             </button>

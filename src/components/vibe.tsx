@@ -231,7 +231,7 @@ export default function SoreaVibe() {
         .arrow-btn { background: none; border: none; color: ${C.purple}; font-size: 32px; font-weight: 900; cursor: pointer; padding: 0 6px; line-height: 1; flex-shrink: 0; user-select: none; transition: transform 0.15s, color 0.15s, filter 0.15s; }
         .arrow-btn:hover { transform: scale(1.3); color: #bf80ff; filter: drop-shadow(0 0 8px rgba(123,63,228,0.75)); }
         .sorea-cta { display: inline-block; padding: 14px 52px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; border: none; font-family: var(--font-satoshi); letter-spacing: 0.2px; background: ${C.cardBg}; color: ${C.purple}; box-shadow: 0 3px 0 #D8D3E8, 0 2px 12px rgba(0,0,0,0.06); transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease; }
-        .sorea-cta:hover { background: linear-gradient(93.09deg,#8B47FF 0%,#BA98F4 100%); color: #fff; box-shadow: 0 3px 0 #D8D3E8, 0 6px 22px rgba(123,63,228,0.32); }
+        .sorea-cta:hover { background: linear-gradient(93.09deg,var(--color-SOREA-V1) 0%,#BA98F4 100%); color: #fff; box-shadow: 0 3px 0 #D8D3E8, 0 6px 22px rgba(123,63,228,0.32); }
       `}</style>
 
       <div style={{ minHeight: "100vh", background: C.bg, fontFamily: "var(--font-satoshi)" }}>

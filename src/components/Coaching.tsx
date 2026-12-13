@@ -16,7 +16,7 @@ const GlobalStyle = createGlobalStyle`
   body { margin: 0; line-height: normal; }
   *, *::before, *::after { box-sizing: border-box; }
   :root {
-    --criture: #212121;
+    --criture: var(--text-Ecriture);
     --SOREA: #6a18a4;
     --fonts-family: Roboto;
     --color-black: #000;
@@ -36,7 +36,7 @@ const GlobalStyle = createGlobalStyle`
     --font-inria-sans: 'Inria Sans', serif;
     --shadow-drop: 0px 3px 3.1px #ba98f4;
     --shadow-drop-1: 0px 4px 4px rgba(0,0,0,0.25);
-    --rubrique2: linear-gradient(259.12deg, #8b47ff, #f498c5);
+    --rubrique2: linear-gradient(259.12deg, var(--color-SOREA-V1), #f498c5);
     --br-20: 20px;
     --br-10: 10px;
     --br-50: 50%;
@@ -243,10 +243,10 @@ const SearchInput = styled.input`
   line-height: 24px;
   letter-spacing: 0.1em;
   font-family: var(--font-inria-sans);
-  color: #7f6674;
+  color: var(--color-Gris1-SOREA);
   background: transparent;
   width: 100%;
-  &::placeholder { color: #7f6674; }
+  &::placeholder { color: var(--color-Gris1-SOREA); }
 `;
 
 const DropdownList = styled.ul<{ $visible: boolean }>`
@@ -298,7 +298,7 @@ const StyledSelect = styled.select`
   line-height: 24px;
   letter-spacing: 0.1em;
   font-family: var(--font-inria-sans);
-  color: #7f6674;
+  color: var(--color-Gris1-SOREA);
   background: transparent;
   width: 100%;
   appearance: none;
@@ -775,7 +775,7 @@ const PageTitle = styled.h2`
   font-size: 50px;
   line-height: 60px;
   font-weight: 700;
-  color: #212121;
+  color: var(--text-Ecriture);
   text-decoration: underline;
   text-underline-offset: 7px;
   letter-spacing: 0.13em;
@@ -793,7 +793,7 @@ const HeroSubtitle = styled.div`
   line-height: 36px;
   letter-spacing: 0.1em;
   font-weight: 400;
-  color: #212121;
+  color: var(--text-Ecriture);
   text-align: center;
   @media (max-width: 780px) {
     width: 100%;
@@ -1147,7 +1147,7 @@ const CoachingPage: NextPage = () => {
                 textTransform: "uppercase",
               }}
             >
-              Ce qu&apos;elles disent de <span style={{ color: "#8b47ff" }}>SOREA</span>
+              Ce qu&apos;elles disent de <span style={{ color: "var(--color-SOREA-V1)" }}>SOREA</span>
             </h2>
             <p
               style={{

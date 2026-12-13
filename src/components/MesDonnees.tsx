@@ -63,7 +63,7 @@ function DemandeConsentement({ onAccepte, compacte = false }: { onAccepte: (depu
         <input type="checkbox" className="mt-1" checked={coche} onChange={(e) => setCoche(e.target.checked)} />
         <span>{TEXTE_CONSENTEMENT_SANTE}</span>
       </label>
-      {erreur && <p role="alert" className="text-sm text-red-600">{erreur}</p>}
+      {erreur && <p role="alert" className="text-sm text-[var(--color-SOREA-Red)]">{erreur}</p>}
       <button
         type="button"
         onClick={accepter}
@@ -173,7 +173,7 @@ function CarteConsentement() {
       </div>
 
       {message && <div role="status" className="p-4 rounded-2xl text-sm font-medium bg-green-50/80 text-green-700 border border-green-200">{message}</div>}
-      {erreur && <p role="alert" className="text-sm text-red-600">{erreur}</p>}
+      {erreur && <p role="alert" className="text-sm text-[var(--color-SOREA-Red)]">{erreur}</p>}
 
       {!etat ? (
         !erreur && <div className="w-6 h-6 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin" />
@@ -209,7 +209,7 @@ function CarteConsentement() {
                   type="button"
                   onClick={retirer}
                   disabled={enCours}
-                  className="px-5 py-2.5 bg-red-50 text-red-600 rounded-full text-sm font-medium hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer"
+                  className="px-5 py-2.5 bg-red-50 text-[var(--color-SOREA-Red)] rounded-full text-sm font-medium hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer"
                 >
                   {enCours ? "Retrait…" : "Confirmer le retrait"}
                 </button>
@@ -304,7 +304,7 @@ function CarteEffacerSuivi() {
       {message && (
         <div
           role={message.type === "erreur" ? "alert" : "status"}
-          className={`p-4 rounded-2xl text-sm font-medium ${message.type === "ok" ? "bg-green-50/80 text-green-700 border border-green-200" : "bg-red-50/80 text-red-600 border border-red-200"}`}
+          className={`p-4 rounded-2xl text-sm font-medium ${message.type === "ok" ? "bg-green-50/80 text-green-700 border border-green-200" : "bg-red-50/80 text-[var(--color-SOREA-Red)] border border-red-200"}`}
         >
           {message.texte}
         </div>
@@ -339,7 +339,7 @@ function CarteEffacerSuivi() {
       <button
         type="submit"
         disabled={enCours || (!cycle && !carnet) || confirmation.trim() !== "SUPPRIMER"}
-        className="px-6 py-3 bg-red-50 text-red-600 rounded-full text-sm font-bold hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer disabled:cursor-default"
+        className="px-6 py-3 bg-red-50 text-[var(--color-SOREA-Red)] rounded-full text-sm font-bold hover:bg-red-100 transition-all disabled:opacity-60 cursor-pointer disabled:cursor-default"
       >
         {enCours ? "Effacement…" : "Effacer définitivement"}
       </button>
@@ -399,7 +399,7 @@ function CarteSupprimerCompte() {
   return (
     <div className="glass-panel rounded-3xl p-8 space-y-5 border border-red-100">
       <div>
-        <h3 className="text-xl font-bold text-red-600">Supprimer mon compte</h3>
+        <h3 className="text-xl font-bold text-[var(--color-SOREA-Red)]">Supprimer mon compte</h3>
         <p className="text-foreground/60 text-sm mt-1">
           Ton compte et toutes tes données (suivi, carnet, favoris, panier, réservations, connexions) sont effacés
           définitivement. Si tu as un abonnement, il est résilié immédiatement ; tes factures restent disponibles
@@ -411,7 +411,7 @@ function CarteSupprimerCompte() {
         <button
           type="button"
           onClick={ouvrir}
-          className="px-6 py-3 bg-red-50 text-red-600 rounded-full text-sm font-bold hover:bg-red-100 transition-all cursor-pointer"
+          className="px-6 py-3 bg-red-50 text-[var(--color-SOREA-Red)] rounded-full text-sm font-bold hover:bg-red-100 transition-all cursor-pointer"
         >
           Supprimer mon compte
         </button>
@@ -432,7 +432,7 @@ function CarteSupprimerCompte() {
               </p>
             </div>
           )}
-          {erreur && <div role="alert" className="p-4 rounded-2xl text-sm font-medium bg-red-50/80 text-red-600 border border-red-200">{erreur}</div>}
+          {erreur && <div role="alert" className="p-4 rounded-2xl text-sm font-medium bg-red-50/80 text-[var(--color-SOREA-Red)] border border-red-200">{erreur}</div>}
           <div className="space-y-1.5">
             <label htmlFor="suppression-mdp" className="text-sm font-medium ml-1">Ton mot de passe</label>
             <input id="suppression-mdp" type="password" autoComplete="current-password" required value={motDePasse}
@@ -449,7 +449,7 @@ function CarteSupprimerCompte() {
             <button
               type="submit"
               disabled={enCours || !motDePasse || confirmation.trim() !== "SUPPRIMER"}
-              className="px-6 py-3 bg-red-600 text-white rounded-full text-sm font-bold hover:bg-red-700 transition-all disabled:opacity-50 cursor-pointer disabled:cursor-default"
+              className="px-6 py-3 bg-[var(--color-SOREA-Red)] text-white rounded-full text-sm font-bold hover:bg-[var(--color-SOREA-Red)] transition-all disabled:opacity-50 cursor-pointer disabled:cursor-default"
             >
               {enCours ? "Suppression…" : "Supprimer définitivement mon compte"}
             </button>
