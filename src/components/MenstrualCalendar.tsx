@@ -1616,10 +1616,10 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
   // Couleur du stroke d'un filtre sélectionné, variable selon le mode affiché (Phase vs Saison / mode discret).
   const couleurStrokeFiltre = (saison: string): string => {
     switch (saison) {
-      case "Printemps": return isSnowflakeMode ? "var(--color-SOREA-R2)" : "var(--color-SOREA-R1)";
-      case "Été":       return isSnowflakeMode ? "var(--color-SOREA-J2)" : "var(--color-SOREA-J1)";
+      case "Printemps": return "var(--color-SOREA-R2)";
+      case "Été":       return "var(--color-SOREA-J1)";
       case "Automne":   return "var(--color-Or)";
-      case "Hiver":     return isSnowflakeMode ? "var(--color-Bleu-UX)" : "var(--color-SOREA-Red)";
+      case "Hiver":     return isSnowflakeMode ? "var(--color-SOREA-B1)" : "var(--color-SOREA-Red)";
       default:          return "var(--color-SOREA-V1)";
     }
   };
@@ -2423,14 +2423,17 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     setCurrentMonth(next);
   };
 
+  // Couleur du halo autour du calendrier : rose (R1) sur l'onglet Calendrier, cyan (B1) sur l'onglet Agenda Todo-List
+  const couleurHalo = activeTab === 'todo' ? 'var(--color-Bleu-UX)' : 'var(--color-SOREA-R2)';
+
 return (
     <div
-      className="bg-white rounded-3xl p-10 shadow-sm w-full max-w-2xl mx-auto border-2 border-[var(--color-SOREA-R1)] relative overflow-hidden"
+      className="bg-white rounded-3xl p-10 shadow-sm w-full max-w-2xl mx-auto relative overflow-hidden"
       style={{
         background: "radial-gradient(ellipse at center, var(--color-Rose-feature) 0%, var(--color-Blanc-Violet) 100%)",
-        // Halo dégradé : part de la couleur du calendrier (R1) et s'estompe jusqu'à devenir invisible
-        boxShadow:
-          "0 0 24px 2px color-mix(in srgb, var(--color-SOREA-R1) 45%, transparent), 0 0 70px 20px color-mix(in srgb, var(--color-SOREA-R1) 22%, transparent), 0 0 130px 48px color-mix(in srgb, var(--color-SOREA-R1) 10%, transparent)",
+        // Halo dégradé : part de la couleur de l'onglet actif (couleurHalo) et s'estompe jusqu'à l'invisible.
+        // Régler l'intensité : pourcentages 45% / 22% / 10%. Régler l'étendue : rayon/flou 24px 2px, 70px 20px, 130px 48px.
+        boxShadow: `0 0 24px 2px color-mix(in srgb, ${couleurHalo} 45%, transparent), 0 0 70px 20px color-mix(in srgb, ${couleurHalo} 22%, transparent), 0 0 130px 48px color-mix(in srgb, ${couleurHalo} 10%, transparent)`,
       }}
     >
       {/* Engagement Fil Rouge : petit avertissement en douceur (suppression, retrait, doublon) */}
@@ -2571,7 +2574,7 @@ return (
               }, 0);
             }}
             className={`relative inline-flex h-8 w-16 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none shadow-sm items-center px-1 ${
-              suiviAllume ? 'bg-[#22C55E]' : 'bg-[var(--color-SOREA-Red)]'
+              suiviAllume ? 'bg-[var(--color-SOREA-B1)]' : 'bg-[var(--color-SOREA-R1)]'
             }`}
             title="Activer ou désactiver le suivi"
           >
