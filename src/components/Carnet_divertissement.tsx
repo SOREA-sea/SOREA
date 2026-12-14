@@ -208,7 +208,7 @@ export default function CarnetDivertissement() {
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  card: { background: "#ffffff", borderRadius: "16px", boxShadow: "0 4px 24px rgba(124,58,237,0.10)", padding: "24px 28px 20px", width: "370px", fontFamily: "'Nunito', 'Segoe UI', sans-serif", border: "1px solid #ede9fe" },
+  card: { background: "var(--color-Blanc-Violet)", borderRadius: "16px", boxShadow: "0 4px 24px rgba(124,58,237,0.10)", padding: "24px 28px 20px", width: "370px", fontFamily: "'Nunito', 'Segoe UI', sans-serif", border: "1px solid #ede9fe" },
   header: { display: "flex", alignItems: "center", gap: "14px", marginBottom: "16px" },
   avatar: { width: "42px", height: "42px", borderRadius: "12px", background: "linear-gradient(135deg, #a78bfa, #7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", flexShrink: 0 },
   title: { fontWeight: 800, fontSize: "18px", color: "#1e1b4b", letterSpacing: "-0.3px", lineHeight: 1.2 },
@@ -227,10 +227,10 @@ const styles: Record<string, React.CSSProperties> = {
   retireBtn: { background: "none", border: "none", color: "#a78bfa", fontSize: "12px", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline", padding: 0, flexShrink: 0 },
   inputRow: { display: "flex", gap: "8px", marginTop: "4px" },
   input: { flex: 1, padding: "7px 12px", border: "1.5px dashed #ddd6fe", borderRadius: "8px", fontSize: "12.5px", fontFamily: "inherit", color: "#374151", outline: "none", background: "#faf5ff" },
-  okBtn: { padding: "7px 16px", background: "#7c3aed", color: "#fff", border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "13px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 },
+  okBtn: { padding: "7px 16px", background: "#7c3aed", color: "var(--color-Blanc-Violet)", border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "13px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 },
   addHobbySection: { display: "flex", flexDirection: "column", gap: "8px", background: "#faf5ff", border: "1.5px dashed #ddd6fe", borderRadius: "10px", padding: "14px 16px" },
   addHobbyLabel: { fontSize: "13px", fontWeight: 600, color: "#6d28d9" },
   addHobbyRow: { display: "flex", gap: "8px" },
-  addHobbyInput: { flex: 1, padding: "8px 12px", border: "1.5px solid #ddd6fe", borderRadius: "8px", fontSize: "13px", fontFamily: "inherit", color: "#374151", outline: "none", background: "#fff" },
-  addBtn: { padding: "8px 18px", background: "#7c3aed", color: "#fff", border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "13px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 },
+  addHobbyInput: { flex: 1, padding: "8px 12px", border: "1.5px solid #ddd6fe", borderRadius: "8px", fontSize: "13px", fontFamily: "inherit", color: "#374151", outline: "none", background: "var(--color-Blanc-Violet)" },
+  addBtn: { padding: "8px 18px", background: "#7c3aed", color: "var(--color-Blanc-Violet)", border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "13px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 },
 };

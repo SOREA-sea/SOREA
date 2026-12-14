@@ -177,7 +177,7 @@ function pillStyle(active: boolean): React.CSSProperties {
     borderRadius: 999,
     border: active ? "1px solid #7B3FE4" : `1px solid ${C.border}`,
     background: active ? "linear-gradient(135deg, #7B3FE4, #A87AFF)" : C.cardBg,
-    color: active ? "#fff" : C.textGray,
+    color: active ? "var(--color-Blanc-Violet)" : C.textGray,
     fontSize: 13,
     fontWeight: 800,
     cursor: "pointer",

@@ -78,6 +78,12 @@ const wheelDataConfig = {
 
   const currentWheelData = wheelDataConfig[favoriWheel] || wheelDataConfig["bien-etre"];
 
+  // Couleur du stroke au clic (mobile / tactile) selon le Wheel-Spinner favori
+  const wheelStroke =
+    favoriWheel === "nutrition" ? "var(--color-SOREA-R1)" :
+    favoriWheel === "sport" ? "var(--color-SOREA-B1)" :
+    "var(--color-SOREA-V1)";
+
   const sections = [
 
     {
@@ -125,7 +131,7 @@ const wheelDataConfig = {
     },
 
     {
-      img: "/image_Design-SOREA/Lotus.svg",
+      img: "/image_Design-SOREA/Design_Respiration.png",
       alt: "Mon souffle, mon équilibre",
       imgWidth: "180px",
       title: "Mon souffle, mon équilibre",
@@ -189,8 +195,8 @@ const wheelDataConfig = {
 
         <Link href={currentWheelData.href} onClick={protegerClic} className="group block">
           <article
-            className="flex flex-col border-2 border-purple-200 hover:border-[var(--color-SOREA-V1)] rounded-2xl p-8 pb-6 gap-5 transition-all duration-300 relative"
-            style={{ background: "radial-gradient(ellipse at center, var(--color-Rose-feature) 0%, #FFFFFF 100%)" }}
+            className="tap-stroke flex flex-col border border-[var(--color-SOREA-V1)]/20 shadow-sm hover:scale-105 hover:shadow-xl hover:border-[var(--color-SOREA-V1)]/55 p-8 pb-6 gap-5 transition-all duration-300 relative"
+            style={{ background: "radial-gradient(ellipse at center, var(--color-Rose-feature) 0%, var(--color-Blanc-Violet) 100%)", "--tap-color": wheelStroke } as React.CSSProperties}
           >
             {isLoaded && (
               <>
@@ -216,7 +222,7 @@ const wheelDataConfig = {
           </div>
           <article
             className="flex flex-col border-2 border-[var(--color-SOREA-V1)] rounded-2xl p-8 gap-5"
-            style={{ background: "radial-gradient(ellipse at center, var(--color-Rose-feature) 0%, #FFFFFF 100%)" }}
+            style={{ background: "radial-gradient(ellipse at center, var(--color-Rose-feature) 0%, var(--color-Blanc-Violet) 100%)" }}
           >
           <div className="flex flex-col items-start gap-7">
             <p className="text-[var(--color-SOREA-V1)] font-bold tracking-[0.32em] uppercase text-sm">Challenge SOREA</p>
@@ -253,7 +259,7 @@ const wheelDataConfig = {
                   if (!section.decouverte) protegerClic(e);
                 }}
                 aria-label={`Ouvrir ${section.title}`}
-                className={`group relative grid grid-cols-[96px_minmax(0,1fr)] lg:grid-cols-[120px_minmax(0,1fr)] items-center gap-4 bg-white/60 px-4 py-4 shadow-sm border border-[var(--color-SOREA-V1)]/20 transition-all duration-300 ${
+                className={`tap-stroke group relative grid grid-cols-[96px_minmax(0,1fr)] lg:grid-cols-[120px_minmax(0,1fr)] items-center gap-4 bg-white/60 px-4 py-4 shadow-sm border border-[var(--color-SOREA-V1)]/20 transition-all duration-300 ${
                   section.locked ? "cursor-default" : "hover:scale-105 hover:shadow-xl hover:border-[var(--color-SOREA-V1)]/55"
                 } focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-SOREA-V1)]/50 ${
                   sections.length % 2 === 1 && i === sections.length - 1 ? "md:col-span-2" : ""
@@ -281,7 +287,7 @@ const wheelDataConfig = {
         </section>
 
         <section className="flex flex-col gap-8">
-          <div className="group relative bg-white/60 border border-[var(--color-SOREA-V1)]/20 shadow-sm overflow-hidden p-8 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:border-[var(--color-SOREA-V1)]/55">
+          <div className="tap-stroke group relative bg-white/60 border border-[var(--color-SOREA-V1)]/20 shadow-sm overflow-hidden p-8 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:border-[var(--color-SOREA-V1)]/55">
           <div className="text-center mb-8">
             <h2 className="text-4xl font-bold tracking-[0.16em] text-[var(--text-Ecriture)]">Mon Fil rouge</h2>
             <p className="mt-5 text-[var(--color-SOREA-V1)] font-bold tracking-[0.32em] uppercase text-sm">Ta routine douce, jour après jour.</p>

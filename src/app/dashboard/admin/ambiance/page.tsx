@@ -72,7 +72,7 @@ export default function AmbiancePage() {
           const actif = volumeSon !== undefined;
           // Contours et fond du tore : lavande au repos, violet quand le son est en cours
           const contour = actif ? "var(--color-SOREA-V1)" : "#C0ACFF";
-          const fond = actif ? "#C0ACFF" : "#FBFAFF";
+          const fond = actif ? "#C0ACFF" : "var(--color-Blanc-Violet)";
           const transition = "fill 0.3s ease, stroke 0.3s ease";
           return (
             // Une carte par son (même style vitré que le panneau « sons en cours ») : le titre et son tore

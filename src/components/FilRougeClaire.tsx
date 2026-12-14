@@ -11,7 +11,7 @@ export const VIOLET = "var(--color-SOREA-V1)";
 // Couleurs : carte claire (Fils Rouges non favoris) ou couleurs du favori (comme sa carte de /challenge)
 const THEMES = {
   clair: {
-    fond: "#FBFAFF",
+    fond: "var(--color-Blanc-Violet)",
     bordure: `1px solid ${VIOLET}`,
     verre: "linear-gradient(135deg, rgba(127,77,197,0.26) 0%, rgba(127,77,197,0.2) 45%, rgba(127,77,197,0.16) 100%)",
     bordVerre: "1px solid rgba(127,77,197,0.25)",
@@ -32,9 +32,9 @@ const THEMES = {
     ombreVerre: "inset 1px 1px 0 rgba(255,255,255,0.45), inset -1px -1px 0 rgba(255,255,255,0.08), inset 0 0 40px rgba(255,255,255,0.08)",
     reflet1: "rgba(226,86,179,0.22)",
     reflet2: "rgba(192,172,255,0.55)",
-    titre: "#FBFAFF",
+    titre: "var(--color-Blanc-Violet)",
     texte: "var(--color-Rose-feature)",
-    etoile: "#FBFAFF",
+    etoile: "var(--color-Blanc-Violet)",
     pour: "/image_Design-SOREA/PourFilRougeFavoris.svg",
     numeros: "/image_Design-SOREA/FilRougePink",
   },
@@ -43,7 +43,7 @@ const THEMES = {
 // Carte claire d'un Fil Rouge, version claire de la carte du favori de /challenge. La même carte sert dans
 // « Mon fil rouge » (/suivi, tous les Fils Rouges, favori compris) et dans /fil_rouge (Fils Rouges non favoris) :
 // partie gauche en verre violet (var(--color-SOREA-V1) à 20 %) avec le titre, l'image « pour » et l'objectif,
-// partie droite #FBFAFF avec les numéros manuscrits rouges au-dessus des jeux, et « SOREA » à la verticale.
+// partie droite var(--color-Blanc-Violet) avec les numéros manuscrits rouges au-dessus des jeux, et « SOREA » à la verticale.
 // - Le favori (dans /suivi) prend les couleurs du favori : fond violet, textes blancs, « pour » turquoise,
 //   numéros roses, comme sa carte de /challenge et de /fil_rouge.
 // - L'étoile (en haut à gauche) met en favori.

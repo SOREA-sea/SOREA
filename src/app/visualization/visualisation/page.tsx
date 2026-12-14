@@ -1,6 +1,7 @@
 "use client";
 
 import { cadrageCss } from "@/lib/cadrageImage";
+import { enregistrerUsageJeu } from "@/lib/usageJeu";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
@@ -576,6 +577,7 @@ return (
                   setSelectedBoutiqueCard(activeFavoriteCard);
                   return;
                 }
+                enregistrerUsageJeu("visualisation");
                 setIsFullscreen(true);
               }}
               className="group hover:scale-105 active:scale-95 transition-transform cursor-pointer relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center"

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
+import { enregistrerConnexion } from "@/lib/historiqueConnexion";
 import { userAgentDe } from "@/lib/appareil";
 import { echeanceSession, optionsCookieSession } from "@/lib/session";
 import bcrypt from "bcrypt";
@@ -127,6 +128,9 @@ export async function POST(request: Request) {
         userAgent: userAgentDe(request),
       },
     });
+
+    // Historique de connexion (admin)
+    await enregistrerConnexion(user.id, request);
 
     // Définir le cookie sécurisé "sorea_session"
     const cookies_store = await cookies();

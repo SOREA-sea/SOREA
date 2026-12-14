@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { enregistrerUsageJeu } from "@/lib/usageJeu";
 import Link from "next/link";
 import Navbar from '@/components/Navbar';
 import Footer from "@/components/Footer";
@@ -287,6 +288,7 @@ export default function NouvellePage() {
 
       setIsPlaying(true);
       isPlayingRef.current = true;
+      enregistrerUsageJeu("miroir");
       if (!affirmation) {
         genererAffirmationMiroir();
       }

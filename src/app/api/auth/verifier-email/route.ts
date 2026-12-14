@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
+import { enregistrerConnexion } from "@/lib/historiqueConnexion";
 import { checkRateLimit } from "@/lib/rateLimiter";
 import { userAgentDe } from "@/lib/appareil";
 import { echeanceSession, optionsCookieSession } from "@/lib/session";
@@ -65,6 +66,10 @@ export async function POST(request: Request) {
     const session = await prisma.userSession.create({
       data: { userId: user.id, expiresAt: echeanceSession(), userAgent: userAgentDe(request) },
     });
+
+    // Historique de connexion (admin)
+    await enregistrerConnexion(user.id, request);
+
     const cookieStore = await cookies();
     cookieStore.set("sorea_session", session.id, optionsCookieSession());
 

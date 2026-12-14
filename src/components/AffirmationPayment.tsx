@@ -162,7 +162,7 @@ export default function AffirmationPayment({
           {data.totalQuotesCount && (
             <div
               className="flex items-center justify-center font-semibold"
-              style={{ marginTop: px(34), marginLeft: px(102), width: px(299), height: px(58), background: "#FBFAFF", color: "var(--color-SOREA-V1)", fontSize: px(31), letterSpacing: "0.07em" }}
+              style={{ marginTop: px(34), marginLeft: px(102), width: px(299), height: px(58), background: "var(--color-Blanc-Violet)", color: "var(--color-SOREA-V1)", fontSize: px(31), letterSpacing: "0.07em" }}
             >
               {data.totalQuotesCount} {data.totalQuotesCount > 1 ? "affirmations" : "affirmation"}
             </div>
@@ -222,7 +222,7 @@ export default function AffirmationPayment({
             paddingBottom: px(6),
             borderRadius: px(25),
             background: "var(--color-SOREA-R1)",
-            color: "#FBFAFF",
+            color: "var(--color-Blanc-Violet)",
             fontSize: px(29.5),
             letterSpacing: "0.08em",
             boxShadow: `inset 0 -${px(9)} ${px(10.6)} #A84286, 0 ${px(3)} ${px(13.6)} rgba(0,0,0,0.13)`,

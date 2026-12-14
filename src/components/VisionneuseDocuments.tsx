@@ -47,7 +47,7 @@ export async function fabriquerPdf(cadre: HTMLIFrameElement) {
     margin: [8, 0, 10, 0],
     autoPaging: "text",
     fontFaces: POLICES_PDF.map((p) => ({ ...p, src: [...p.src] })),
-    html2canvas: { backgroundColor: "#ffffff" },
+    html2canvas: { backgroundColor: "var(--color-Blanc-Violet)" },
   });
   return pdf;
 }

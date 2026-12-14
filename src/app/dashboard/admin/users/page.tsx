@@ -13,10 +13,44 @@ interface UserData {
   isActive: boolean;
   avatarUrl: string | null;
   createdAt: string;
+  timezone: string;
+  derniereConnexion: string | null;
   _count: {
     bookings: number;
     favoriteProducts: number;
   };
+}
+
+interface ActiviteData {
+  connexions: { at: string; timezone: string; userAgent: string | null }[];
+  jeux: { game: string; n: number; derniere: string }[];
+  jeuLePlusUtilise: string | null;
+}
+
+// Libellés lisibles des jeux suivis
+const LIBELLE_JEU: Record<string, string> = {
+  "roue-nutrition": "Roue Nutrition",
+  "roue-sport": "Roue Sport",
+  "roue-bien-etre": "Roue Bien-être",
+  "miroir": "Miroir",
+  "fil-rouge": "Fil Rouge",
+  "visualisation": "Visualisation",
+};
+
+// Formate une date (gardée en UTC) dans le fuseau horaire de l'utilisatrice (« son pays »)
+function formatDansFuseau(iso: string, timezone: string): string {
+  try {
+    return new Date(iso).toLocaleString("fr-FR", {
+      timeZone: timezone,
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return new Date(iso).toLocaleString("fr-FR");
+  }
 }
 
 function RoleSelector({ currentRoles, onSave, disabled, openUpwards }: { currentRoles: string, onSave: (newRoles: string) => void, disabled: boolean, openUpwards?: boolean }) {
@@ -104,6 +138,10 @@ export default function AdminUsersPage() {
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [filter, setFilter] = useState<"all" | "user" | "coach" | "ambassador" | "admin">("all");
   const [search, setSearch] = useState("");
+  // Fenêtre d'activité (historique de connexion + jeux) d'une utilisatrice
+  const [activiteUser, setActiviteUser] = useState<UserData | null>(null);
+  const [activite, setActivite] = useState<ActiviteData | null>(null);
+  const [activiteLoading, setActiviteLoading] = useState(false);
 
   useEffect(() => {
     fetchUsers();
@@ -119,6 +157,21 @@ export default function AdminUsersPage() {
       setMessage({ type: "error", text: "Impossible de charger les utilisateurs" });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const ouvrirActivite = async (u: UserData) => {
+    setActiviteUser(u);
+    setActivite(null);
+    setActiviteLoading(true);
+    try {
+      const res = await fetch(`/api/admin/users/${u.id}/activity`);
+      const data = await res.json();
+      if (res.ok) setActivite(data);
+    } catch {
+      /* laissé vide : la fenêtre affichera l'erreur de chargement */
+    } finally {
+      setActiviteLoading(false);
     }
   };
 
@@ -266,6 +319,7 @@ export default function AdminUsersPage() {
                 <th className="text-left text-xs uppercase tracking-wider text-foreground/50 font-semibold px-6 py-4">Rôle</th>
                 {/* Colonne « Activité » (réservations, favoris) masquée pour la première version : pour la remettre, rajouter cet en-tête et une cellule affichant u._count.bookings et u._count.favoriteProducts */}
                 <th className="text-left text-xs uppercase tracking-wider text-foreground/50 font-semibold px-6 py-4 hidden lg:table-cell">Inscrit le</th>
+                <th className="text-left text-xs uppercase tracking-wider text-foreground/50 font-semibold px-6 py-4">Dernière connexion</th>
                 <th className="text-right text-xs uppercase tracking-wider text-foreground/50 font-semibold px-6 py-4">Actions</th>
               </tr>
             </thead>
@@ -304,6 +358,15 @@ export default function AdminUsersPage() {
                     <span className="text-foreground/50 text-xs">
                       {new Date(u.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}
                     </span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <button
+                      onClick={() => ouvrirActivite(u)}
+                      className="text-xs font-semibold text-purple-700 hover:underline cursor-pointer text-left"
+                      title="Voir l'historique de connexion et les jeux utilisés"
+                    >
+                      {u.derniereConnexion ? formatDansFuseau(u.derniereConnexion, u.timezone) : "Jamais"}
+                    </button>
                   </td>
                   <td className="px-6 py-4">
                     {/* Pas de désactivation ni de suppression d'un compte admin */}
@@ -354,6 +417,88 @@ export default function AdminUsersPage() {
           </div>
         )}
       </div>
+
+      {/* Fenêtre : activité d'une utilisatrice (historique de connexion + jeux) */}
+      {activiteUser && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 backdrop-blur-[2px] p-4"
+          onClick={() => setActiviteUser(null)}
+        >
+          <div
+            className="bg-white rounded-3xl shadow-xl max-w-lg w-full max-h-[80vh] overflow-y-auto p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between mb-5">
+              <div>
+                <h3 className="text-lg font-bold section-title">
+                  {activiteUser.firstName} {activiteUser.lastName}
+                </h3>
+                <p className="text-foreground/50 text-xs">{activiteUser.email}</p>
+              </div>
+              <button
+                onClick={() => setActiviteUser(null)}
+                className="text-foreground/40 hover:text-foreground cursor-pointer text-xl leading-none px-1"
+                title="Fermer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {activiteLoading ? (
+              <div className="flex items-center justify-center py-10">
+                <div className="w-8 h-8 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
+              </div>
+            ) : activite ? (
+              <div className="space-y-6">
+                {/* Jeux utilisés */}
+                <section>
+                  <h4 className="text-sm font-bold mb-2">Jeux utilisés</h4>
+                  {activite.jeux.length ? (
+                    <ul className="space-y-1.5">
+                      {activite.jeux.map((j) => {
+                        const plusUtilise = j.game === activite.jeuLePlusUtilise;
+                        return (
+                          <li key={j.game} className="flex items-center justify-between text-sm">
+                            <span className={plusUtilise ? "font-bold text-purple-700" : ""}>
+                              {LIBELLE_JEU[j.game] ?? j.game}
+                              {plusUtilise && " ⭐ (le plus utilisé)"}
+                            </span>
+                            <span className="text-foreground/60">{j.n} fois</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-foreground/50">Aucun jeu utilisé pour l'instant.</p>
+                  )}
+                </section>
+
+                {/* Historique de connexion */}
+                <section>
+                  <h4 className="text-sm font-bold mb-2">
+                    Historique de connexion{" "}
+                    <span className="font-normal text-foreground/50">(heure locale de l'utilisatrice)</span>
+                  </h4>
+                  {activite.connexions.length ? (
+                    <ul className="space-y-1 max-h-60 overflow-y-auto pr-1">
+                      {activite.connexions.map((c, i) => (
+                        <li key={i} className="text-sm text-foreground/70 flex items-center justify-between gap-3">
+                          <span>{formatDansFuseau(c.at, c.timezone)}</span>
+                          <span className="text-foreground/40 text-xs shrink-0">{c.timezone}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-foreground/50">Aucune connexion enregistrée pour l'instant.</p>
+                  )}
+                </section>
+              </div>
+            ) : (
+              <p className="text-sm text-[var(--color-SOREA-Red)]">Impossible de charger l'activité.</p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

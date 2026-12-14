@@ -41,7 +41,7 @@
   
   --color-FondViolet: #F9F8FF;
   --color-Blanc-Violet: #FBFAFF;
-  --color-Blanc-Rose: #FAF5FF;
+  --color-FondApaisant: #FAF5FF;
 
   --color-Ecriture: #212121;
   --color-Or: #D4AF37;
@@ -73,7 +73,7 @@
 /* ─── Root variables ─────────────────────────────────────────────────────── */
 :root {
   /* ── App theme ── */
-  --background:  var(--color-FondViolet);
+  --background:  var(--color-FondApaisant);
   --foreground: #21212121;
   --pastel-1: #f6eefc;
   --pastel-2: #fff8f3;
@@ -103,7 +103,7 @@
   --figma-orange: #ffb500;
   --figma-slategray-100: #6f7d93;
   --figma-slategray-200: #757682;
-  --figma-white: #fff;
+  --figma-white: var(--color-Blanc-Violet);
 
   /* Gradients */
   --figma-gradient-1: linear-gradient(-90deg, #fbf7f2, #e2dbef);
@@ -116,7 +116,7 @@
   --figma-shadow-drop-1: 0px 4px 4px rgba(0, 0, 0, 0.25);
 
   /* Borders */
-  --figma-border-1: 1.3px solid #fff;
+  --figma-border-1: 1.3px solid var(--color-Blanc-Violet);
 
   /* Typography */
  --font-satoshi: 'Satoshi', sans-serif;
@@ -353,7 +353,7 @@ html {
 body {
   margin: 0;
   line-height: normal;
-  background-color: var(--color-FondViolet) !important;
+  background-color: var(--color-FondApaisant) !important;
   background-image: none !important;
   color: var(--foreground);
   font-family: 'Satoshi', sans-serif; /*S'applique à tout le texte courant*/
@@ -422,7 +422,7 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  background: #fff;
+  background: var(--color-Blanc-Violet);
   color: var(--color-primary-dark);
   border: 1px solid rgba(139, 92, 246, 0.22);
   box-shadow: 0 5px 0 rgba(154, 132, 204, 0.45), 0 10px 24px rgba(67, 56, 114, 0.12);
@@ -489,3 +489,13 @@ h1, h2, h3, h4, h5, h6 {
 .text-foreground\/70 { color: rgba(43, 37, 64, 0.7); }
 .bg-pastel-1         { background: var(--pastel-1); }
 .bg-pastel-2         { background: var(--pastel-2); }
+
+/* ─── Stroke au clic sur appareil tactile (pas de hover) ──────────────────── */
+/* Remplace l'effet de survol : au toucher, la card affiche un contour coloré.
+   --tap-color est défini par la card (défaut : violet SOREA-V1). */
+@media (hover: none) {
+  .tap-stroke:active {
+    outline: 2px solid var(--tap-color, var(--color-SOREA-V1));
+    outline-offset: -2px;
+  }
+}

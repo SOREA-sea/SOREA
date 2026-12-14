@@ -141,7 +141,7 @@ export default function ReglageJeuFilRouge({
               aria-labelledby="reglage-jeu-titre"
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-sm max-h-[85vh] overflow-y-auto shadow-2xl"
-              style={{ backgroundColor: "#FBFAFF", borderRadius: 20, border: `1px solid ${VIOLET}`, padding: 24 }}
+              style={{ backgroundColor: "var(--color-Blanc-Violet)", borderRadius: 20, border: `1px solid ${VIOLET}`, padding: 24 }}
             >
               <button
                 type="button"

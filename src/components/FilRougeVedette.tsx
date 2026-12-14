@@ -27,7 +27,7 @@ const IMAGE_NUMEROS: Record<number, string> = {
 };
 
 // Couleurs du design : gros titre et reste des textes
-const BLANC_TITRE = "#FBFAFF";
+const BLANC_TITRE = "var(--color-Blanc-Violet)";
 const BLANC_TEXTE = "var(--color-Rose-feature)";
 
 // Fil Rouge mis en favori, mis en avant sur /challenge et en tête de /fil_rouge (même carte, mêmes règles) :

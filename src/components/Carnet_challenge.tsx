@@ -193,22 +193,22 @@ export default function CarnetChallenge() {
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  card: { background: "#ffffff", borderRadius: "16px", boxShadow: "0 4px 24px rgba(124,58,237,0.10)", padding: "24px 28px 20px", width: "320px", fontFamily: "'Nunito', 'Segoe UI', sans-serif", border: "1px solid #ede9fe" },
+  card: { background: "var(--color-Blanc-Violet)", borderRadius: "16px", boxShadow: "0 4px 24px rgba(124,58,237,0.10)", padding: "24px 28px 20px", width: "320px", fontFamily: "'Nunito', 'Segoe UI', sans-serif", border: "1px solid #ede9fe" },
   header: { display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" },
   iconWrap: { background: "#ede9fe", borderRadius: "8px", width: "32px", height: "32px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
   title: { fontWeight: 700, fontSize: "17px", color: "#1e1b4b", letterSpacing: "-0.3px" },
   subtitle: { fontSize: "12px", color: "#8b5cf6", marginBottom: "14px", marginTop: "2px", fontWeight: 500 },
   tabRow: { display: "flex", gap: "8px", marginBottom: "8px" },
-  tabActive: { flex: 1, padding: "7px 0", background: "#7c3aed", color: "#fff", border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "13px", cursor: "pointer", transition: "background 0.18s", fontFamily: "inherit" },
+  tabActive: { flex: 1, padding: "7px 0", background: "#7c3aed", color: "var(--color-Blanc-Violet)", border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "13px", cursor: "pointer", transition: "background 0.18s", fontFamily: "inherit" },
   tabInactive: { flex: 1, padding: "7px 0", background: "transparent", color: "#6d28d9", border: "1.5px solid #ddd6fe", borderRadius: "8px", fontWeight: 600, fontSize: "13px", cursor: "pointer", transition: "background 0.18s", fontFamily: "inherit" },
   list: { marginTop: "16px", display: "flex", flexDirection: "column", gap: "10px", minHeight: "88px" },
   item: { display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", background: "#faf5ff", borderRadius: "8px", padding: "8px 12px", border: "1px solid #ede9fe", transition: "background 0.14s" },
-  checkboxUnchecked: { width: "18px", height: "18px", borderRadius: "5px", border: "1.8px solid #c4b5fd", background: "#fff", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" },
+  checkboxUnchecked: { width: "18px", height: "18px", borderRadius: "5px", border: "1.8px solid #c4b5fd", background: "var(--color-Blanc-Violet)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" },
   checkboxChecked: { width: "18px", height: "18px", borderRadius: "5px", border: "1.8px solid #7c3aed", background: "#7c3aed", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" },
   itemLabel: { fontSize: "13.5px", fontWeight: 500, transition: "color 0.2s" },
   inputRow: { display: "flex", gap: "8px", marginTop: "16px" },
   input: { flex: 1, padding: "8px 12px", border: "1.5px solid #ddd6fe", borderRadius: "8px", fontSize: "13px", fontFamily: "inherit", color: "#374151", outline: "none", background: "#faf5ff" },
-  addBtn: { padding: "8px 16px", background: "#7c3aed", color: "#fff", border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "13px", cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" },
+  addBtn: { padding: "8px 16px", background: "#7c3aed", color: "var(--color-Blanc-Violet)", border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "13px", cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" },
   resetRow: { display: "flex", justifyContent: "flex-end", marginTop: "10px" },
   resetBtn: { background: "none", border: "none", color: "#a78bfa", fontSize: "12px", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline", padding: 0 },
 };

@@ -340,7 +340,7 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
           flex-shrink: 0;
           border-radius: 40px;
           background: var(--color-SOREA-V1);
-          color: #fff;
+          color: var(--color-Blanc-Violet);
           font-family: var(--font-inria-sans), serif;
           font-size: 16px;
           font-weight: 700;
@@ -406,7 +406,7 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
           display: flex;
           flex-direction: column;
           padding: 8px 20px 18px;
-          background: #ffffff;
+          background: var(--color-Blanc-Violet);
           border-top: 1px solid rgba(139, 71, 255, 0.12);
           box-shadow: 0 16px 26px -8px rgba(35, 18, 58, 0.2);
         }
@@ -459,7 +459,7 @@ export default function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean })
             border: none;
             cursor: pointer;
             border-radius: 999px;
-            background: linear-gradient(180deg, #ffffff 0%, #fbfaff 55%, #f1ecfa 100%);
+            background: linear-gradient(180deg, var(--color-Blanc-Violet) 0%, var(--color-Blanc-Violet) 55%, #f1ecfa 100%);
             box-shadow: inset 0 -5.67px 2.83px 0 rgba(171, 160, 189, 0.76), 0 4.25px 19.27px 0 rgba(0, 0, 0, 0.13);
             transition: transform 0.18s ease;
           }

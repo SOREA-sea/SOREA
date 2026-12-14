@@ -32,7 +32,7 @@ const GlobalStyle = createGlobalStyle`
     --color-orange: #ffb500;
     --color-slategray-100: #6f7d93;
     --color-slategray-200: #757682;
-    --color-white: #fff;
+    --color-white: var(--color-Blanc-Violet);
     --font-inria-sans: 'Inria Sans', serif;
     --shadow-drop: 0px 3px 3.1px #ba98f4;
     --shadow-drop-1: 0px 4px 4px rgba(0,0,0,0.25);
@@ -254,7 +254,7 @@ const DropdownList = styled.ul<{ $visible: boolean }>`
   position: absolute;
   top: calc(100% + 6px);
   left: 0; right: 0;
-  background: #fff;
+  background: var(--color-Blanc-Violet);
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(106,24,164,0.15);
   border: 1.5px solid rgba(186,152,244,0.3);
@@ -399,7 +399,7 @@ const CoachSearchBar = ({
               top: "calc(100% + 6px)",
               left: 0,
               right: 0,
-              background: "#fff",
+              background: "var(--color-Blanc-Violet)",
               borderRadius: 12,
               boxShadow: "0 8px 32px rgba(106,24,164,0.15)",
               border: "1.5px solid rgba(186,152,244,0.3)",
@@ -443,7 +443,7 @@ const CoachSearchBar = ({
               top: "calc(100% + 6px)",
               left: 0,
               right: 0,
-              background: "#fff",
+              background: "var(--color-Blanc-Violet)",
               borderRadius: 12,
               boxShadow: "0 8px 32px rgba(106,24,164,0.15)",
               border: "1.5px solid rgba(186,152,244,0.3)",
@@ -509,7 +509,7 @@ const FavBtn = styled.button<{ $liked: boolean }>`
 // =============================================================================
 const CardRoot = styled(Link)`
   width: 300px; height: 500px; position: relative;
-  border-radius: 20px; background: #fff; overflow: hidden; flex-shrink: 0;
+  border-radius: 20px; background: var(--color-Blanc-Violet); overflow: hidden; flex-shrink: 0;
   font-family: var(--font-inria-sans);
   box-shadow: 0 4px 20px rgba(0,0,0,0.09);
   transition: transform 0.2s, box-shadow 0.2s;
@@ -520,7 +520,7 @@ const CardRoot = styled(Link)`
 const CardImageWrapper = styled.div`width: 100%; height: 300px; position: relative; overflow: hidden;`;
 const CardInfoPanel = styled.div`
   position: absolute; bottom: 0; left: 0; width: 100%; height: 200px;
-  background: #fff; overflow: hidden;
+  background: var(--color-Blanc-Violet); overflow: hidden;
 `;
 const RatingRow = styled.div`
   position: absolute; top: 14px; left: 14px;
@@ -555,7 +555,7 @@ const NameBanner = styled.div`
   height: 52px;
   background: rgba(84, 69, 96, 0.68);
   display: flex; flex-direction: column; justify-content: center; padding: 0 12px;
-  font-family: var(--font-inria-sans); color: #fff;
+  font-family: var(--font-inria-sans); color: var(--color-Blanc-Violet);
   z-index: 4;
 `;
 const NameMain = styled.span`
@@ -651,11 +651,11 @@ const EmptyState = styled.div`
 
 const VoirPlusBtn = styled.button`
   cursor: pointer; border: none; padding: 15px 32px;
-  background: #fff; box-shadow: 0 3px 12px rgba(106,24,164,0.18);
+  background: var(--color-Blanc-Violet); box-shadow: 0 3px 12px rgba(106,24,164,0.18);
   border-radius: 10px; font-size: 15px; letter-spacing: 0.1em;
   font-weight: 900; font-family: Roboto, sans-serif; color: var(--SOREA);
   transition: background 0.2s, color 0.2s, transform 0.15s;
-  &:hover { background: var(--SOREA); color: #fff; transform: translateY(-2px); }
+  &:hover { background: var(--SOREA); color: var(--color-Blanc-Violet); transform: translateY(-2px); }
   &:active { transform: translateY(0); }
 `;
 
@@ -668,7 +668,7 @@ const ModalOverlay = styled.div<{ $visible: boolean }>`
   align-items: center; justify-content: center;
 `;
 const ModalBox = styled.div`
-  background: #fff; border-radius: 24px; padding: 40px 48px; max-width: 420px; width: 90%;
+  background: var(--color-Blanc-Violet); border-radius: 24px; padding: 40px 48px; max-width: 420px; width: 90%;
   text-align: center; box-shadow: 0 20px 60px rgba(106,24,164,0.25);
 `;
 const ModalTitle = styled.h3`
@@ -682,13 +682,13 @@ const ModalText = styled.p`
 const ModalBtnRow = styled.div`display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;`;
 const ModalBtnPrimary = styled.button`
   padding: 12px 28px; border-radius: 12px; border: none;
-  background: var(--SOREA); color: #fff; font-size: 15px; font-weight: 700;
+  background: var(--SOREA); color: var(--color-Blanc-Violet); font-size: 15px; font-weight: 700;
   font-family: var(--font-inria-sans); cursor: pointer; transition: opacity 0.2s;
   &:hover { opacity: 0.88; }
 `;
 const ModalBtnSecondary = styled.button`
   padding: 12px 28px; border-radius: 12px; border: 1.5px solid var(--color-gainsboro);
-  background: #fff; color: var(--criture); font-size: 15px;
+  background: var(--color-Blanc-Violet); color: var(--criture); font-size: 15px;
   font-family: var(--font-inria-sans); cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
   &:hover { border-color: var(--SOREA); color: var(--SOREA); }
@@ -846,7 +846,7 @@ const GlobalFavCounter = styled.div<{ $hasFavs: boolean }>`
   
   svg path {
     fill: ${p => p.$hasFavs ? "#6a18a4" : "rgba(127, 102, 116, 0.5)"};
-    stroke: #ffffff;
+    stroke: var(--color-Blanc-Violet);
     opacity: 1;
     transform: translateX(-2px);
     }

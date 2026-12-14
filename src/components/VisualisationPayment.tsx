@@ -209,7 +209,7 @@ export default function VisualisationPayment({
         {/* Badge N+1 images */}
         <div
           className="absolute flex items-center justify-center font-semibold"
-          style={{ left: L(371), top: T(855), width: px(299), height: px(58), background: "#FBFAFF", color: "var(--color-SOREA-V1)", fontSize: px(31), letterSpacing: "0.07em" }}
+          style={{ left: L(371), top: T(855), width: px(299), height: px(58), background: "var(--color-Blanc-Violet)", color: "var(--color-SOREA-V1)", fontSize: px(31), letterSpacing: "0.07em" }}
         >
           {data.imagesCount ?? 0} {(data.imagesCount ?? 0) > 1 ? "images" : "image"}
         </div>
@@ -269,7 +269,7 @@ export default function VisualisationPayment({
             boxSizing: "border-box",
             borderRadius: px(25),
             background: "var(--color-SOREA-R1)",
-            color: "#FBFAFF",
+            color: "var(--color-Blanc-Violet)",
             fontSize: px(29.5),
             letterSpacing: "0.08em",
             boxShadow: `inset 0 -${px(9)} ${px(10.6)} #A84286, 0 ${px(3)} ${px(13.6)} rgba(0,0,0,0.13)`,

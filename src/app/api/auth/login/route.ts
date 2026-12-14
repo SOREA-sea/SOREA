@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import { ipDe, userAgentDe } from "@/lib/appareil";
 import { echeanceSession, optionsCookieSession } from "@/lib/session";
+import { enregistrerConnexion } from "@/lib/historiqueConnexion";
 import bcrypt from "bcrypt";
 import { COOKIE_2FA, DUREE_ATTENTE_2FA_S, ouvrirAttente2fa } from "@/lib/connexion2fa";
 import { checkRateLimit } from "@/lib/rateLimiter";
@@ -148,6 +149,9 @@ export async function POST(request: Request) {
         userAgent: userAgentDe(request),
       },
     });
+
+    // Historique de connexion (admin)
+    await enregistrerConnexion(user.id, request);
 
     // Définir le cookie sécurisé "sorea_session"
     const cookieStore = await cookies();

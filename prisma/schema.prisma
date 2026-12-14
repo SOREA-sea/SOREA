@@ -111,6 +111,10 @@ model User {
   // Galeries du Miroir (affirmations) et de la Visualisation (pellicules) : cartes, corbeille et favori
   galeries Galerie[]
   galeriePhotos GaleriePhoto[] // photos des pellicules de la Visualisation
+
+  // Activité (admin) : historique des connexions et usage des jeux
+  loginEvents LoginEvent[]
+  gamePlays   GamePlay[]
 }
 
 model VibeNews {
@@ -841,4 +845,32 @@ model GaleriePhoto {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// Historique des connexions (admin) : une ligne par connexion réussie. Jamais supprimé, pour garder la trace.
+model LoginEvent {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  at        DateTime @default(now())
+  // Fuseau horaire de l'utilisatrice au moment de la connexion : sert à afficher l'heure dans « son pays ».
+  timezone  String   @default("Europe/Paris")
+  userAgent String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, at])
+}
+
+/// Usage des jeux (admin) : une ligne par action réelle (tirage de roue, validation d'affirmation, etc.).
+/// Sert à lister les jeux utilisés et à dégager le plus utilisé. Jeux ignorés volontairement : respiration, carnet, mot à moi.
+model GamePlay {
+  id     Int      @id @default(autoincrement())
+  userId Int
+  // Identifiant du jeu : "roue-nutrition", "roue-sport", "roue-bien-etre", "miroir", "fil-rouge", "visualisation".
+  game   String
+  at     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, game])
 }

@@ -6,7 +6,7 @@ export const C = {
   textDark:    "#2D2255",
   textGray:    "#9B92B8",
   bg:          "linear-gradient(135deg,#EDE8FA 0%,#F7F5FF 45%,#E6FAF8 100%)",
-  cardBg:      "#FFFFFF",
+  cardBg:      "var(--color-Blanc-Violet)",
   border:      "#EDEAF7",
 };
 

@@ -94,7 +94,7 @@ export default function MotAMoiPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#F4EBFF_0%,#FFFFFF_45%,var(--color-Rose-feature)_100%)] text-[#2f2238]">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#F4EBFF_0%,var(--color-Blanc-Violet)_45%,var(--color-Rose-feature)_100%)] text-[#2f2238]">
       <div className="mx-auto w-full max-w-[1440px] px-4 pb-6 md:px-12 lg:px-[96px]">
         <Navbar />
       </div>

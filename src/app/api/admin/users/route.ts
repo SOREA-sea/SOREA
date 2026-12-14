@@ -25,6 +25,7 @@ export async function GET() {
         isActive: true,
         avatarUrl: true,
         createdAt: true,
+        timezone: true,
         _count: {
           select: {
             bookings: true,
@@ -34,7 +35,16 @@ export async function GET() {
       },
     });
 
-    return NextResponse.json({ users });
+    // Dernière connexion par utilisatrice (pour la colonne « Dernière connexion »)
+    const dernieres = await prisma.$queryRaw<{ userId: number; derniere: string }[]>`
+      SELECT "userId" as userId, MAX("at") as derniere FROM "LoginEvent" GROUP BY "userId"`;
+    const mapDerniere = new Map(dernieres.map((d) => [Number(d.userId), d.derniere]));
+    const usersAvecActivite = users.map((u) => ({
+      ...u,
+      derniereConnexion: mapDerniere.get(u.id) ?? null,
+    }));
+
+    return NextResponse.json({ users: usersAvecActivite });
   } catch (error) {
     console.error("Erreur admin/users GET:", error);
     return NextResponse.json({ error: "Erreur interne du serveur" }, { status: 500 });

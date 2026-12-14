@@ -1576,8 +1576,52 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     };
   }, [rouesOuvertes, roueDefis]);
 
+  // Persistance des filtres de phases/saisons : enregistrés explicitement à chaque action de l'utilisatrice,
+  // pour survivre à un changement de page, un rechargement ou une déconnexion (le localStorage n'est pas vidé à la déconnexion).
+  const CLE_FILTRES_PHASES = "sorea_phase_filters";
+  const enregistrerFiltresPhases = (next: string[]) => {
+    try {
+      localStorage.setItem(CLE_FILTRES_PHASES, JSON.stringify(next));
+    } catch {
+      /* localStorage indisponible : rien à enregistrer */
+    }
+  };
+
   const togglePhaseFilter = (phase: string) => {
-    setPhaseFilters((prev) => (prev.includes(phase) ? prev.filter((item) => item !== phase) : [...prev, phase]));
+    setPhaseFilters((prev) => {
+      const next = prev.includes(phase) ? prev.filter((item) => item !== phase) : [...prev, phase];
+      enregistrerFiltresPhases(next);
+      return next;
+    });
+  };
+
+  const reinitialiserFiltresPhases = () => {
+    setPhaseFilters([]);
+    enregistrerFiltresPhases([]);
+  };
+
+  // Rechargement des filtres sauvegardés au montage (lecture seule : aucune écriture ici, pour ne rien écraser).
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(CLE_FILTRES_PHASES);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setPhaseFilters(parsed);
+      }
+    } catch {
+      /* localStorage indisponible : on garde les filtres vides */
+    }
+  }, []);
+
+  // Couleur du stroke d'un filtre sélectionné, variable selon le mode affiché (Phase vs Saison / mode discret).
+  const couleurStrokeFiltre = (saison: string): string => {
+    switch (saison) {
+      case "Printemps": return isSnowflakeMode ? "var(--color-SOREA-R2)" : "var(--color-SOREA-R1)";
+      case "Été":       return isSnowflakeMode ? "var(--color-SOREA-J2)" : "var(--color-SOREA-J1)";
+      case "Automne":   return "var(--color-Or)";
+      case "Hiver":     return isSnowflakeMode ? "var(--color-Bleu-UX)" : "var(--color-SOREA-Red)";
+      default:          return "var(--color-SOREA-V1)";
+    }
   };
 
   const handleDragStart = (id: string) => {
@@ -2382,7 +2426,12 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
 return (
     <div
       className="bg-white rounded-3xl p-10 shadow-sm w-full max-w-2xl mx-auto border-2 border-[var(--color-SOREA-R1)] relative overflow-hidden"
-      style={{ background: "radial-gradient(ellipse at center, var(--color-Rose-feature) 0%, #FFFFFF 100%)" }}
+      style={{
+        background: "radial-gradient(ellipse at center, var(--color-Rose-feature) 0%, var(--color-Blanc-Violet) 100%)",
+        // Halo dégradé : part de la couleur du calendrier (R1) et s'estompe jusqu'à devenir invisible
+        boxShadow:
+          "0 0 24px 2px color-mix(in srgb, var(--color-SOREA-R1) 45%, transparent), 0 0 70px 20px color-mix(in srgb, var(--color-SOREA-R1) 22%, transparent), 0 0 130px 48px color-mix(in srgb, var(--color-SOREA-R1) 10%, transparent)",
+      }}
     >
       {/* Engagement Fil Rouge : petit avertissement en douceur (suppression, retrait, doublon) */}
       {/* « incomplet » : pour toute tâche Fil Rouge, en série ou non (pas besoin d'engagement) */}
@@ -2575,7 +2624,7 @@ return (
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={() => setPhaseFilters([])}
+                onClick={reinitialiserFiltresPhases}
                 className="text-xs font-semibold text-SOREA-V1 underline hover:text-[#6f37e6] transition-colors cursor-pointer"
               >
                 Réinitialiser les filtres
@@ -2688,9 +2737,10 @@ return (
             <button
               type="button"
               onClick={() => togglePhaseFilter("Printemps")}
+              style={phaseFilters.includes("Printemps") ? ({ "--fstroke": couleurStrokeFiltre("Printemps") } as React.CSSProperties) : undefined}
               className={`flex items-center gap-4 px-5 py-4 rounded-2xl text-sm font-medium transition-all cursor-pointer text-left ${
                 phaseFilters.includes("Printemps")
-                  ? " border-SOREA-V1 shadow-sm ring-2 ring-SOREA-V1/20"
+                  ? " shadow-sm ring-2 ring-[var(--fstroke)]"
                   : " text-gray-800 hover:bg-[#FAF4FF] hover:border-SOREA-V1/100"
               }`}
             >
@@ -2704,9 +2754,10 @@ return (
             <button
               type="button"
               onClick={() => togglePhaseFilter("Automne")}
+              style={phaseFilters.includes("Automne") ? ({ "--fstroke": couleurStrokeFiltre("Automne") } as React.CSSProperties) : undefined}
               className={`flex items-center gap-4 px-5 py-4 rounded-2xl text-sm font-medium transition-all cursor-pointer text-left ${
                 phaseFilters.includes("Automne")
-                  ? " border-SOREA-V1 shadow-sm ring-2 ring-SOREA-V1/20"
+                  ? " shadow-sm ring-2 ring-[var(--fstroke)]"
                   : " text-gray-800 hover:bg-[#FAF4FF] hover:border-SOREA-V1/100"
               }`}
             >
@@ -2720,9 +2771,10 @@ return (
             <button
               type="button"
               onClick={() => togglePhaseFilter("Été")}
+              style={phaseFilters.includes("Été") ? ({ "--fstroke": couleurStrokeFiltre("Été") } as React.CSSProperties) : undefined}
               className={`flex items-center gap-4 px-5 py-4 rounded-2xl text-sm font-medium transition-all cursor-pointer text-left ${
                 phaseFilters.includes("Été")
-                  ? " border-SOREA-V1 shadow-sm ring-2 ring-SOREA-V1/20"
+                  ? " shadow-sm ring-2 ring-[var(--fstroke)]"
                   : " text-gray-800 hover:bg-[#FAF4FF] hover:border-SOREA-V1/100"
               }`}
             >
@@ -2736,9 +2788,10 @@ return (
             <button
               type="button"
               onClick={() => togglePhaseFilter("Hiver")}
+              style={phaseFilters.includes("Hiver") ? ({ "--fstroke": couleurStrokeFiltre("Hiver") } as React.CSSProperties) : undefined}
               className={`flex items-center gap-4 px-5 py-4 rounded-2xl text-sm font-medium transition-all cursor-pointer text-left ${
                 phaseFilters.includes("Hiver")
-                  ? " border-SOREA-V1 shadow-sm ring-2 ring-SOREA-V1/20"
+                  ? " shadow-sm ring-2 ring-[var(--fstroke)]"
                   : " text-gray-800 hover:bg-[#FAF4FF] hover:border-SOREA-V1/100"
               }`}
             >
@@ -2759,7 +2812,7 @@ return (
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={() => setPhaseFilters([])}
+                onClick={reinitialiserFiltresPhases}
                 className="text-xs font-semibold text-SOREA-V1 underline hover:text-[#6f37e6] transition-colors cursor-pointer"
               >
                 Réinitialiser les filtres
@@ -2832,9 +2885,9 @@ return (
           type="button"
           onClick={() => setActiveTab('calendar')}
           className={`w-full h-[42px] px-6 rounded-[5px] border border-[var(--color-SOREA-R1)] font-semibold text-base transition-all duration-200 cursor-pointer ${
-            activeTab === 'calendar' 
-              ? 'bg-[#FCE7F3] text-[var(--text-Ecriture)] shadow-sm' 
-              : 'bg-white text-[var(--text-Ecriture)] hover:bg-[#FCE7F3]'
+            activeTab === 'calendar'
+              ? 'bg-[var(--color-SOREA-R2)] text-[var(--text-Ecriture)] shadow-sm'
+              : 'bg-white text-[var(--text-Ecriture)] hover:bg-[var(--color-SOREA-R2)]'
           }`}
         >
           Calendrier Menstruel
@@ -2847,9 +2900,9 @@ return (
             setActiveTab('todo');
           }}
           className={`w-full h-[42px] px-6 rounded-[5px] border border-[var(--color-SOREA-B1)] font-semibold text-base transition-all duration-200 cursor-pointer relative ${
-            activeTab === 'todo' 
-              ? 'bg-[#E0F2FE] text-[var(--text-Ecriture)] shadow-sm' 
-              : 'bg-white text-[var(--text-Ecriture)] hover:bg-[#E0F2FE]'
+            activeTab === 'todo'
+              ? 'bg-[var(--color-Bleu-UX)] text-[var(--text-Ecriture)] shadow-sm'
+              : 'bg-white text-[var(--text-Ecriture)] hover:bg-[var(--color-Bleu-UX)]'
           }`}
         >
           <span>Agenda Todo-List</span>
@@ -3123,7 +3176,7 @@ return (
                           className="rounded-full hover:scale-110 transition-transform cursor-pointer"
                           style={{
                             width: 24, height: 24, // taille des cercles de couleur
-                            boxShadow: actif ? `0 0 0 2px #FFFFFF, 0 0 0 4px ${c.trait}` : undefined, // anneau autour de la couleur utilisée
+                            boxShadow: actif ? `0 0 0 2px var(--color-Blanc-Violet), 0 0 0 4px ${c.trait}` : undefined, // anneau autour de la couleur utilisée
                           }}
                         >
                           <img src={c.image} alt="" className="w-full h-full object-contain" />
@@ -3195,7 +3248,7 @@ return (
                     style={{
                       backgroundColor: 
                         isQuotidienTab 
-                          ? (isQuotidienSelected ? teinteQuotidien.fond : '#FFFFFF') // Blanc si non sélectionnée, couleur choisie si sélectionnée
+                          ? (isQuotidienSelected ? teinteQuotidien.fond : 'var(--color-Blanc-Violet)') // Blanc si non sélectionnée, couleur choisie si sélectionnée
                           // Défis des roues : plus de couleur de roue, la tête de la roue devant le texte suffit
                           : (isQuotidienInTodo ? teinteQuotidien.fond : 'transparent'),
                       borderColor: 

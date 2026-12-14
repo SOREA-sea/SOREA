@@ -603,7 +603,7 @@ function SuiviContenu() {
         <title>${esc(nomFichier)}</title>
         <style>
           @page { size: A4 portrait; margin: 12mm 0; }
-          html, body { margin: 0; padding: 0; background: #ffffff; }
+          html, body { margin: 0; padding: 0; background: var(--color-Blanc-Violet); }
         </style>
         <style id="styles-feuille">
           /* Toutes les règles commencent par .feuille : la visionneuse peut recopier la feuille dans la page pour
@@ -615,7 +615,7 @@ function SuiviContenu() {
           .feuille, .feuille * { box-sizing: border-box; }
           /* Feuille A4 : 210 mm de large (794 px à l'écran), marges de 16 mm sur les côtés.
              Polices de SOREA : Satoshi pour le texte, Boska pour les titres */
-          .feuille { width: 794px; margin: 0 auto; padding: 14mm 16mm 12mm; background: #ffffff; font-family: "Satoshi", Arial, sans-serif; font-weight: 400; color: var(--text-Ecriture); font-size: 11.5px; line-height: 1.45; text-align: left; }
+          .feuille { width: 794px; margin: 0 auto; padding: 14mm 16mm 12mm; background: var(--color-Blanc-Violet); font-family: "Satoshi", Arial, sans-serif; font-weight: 400; color: var(--text-Ecriture); font-size: 11.5px; line-height: 1.45; text-align: left; }
           .feuille b, .feuille th, .feuille h4 { font-weight: 700; }
           .feuille p { margin: 0; }
           @media print { .feuille { width: auto; padding: 0 16mm; } }
@@ -645,7 +645,7 @@ function SuiviContenu() {
           .feuille .etape.premiere:before { left: 50%; }
           .feuille .etape.derniere:before { right: 50%; }
           .feuille .pastille { position: relative; display: inline-block; border: 1px solid #CDB6FF; background: #F4EBFF; color: #5B2DB0; border-radius: 99px; padding: 3px 10px; font-weight: bold; font-size: 10.5px; }
-          .feuille .pastille.active { background: var(--color-SOREA-V1); border-color: var(--color-SOREA-V1); color: #ffffff; }
+          .feuille .pastille.active { background: var(--color-SOREA-V1); border-color: var(--color-SOREA-V1); color: var(--color-Blanc-Violet); }
           .feuille .etape .info { margin-top: 5px; font-size: 10.5px; color: var(--text-Ecriture); }
           .feuille .etape .info div { color: var(--color-Gris1-SOREA); }
           .feuille .etape .info .retard { color: var(--color-SOREA-R1); font-weight: bold; }

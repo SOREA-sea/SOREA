@@ -298,6 +298,12 @@ export async function POST(request: Request) {
           update: {},
           create: { filRougeId: filRouge.id, jour },
         });
+        // Usage du jeu Fil Rouge (admin) : un jour validé = une utilisation réelle
+        try {
+          await prisma.$executeRaw`INSERT INTO "GamePlay" ("userId", "at", "game") VALUES (${userId}, ${new Date().toISOString()}, 'fil-rouge')`;
+        } catch (e) {
+          console.error("Enregistrement usage Fil Rouge échoué:", e);
+        }
         return NextResponse.json({ ok: true }, { status: 200 });
       }
 

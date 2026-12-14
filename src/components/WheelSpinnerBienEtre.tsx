@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import { enregistrerUsageJeu } from "@/lib/usageJeu";
 import { getFavoriWheel, setFavoriWheel, WheelCategory } from "../lib/favorites-store";
 import { fetchCurrentPhase } from "../lib/cyclePhase";
 import { getCycleThemesForPhase } from "../lib/WheelCycleBienEtre";
@@ -744,6 +745,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
       return;
     }
     setEstEnTrainDeTourner(true);
+    enregistrerUsageJeu("roue-bien-etre");
     setAfficherFenetreResultat(false);
     setChoixUtilisateur('attente');
     setRaisonPersonnalisee("");
@@ -943,7 +945,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
             <div className="absolute inset-0 bg-gradient-to-b from-black/25 to-transparent pointer-events-none"></div>
             <span
               className="text-[24px] font-[600] tracking-[10px] indent-[6px] drop-shadow-[0px_4px_4px_rgba(0,0,0,0.25)] transition-colors duration-500"
-              style={{ color: theme.socleText, WebkitTextStroke: '2px #FBFAFF', paintOrder: 'stroke fill' }}
+              style={{ color: theme.socleText, WebkitTextStroke: '2px var(--color-Blanc-Violet)', paintOrder: 'stroke fill' }}
             >
               SOREA
             </span>
@@ -995,7 +997,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
                     key={`dot-${i}`}
                     className="absolute w-[8px] h-[8px] rounded-full z-[3] transition-colors duration-500"
                     style={{
-                      background: isYellow ? 'radial-gradient(circle, #FFFFFF 0%, var(--color-SOREA-J1) 100%)' : `radial-gradient(circle, #FFFFFF 0%, ${theme.borderCarte} 100%)`,
+                      background: isYellow ? 'radial-gradient(circle, var(--color-Blanc-Violet) 0%, var(--color-SOREA-J1) 100%)' : `radial-gradient(circle, var(--color-Blanc-Violet) 0%, ${theme.borderCarte} 100%)`,
                       transform: `rotate(${i * largeurCase}deg) translateY(-159px) translateZ(3px)`,
                       transformOrigin: 'center center'
                     }}
@@ -1023,7 +1025,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
                 >
                   <div
                     className="w-[8px] h-[8px] rounded-full transition-colors duration-500"
-                    style={{ background: `radial-gradient(circle, #FFFFFF 0%, ${theme.pointerDot} 100%)` }}
+                    style={{ background: `radial-gradient(circle, var(--color-Blanc-Violet) 0%, ${theme.pointerDot} 100%)` }}
                   ></div>
                 </div>
               </div>

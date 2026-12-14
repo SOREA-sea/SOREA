@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import { enregistrerUsageJeu } from "@/lib/usageJeu";
 import { getFavoriWheel, setFavoriWheel, WheelCategory } from "../lib/favorites-store";
 import { fetchCurrentPhase } from "../lib/cyclePhase";
 import { getCycleSportThemesForPhase } from "../lib/WheelCycleSport";
@@ -742,6 +743,7 @@ export default function WheelSpinnerSport({ mode = "default", onOpenPayment, onT
       return;
     }
     setEstEnTrainDeTourner(true);
+    enregistrerUsageJeu("roue-sport");
     setAfficherFenetreResultat(false);
     setChoixUtilisateur('attente');
     setRaisonPersonnalisee("");
@@ -993,7 +995,7 @@ return (
                     key={`dot-${i}`}
                     className="absolute w-[8px] h-[8px] rounded-full z-[3] transition-colors duration-500"
                     style={{
-                      background: isYellow ? 'radial-gradient(circle, #FFFFFF 0%, var(--color-SOREA-J1) 100%)' : `radial-gradient(circle, #FFFFFF 0%, ${theme.borderCarte} 100%)`,
+                      background: isYellow ? 'radial-gradient(circle, var(--color-Blanc-Violet) 0%, var(--color-SOREA-J1) 100%)' : `radial-gradient(circle, var(--color-Blanc-Violet) 0%, ${theme.borderCarte} 100%)`,
                       transform: `rotate(${i * largeurCase}deg) translateY(-159px) translateZ(3px)`,
                       transformOrigin: 'center center'
                     }}
@@ -1021,7 +1023,7 @@ return (
                 >
                   <div
                     className="w-[8px] h-[8px] rounded-full transition-colors duration-500"
-                    style={{ background: `radial-gradient(circle, #FFFFFF 0%, ${theme.pointerDot} 100%)` }}
+                    style={{ background: `radial-gradient(circle, var(--color-Blanc-Violet) 0%, ${theme.pointerDot} 100%)` }}
                   ></div>
                 </div>
               </div>

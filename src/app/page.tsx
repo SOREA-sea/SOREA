@@ -11,7 +11,7 @@ export default function Home() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-[var(--color-FondViolet)] text-[#2A2340] font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-[var(--color-FondApaisant)] text-[#2A2340] font-sans overflow-x-hidden">
       {/* NAVBAR UNIQUE */}
       <Navbar />
 

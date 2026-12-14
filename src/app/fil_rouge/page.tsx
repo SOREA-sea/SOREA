@@ -526,7 +526,7 @@ function FilRougeEditor({
     <div
       ref={editeurRef}
       className="relative w-full flex flex-col md:flex-row shadow-lg"
-      style={{ backgroundColor: "#FBFAFF", borderRadius: 20, minHeight: 300, border: "1px solid var(--color-SOREA-V1)" }}
+      style={{ backgroundColor: "var(--color-Blanc-Violet)", borderRadius: 20, minHeight: 300, border: "1px solid var(--color-SOREA-V1)" }}
     >
       {/* Deux halos doux derrière le verre, comme sur les cartes Fil Rouge : bleu en haut à gauche, violet en bas
           (rognés aux coins de la carte) */}
