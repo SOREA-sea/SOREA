@@ -501,7 +501,7 @@ export const themesData = [
 // ============================================================================
 const THEMES = {
   pastel: {
-    bgCarte: "var(--color-Blanc-Rose)",
+    bgCarte: "var(--color-FondApaisant)",
     borderCarte: "var(--color-SOREA-V1)", //LED
     bgBulle: "var(--color-Rose-feature)", // Cercle indicatif
     borderBulle: "var(--color-SOREA-R2)",  //Bordure du cercle indicatif
@@ -517,7 +517,7 @@ const THEMES = {
     btnPrimaryHover: "#5d4b5a",
   },
   pop: {
-    bgCarte: "var(--color-Blanc-Rose)",
+    bgCarte: "var(--color-FondApaisant)",
     borderCarte: "var(--color-SOREA-V1)",
     bgBulle: "var(--color-Rose-feature)",
     borderBulle: "var(--color-SOREA-R2)",

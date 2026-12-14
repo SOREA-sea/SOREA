@@ -28,7 +28,7 @@
 @theme {
   --color-SOREA-V1: #7F4DC5;
   --color-SOREA-V2: #C0BBFC;
-  --text-Ecriture: #212121;
+  --color-SOREA-V3: #E8D9FF;
 
   --color-SOREA-R1: #E256B3;
   --color-SOREA-R2: #F4C4E4;
@@ -43,6 +43,7 @@
   --color-Blanc-Violet: #FBFAFF;
   --color-FondApaisant: #FAF5FF;
 
+  --text-Ecriture: #212121;
   --color-Ecriture: #212121;
   --color-Or: #D4AF37;
   --color-Gris1-SOREA: #7F6674;

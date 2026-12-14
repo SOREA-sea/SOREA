@@ -25,8 +25,8 @@ const COULEURS_CARTE: Record<CategorieCarteDefi, { halo: string; titre: string; 
 
 // Fond et bulle d'aide de la card, comme dans le thème de chaque roue (THEMES[...].bgCarte / borderCarte)
 export const FOND_CARTE: Record<CategorieCarteDefi, { fond: string; bulle: string }> = {
-  "bien-etre": { fond: "var(--color-Blanc-Rose)", bulle: "var(--color-SOREA-V1)" },
-  nutrition: { fond: "var(--color-Blanc-Rose)", bulle: "var(--color-SOREA-R1)" },
+  "bien-etre": { fond: "var(--color-FondApaisant)", bulle: "var(--color-SOREA-V1)" },
+  nutrition: { fond: "var(--color-FondApaisant)", bulle: "var(--color-SOREA-R1)" },
   sport: { fond: "var(--color-Blanc-Violet)", bulle: "var(--color-SOREA-B1)" },
 };
 

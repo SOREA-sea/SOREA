@@ -499,9 +499,9 @@ export const themesData = [
 // ============================================================================
 const THEMES = {
   pastel: {
-    bgCarte: "var(--color-Blanc-Rose)",
+    bgCarte: "var(--color-FondApaisant)",
     borderCarte: "var(--color-SOREA-R1)", //LED Rose
-    bgBulle: "var(--color-Blanc-Rose)", // Cercle indicatif
+    bgBulle: "var(--color-FondApaisant)", // Cercle indicatif
     borderBulle: "var(--color-SOREA-R2)", //Bordure du cercle indicatif
     textAccent: "var(--color-SOREA-R1)",
     socle: "var(--color-Rose-feature)",
@@ -515,9 +515,9 @@ const THEMES = {
     btnPrimaryHover: "#5d4b5a",
   },
   pop: {
-    bgCarte: "var(--color-Blanc-Rose)",
+    bgCarte: "var(--color-FondApaisant)",
     borderCarte: "var(--color-SOREA-R1)", //LED Rose
-    bgBulle: "var(--color-Blanc-Rose)", // Cercle indicatif
+    bgBulle: "var(--color-FondApaisant)", // Cercle indicatif
     borderBulle: "var(--color-SOREA-R2)", //Bordure du cercle indicatif
     textAccent: "var(--color-SOREA-R1)",
     socle: "var(--color-SOREA-R2)",
