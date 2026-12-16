@@ -147,14 +147,6 @@ export default function Home() {
             <div className="w-full max-w-[1440px] flex flex-col md:flex-row items-center justify-center gap-10 md:gap-[60px]">
               {/* Roue de la fortune (Gauche) */}
               <div className="w-full md:w-1/2 flex justify-center items-center">
-                {/*<Image
-              src="/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être1.png"
-              alt="Roue des challenges SOREA"
-              width={300}
-              height={300}
-              className="w-full max-w-[300px] md:max-w-[380px] h-auto object-contain drop-shadow-md"
-              priority
-            />*/}
                 <Image
                   src="/image_Design-SOREA/DefisBienEtre.svg"
                   alt="Les challenges et surprises SOREA"

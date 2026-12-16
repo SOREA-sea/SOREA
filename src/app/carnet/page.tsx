@@ -45,7 +45,7 @@ export default function CarnetPage() {
                     {/* Ligne 1 — panneau cyan (carnet Challenge) */}
                     <div className="relative bg-[#C7EFE9] rounded-sm flex items-center justify-center min-h-[380px] p-10">
                         <span className="homemade-apple absolute top-10 left-8 text-[#6a18a4] text-xl">Choisi moi</span>
-                        <Image src="/image_carnet/up-arrow 1.svg" alt="" width={60} height={60}
+                        <Image src="/image_carnet/up-arrow_1.svg" alt="" width={60} height={60}
                                className="absolute top-[88px] left-10 rotate-[135deg]" />
                         <Image src="/image_carnet/carnet_1.svg" alt="Carnet Challenge" width={230} height={290}
                                className="drop-shadow-xl" />
@@ -88,7 +88,7 @@ export default function CarnetPage() {
                     {/* Ligne 2 — panneau rose (carnet Gratitude) */}
                     <div className="relative bg-[#F7D8E7] rounded-sm flex items-center justify-center min-h-[380px] p-10 lg:order-none order-1">
                         <span className="homemade-apple absolute top-10 right-8 text-[#6a18a4] text-xl">Plutôt moi !</span>
-                        <Image src="/image_carnet/scribble 1.svg" alt="" width={70} height={70}
+                        <Image src="/image_carnet/scribble_1.svg" alt="" width={70} height={70}
                                className="absolute top-[84px] right-10" />
                         <Image src="/image_carnet/carnet_2.svg" alt="Carnet Gratitude" width={230} height={290}
                                className="drop-shadow-xl" />

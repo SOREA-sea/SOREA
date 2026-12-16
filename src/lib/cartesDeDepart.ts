@@ -20,7 +20,7 @@ export const PELLICULES_DE_DEPART: { id: string; title: string; images: { url: s
     id: "1",
     title: "Mon Bien-être",
     images: [
-      { url: "/image_photo/PelliculeAmitié.svg" },
+      { url: "/image_photo/PelliculeAmitie.svg" },
       { url: "/image_photo/PelliculeVoyage.svg" },
       { url: "/image_photo/PelliculeNourritureSaine.svg" }
     ],
@@ -31,7 +31,7 @@ export const PELLICULES_DE_DEPART: { id: string; title: string; images: { url: s
     images: [
       { url: "/image_photo/PelliculeDiplome.svg"},
       { url: "/image_photo/PelliculeBusiness.svg"},
-      { url: "/image_photo/PelliculeLiberté.svg"}
+      { url: "/image_photo/PelliculeLiberte.svg"}
     ],
   },
 ];

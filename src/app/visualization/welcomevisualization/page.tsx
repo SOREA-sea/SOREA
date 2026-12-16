@@ -109,7 +109,7 @@ export default function VisualisationPage() {
             <div className="flex flex-col items-center text-center gap-4">
               <div className="w-16 h-16 flex items-center justify-center">
                 <img
-                  src="/image_Design-SOREA/image_Wheel-Spinner/Écoute_corporelle.svg"
+                  src="/image_Design-SOREA/image_Wheel-Spinner/Ecoute_corporelle.svg"
                   alt="Écoute corporelle"
                   className="w-full h-full object-contain"
                 />
@@ -126,7 +126,7 @@ export default function VisualisationPage() {
             <div className="flex flex-col items-center text-center gap-4">
               <div className="w-16 h-16 flex items-center justify-center">
                 <img
-                  src="/image_Design-SOREA/image_Wheel-Spinner/Action_&_Défis_de_confiance.svg"
+                  src="/image_Design-SOREA/image_Wheel-Spinner/Action_et_Defis_de_confiance.svg"
                   alt="Action et défis"
                   className="w-full h-full object-contain"
                 />

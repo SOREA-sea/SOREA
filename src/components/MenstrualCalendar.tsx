@@ -223,7 +223,7 @@ const visibleAuQuotidien = (tache: TodoItem, jour: string | null) => {
 // Outils de l'onglet Bien-être, dans l'ordre du carrousel (3 affichés à la fois, en boucle)
 const OUTILS_BIEN_ETRE = [
   { nom: "Miroir", src: "/image_Design-SOREA/miroir.svg", taille: 100 },
-  { nom: "Wheel-Spinner", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être_Pastel.svg", taille: 115 },
+  { nom: "Wheel-Spinner", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtre_Pastel.svg", taille: 115 },
   { nom: "Visualisation", src: "/image_Design-SOREA/Appareil_photo.svg", taille: 75 },
   { nom: "Fil Rouge", src: "/image_icone/FilRouge123.svg", taille: 95 }, // cliquable, lien à brancher plus tard
 ];
@@ -339,7 +339,7 @@ interface SymptomLog {
 const phaseIcons: { [key: string]: string } = {
   Hiver: "/image_Design-SOREA/Hiver.svg",
   Printemps: "/image_icone/Printemps.svg",
-  Été: "/image_icone/Été.svg",
+  Été: "/image_icone/Ete.svg",
   Automne: "/image_icone/Automne.svg",
 };
 

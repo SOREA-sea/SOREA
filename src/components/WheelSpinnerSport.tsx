@@ -23,7 +23,7 @@ interface WheelSpinnerSportProps {
 export const themesData = [
   {
     name: "Ma force intérieure",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_intérieure.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_interieure.svg",
     desc: "Plongez au plus profond de vos pensées pour mieux vous comprendre.",
     objectifs: [
       "Évite de t'éparpiller, concentre-toi sur tes réponses.",
@@ -70,7 +70,7 @@ export const themesData = [
   },
   {
     name: "Équilibre corporel",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_corporel.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_corporel.svg",
     desc: "Célébrez les petites victoires et les bonheurs quotidiens.",
     objectifs: [
       "Ouvre ton cœur aux cadeaux simples de la vie.",
@@ -117,7 +117,7 @@ export const themesData = [
   },
   {
     name: "Fluidité du corps",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidité_du_corps.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidite_du_corps.svg",
     desc: "Vivez l'instant présent sans jugement.",
     objectifs: [
       "Reste ancré ici et maintenant.",
@@ -164,7 +164,7 @@ export const themesData = [
   },
   {
     name: "Énergie & Motivation",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_Motivation.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_Motivation.svg",
     desc: "Accueillez et comprenez le message derrière chaque émotion.",
     objectifs: [
       "Nomme précisément ce que tu ressens.",
@@ -211,7 +211,7 @@ export const themesData = [
   },
   {
     name: "Écoute corporelle",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Écoute_corporelle.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Ecoute_corporelle.svg",
     desc: "Osez sortir de votre zone de confort pas à pas.",
     objectifs: [
       "Passe à l'action sans chercher la perfection.",
@@ -258,7 +258,7 @@ export const themesData = [
   },
   {
     name: "Récupération active",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Récupération_active.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Recuperation_active.svg",
     desc: "Canalisez votre énergie et gérez vos impulsions.",
     objectifs: [
       "Garde ton calme face aux imprévus.",
@@ -352,7 +352,7 @@ export const themesData = [
   },
   {
     name: "Oser se dépasser",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_dépasser.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_depasser.svg",
     desc: "Prenez du temps pour écouter vos besoins fondamentaux.",
     objectifs: [
       "Accorde-toi un moment de douceur mérité.",
@@ -399,7 +399,7 @@ export const themesData = [
   },
   {
     name: "Mouvement & Régularité",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_&_Régularité.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_et_Regularite.svg",
     desc: "Clarifiez vos rêves et planifiez l'avenir en toute sérénité.",
     objectifs: [
       "Évite de t'éparpiller et choisis la priorité absolue du moment.",
@@ -885,7 +885,7 @@ return (
               className="flex items-center justify-center p-3.5 bg-white/95 backdrop-blur border border-purple-200 rounded-full shadow-lg hover:bg-white hover:scale-105 transition-all cursor-pointer"
             >
               <img 
-                src="/image_icone/OutilDéroulant.svg" 
+                src="/image_icone/OutilDeroulant.svg" 
                 alt="Outils" 
                 className="w-6 h-6 object-contain" 
               />

@@ -13,7 +13,7 @@ export default function VisualisationSlide() {
       if (pellicule?.images && pellicule.images.length > 0) return pellicule.images;
     }
     return [
-      "/image_photo/PelliculeAmitié.svg",
+      "/image_photo/PelliculeAmitie.svg",
       "/image_photo/PelliculeVoyage.svg",
       "/image_photo/PelliculeNourritureSaine.svg",
     ];

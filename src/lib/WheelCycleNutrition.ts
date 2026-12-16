@@ -19,7 +19,7 @@ export const cycleNutritionThemesData: Record<Phase, CycleNutritionTheme[]> = {
     },
     {
       name: "Équilibre & harmonie",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_&_harmonie.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_et_harmonie.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
@@ -33,21 +33,21 @@ export const cycleNutritionThemesData: Record<Phase, CycleNutritionTheme[]> = {
     },
     {
       name: "Énergie & vitalité",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_vitalité.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_vitalite.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
     },
     {
       name: "Couleurs dans l'assiette",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l'assiette.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l_assiette.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
     },
     {
       name: "Savourer l'instant",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l'instant.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l_instant.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
@@ -92,7 +92,7 @@ export const cycleNutritionThemesData: Record<Phase, CycleNutritionTheme[]> = {
     },
     {
       name: "Équilibre & harmonie",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_&_harmonie.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_et_harmonie.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
@@ -106,21 +106,21 @@ export const cycleNutritionThemesData: Record<Phase, CycleNutritionTheme[]> = {
     },
     {
       name: "Énergie & vitalité",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_vitalité.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_vitalite.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
     },
     {
       name: "Couleurs dans l'assiette",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l'assiette.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l_assiette.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
     },
     {
       name: "Savourer l'instant",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l'instant.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l_instant.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
@@ -165,7 +165,7 @@ export const cycleNutritionThemesData: Record<Phase, CycleNutritionTheme[]> = {
     },
     {
       name: "Équilibre & harmonie",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_&_harmonie.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_et_harmonie.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
@@ -179,21 +179,21 @@ export const cycleNutritionThemesData: Record<Phase, CycleNutritionTheme[]> = {
     },
     {
       name: "Énergie & vitalité",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_vitalité.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_vitalite.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
     },
     {
       name: "Couleurs dans l'assiette",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l'assiette.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l_assiette.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
     },
     {
       name: "Savourer l'instant",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l'instant.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l_instant.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
@@ -238,7 +238,7 @@ export const cycleNutritionThemesData: Record<Phase, CycleNutritionTheme[]> = {
     },
     {
       name: "Équilibre & harmonie",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_&_harmonie.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_et_harmonie.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
@@ -252,21 +252,21 @@ export const cycleNutritionThemesData: Record<Phase, CycleNutritionTheme[]> = {
     },
     {
       name: "Énergie & vitalité",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_vitalité.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_vitalite.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
     },
     {
       name: "Couleurs dans l'assiette",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l'assiette.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l_assiette.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]
     },
     {
       name: "Savourer l'instant",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l'instant.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l_instant.svg",
       desc: "Énergie montante : privilégie des aliments frais et revitalisants.",
       objectifs: ["Écoute tes envies de renouveau."],
       defis: ["Intègre une portion de légumes verts frais aujourd'hui."]

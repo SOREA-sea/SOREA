@@ -19,7 +19,7 @@ import AuthRequiredModal from "@/components/AuthRequiredModal";
 
 const wheelDataConfig = {
   "bien-etre": {
-    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être_Pastel.svg",
+    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtre_Pastel.svg",
     title: "Cultive ta paix intérieure",
     desc: "Développe un bien-être durable en apprenant à mieux te connaître, à renforcer ton équilibre émotionnel et à cultiver des habitudes positives qui permettront de révéler ton plein potentiel.",
     href: "/Wheel-Spinner/BienEtre",

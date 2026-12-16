@@ -12,42 +12,42 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
   Printemps: [
     {
       name: "Ma force intérieure",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_intérieure.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_interieure.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Équilibre corporel",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_corporel.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_corporel.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Fluidité du corps",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidité_du_corps.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidite_du_corps.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Énergie & Motivation",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_Motivation.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_Motivation.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Écoute corporelle",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Écoute_corporelle.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Ecoute_corporelle.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Récupération active",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Récupération_active.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Recuperation_active.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -61,14 +61,14 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
     },
     {
       name: "Oser se dépasser",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_dépasser.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_depasser.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Mouvement & Régularité",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_&_Régularité.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_et_Regularite.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -84,42 +84,42 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
   Été: [
     {
       name: "Ma force intérieure",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_intérieure.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_interieure.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Équilibre corporel",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_corporel.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_corporel.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Fluidité du corps",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidité_du_corps.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidite_du_corps.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Énergie & Motivation",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_Motivation.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_Motivation.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Écoute corporelle",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Écoute_corporelle.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Ecoute_corporelle.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Récupération active",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Récupération_active.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Recuperation_active.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -133,14 +133,14 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
     },
     {
       name: "Oser se dépasser",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_dépasser.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_depasser.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Mouvement & Régularité",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_&_Régularité.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_et_Regularite.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -156,42 +156,42 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
   Automne: [
     {
       name: "Ma force intérieure",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_intérieure.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_interieure.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Équilibre corporel",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_corporel.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_corporel.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Fluidité du corps",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidité_du_corps.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidite_du_corps.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Énergie & Motivation",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_Motivation.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_Motivation.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Écoute corporelle",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Écoute_corporelle.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Ecoute_corporelle.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Récupération active",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Récupération_active.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Recuperation_active.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -205,14 +205,14 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
     },
     {
       name: "Oser se dépasser",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_dépasser.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_depasser.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Mouvement & Régularité",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_&_Régularité.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_et_Regularite.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -228,42 +228,42 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
   Hiver: [
     {
       name: "Ma force intérieure",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_intérieure.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Force_interieure.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Équilibre corporel",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_corporel.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_corporel.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Fluidité du corps",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidité_du_corps.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Fluidite_du_corps.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Énergie & Motivation",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_Motivation.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_Motivation.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Écoute corporelle",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Écoute_corporelle.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Ecoute_corporelle.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Récupération active",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Récupération_active.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Recuperation_active.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
@@ -277,14 +277,14 @@ export const cycleSportThemesData: Record<Phase, CycleSportTheme[]> = {
     },
     {
       name: "Oser se dépasser",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_dépasser.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Oser_se_depasser.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]
     },
     {
       name: "Mouvement & Régularité",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_&_Régularité.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Mouvement_et_Regularite.svg",
       desc: "Énergie montante : reprends contact avec ta tonicité musculaire.",
       objectifs: ["Écoute la vitalité qui revient dans ton corps."],
       defis: ["Fais 10 minutes d'étirements dynamiques ce matin."]

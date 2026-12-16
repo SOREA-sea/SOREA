@@ -70,7 +70,7 @@ export const themesData = [
   },
   {
     name: "Équilibre & harmonie",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Équilibre_&_harmonie.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Equilibre_et_harmonie.svg",
     desc: "Célébrez les petites victoires et les bonheurs quotidiens.",
     objectifs: [
       "Ouvre ton cœur aux cadeaux simples de la vie.",
@@ -164,7 +164,7 @@ export const themesData = [
   },
   {
     name: "Énergie & vitalité",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Énergie_&_vitalité.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Energie_et_vitalite.svg",
     desc: "Accueillez et comprenez le message derrière chaque émotion.",
     objectifs: [
       "Nomme précisément ce que tu ressens.",
@@ -211,7 +211,7 @@ export const themesData = [
   },
   {
     name: "Couleurs dans l'assiette",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l'assiette.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Couleurs_dans_l_assiette.svg",
     desc: "Osez sortir de votre zone de confort pas à pas.",
     objectifs: [
       "Passe à l'action sans chercher la perfection.",
@@ -258,7 +258,7 @@ export const themesData = [
   },
   {
     name: "Savourer l'instant",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l'instant.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Savourer_l_instant.svg",
     desc: "Canalisez votre énergie et gérez vos impulsions.",
     objectifs: [
       "Garde ton calme face aux imprévus.",
@@ -882,7 +882,7 @@ export default function WheelSpinnerNutrition({ mode = "default", onOpenPayment,
               className="flex items-center justify-center p-3.5 bg-white/95 backdrop-blur border border-purple-200 rounded-full shadow-lg hover:bg-white hover:scale-105 transition-all cursor-pointer"
             >
               <img 
-                src="/image_icone/OutilDéroulant.svg" 
+                src="/image_icone/OutilDeroulant.svg" 
                 alt="Outils" 
                 className="w-6 h-6 object-contain" 
               />

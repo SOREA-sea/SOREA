@@ -166,7 +166,7 @@ export const themesData = [
   },
   {
     name: "Intelligence émotionnelle",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnellePastel.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_emotionnellePastel.svg",
     desc: "Accueillez et comprenez le message derrière chaque émotion.",
     objectifs: [
       "Nomme précisément ce que tu ressens.",
@@ -213,7 +213,7 @@ export const themesData = [
   },
   {
     name: "Action & Défis de Confiance",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Action_&_Défis_de_confiance.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Action_et_Defis_de_confiance.svg",
     desc: "Osez sortir de votre zone de confort pas à pas.",
     objectifs: [
       "Passe à l'action sans chercher la perfection.",
@@ -260,7 +260,7 @@ export const themesData = [
   },
   {
     name: "Maîtrise de soi",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Maîtrise_de_soi.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Maitrise_de_soi.svg",
     desc: "Canalisez votre énergie et gérez vos impulsions.",
     objectifs: [
       "Garde ton calme face aux imprévus.",
@@ -354,7 +354,7 @@ export const themesData = [
   },
   {
     name: "Se retrouver",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Reconnexion_à_soi.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Reconnexion_a_soi.svg",
     desc: "Prenez du temps pour écouter vos besoins fondamentaux.",
     objectifs: [
       "Accorde-toi un moment de douceur mérité.",
@@ -401,7 +401,7 @@ export const themesData = [
   },
   {
     name: "Vision & Projection",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_ProjectionPastel.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_et_ProjectionPastel.svg",
     desc: "Clarifiez vos rêves et planifiez l'avenir en toute sérénité.",
     objectifs: [
       "Évite de t'éparpiller et choisis la priorité absolue du moment.",
@@ -448,7 +448,7 @@ export const themesData = [
   },
   {
     name: "Lâcher-prise",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Lâcher-prise_&_Libération.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Lacher-prise_et_Liberation.svg",
     desc: "Libérez-vous du contrôle et acceptez le flux de la vie.",
     objectifs: [
       "Accepte ce que tu ne peux pas changer.",
@@ -891,7 +891,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
               className="flex items-center justify-center p-3.5 bg-white/95 backdrop-blur border border-purple-200 rounded-full shadow-lg hover:bg-white hover:scale-105 transition-all cursor-pointer"
             >
               <img 
-                src="/image_icone/OutilDéroulant.svg" 
+                src="/image_icone/OutilDeroulant.svg" 
                 alt="Outils" 
                 className="w-6 h-6 object-contain" 
               />

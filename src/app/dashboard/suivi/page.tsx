@@ -304,8 +304,8 @@ function SuiviContenu() {
     }
     if (phase === "Été") {
       return isDiscret
-        ? { name: "Été", icon: "/image_icone/Été.svg" }
-        : { name: "Phase Ovulatoire", icon: "/image_icone/Été.svg" };
+        ? { name: "Été", icon: "/image_icone/Ete.svg" }
+        : { name: "Phase Ovulatoire", icon: "/image_icone/Ete.svg" };
     }
     return isDiscret
       ? { name: "Automne", icon: "/image_icone/Automne.svg" }

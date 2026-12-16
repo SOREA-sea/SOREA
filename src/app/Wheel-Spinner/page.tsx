@@ -19,7 +19,7 @@ import InfoBulleBientot from "@/components/InfoBulleBientot";
 //   le lavande centré derrière la roue ;
 // - le pot de lavande + bougie et la serviette + bougie sont pris dans Decor_WS_BienEtre_objets.svg
 //   (même fichier sans les deux cercles), découpés à leurs contours et posés de part et d'autre du pied de la roue.
-// Tout est placé en proportion de l'image de la roue (WS_Bien-être_Pastel.svg, 358 × 482 : roue centrée en (179, 179),
+// Tout est placé en proportion de l'image de la roue (WS_BienEtre_Pastel.svg, 358 × 482 : roue centrée en (179, 179),
 // pied de la roue posé sur y = 430) : le décor suit la roue quelle que soit la largeur de la carte.
 const DECOR_OBJETS = "/image_Design-SOREA/image_Wheel-Spinner/Decor_WS_BienEtre_objets.svg";
 const DECOR_LARGEUR = 663;
@@ -361,7 +361,7 @@ export default function RouteDesDefis() {
                   {/* Roue et son décor (au-dessus du fond coloré du survol, derrière la roue) */}
                   <div className="relative z-10 mb-4">
                     <DecorBienEtre />
-                    <img src={themeBienEtre === 'pop' ? "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être_Pop.svg" : "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être_Pastel.svg"} 
+                    <img src={themeBienEtre === 'pop' ? "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtre_Pop.svg" : "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtre_Pastel.svg"} 
                       alt="Wheel-Spinner Bien-être" 
                       className="relative transition-all duration-300" 
                     />

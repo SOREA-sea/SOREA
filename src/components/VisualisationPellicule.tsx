@@ -20,8 +20,8 @@ const filmPhotos = [
   "/image_photo/PelliculeBusiness.svg",
   "/image_photo/PelliculeDiplome.svg",
   "/image_photo/PelliculeVoyage.svg",
-  "/image_photo/PelliculeLiberté.svg",
-  "/image_photo/PelliculeAmitié.svg",
+  "/image_photo/PelliculeLiberte.svg",
+  "/image_photo/PelliculeAmitie.svg",
 ];
 
 export default function VisualisationPellicule() {
