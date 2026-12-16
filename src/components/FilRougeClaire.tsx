@@ -82,7 +82,7 @@ export default function FilRougeClaire({
       aria-label={cliquable?.ariaLabel ?? `Fil Rouge ${item.title}`}
       aria-expanded={cliquable?.ariaExpanded}
       className={`relative w-full flex flex-col md:flex-row shrink-0 ${cliquable ? "cursor-pointer transition-transform hover:-translate-y-0.5" : ""}`}
-      style={{ backgroundColor: t.fond, borderRadius: 20, minHeight: 260, border: t.bordure }}
+      style={{ backgroundColor: t.fond, borderRadius: 20, height: 300, border: t.bordure, maxWidth: 960, marginInline: "auto" }}
     >
       {/* Étoile : favori (le favori fait avancer la série) */}
       <button

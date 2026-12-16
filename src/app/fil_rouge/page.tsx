@@ -248,8 +248,8 @@ export default function FilRougeDiscoverPage() {
       </aside>
 
       {/* Le contenu commence sous la navbar fixe (78 px) : le titre est visible tout en haut de la page */}
-      {/* xl:px-[240px] : place pour le streak flottant à gauche (210 px), contenu toujours centré */}
-      <main className="flex-1 mx-auto w-full max-w-[1200px] px-4 xl:px-[240px] pb-10" style={{ paddingTop: 110 }} /* sous la navbar fixe (78 px) */>
+      {/* xl:px-[240px] : marge symétrique qui dégage à la fois le streak (gauche) et le bouton Ajouter (droite), tous deux à 24px du bord ; les cartes (max 960) se centrent dans la fenêtre, d'où un espace identique de chaque côté */}
+      <main className="flex-1 mx-auto w-full px-4 xl:px-[240px] pb-10" style={{ paddingTop: 110 }} /* sous la navbar fixe (78 px) ; px xl : marge symétrique streak/Ajouter */>
       {/* Titre et icône d'aide (explication du Fil Rouge) à sa droite */}
       <div className="flex items-center justify-center mb-12">
         <h1 className="text-[40px] font-bold" style={{ color: "var(--text-Ecriture)" }}>Ta Routine, ton Fil Rouge</h1>
@@ -368,7 +368,7 @@ export default function FilRougeDiscoverPage() {
               style={{
                 right: 24,
                 bottom: 24,
-                width: 150,
+                width: 210, /* même largeur que le streak à gauche */
                 height: 150,
                 borderRadius: 24,
                 borderColor: "#D8B4FE",
@@ -526,7 +526,7 @@ function FilRougeEditor({
     <div
       ref={editeurRef}
       className="relative w-full flex flex-col md:flex-row shadow-lg"
-      style={{ backgroundColor: "var(--color-Blanc-Violet)", borderRadius: 20, minHeight: 300, border: "1px solid var(--color-SOREA-V1)" }}
+      style={{ backgroundColor: "var(--color-Blanc-Violet)", borderRadius: 20, minHeight: 300, border: "1px solid var(--color-SOREA-V1)", maxWidth: 960, marginInline: "auto" }}
     >
       {/* Deux halos doux derrière le verre, comme sur les cartes Fil Rouge : bleu en haut à gauche, violet en bas
           (rognés aux coins de la carte) */}
@@ -558,23 +558,39 @@ function FilRougeEditor({
         <h3 className="text-2xl font-bold text-[#592592]" style={{ fontFamily: "Boska, serif" }}>
           {initial.title ? "Modifier le Fil Rouge" : "Nouveau Fil Rouge"}
         </h3>
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Titre du Fil Rouge"
-          aria-label="Titre du Fil Rouge"
-          className={champ}
-        />
-        <input
-          type="text"
-          value={objectif}
-          onChange={(e) => setObjectif(e.target.value)}
-          placeholder="Objectif souhaité"
-          aria-label="Objectif souhaité"
-          required
-          className={champ}
-        />
+        <div className="flex flex-col gap-1">
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => { if (e.target.value.replace(/\s/g, "").length <= 20) setTitle(e.target.value); }}
+            placeholder="Titre du Fil Rouge"
+            aria-label="Titre du Fil Rouge"
+            className={champ}
+          />
+          <span className="self-end text-xs text-gray-500 font-medium">
+            <span className={title.replace(/\s/g, "").length >= 10 ? "text-[var(--color-SOREA-Red)] font-bold" : ""}>
+              {title.replace(/\s/g, "").length}
+            </span>
+            /20
+          </span>
+        </div>
+        <div className="flex flex-col gap-1">
+          <input
+            type="text"
+            value={objectif}
+            onChange={(e) => { if (e.target.value.replace(/\s/g, "").length <= 30) setObjectif(e.target.value); }}
+            placeholder="Objectif souhaité"
+            aria-label="Objectif souhaité"
+            required
+            className={champ}
+          />
+          <span className="self-end text-xs text-gray-500 font-medium">
+            <span className={objectif.replace(/\s/g, "").length >= 20 ? "text-[var(--color-SOREA-Red)] font-bold" : ""}>
+              {objectif.replace(/\s/g, "").length}
+            </span>
+            /30
+          </span>
+        </div>
 
         <div>
           <p className="text-sm font-semibold text-[#592592] mb-2">Choisis tes étapes</p>

@@ -114,7 +114,7 @@ export default function FilRougeVedette({ item, onEdit, onDelete }: Props) {
       aria-expanded={avecMenu ? undefined : !!volet}
       aria-label={`Fil Rouge favori : ${item.title}`}
       className={`relative w-full flex flex-col md:flex-row overflow-hidden ${avecMenu ? "" : "cursor-pointer transition-transform hover:-translate-y-0.5"}`}
-      style={{ backgroundColor: "var(--color-SOREA-V1)", borderRadius: 20, minHeight: 300 }}
+      style={{ backgroundColor: "var(--color-SOREA-V1)", borderRadius: 20, height: 300, maxWidth: 960, marginInline: "auto" }}
     >
       {/* /challenge : volet des deux choix */}
       {volet && (

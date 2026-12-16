@@ -345,7 +345,7 @@ export default function MiroirDesAffirmations() {
 
         <section className="flex flex-col gap-8">
           <div className="group relative bg-white/60 border border-[#8B47FF]/20 shadow-sm overflow-hidden p-8 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:border-[#7F4DC5]/55">
-            <div className="text-center">
+            <div className="text-center pb-6 mb-8 border-b border-[#8B47FF]/15">
               <h2 className="text-4xl font-bold tracking-[0.16em] text-black">
                 Mon Fil rouge
               </h2>

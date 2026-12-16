@@ -137,8 +137,6 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
         <div className="text-right">
           <p className="font-bold" style={{ color: "var(--color-SOREA-V1)", margin: 0 }}>Magnifique !</p>
           <p style={{ color: "var(--color-Ecriture)", margin: "10px 0 0", lineHeight: 1.5 }}>
-            Continue tes efforts,
-            <br />
             <span style={{ color: "var(--color-SOREA-V1)" }}>tu rayonnes de plus en plus</span>
           </p>
         </div>

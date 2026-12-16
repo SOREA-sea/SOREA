@@ -5,7 +5,7 @@ import { useAmbianceOptionnelle } from "@/components/AmbianceProvider";
 
 // Place de l'extension sous la navbar, à droite ; le témoin du Fil Rouge se met à sa gauche quand elle est là
 export const EXTENSION_HAUT = 92;
-export const EXTENSION_DROITE = 24;
+export const EXTENSION_DROITE = 46; /* aligné sur la marge droite de la navbar (padding 46px) : ne dépasse pas à droite */
 export const EXTENSION_TAILLE = 42;
 export const EXTENSION_ECART = 12;
 
