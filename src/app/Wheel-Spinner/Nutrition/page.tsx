@@ -15,6 +15,7 @@ import { EVENEMENT_SYNC_WS } from "@/lib/wheelSpinnerServeur";
 import { lireModeDiscret, nomPhase } from "@/lib/modeDiscret";
 import { useConsigne } from "@/lib/consignes";
 import { useGardeRoueFilRouge } from "@/lib/gardeRoueFilRouge";
+import { REJOUER_OFFERT, rejouerOffert } from "@/lib/roles";
 
 export default function PageNutrition() {
  // Pendant la routine d'un Fil Rouge : retour à la page des roues (seule Bien-être compte)
@@ -24,6 +25,19 @@ export default function PageNutrition() {
  // Ajout de l'état pour le mode actif
  const [activeMode, setActiveMode] = useState<"default" | "cycle">("default");
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  // Statuts qui rejouent sans payer (admin, ambassadrices) : pour eux, pas de frame de paiement, on rejoue direct
+  const [offert, setOffert] = useState(false);
+  useEffect(() => {
+    fetch("/api/auth/me", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setOffert(rejouerOffert(d?.user?.role)))
+      .catch(() => {});
+  }, []);
+  // Clic sur « Rejouer » : les statuts offerts rejouent tout de suite ; les autres passent par la frame de paiement
+  const ouvrirRejouer = () => {
+    if (offert) window.location.href = `${window.location.pathname}?success=true&session_id=${REJOUER_OFFERT}`;
+    else setShowPaymentModal(true);
+  };
   const [wheelKey, setWheelKey] = useState(0);
   // La roue tourne : « Mon rythme » et « Par défaut » ne répondent plus jusqu'à son arrêt
   const [roueTourne, setRoueTourne] = useState(false);
@@ -193,7 +207,7 @@ export default function PageNutrition() {
                   key={wheelKey} 
                   mode={activeMode} 
                   onTourne={setRoueTourne}
-                  onOpenPayment={() => setShowPaymentModal(true)} 
+                  onOpenPayment={ouvrirRejouer}
                 />
               </div>
             </div>

@@ -937,8 +937,14 @@ return (
         {/* SOCLE INTÉGRÉ DANS LE GROUPE */}
         <div className="absolute top-[135px] left-1/2 -translate-x-1/2 flex flex-col items-center justify-center z-0">
           <div
-            className="relative w-[161.93px] h-[311px] flex justify-center items-end pb-[10px] drop-shadow-[0px_38px_26px_rgba(0,0,0,0.25)] transition-colors duration-500"
-            style={{ backgroundColor: theme.socle, clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)' }}
+            className="relative w-[161.93px] h-[311px] flex justify-center items-end pb-[10px] transition-colors duration-500"
+            style={{
+              backgroundColor: theme.socle,
+              clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
+              // Ombre vers le bas + deux ombres latérales (gauche + droite) du support « SOREA » pour un effet 3D.
+              // Volontairement claires. Régler les deux latérales : décalage horizontal ±18px, vertical 10px, flou 12px, intensité 0.16.
+              filter: 'drop-shadow(0px 38px 26px rgba(0,0,0,0.25)) drop-shadow(-18px 10px 12px rgba(0,0,0,0.16)) drop-shadow(18px 10px 12px rgba(0,0,0,0.16))',
+            }}
           >
             <div className="absolute inset-0 bg-gradient-to-b from-black/25 to-transparent pointer-events-none"></div>
             <span

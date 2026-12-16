@@ -13,6 +13,7 @@ import { EVENEMENT_SYNC_WS } from "@/lib/wheelSpinnerServeur";
 import { lireModeDiscret, nomPhase } from "@/lib/modeDiscret";
 import { useConsigne } from "@/lib/consignes";
 import { CLE_MODE_WS_DEMANDE } from "@/lib/reglagesJeux";
+import { REJOUER_OFFERT, rejouerOffert } from "@/lib/roles";
 
 export default function PageBienEtre() {
   // Consigne : « OK » la ferme pour cette visite, « Ne plus afficher » la masque pour toujours sur le compte
@@ -24,6 +25,19 @@ export default function PageBienEtre() {
   // Calendrier en mode « Saison » (flocon) : les phases s'appellent Printemps, Été, Automne, Hiver
   const [isSnowflakeMode, setIsSnowflakeMode] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  // Statuts qui rejouent sans payer (admin, ambassadrices) : pour eux, pas de frame de paiement, on rejoue direct
+  const [offert, setOffert] = useState(false);
+  useEffect(() => {
+    fetch("/api/auth/me", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setOffert(rejouerOffert(d?.user?.role)))
+      .catch(() => {});
+  }, []);
+  // Clic sur « Rejouer » : les statuts offerts rejouent tout de suite ; les autres passent par la frame de paiement
+  const ouvrirRejouer = () => {
+    if (offert) window.location.href = `${window.location.pathname}?success=true&session_id=${REJOUER_OFFERT}`;
+    else setShowPaymentModal(true);
+  };
   const [wheelKey, setWheelKey] = useState(0);
   // La roue tourne : « Mon rythme » et « Par défaut » ne répondent plus jusqu'à son arrêt
   const [roueTourne, setRoueTourne] = useState(false);
@@ -197,7 +211,7 @@ export default function PageBienEtre() {
                   key={wheelKey} 
                   mode={activeMode} 
                   onTourne={setRoueTourne}
-                  onOpenPayment={() => setShowPaymentModal(true)} 
+                  onOpenPayment={ouvrirRejouer}
                 />
               </div>
             </div>

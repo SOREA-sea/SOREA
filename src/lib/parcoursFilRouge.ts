@@ -17,6 +17,7 @@
 // à l'événement EVENEMENT_PARCOURS (témoin, avertissement, félicitations).
 
 import { preparerJeu } from "./reglagesFilRouge";
+import { lireFuseau } from "./fuseauCompte";
 import { FilRougeItem, devaliderJourFilRouge, getAllFilRouges, getFeature, validerJourFilRouge } from "./favorites-store";
 import { pousserFilRouge } from "./filRougeServeur";
 
@@ -50,6 +51,13 @@ export type ParcoursFilRouge = {
 };
 
 export const aujourdhuiTexte = () => {
+  // Fuseau enregistré du compte si on le connaît (comme le serveur) ; sinon heure locale de l'appareil
+  const fuseau = lireFuseau();
+  if (fuseau) {
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: fuseau, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    } catch {}
+  }
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;

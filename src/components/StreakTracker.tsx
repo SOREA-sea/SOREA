@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { aujourdhuiTexte } from "@/lib/parcoursFilRouge";
+import { EVENEMENT_FUSEAU } from "@/lib/fuseauCompte";
 
 interface StreakTrackerProps {
   // Au lieu d'index de 0 à 6 saisis à la main, on passe les vraies dates de validation 
@@ -20,9 +22,17 @@ const dateLocale = (d: Date) =>
 export default function StreakTracker({ datesValides = [], debutSerie }: StreakTrackerProps) {
   const NOMS_JOURS = ['Di', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sa']; // index de getDay()
 
-  // 1. Obtenir la date du jour actuel
-  const aujourdhui = new Date();
-  aujourdhui.setHours(0, 0, 0, 0);
+  // Quand le fuseau du compte arrive (ParcoursFilRouge le met en cache), on recalcule « aujourd'hui »
+  const [, setTickFuseau] = React.useState(0);
+  React.useEffect(() => {
+    const maj = () => setTickFuseau((t) => t + 1);
+    window.addEventListener(EVENEMENT_FUSEAU, maj);
+    return () => window.removeEventListener(EVENEMENT_FUSEAU, maj);
+  }, []);
+
+  // 1. Date du jour, au fuseau enregistré du compte (comme le serveur), pas à celui de l'appareil
+  const [ya, mo, da] = aujourdhuiTexte().split("-").map(Number);
+  const aujourdhui = new Date(ya, mo - 1, da);
 
   // 2. « Semaine de série » : 7 jours à partir du premier jour de la série (un mercredi si elle a commencé un
   // mercredi). Sans début connu : début de la série en cours, ou aujourd'hui. Passé 7 jours, nouvelle semaine.

@@ -25,7 +25,7 @@ interface WheelSpinnerBienEtreProps {
 export const themesData = [
   {
     name: "Introspection",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Introspection.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/IntrospectionPastel.svg",
     desc: "Plongez au plus profond de vos pensées pour mieux vous comprendre.",
     objectifs: [
       "Découvre tes principes et tes valeurs en te libérant des injonctions sociales et des jugements."
@@ -72,7 +72,7 @@ export const themesData = [
   },
   {
     name: "Gratitude",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Gratitude.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/GratitudePastel.svg",
     desc: "Célébrez les petites victoires et les bonheurs quotidiens.",
     objectifs: [
       "Ouvre ton cœur aux cadeaux simples de la vie.",
@@ -119,7 +119,7 @@ export const themesData = [
   },
   {
     name: "Pleine conscience",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_conscience.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_consciencePastel.svg",
     desc: "Vivez l'instant présent sans jugement.",
     objectifs: [
       "Reste ancré ici et maintenant.",
@@ -166,7 +166,7 @@ export const themesData = [
   },
   {
     name: "Intelligence émotionnelle",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnelle.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnellePastel.svg",
     desc: "Accueillez et comprenez le message derrière chaque émotion.",
     objectifs: [
       "Nomme précisément ce que tu ressens.",
@@ -401,7 +401,7 @@ export const themesData = [
   },
   {
     name: "Vision & Projection",
-    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_Projection.svg",
+    iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_ProjectionPastel.svg",
     desc: "Clarifiez vos rêves et planifiez l'avenir en toute sérénité.",
     objectifs: [
       "Évite de t'éparpiller et choisis la priorité absolue du moment.",
@@ -668,6 +668,10 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
   const idleRafRef = useRef<number | null>(null);
 
   const theme = THEMES[themeActif];
+
+  // Icône d'une case selon le thème : en « pop », la variante « Pop » remplace la variante « Pastel ».
+  // Les icônes sans variante Pop (nom sans « Pastel ») restent inchangées.
+  const iconPourTheme = (p?: string) => (p && themeActif === 'pop' ? p.replace('Pastel.svg', 'Pop.svg') : p);
 
   // Thèmes dessinés sur la roue : ceux du mode choisi (en « Cycles menstruels », ceux de la phase en cours),
   // c'est-à-dire les mêmes que ceux du tirage. La roue a autant de cases que la liste a de thèmes.
@@ -939,8 +943,14 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
         {/* SOCLE INTÉGRÉ DANS LE GROUPE */}
         <div className="absolute top-[135px] left-1/2 -translate-x-1/2 flex flex-col items-center justify-center z-0">
           <div
-            className="relative w-[161.93px] h-[311px] flex justify-center items-end pb-[10px] drop-shadow-[0px_38px_26px_rgba(0,0,0,0.25)] transition-colors duration-500"
-            style={{ backgroundColor: theme.socle, clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)' }}
+            className="relative w-[161.93px] h-[311px] flex justify-center items-end pb-[10px] transition-colors duration-500"
+            style={{
+              backgroundColor: theme.socle,
+              clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
+              // Ombre vers le bas + deux ombres latérales (gauche + droite) du support « SOREA » pour un effet 3D.
+              // Volontairement claires. Régler les deux latérales : décalage horizontal ±18px, vertical 10px, flou 12px, intensité 0.16.
+              filter: 'drop-shadow(0px 38px 26px rgba(0,0,0,0.25)) drop-shadow(-18px 10px 12px rgba(0,0,0,0.16)) drop-shadow(18px 10px 12px rgba(0,0,0,0.16))',
+            }}
           >
             <div className="absolute inset-0 bg-gradient-to-b from-black/25 to-transparent pointer-events-none"></div>
             <span
@@ -985,7 +995,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
                     className="absolute w-[25px] h-[25px] flex justify-center items-center"
                     style={{ transform: `rotate(${i * largeurCase + largeurCase / 2}deg) translateY(-115px)` }}
                   >
-                    <img src={themeObj.iconPath} alt={themeObj.name} className="w-full h-full object-contain" />
+                    <img src={iconPourTheme(themeObj.iconPath)} alt={themeObj.name} className="w-full h-full object-contain" />
                   </div>
                 ))}
               </div>
@@ -1046,7 +1056,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
           categorie="bien-etre"
           carteRef={carteRef}
           masquee={choixUtilisateur === 'non'}
-          iconPath={resultatGagnant?.iconPath}
+          iconPath={iconPourTheme(resultatGagnant?.iconPath)}
           nom={resultatGagnant?.name}
           description={(themesRoue.find((t) => t.name === resultatGagnant?.name) ?? themesData.find((t) => t.name === resultatGagnant?.name))?.desc}
           defiDuJour={resultatGagnant?.defiDuJour}

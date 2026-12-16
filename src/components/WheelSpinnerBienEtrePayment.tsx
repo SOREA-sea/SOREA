@@ -104,7 +104,7 @@ export default function WheelSinnerBienEtrePayment({
         {/* Image centrale de la roue */}
         <div className="my-1 flex items-center justify-center">
           <img
-            src="/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead1.svg"
+            src="/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead_Pastel.svg"
             alt="Roue Bien-être"
             className="w-32 h-32 object-contain drop-shadow-md"
           />

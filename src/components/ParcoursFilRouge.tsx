@@ -35,6 +35,7 @@ import { getAllFilRouges } from "@/lib/favorites-store";
 import { synchroniserFilRouge } from "@/lib/syncFilRouge";
 import { synchroniserWS, verrouDuJour } from "@/lib/wheelSpinnerServeur";
 import { EXTENSION_DROITE, EXTENSION_ECART, EXTENSION_HAUT, EXTENSION_TAILLE, useExtensionAmbianceVisible } from "@/components/ExtensionAmbiance";
+import { synchroniserFuseau } from "@/lib/fuseauCompte";
 
 const VIOLET = "var(--color-SOREA-V1)";
 const nomJeu = (cle: string) => NOM_JEU[cle] ?? cle;
@@ -191,6 +192,12 @@ export default function ParcoursFilRouge() {
       window.removeEventListener("beforeunload", avantFermeture);
     };
   }, [dansLeJeu]);
+
+  // Au chargement (ce composant est monté sur toutes les pages) : met en cache le fuseau enregistré du compte,
+  // pour que « aujourd'hui » (streak, calendrier, Todo-List, Fil Rouge) se calcule sur ce fuseau et non sur l'appareil.
+  useEffect(() => {
+    synchroniserFuseau();
+  }, []);
 
   // Menu du témoin : se ferme au clic ailleurs ou avec Échap
   useEffect(() => {
@@ -635,16 +642,15 @@ export default function ParcoursFilRouge() {
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-            <h2 className="text-2xl font-bold text-[#592592]">Tu es en plein Fil Rouge</h2>
+            <h2 className="text-2xl font-bold text-[#592592]">Tu quittes ton jeu en cours</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
               Le jeu <strong style={{ color: VIOLET }}>{nomJeu(parcours.etapes[parcours.termines])}</strong>{" "}n&apos;est pas encore
-              terminé. Les jeux déjà faits sont gardés et tu pourras reprendre ici plus tard.
+              terminé. Pas d&apos;inquiétude : les jeux déjà faits sont gardés et tu pourras reprendre ici quand tu veux.
             </p>
-            <p className="text-sm font-semibold mt-3 leading-relaxed" style={{ color: "var(--color-SOREA-R1)" }}>
-              ⚠️ Si ton Fil Rouge n&apos;est pas terminé avant minuit, ta journée ne sera pas validée et ta série repartira de
-              zéro.
+            <p className="text-sm text-gray-500 mt-3 leading-relaxed">
+              Pour valider ta journée et faire grandir ta série, il te suffit de terminer ta routine avant la fin de la journée 💜
             </p>
-            {boutons({ texte: "Continuer mon jeu", action: () => setDepartVers(null) }, { texte: "Quitter quand même", action: partirQuandMeme })}
+            {boutons({ texte: "Continuer mon jeu", action: () => setDepartVers(null) }, { texte: "Sortir, je reviendrai", action: partirQuandMeme })}
           </>,
           () => setDepartVers(null)
         )}

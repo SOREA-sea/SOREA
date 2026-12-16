@@ -104,7 +104,7 @@ export default function WheelSpinnerSportPayment({
         {/* Image centrale de la roue */}
         <div className="my-0 flex items-center justify-center">
           <img
-            src="/image_Design-SOREA/image_Wheel-Spinner/WS_SportHead1.svg"
+            src="/image_Design-SOREA/image_Wheel-Spinner/WS_SportHead_Pastel.svg"
             alt="Roue Sport"
             className="w-32 h-32 object-contain drop-shadow-md"
           />

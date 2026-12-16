@@ -12,28 +12,28 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
   Printemps: [
     {
       name: "Introspection",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Introspection.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/IntrospectionPastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Gratitude",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Gratitude.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/GratitudePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Pleine conscience",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_conscience.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_consciencePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Intelligence émotionnelle",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnelle.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnellePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
@@ -68,7 +68,7 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
     },
     {
       name: "Vision & Projection",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_Projection.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_ProjectionPastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
@@ -85,28 +85,28 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
   Été: [
     {
       name: "Introspection",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Introspection.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/IntrospectionPastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Gratitude",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Gratitude.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/GratitudePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Pleine conscience",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_conscience.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_consciencePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Intelligence émotionnelle",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnelle.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnellePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
@@ -141,7 +141,7 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
     },
     {
       name: "Vision & Projection",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_Projection.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_ProjectionPastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
@@ -158,28 +158,28 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
   Automne: [
     {
       name: "Introspection",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Introspection.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/IntrospectionPastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Gratitude",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Gratitude.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/GratitudePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Pleine conscience",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_conscience.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_consciencePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Intelligence émotionnelle",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnelle.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnellePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
@@ -214,7 +214,7 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
     },
     {
       name: "Vision & Projection",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_Projection.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_ProjectionPastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
@@ -231,28 +231,28 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
   Hiver: [
     {
       name: "Introspection",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Introspection.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/IntrospectionPastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Gratitude",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Gratitude.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/GratitudePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Pleine conscience",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_conscience.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Pleine_consciencePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
     },
     {
       name: "Intelligence émotionnelle",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnelle.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Intelligence_émotionnellePastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]
@@ -287,7 +287,7 @@ export const cycleThemesData: Record<Phase, CycleWheelTheme[]> = {
     },
     {
       name: "Vision & Projection",
-      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_Projection.svg",
+      iconPath: "/image_Design-SOREA/image_Wheel-Spinner/Vision_&_ProjectionPastel.svg",
       desc: "Phase Folliculaire : Énergie montante et renouveau.",
       objectifs: ["Explore de nouvelles idées et projets."],
       defis: ["Note trois objectifs pour le cycle qui commence."]

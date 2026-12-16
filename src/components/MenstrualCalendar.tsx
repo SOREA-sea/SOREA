@@ -36,6 +36,7 @@ import {
   signalerJeuTermine,
   type EtatEngagement,
 } from "@/lib/parcoursFilRouge";
+import { EVENEMENT_FUSEAU } from "@/lib/fuseauCompte";
 import {
   EVENEMENT_TODOS,
   cleQuotidien,
@@ -222,7 +223,7 @@ const visibleAuQuotidien = (tache: TodoItem, jour: string | null) => {
 // Outils de l'onglet Bien-être, dans l'ordre du carrousel (3 affichés à la fois, en boucle)
 const OUTILS_BIEN_ETRE = [
   { nom: "Miroir", src: "/image_Design-SOREA/miroir.svg", taille: 100 },
-  { nom: "Wheel-Spinner", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être1.svg", taille: 115 },
+  { nom: "Wheel-Spinner", src: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être_Pastel.svg", taille: 115 },
   { nom: "Visualisation", src: "/image_Design-SOREA/Appareil_photo.svg", taille: 75 },
   { nom: "Fil Rouge", src: "/image_icone/FilRouge123.svg", taille: 95 }, // cliquable, lien à brancher plus tard
 ];
@@ -1064,12 +1065,20 @@ export default function MenstrualCalendar() {
     const c = compteFilRouge(t, jour);
     return !!c && c.faits < c.total;
   };
-  const [avertissementFR, setAvertissementFR] = useState<'supprimer' | 'retirer' | 'doublon' | 'incomplet' | null>(null);
+  const [avertissementFR, setAvertissementFR] = useState<'supprimer' | 'retirer' | 'doublon' | 'incomplet' | 'verrouille' | null>(null);
   // Pour 'incomplet' : jeux faits ce jour-là, titre du Fil Rouge de la tâche, jour de la tâche
   const [jeuxRestantsFR, setJeuxRestantsFR] = useState<{ faits: number; total: number; titre: string; jour: string } | null>(null);
   const tacheVerrouillee = (t?: TodoItem) => {
     const e = engagementActif(engagementFR);
     return !!t?.engagementFilRouge && !!e && t.engagementFilRouge === e.filRougeId;
+  };
+  // Tâche liée à un Fil Rouge (en série ou non), y compris un défi de roue de la routine : une fois ses jeux du jour
+  // terminés, sa case se coche toute seule et ne se décoche plus (sinon la série du jour serait perdue).
+  const estTacheFilRouge = (t?: TodoItem) =>
+    !!(t && (t.jeu?.type === 'filrouge' || t.engagementFilRouge || t.defiRoueFilRouge || t.filRougeDefi));
+  const filRougeComplet = (t: TodoItem, jour: string | null) => {
+    const c = compteFilRouge(t, jour);
+    return !!c && c.total > 0 && c.faits >= c.total;
   };
 
   // L'engagement change (lancement, jeu terminé, abandon, minuit…) : Quotidien et Todo-List suivent
@@ -1084,14 +1093,45 @@ export default function MenstrualCalendar() {
       setTodosByDate((prev) => synchroTodosEngagement(prev, e));
     };
     window.addEventListener(EVENEMENT_PARCOURS, synchroniser);
+    window.addEventListener(EVENEMENT_FUSEAU, synchroniser); // fuseau du compte connu : « aujourd'hui » recalculé
     window.addEventListener('storage', synchroniser);
     window.addEventListener('focus', synchroniser);
     return () => {
       window.removeEventListener(EVENEMENT_PARCOURS, synchroniser);
+      window.removeEventListener(EVENEMENT_FUSEAU, synchroniser);
       window.removeEventListener('storage', synchroniser);
       window.removeEventListener('focus', synchroniser);
     };
   }, []);
+
+  // Fil Rouge : dès que tous les jeux du jour sont terminés, la tâche se coche toute seule — l'utilisatrice n'a pas
+  // à la cocher, et la case restera verrouillée (voir toggleTodo). La série du jour est acquise par le jeu lui-même.
+  useEffect(() => {
+    const jour = aujourdhuiTexte();
+    const actifs = quotidiensActifs(jour);
+    const quotFRComplets = quotidienTodos.filter(
+      (q) => actifs.includes(q.id) && estTacheFilRouge(q) && filRougeComplet(q, jour)
+    );
+    setTodosByDate((prev) => {
+      const dayList = prev[jour] || [];
+      let change = false;
+      let maj = dayList.map((t) => {
+        if (!t.completed && estTacheFilRouge(t) && filRougeComplet(t, jour)) {
+          change = true;
+          return { ...t, completed: true };
+        }
+        return t;
+      });
+      // Tâche Fil Rouge venue du Quotidien, pas encore inscrite dans le jour : on l'ajoute, cochée
+      for (const q of quotFRComplets) {
+        if (!maj.some((t) => t.id === q.id)) {
+          maj = [...maj, { ...q, periodes: undefined, exclus: undefined, completed: true }];
+          change = true;
+        }
+      }
+      return change ? { ...prev, [jour]: maj } : prev;
+    });
+  }, [parcoursFR, parcoursLibreFR, quotidienTodos]);
   const [loggedUser, setLoggedUser] = useState<{ id: string; email: string } | null>(null);
   // Jour et mois de son anniversaire (donnés à l'inscription) : gâteau et feu d'artifice ce jour-là, chaque année
   const [anniversaire, setAnniversaire] = useState<{ mois: number; jour: number } | null>(null);
@@ -1850,6 +1890,12 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       }
       // Tâche du Quotidien un jour à venir : elle ne se coche pas encore
       if (tache && quotidienAVenir(tache, selectedTodoDate)) return;
+      // Fil Rouge (en série ou non) : une fois validée (jeux du jour terminés), la case ne se décoche plus.
+      // Un décochage par erreur ferait perdre la série du jour. Elle peut rejouer autant qu'elle le souhaite.
+      if (tache && tache.completed && estTacheFilRouge(tache)) {
+        setAvertissementFR('verrouille');
+        return;
+      }
       // Défi de la roue du jour coché : jeu de la roue accompli dans le Fil Rouge ; décoché : il ne compte plus
       // (placé au Quotidien, il ne compte que le jour du tirage)
       const aujourdhui = aujourdhuiTexte();
@@ -2438,7 +2484,7 @@ return (
     >
       {/* Engagement Fil Rouge : petit avertissement en douceur (suppression, retrait, doublon) */}
       {/* « incomplet » : pour toute tâche Fil Rouge, en série ou non (pas besoin d'engagement) */}
-      {avertissementFR && (engagementFR || avertissementFR === 'incomplet') && typeof document !== 'undefined' &&
+      {avertissementFR && (engagementFR || avertissementFR === 'incomplet' || avertissementFR === 'verrouille') && typeof document !== 'undefined' &&
         createPortal(
           <div
             className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
@@ -2456,12 +2502,18 @@ return (
                 {avertissementFR === 'doublon'
                   ? 'Déjà dans ton Quotidien 💜'
                   : avertissementFR === 'incomplet'
-                    ? 'Encore un peu de chemin 💜'
-                    : 'Ton Fil Rouge t\'accompagne 💜'}
+                    ? (jeuxRestantsFR && jeuxRestantsFR.jour > aujourdhuiTexte() ? 'Chaque chose en son temps 💜' : 'Encore un peu de chemin 💜')
+                    : avertissementFR === 'verrouille'
+                      ? 'C\'est validé pour aujourd\'hui 💜'
+                      : 'Ton Fil Rouge t\'accompagne 💜'}
               </h2>
               <p className="text-sm text-gray-700 mt-3 leading-relaxed">
-                {avertissementFR === 'incomplet'
-                  ? `Termine ta routine « ${jeuxRestantsFR?.titre ?? ''} » pour pouvoir valider cette tâche.`
+                {avertissementFR === 'verrouille'
+                  ? `Tu as terminé cette tâche aujourd'hui : elle se coche toute seule et reste cochée, pour que ta série soit bien à l'abri. Tu peux rejouer autant de fois que tu veux, ça ne changera rien.`
+                  : avertissementFR === 'incomplet'
+                  ? (jeuxRestantsFR && jeuxRestantsFR.jour > aujourdhuiTexte()
+                    ? `Cette journée n'est pas encore arrivée. Termine d'abord celle d'aujourd'hui, tranquillement — tu entameras celle-ci le moment venu.`
+                    : `Termine ta routine « ${jeuxRestantsFR?.titre ?? ''} » pour pouvoir valider cette tâche.`)
                   : avertissementFR === 'doublon'
                   ? `« ${engagementFR?.titre} » a été ajouté tout seul à ton Quotidien quand tu t'es engagée : pas besoin de l'ajouter une deuxième fois.`
                   : avertissementFR === 'retirer'
@@ -2474,7 +2526,7 @@ return (
                   {`Aujourd'hui : ${jeuxRestantsFR.faits} jeu${jeuxRestantsFR.faits > 1 ? 'x' : ''} terminé${jeuxRestantsFR.faits > 1 ? 's' : ''} sur ${jeuxRestantsFR.total}.`}
                 </p>
               )}
-              {avertissementFR !== 'doublon' && avertissementFR !== 'incomplet' && (
+              {avertissementFR !== 'doublon' && avertissementFR !== 'incomplet' && avertissementFR !== 'verrouille' && (
                 <p className="text-xs text-gray-500 mt-3 leading-relaxed">
                   Pour arrêter ton Fil Rouge, utilise « Abandonner » dans le témoin en haut à droite (le symbole 123).
                 </p>
@@ -3061,9 +3113,9 @@ return (
                       >
                         {[
                           // Couleur choisie pour chaque roue sur /Wheel-Spinner (pastel ou pop) : la tête suit ce choix
-                          { nom: "Nutrition", categorie: 'nutrition' as const, src: `/image_Design-SOREA/image_Wheel-Spinner/WS_NutritionHead${themeRoue('Nutrition') === 'pop' ? 2 : 1}.svg`, verrouillee: isNutritionLocked },
-                          { nom: "Bien-être", categorie: 'bien-etre' as const, src: `/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead${themeRoue('BienEtre') === 'pop' ? 2 : 1}.svg`, verrouillee: false },
-                          { nom: "Sport", categorie: 'sport' as const, src: `/image_Design-SOREA/image_Wheel-Spinner/WS_SportHead${themeRoue('Sport') === 'pop' ? 2 : 1}.svg`, verrouillee: isSportLocked },
+                          { nom: "Nutrition", categorie: 'nutrition' as const, src: `/image_Design-SOREA/image_Wheel-Spinner/WS_NutritionHead${themeRoue('Nutrition') === 'pop' ? '_Pop' : '_Pastel'}.svg`, verrouillee: isNutritionLocked },
+                          { nom: "Bien-être", categorie: 'bien-etre' as const, src: `/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead${themeRoue('BienEtre') === 'pop' ? '_Pop' : '_Pastel'}.svg`, verrouillee: false },
+                          { nom: "Sport", categorie: 'sport' as const, src: `/image_Design-SOREA/image_Wheel-Spinner/WS_SportHead${themeRoue('Sport') === 'pop' ? '_Pop' : '_Pastel'}.svg`, verrouillee: isSportLocked },
                         ].map((roue) => (
                           <button
                             key={roue.nom}
@@ -3310,12 +3362,15 @@ return (
                               className={`absolute inset-0 h-full w-full opacity-0 ${
                                 sousTaches.length > 0 ||
                                 (!todo.completed && filRougeIncomplet(todo, selectedTodoDate)) ||
+                                (todo.completed && estTacheFilRouge(todo)) ||
                                 quotidienAVenir(todo, selectedTodoDate)
                                   ? "cursor-default"
                                   : "cursor-pointer"
                               }`}
                               title={
-                                !todo.completed && filRougeIncomplet(todo, selectedTodoDate)
+                                todo.completed && estTacheFilRouge(todo)
+                                  ? "Tâche validée aujourd'hui : elle reste cochée pour protéger ta série"
+                                  : !todo.completed && filRougeIncomplet(todo, selectedTodoDate)
                                   ? "Termine ta routine pour pouvoir valider cette tâche"
                                   : quotidienAVenir(todo, selectedTodoDate)
                                   ? "Tâche du Quotidien : elle se cochera le jour venu"
@@ -3410,7 +3465,7 @@ return (
                                     <img
                                       src={`/image_Design-SOREA/image_Wheel-Spinner/${
                                         todo.category === 'sport' ? 'WS_SportHead' : todo.category === 'nutrition' ? 'WS_NutritionHead' : 'WS_BienEtreHead'
-                                      }${themeRoue(todo.category === 'sport' ? 'Sport' : todo.category === 'nutrition' ? 'Nutrition' : 'BienEtre') === 'pop' ? 2 : 1}.svg`}
+                                      }${themeRoue(todo.category === 'sport' ? 'Sport' : todo.category === 'nutrition' ? 'Nutrition' : 'BienEtre') === 'pop' ? '_Pop' : '_Pastel'}.svg`}
                                       alt=""
                                       className="inline-block object-contain"
                                       style={{ width: 32, height: 32, marginRight: 6, verticalAlign: "middle" }} // taille des têtes de roue
@@ -3480,6 +3535,11 @@ return (
                                 {content}
                               </a>
                             );
+                          }
+                          // Tâche Fil Rouge : lance le premier jeu de ce Fil Rouge.
+                          // Jour à venir : pas de lien, on ne joue pas en avance (on termine d'abord aujourd'hui).
+                          if (todo.jeu?.type === 'filrouge' && !!selectedTodoDate && selectedTodoDate > aujourdhuiTexte()) {
+                            return <div className="min-w-0">{content}</div>;
                           }
                           // Tâche Fil Rouge : lance le premier jeu de ce Fil Rouge
                           if (todo.jeu?.type === 'filrouge') {

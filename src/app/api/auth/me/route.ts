@@ -29,6 +29,7 @@ export async function GET() {
             trialEndsAt: true,
             subscriptionStatus: true,
             birthDate: true, // anniversaire : gâteau et feu d'artifice ce jour-là dans le calendrier
+            timezone: true, // fuseau enregistré : le client calcule « aujourd'hui » dessus (streak, calendrier, Todo-List)
           }
         },
       },

@@ -19,19 +19,19 @@ import AuthRequiredModal from "@/components/AuthRequiredModal";
 
 const wheelDataConfig = {
   "bien-etre": {
-    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être1.svg",
+    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_Bien-être_Pastel.svg",
     title: "Cultive ta paix intérieure",
     desc: "Développe un bien-être durable en apprenant à mieux te connaître, à renforcer ton équilibre émotionnel et à cultiver des habitudes positives qui permettront de révéler ton plein potentiel.",
     href: "/Wheel-Spinner/BienEtre",
   },
   sport: {
-    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_Sport1.svg",
+    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_Sport_Pastel.svg",
     title: "Active ton corps",
     desc: "Fait du mouvement ton allié du bien-être. Bouge à ton rythme, renforce ton corps et booste ton énergie pour révéler pleinement ton potentiel.",
     href: "/Wheel-Spinner/Sport",
   },
   nutrition: {
-    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_Nutrition1.svg",
+    img: "/image_Design-SOREA/image_Wheel-Spinner/WS_Nutrition_Pastel.svg",
     title: "Nourri ton équilibre",
     desc: "Écoute ton corps et adopte une alimentation bienveillante pour découvrir ce qui te fait du bien. Repère tes besoins, sans pression ni culpabilité.",
     href: "/Wheel-Spinner/Nutrition",
@@ -160,7 +160,7 @@ export default function MiroirDesAffirmations() {
     // « Mon potentiel intérieur » : mis en commentaire
     /*
     {
-      img: "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead1.svg",
+      img: "/image_Design-SOREA/image_Wheel-Spinner/WS_BienEtreHead_Pastel.svg",
       alt: "Wheel-Spinner",
       imgWidth: "280px",
       title: "Mon potentiel intérieur",

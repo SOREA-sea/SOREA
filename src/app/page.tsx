@@ -177,7 +177,7 @@ export default function Home() {
                 {/* Carte/Encadré translucide "Exemple de défis" */}
                 <div className="w-full max-w-[340px] bg-[#D6BBFF]/60 rounded-[8px] p-3 px-4 flex items-center gap-3">
                   <Image
-                    src="/image_Design-SOREA/image_Wheel-Spinner/Introspection.svg"
+                    src="/image_Design-SOREA/image_Wheel-Spinner/IntrospectionPastel.svg"
                     alt="icône Introspection"
                     width={50}
                     height={50}
