@@ -197,7 +197,6 @@ export default function FilRougeVedette({ item, onEdit, onDelete }: Props) {
           titre={item.title}
           objectif={item.objectif}
           imagePour="/image_Design-SOREA/PourFilRougeFavoris.svg"
-          taille={44}
           couleurTitre={BLANC_TITRE}
           couleurObjectif={BLANC_TEXTE}
         />
@@ -228,7 +227,7 @@ export default function FilRougeVedette({ item, onEdit, onDelete }: Props) {
             writingMode: "vertical-rl",
             transform: "rotate(180deg)",
             letterSpacing: "0.35em",
-            fontSize: 18,
+            fontSize: 19,
             color: BLANC_TEXTE,
             opacity: 0.75,
           }}

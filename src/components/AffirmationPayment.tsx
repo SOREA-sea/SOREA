@@ -25,7 +25,7 @@ interface AffirmationPaymentProps {
 const px = (n: number) => `${(n / 10.16).toFixed(3)}cqw`;
 const L = (x: number) => `${((x / 1016) * 100).toFixed(3)}%`;
 const T = (y: number) => `${((y / 1238) * 100).toFixed(3)}%`;
-const POLICE = "Inter, ui-sans-serif, system-ui, sans-serif";
+const POLICE = "'Satoshi', sans-serif";
 
 export default function AffirmationPayment({
   isOpen = true,

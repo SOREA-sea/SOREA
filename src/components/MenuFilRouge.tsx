@@ -11,23 +11,32 @@ export function TitreFilRouge({
   titre,
   objectif,
   imagePour,
-  taille,
   couleurTitre,
   couleurObjectif,
 }: {
   titre: string;
   objectif?: string;
   imagePour: string; // PourFilRougeFavoris.svg (carte violette du favori) ou PourFilRouge.svg (cartes claires)
-  taille: number; // px
   couleurTitre: string;
   couleurObjectif: string;
 }) {
-  const police: React.CSSProperties = {
+  // Échelle SOREA « Équilibré » : le Fil Rouge n'utilise pas le grand Boska.
+  // Titre = 2e Boska (28px) ; objectif = Satoshi 19px.
+  const styleTitre: React.CSSProperties = {
     fontFamily: "var(--font-boska), serif",
     fontWeight: 700,
-    fontSize: taille,
-    lineHeight: 1.12,
+    fontSize: 28,
+    lineHeight: 1.2,
     letterSpacing: "0.02em",
+    margin: 0,
+    overflowWrap: "anywhere",
+  };
+  const styleObjectif: React.CSSProperties = {
+    fontFamily: "var(--font-satoshi), sans-serif",
+    fontWeight: 400,
+    fontSize: 19,
+    lineHeight: 1.5,
+    letterSpacing: "0.01em",
     margin: 0,
     overflowWrap: "anywhere",
   };
@@ -35,12 +44,12 @@ export function TitreFilRouge({
     <>
       {/* Bloc à la largeur du titre : « pour » centré par rapport à lui */}
       <div className="flex flex-col self-start max-w-full">
-        <h2 className="uppercase" style={{ ...police, color: couleurTitre }}>
+        <h2 className="uppercase" style={{ ...styleTitre, color: couleurTitre }}>
           {titre || "Sans titre"}
         </h2>
         <img src={imagePour} alt="pour" className="self-center object-contain" style={{ width: 88, height: 31, marginTop: 12 }} />
       </div>
-      <p style={{ ...police, color: couleurObjectif, marginTop: 12 }}>{objectif || "—"}</p>
+      <p style={{ ...styleObjectif, color: couleurObjectif, marginTop: 12 }}>{objectif || "—"}</p>
     </>
   );
 }

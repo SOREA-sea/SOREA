@@ -223,7 +223,7 @@ export default function FavoritesPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="inline-flex items-center rounded-full bg-purple-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-purple-700">
+                        <span className="inline-flex items-center rounded-full bg-purple-100 px-3 py-1 text-[13px] font-semibold uppercase tracking-[0.18em] text-purple-700">
                           Pack
                         </span>
                         <span className="text-xs text-foreground/50 uppercase tracking-[0.18em]">

@@ -75,7 +75,7 @@ export default function CarteDefi({
       <div className="flex items-center justify-center gap-[6px] mb-[20px] relative">
         {/*Titre du défi*/}
         <strong
-          className="text-[22px] font-[800] text-center transition-colors duration-500"
+          className="sorea-sous-titre text-center transition-colors duration-500"
           style={{ color: couleurs.titre }}
         >
           {nom}
@@ -88,7 +88,7 @@ export default function CarteDefi({
             className="w-[18px] h-[18px] transition-transform duration-200 group-hover:scale-110"
           />
           <div
-            className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-300 absolute bottom-[125%] left-1/2 -translate-x-1/2 w-[220px] rounded-[8px] px-[12px] py-[10px] text-[12px] leading-[1.4] text-white font-normal text-center shadow-lg z-20"
+            className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-300 absolute bottom-[125%] left-1/2 -translate-x-1/2 w-[220px] rounded-[8px] px-[12px] py-[10px] text-[13px] leading-[1.4] text-white font-normal text-center shadow-lg z-20"
             style={{ backgroundColor: bulle }}
           >
             {description}
@@ -100,15 +100,15 @@ export default function CarteDefi({
         </div>
       </div>
 
-      <div className="text-[20px] font-semibold text-[var(--text-Ecriture)] text-center mb-[20px] leading-[1.4] px-[10px]">
+      <div className="text-[19px] font-semibold text-[var(--text-Ecriture)] text-center mb-[20px] leading-[1.4] px-[10px]">
         <span>Défi du jour :</span> <br />
-        <span className="text-[20px] text-left font-medium mt-1 inline-block">{defiDuJour}</span>
+        <span className="text-[19px] text-left font-medium mt-1 inline-block">{defiDuJour}</span>
       </div>
 
       <img src={couleurs.separateur} alt="Séparateur" className="w-full my-[15px] object-contain" />
 
-      <div className="text-[15px] font-[600] text-[#1A1A1A] text-center mb-[15px]">Objectif</div>
-      <ul className="text-[15px] leading-[1.6] text-[#333333] pl-[20px] m-0 list-disc">
+      <div className="text-[16px] font-[600] text-[#1A1A1A] text-center mb-[15px]">Objectif</div>
+      <ul className="text-[19px] leading-[1.6] text-[#333333] pl-[20px] m-0 list-disc">
         {objectifs.map((obj, i) => (
           <li key={i} className="font-medium mb-[12px]">{obj}</li>
         ))}

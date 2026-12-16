@@ -87,7 +87,7 @@ export default function Footer() {
     };
 
     return (
-        <footer style={STYLE_PLEINE_LARGEUR} className="relative left-1/2 right-1/2 bg-[radial-gradient(circle_at_92%_7%,rgba(255,128,196,0.72)_0,rgba(255,128,196,0)_20%),radial-gradient(circle_at_58%_38%,rgba(170,204,220,0.95)_0,rgba(170,204,220,0)_32%),radial-gradient(circle_at_39%_64%,rgba(231,176,241,0.75)_0,rgba(231,176,241,0)_29%),linear-gradient(105deg,#eef2f8_0%,#B6C0F8_31%,#E7B0F1_55%,#AACCDC_78%,#e9eef4_100%)] px-5 py-6 font-['Inria_Sans'] text-[#201a2b] shadow-sm sm:px-7 sm:py-8 lg:px-9">
+        <footer style={STYLE_PLEINE_LARGEUR} className="relative left-1/2 right-1/2 bg-[radial-gradient(circle_at_92%_7%,rgba(255,128,196,0.72)_0,rgba(255,128,196,0)_20%),radial-gradient(circle_at_58%_38%,rgba(170,204,220,0.95)_0,rgba(170,204,220,0)_32%),radial-gradient(circle_at_39%_64%,rgba(231,176,241,0.75)_0,rgba(231,176,241,0)_29%),linear-gradient(105deg,#eef2f8_0%,#B6C0F8_31%,#E7B0F1_55%,#AACCDC_78%,#e9eef4_100%)] px-5 py-6 text-[#201a2b] shadow-sm sm:px-7 sm:py-8 lg:px-9">
             <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-8 sm:px-8 lg:px-12">
                 <div className="grid gap-8 rounded-lg bg-white/55 p-5 backdrop-blur-md sm:p-7 lg:grid-cols-[1.05fr_1fr_1fr_1.4fr_72px] lg:items-start">
                     <div className="flex flex-col items-start gap-5">
@@ -103,7 +103,7 @@ export default function Footer() {
                     </div>
 
                     <div className="flex flex-col gap-3">
-                        <h3 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#201a2b]/45">Navigation</h3>
+                        <h3 className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#201a2b]/45">Navigation</h3>
                         <div className="flex flex-col gap-1.5 text-sm font-medium leading-snug">
                             {navLinks.map(({ href, label }) => (
                                 <Link
@@ -119,7 +119,7 @@ export default function Footer() {
                     </div>
 
                     <div className="flex flex-col gap-3">
-                        <h3 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#201a2b]/45">Information</h3>
+                        <h3 className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#201a2b]/45">Information</h3>
                         <div className="flex flex-col gap-1.5 text-sm font-medium leading-snug">
                             {infoLinks.map(({ href, label }) => (
                                 <Link
@@ -135,7 +135,7 @@ export default function Footer() {
                     </div>
 
                     <div className="flex flex-col gap-3">
-                        <h3 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#201a2b]/45">Moyens de paiement</h3>
+                        <h3 className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#201a2b]/45">Moyens de paiement</h3>
                         <div className="flex flex-wrap items-center gap-2 pt-1">
                             <div className="flex h-7 w-11 items-center justify-center rounded bg-white p-1 shadow-sm border border-gray-100">
                                 <Image src="/image_icone/PaymentVISA.svg" alt="Visa" width={32} height={20} className="h-4 w-auto object-contain" />
@@ -150,7 +150,7 @@ export default function Footer() {
                                 <Image src="/image_icone/PaymentGooglePay.svg" alt="Google Pay" width={32} height={20} className="h-8 w-auto object-contain" />
                             </div>
                             <div className="flex h-7 w-11 items-center justify-center rounded bg-white p-1 shadow-sm border border-gray-100">
-                                <Image src="/image_icone/PaymentPaypal.svg" alt="PayPal" width={32} height={20} className="h-10 w-auto object-contain" />
+                                <Image src="/image_icone/PaymentPayPal.svg" alt="PayPal" width={32} height={20} className="h-10 w-auto object-contain" />
                             </div>
                         </div>
                     </div>

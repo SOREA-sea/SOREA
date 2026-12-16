@@ -119,9 +119,9 @@ export default function SuiviQuotidien() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr>
-                                <th className="text-[11px] font-bold text-gray-400 pb-3 w-1/3">Habitude</th>
+                                <th className="text-[13px] font-bold text-gray-400 pb-3 w-1/3">Habitude</th>
                                 {joursSemaine.map((jour) => (
-                                    <th key={jour} className="text-[11px] font-bold text-gray-400 text-center pb-3 px-1">
+                                    <th key={jour} className="text-[13px] font-bold text-gray-400 text-center pb-3 px-1">
                                         {jour}
                                     </th>
                                 ))}
@@ -202,7 +202,7 @@ export default function SuiviQuotidien() {
                     })}
                 </div>
 
-                <div className="mt-4 text-[11px] text-gray-400 flex items-center gap-1">
+                <div className="mt-4 text-[13px] text-gray-400 flex items-center gap-1">
                     <span>Filtre actif :</span>
                     <span>{humeurs.find(h => h.id === humeurActive)?.emoji || "Aucun"}</span>
                 </div>

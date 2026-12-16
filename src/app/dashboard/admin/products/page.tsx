@@ -719,7 +719,7 @@ export default function AdminProductsPage() {
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">
+            <span className="px-3 py-1 rounded-full text-[13px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">
               Admin
             </span>
           </div>
@@ -1185,7 +1185,7 @@ export default function AdminProductsPage() {
                           <div className="-mt-[1px] flex items-center gap-2.5 whitespace-nowrap rounded-[5px] border border-[#9CA3AF] bg-white px-3 py-2 text-[13px] font-normal text-[#1F2937] shadow-[0_3px_8px_rgba(0,0,0,0.14)]">
                             <span
                               style={{ backgroundColor: "#E85D04" }}
-                              className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[2px] text-[12px] font-bold leading-none text-white"
+                              className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[2px] text-[13px] font-bold leading-none text-white"
                             >
                               !
                             </span>
@@ -1477,7 +1477,7 @@ export default function AdminProductsPage() {
                                 }
                               />
                             ) : (
-                              <div className="w-full h-full bg-purple-100/60 flex items-center justify-center text-[10px] text-purple-400 font-semibold">
+                              <div className="w-full h-full bg-purple-100/60 flex items-center justify-center text-[13px] text-purple-400 font-semibold">
                                 Vide
                               </div>
                             )}
@@ -1709,7 +1709,7 @@ export default function AdminProductsPage() {
                         <p className="font-bold text-foreground truncate">{product.name}</p>
                         <p className="text-purple-600 font-bold text-sm">{product.price} €</p>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                      <span className={`px-2 py-0.5 rounded-full text-[13px] font-bold uppercase tracking-wider shrink-0 ${
                         product.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
                       }`}>
                         {product.isActive ? "Actif" : "Inactif"}
@@ -1809,7 +1809,7 @@ export default function AdminProductsPage() {
                             <p className="font-bold text-foreground truncate">{product.name}</p>
                             <p className="text-purple-600 font-bold text-sm">{product.price} €</p>
                           </div>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 bg-red-100 text-[var(--color-SOREA-Red)]">
+                          <span className="px-2 py-0.5 rounded-full text-[13px] font-bold uppercase tracking-wider shrink-0 bg-red-100 text-[var(--color-SOREA-Red)]">
                             Supprimé
                           </span>
                         </div>

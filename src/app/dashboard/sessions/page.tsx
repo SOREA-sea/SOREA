@@ -152,11 +152,11 @@ function BookingCard({ booking, variant }: { booking: Booking; variant: "upcomin
           </p>
           <div className="flex items-center gap-3 mt-1">
             {booking.session.sessionType && (
-              <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[13px] font-bold uppercase tracking-wider">
                 {booking.session.sessionType}
               </span>
             )}
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+            <span className={`px-2 py-0.5 rounded-full text-[13px] font-bold uppercase tracking-wider ${
               booking.status === "confirmed"
                 ? "bg-green-100 text-green-700"
                 : booking.status === "pending"

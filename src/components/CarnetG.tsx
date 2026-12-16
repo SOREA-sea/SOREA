@@ -565,7 +565,7 @@ export default function CarnetG({
                       <span className="sorea-savez-collapsed-text">
                         <u>{currentText.title}</u>
                       </span>
-                      <span style={{ fontSize: "10px", color: "#9B7DD4", fontFamily: "var(--font-satoshi)" }}>
+                      <span style={{ fontSize: "13px", color: "#9B7DD4", fontFamily: "var(--font-satoshi)" }}>
                         Prochain dans {formatCountdown(secondsLeft)}
                       </span>
                     </>

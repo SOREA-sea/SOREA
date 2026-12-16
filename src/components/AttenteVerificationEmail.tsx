@@ -54,14 +54,14 @@ export default function AttenteVerificationEmail({
   return (
     <div ref={panneau} className="flex flex-col gap-6" role="status">
       <div className="flex flex-col gap-4">
-        <h2 className="text-2xl font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)] font-['Inria_Sans']">
+        <h2 className="text-2xl font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)]">
           Vérifie ta boîte mail
         </h2>
-        <p className="text-xl tracking-[0.05em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans']">
+        <p className="text-xl tracking-[0.05em] text-[var(--color-Gris1-SOREA)]">
           Nous avons envoyé un lien de confirmation à <strong className="text-[#6A18A4] break-words">{email}</strong>.
           Clique dessus pour activer ton compte : il est valable 24 heures.
         </p>
-        <p className="text-base tracking-[0.05em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans']">
+        <p className="text-base tracking-[0.05em] text-[var(--color-Gris1-SOREA)]">
           Rien reçu ? Regarde dans tes courriers indésirables (spam) ou dans l&apos;onglet « Promotions ».
           L&apos;e-mail a pour objet « SOREA : confirme ton adresse e-mail ».
         </p>
@@ -81,7 +81,7 @@ export default function AttenteVerificationEmail({
         type="button"
         onClick={renvoyer}
         disabled={envoi || attente > 0}
-        className="btn-connexion w-full h-[50px] bg-white rounded-[10px] text-xl font-black tracking-[0.1em] text-[#6A18A4] font-['Roboto'] hover:opacity-80 transition-opacity disabled:opacity-70 cursor-pointer disabled:cursor-default"
+        className="btn-connexion w-full h-[50px] bg-white rounded-[10px] text-xl font-black tracking-[0.1em] text-[#6A18A4] hover:opacity-80 transition-opacity disabled:opacity-70 cursor-pointer disabled:cursor-default"
         style={{ boxShadow: "0px 3px 3.1px #BA98F4" }}
       >
         {envoi ? "Envoi…" : attente > 0 ? `Renvoyer l'e-mail (${attente} s)` : "Renvoyer l'e-mail"}
@@ -90,7 +90,7 @@ export default function AttenteVerificationEmail({
       <button
         type="button"
         onClick={onRetour}
-        className="text-lg font-bold tracking-[0.1em] text-[#6A18A4] font-['Inria_Sans'] hover:opacity-70 transition-opacity cursor-pointer"
+        className="text-lg font-bold tracking-[0.1em] text-[#6A18A4] hover:opacity-70 transition-opacity cursor-pointer"
       >
         Retour à la connexion
       </button>

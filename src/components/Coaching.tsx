@@ -18,7 +18,7 @@ const GlobalStyle = createGlobalStyle`
   :root {
     --criture: var(--text-Ecriture);
     --SOREA: #6a18a4;
-    --fonts-family: Roboto;
+    --fonts-family: var(--font-satoshi);
     --color-black: #000;
     --color-darkslategray: #3a3a40;
     --color-dimgray-100: #4d4d57;
@@ -653,7 +653,7 @@ const VoirPlusBtn = styled.button`
   cursor: pointer; border: none; padding: 15px 32px;
   background: var(--color-Blanc-Violet); box-shadow: 0 3px 12px rgba(106,24,164,0.18);
   border-radius: 10px; font-size: 15px; letter-spacing: 0.1em;
-  font-weight: 900; font-family: Roboto, sans-serif; color: var(--SOREA);
+  font-weight: 900; font-family: 'Satoshi', sans-serif; color: var(--SOREA);
   transition: background 0.2s, color 0.2s, transform 0.15s;
   &:hover { background: var(--SOREA); color: var(--color-Blanc-Violet); transform: translateY(-2px); }
   &:active { transform: translateY(0); }
@@ -828,7 +828,7 @@ const GlobalFavCounter = styled.div<{ $hasFavs: boolean }>`
   display: flex;
   align-items: center;
   gap: 2px;
-  font-family: 'Roboto Mono', monospace;
+  font-family: 'Satoshi', sans-serif;
   font-size: 18px;
   color: ${p => p.$hasFavs ? "#6a18a4" : "#757682"}; 
   width: 70px;
@@ -1177,7 +1177,7 @@ const CoachingPage: NextPage = () => {
                 border: 0,
                 background: "transparent",
                 color: "#844bd8",
-                fontSize: 34,
+                fontSize: 28,
                 lineHeight: 1,
                 cursor: "pointer",
               }}
@@ -1287,7 +1287,7 @@ const CoachingPage: NextPage = () => {
                 border: 0,
                 background: "transparent",
                 color: "#844bd8",
-                fontSize: 34,
+                fontSize: 28,
                 lineHeight: 1,
                 cursor: "pointer",
               }}

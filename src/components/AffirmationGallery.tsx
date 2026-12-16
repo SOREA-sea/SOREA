@@ -449,12 +449,12 @@ export default function AffirmationGallery({
                             </button>
                           )}
                         </div>
-                        <span className="text-[10px] font-medium text-purple-800 italic line-clamp-3 whitespace-pre-line text-left w-full px-1">
+                        <span className="text-[13px] font-medium text-purple-800 italic line-clamp-3 whitespace-pre-line text-left w-full px-1">
                           &quot;{card.text}&quot;
                         </span>
                       </div>
                       <div className="w-full flex justify-end">
-                        <span className="text-[10px] font-semibold" style={{ color: "var(--color-Gris1-SOREA)" }}>
+                        <span className="text-[13px] font-semibold" style={{ color: "var(--color-Gris1-SOREA)" }}>
                           {card.price ? card.price.toFixed(2) : "0.95"}€
                         </span>
                       </div>

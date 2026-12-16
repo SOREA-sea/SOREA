@@ -9,13 +9,13 @@ import { useState } from "react";
 /* ─── Section 1 : Hero ─── */
 const SectionHero = () => (
   <section className="w-full max-w-[966px] flex flex-col items-center gap-[60px] px-5">
-    <h1 className="text-[50px] font-bold tracking-[0.13em] underline text-center text-[#1a0533] leading-[1.2]">
+    <h1 className="text-[40px] font-bold tracking-[0.13em] underline text-center text-[#1a0533] leading-[1.2]">
       Deviens<br />Ambassadrice SOREA
     </h1>
 
     <div className="w-full max-w-[860px] flex flex-col items-center gap-4">
       {/* Bulle texte */}
-      <div className="bg-white rounded-[99.5px] py-7 px-[60px] text-[24px] tracking-[0.1em] text-[#1a0533] leading-[1.6] w-full">
+      <div className="bg-white rounded-[99.5px] py-7 px-[60px] text-[28px] tracking-[0.1em] text-[#1a0533] leading-[1.6] w-full">
         Vous savez qu'en devenant Ambassadrice SOREA, vous pouvez
         accéder à des avantages exclusifs et cumuler des points de
         fidélité à chaque action réalisée ?
@@ -112,7 +112,7 @@ function DevenirAmbassadriceBtn() {
       onClick={handleBecomeAmbassador}
       disabled={isLoading}
       className="border-none px-7 h-[50px] bg-white shadow-[0_3px_3.1px_rgba(186,152,244,0.7)]
-      rounded-[10px] cursor-pointer font-['Roboto',sans-serif] font-black text-[16px] tracking-[0.1em]
+      rounded-[10px] cursor-pointer font-black text-[16px] tracking-[0.1em]
       text-[#6a18a4] transition-[box-shadow,transform] duration-200 hover:shadow-[0_6px_16px_rgba(186,152,244,0.9)]
       hover:-translate-y-0.5 hover:bg-gradient-to-r hover:from-SOREA-V1 hover:to-[#BA98F4] hover:text-white
       hover:shadow-[0_0_0_4px_rgba(59,7,100,0.25),0_0_18px_rgba(59,7,100,0.5)] whitespace-nowrap disabled:opacity-50"
@@ -125,7 +125,7 @@ function DevenirAmbassadriceBtn() {
 /* ─── Section 2 : Je deviens ambassadrice pour ─── */
 const SectionPour = () => (
   <section className="flex flex-col items-center gap-[50px] w-full max-w-[1274px] px-10">
-    <h1 className="text-[50px] font-bold tracking-[0.13em] underline text-center text-[#1a0533] max-w-[653px]">
+    <h1 className="text-[40px] font-bold tracking-[0.13em] underline text-center text-[#1a0533] max-w-[653px]">
       Je deviens ambassadrice pour...
     </h1>
 
@@ -150,17 +150,17 @@ const SectionPour = () => (
               height={100}
               className="object-contain ml-8 mt-4"
             />
-            <h2 className="text-[20px] font-bold tracking-[0.1em] text-[#6a18a4] text-center leading-[1.4] mt-1">
+            <h2 className="text-[19px] font-bold tracking-[0.1em] text-[#6a18a4] text-center leading-[1.4] mt-1">
               Devenez une source d'inspiration et de sérénité.
             </h2>
           </div>
         </div>
         <div className="flex justify-start pl-12 ml-10">
           <div className="bg-white rounded-[20px] py-5 px-6 pb-[30px] max-w-[280px] w-full">
-            <h3 className="text-[20px] font-bold tracking-[0.1em] text-[#1a0533] mb-3">
+            <h3 className="text-[19px] font-bold tracking-[0.1em] text-[#1a0533] mb-3">
               Rôle de l'Ambassadrice
             </h3>
-            <p className="text-[14px] tracking-[0.08em] text-[#1a0533] leading-[1.65]">
+            <p className="text-[13px] tracking-[0.08em] text-[#1a0533] leading-[1.65]">
               Partagez l'univers apaisant de SOREA avec votre entourage à
               travers des moments bien-être uniques.<br /><br />
               Organisez vos propres séances (si vous êtes coach), diffusez
@@ -179,10 +179,10 @@ const SectionPour = () => (
       <div className="grid grid-cols-[1fr_1fr] items-center relative z-[1] py-8">
         <div className="flex justify-end pr-12 mr-10">
           <div className="bg-white rounded-[20px] py-5 px-6 pb-[30px] max-w-[280px] w-full">
-            <h3 className="text-[20px] font-bold tracking-[0.1em] text-center text-[#1a0533] mb-3">
+            <h3 className="text-[19px] font-bold tracking-[0.1em] text-center text-[#1a0533] mb-3">
               Points de fidélité
             </h3>
-            <p className="text-[14px] tracking-[0.08em] text-[#1a0533] leading-[1.65]">
+            <p className="text-[13px] tracking-[0.08em] text-[#1a0533] leading-[1.65]">
               Chaque action compte : partage, organisation de séance,
               recommandation... Cumulez des points à chaque initiative et
               transformez-les en cadeaux exclusifs, bons d'achat ou
@@ -201,7 +201,7 @@ const SectionPour = () => (
               style={{ marginRight: "80px", marginTop: "4px" }}
             />
             <h2
-              className="text-[20px] font-bold tracking-[0.1em] text-[#6a18a4] text-center leading-[1.4]"
+              className="text-[19px] font-bold tracking-[0.1em] text-[#6a18a4] text-center leading-[1.4]"
               style={{ marginLeft: "40px" }}
             >
               Votre engagement <br /> est récompensé
@@ -228,17 +228,17 @@ const SectionPour = () => (
               className="object-contain absolute top-2 left-5"
             />
             {/* Texte en bas à droite qui chevauche */}
-            <h2 className="text-[20px] font-bold tracking-[0.1em] text-[#6a18a4] leading-[1.4] absolute bottom-0 right-0 w-[200px] text-center">
+            <h2 className="text-[19px] font-bold tracking-[0.1em] text-[#6a18a4] leading-[1.4] absolute bottom-0 right-0 w-[200px] text-center">
               Vivez votre passion du bien-être sous toutes ses formes
             </h2>
           </div>
         </div>
         <div className="flex justify-start pl-12 ml-10">
           <div className="bg-white rounded-[20px] py-5 px-6 pb-[30px] max-w-[280px] w-full">
-            <h3 className="text-[20px] font-bold tracking-[0.1em] text-center text-[#1a0533] mb-3">
+            <h3 className="text-[19px] font-bold tracking-[0.1em] text-center text-[#1a0533] mb-3">
               Récompenses et privilèges
             </h3>
-            <p className="text-[14px] tracking-[0.08em] text-[#1a0533] leading-[1.65]">
+            <p className="text-[13px] tracking-[0.08em] text-[#1a0533] leading-[1.65]">
               Accédez à des réductions spéciales, à des coffrets saisonniers,
               et à des voyages bien-être dédiés à nos ambassadrices les plus actives.
             </p>
@@ -255,10 +255,10 @@ const SectionPour = () => (
       <div className="grid grid-cols-[1fr_1fr] items-center relative z-[1] py-8 mr-10">
         <div className="flex justify-end pr-12">
           <div className="bg-white rounded-[20px] py-5 px-6 pb-[30px] max-w-[280px] w-full">
-            <h3 className="text-[18px] font-bold tracking-[0.1em] text-center text-[#1a0533] mb-3">
+            <h3 className="text-[19px] font-bold tracking-[0.1em] text-center text-[#1a0533] mb-3">
               Avantages exclusifs de la communauté SOREA
             </h3>
-            <p className="text-[14px] tracking-[0.08em] text-[#1a0533] leading-[1.65]">
+            <p className="text-[13px] tracking-[0.08em] text-[#1a0533] leading-[1.65]">
               Faites partie d'un <b>réseau</b> inspirant et bienveillant,
               participez à des évènements exclusifs et recevez les{" "}
               <b>nouveautés SOREA en avant-première.</b><br />
@@ -276,7 +276,7 @@ const SectionPour = () => (
               height={100}
               className="object-contain"
             />
-            <h2 className="text-[20px] font-bold tracking-[0.1em] text-[#6a18a4] text-center leading-[1.4]">
+            <h2 className="text-[19px] font-bold tracking-[0.1em] text-[#6a18a4] text-center leading-[1.4]">
               Rejoignez une communauté qui <br /> cultive la sérénité.
             </h2>
           </div>
@@ -306,7 +306,7 @@ const SectionPour = () => (
         />
 
         <span
-          className="text-[60px] font-bold tracking-[0.13em] text-white"
+          className="text-[40px] font-bold tracking-[0.13em] text-white"
           style={{
             WebkitTextStroke: "2px #280267",
             textShadow: "-7px -5px 10.8px #280267, 7px 5px 10.8px #280267",
@@ -344,10 +344,10 @@ const s3Items = [
 const SectionRejoindre = () => (
   <section className="w-full flex flex-col items-center gap-[50px] px-5">
     <div className="flex flex-col items-center gap-[44px]">
-      <h1 className="text-[50px] font-bold tracking-[0.13em] underline text-center text-[#1a0533] max-w-[688px]">
+      <h1 className="text-[40px] font-bold tracking-[0.13em] underline text-center text-[#1a0533] max-w-[688px]">
         Rejoindre la communauté SOREA
       </h1>
-      <p className="text-[24px] tracking-[0.1em] text-[var(--text-Ecriture)] text-center">
+      <p className="text-[28px] tracking-[0.1em] text-[var(--text-Ecriture)] text-center">
         Rejoins nous et incarne nos valeurs en tant qu'ambassadrice.
       </p>
     </div>
@@ -366,7 +366,7 @@ const SectionRejoindre = () => (
                   className="object-contain"
                 />
               </div>
-              <p className="text-[18px] tracking-[0.08em] text-[#1a0533] leading-[1.5]">{text}</p>
+              <p className="text-[19px] tracking-[0.08em] text-[#1a0533] leading-[1.5]">{text}</p>
             </div>
           ))}
         </div>
@@ -392,7 +392,7 @@ const AmbassadriceSOREA = () => (
   <>
     <Navbar />
     <SoundButton />
-    <div className="w-full pt-[40px] flex flex-col items-center overflow-x-hidden bg-gradient-to-r from-[#FBF7F2] to-[#E2DBEF] font-['Inria_Sans',sans-serif] text-[#1a0533]">
+    <div className="w-full pt-[40px] flex flex-col items-center overflow-x-hidden bg-gradient-to-r from-[#FBF7F2] to-[#E2DBEF] text-[#1a0533]">
       <main className="w-full max-w-[1440px] flex flex-col items-center gap-[120px] py-[80px] px-0">
         <SectionHero />
         <SectionPour />

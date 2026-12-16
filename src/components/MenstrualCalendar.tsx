@@ -2437,7 +2437,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
                 className="w-6 h-6 absolute bottom-1 right-1 object-contain"
               />
             ) : (
-              <span className="absolute bottom-1 right-1.5 font-bold leading-none text-[14px] text-[var(--color-SOREA-R1)]">
+              <span className="absolute bottom-1 right-1.5 font-bold leading-none text-[13px] text-[var(--color-SOREA-R1)]">
                 {`T${grossesseJour.trimestre}`}
               </span>
             )
@@ -2450,7 +2450,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
                 className="w-6 h-6 absolute bottom-1 right-1 object-contain"
               />
             ) : (
-              <span className="absolute bottom-1 right-1.5 font-bold leading-none text-[14px] text-[var(--color-SOREA-R1)]">
+              <span className="absolute bottom-1 right-1.5 font-bold leading-none text-[13px] text-[var(--color-SOREA-R1)]">
                 {`S${infosPostpartum(dateKey)!.semaine}`}
               </span>
             )
@@ -2630,7 +2630,7 @@ return (
             }`}
             title="Activer ou désactiver le suivi"
           >
-            <span className={`text-[10px] font-bold text-white absolute ${suiviAllume ? 'left-1.5' : 'right-2'}`}>
+            <span className={`text-[13px] font-bold text-white absolute ${suiviAllume ? 'left-1.5' : 'right-2'}`}>
               {suiviAllume ? 'ON' : 'OFF'}
             </span>
             <span
@@ -4266,7 +4266,7 @@ return (
                                   e.stopPropagation();
                                   handleRemoveCustomMood(cm);
                                 }}
-                                className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[10px] font-bold opacity-0 group-hover/mood:opacity-100 transition-opacity cursor-pointer"
+                                className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[13px] font-bold opacity-0 group-hover/mood:opacity-100 transition-opacity cursor-pointer"
                                 title="Supprimer cette humeur"
                               >
                                 ×
@@ -4466,7 +4466,7 @@ return (
                                     e.stopPropagation();
                                     handleRemoveCustomPhysical(cp);
                                   }}
-                                  className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[10px] font-bold opacity-0 group-hover/physical:opacity-100 transition-opacity cursor-pointer"
+                                  className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[13px] font-bold opacity-0 group-hover/physical:opacity-100 transition-opacity cursor-pointer"
                                   title="Supprimer ce symptôme"
                                 >
                                   ×
@@ -4878,7 +4878,7 @@ return (
                                     setTempSelectedMoods(prev => prev.filter(m => m !== mood));
                                     setIsMoodValidated(false);
                                   }}
-                                  className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[10px] font-bold opacity-0 group-hover/resultmood:opacity-100 transition-opacity cursor-pointer"
+                                  className="absolute right-1.5 w-4 h-4 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[13px] font-bold opacity-0 group-hover/resultmood:opacity-100 transition-opacity cursor-pointer"
                                   title="Supprimer cette humeur"
                                 >
                                   ×
@@ -4915,7 +4915,7 @@ return (
                                     setTempSelectedPhysicalSymptoms(prev => prev.filter(i => i !== item));
                                     setIsPhysicalValidated(false);
                                   }}
-                                  className="absolute right-1 w-3.5 h-3.5 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[9px] font-bold opacity-0 group-hover/physitem:opacity-100 transition-opacity cursor-pointer"
+                                  className="absolute right-1 w-3.5 h-3.5 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[13px] font-bold opacity-0 group-hover/physitem:opacity-100 transition-opacity cursor-pointer"
                                 >
                                   ×
                                 </button>
@@ -4945,7 +4945,7 @@ return (
                                         setTempSelectedPhysicalSymptoms(prev => prev.filter(i => i !== cp));
                                         setIsPhysicalValidated(false);
                                       }}
-                                      className="absolute right-1 w-3.5 h-3.5 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[9px] font-bold opacity-0 group-hover/customphys:opacity-100 transition-opacity cursor-pointer"
+                                      className="absolute right-1 w-3.5 h-3.5 rounded-full bg-gray-200 text-gray-600 hover:bg-[var(--color-SOREA-Red)] hover:text-white flex items-center justify-center text-[13px] font-bold opacity-0 group-hover/customphys:opacity-100 transition-opacity cursor-pointer"
                                     >
                                       ×
                                     </button>

@@ -241,7 +241,7 @@ export default function SoreaVibe() {
 
         <main style={{ paddingTop: 80, paddingLeft: 32, paddingRight: 32, paddingBottom: 80 }}>
           <h1 style={{ textAlign: "center", fontSize: "clamp(28px,4vw,46px)", fontWeight: 950, color: C.textDark, margin: "40px 0 12px", letterSpacing: -0.5 }}>SOREA Vibe</h1>
-          <p style={{ textAlign: "center", fontSize: 18, color: C.textDark, fontWeight: 400, margin: "0 0 50px", opacity: 0.85 }}>Inspiration, conseils bien-être et nouveautés SOREA au quotidien.</p>
+          <p style={{ textAlign: "center", fontSize: 19, color: C.textDark, fontWeight: 400, margin: "0 0 50px", opacity: 0.85 }}>Inspiration, conseils bien-être et nouveautés SOREA au quotidien.</p>
 
           <NewsContent weatherData={weatherData} onOpenWeather={() => setShowWeather(true)} />
 

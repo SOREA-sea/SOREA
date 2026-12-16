@@ -127,7 +127,7 @@ export default function CarnetDivertissement() {
   if (chargement) {
     return (
       <div style={styles.card}>
-        <p style={{ fontSize: 12, color: "#8b5cf6" }}>Chargement…</p>
+        <p style={{ fontSize: 13, color: "#8b5cf6" }}>Chargement…</p>
       </div>
     );
   }
@@ -208,25 +208,25 @@ export default function CarnetDivertissement() {
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  card: { background: "var(--color-Blanc-Violet)", borderRadius: "16px", boxShadow: "0 4px 24px rgba(124,58,237,0.10)", padding: "24px 28px 20px", width: "370px", fontFamily: "'Nunito', 'Segoe UI', sans-serif", border: "1px solid #ede9fe" },
+  card: { background: "var(--color-Blanc-Violet)", borderRadius: "16px", boxShadow: "0 4px 24px rgba(124,58,237,0.10)", padding: "24px 28px 20px", width: "370px", fontFamily: "'Satoshi', sans-serif", border: "1px solid #ede9fe" },
   header: { display: "flex", alignItems: "center", gap: "14px", marginBottom: "16px" },
-  avatar: { width: "42px", height: "42px", borderRadius: "12px", background: "linear-gradient(135deg, #a78bfa, #7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", flexShrink: 0 },
-  title: { fontWeight: 800, fontSize: "18px", color: "#1e1b4b", letterSpacing: "-0.3px", lineHeight: 1.2 },
-  subtitle: { fontSize: "12.5px", color: "#8b5cf6", fontWeight: 500, fontStyle: "italic" },
+  avatar: { width: "42px", height: "42px", borderRadius: "12px", background: "linear-gradient(135deg, #a78bfa, #7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "19px", flexShrink: 0 },
+  title: { fontWeight: 800, fontSize: "19px", color: "#1e1b4b", letterSpacing: "-0.3px", lineHeight: 1.2 },
+  subtitle: { fontSize: "13px", color: "#8b5cf6", fontWeight: 500, fontStyle: "italic" },
   divider: { height: "1px", background: "#ede9fe", margin: "0 0 16px 0" },
   categoriesList: { display: "flex", flexDirection: "column", gap: "20px", marginBottom: "16px" },
   categoryBlock: { display: "flex", flexDirection: "column", gap: "6px" },
   categoryTitle: { display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" },
-  catIcon: { fontSize: "15px" },
-  catName: { fontWeight: 700, fontSize: "14px", color: "#1e1b4b" },
-  emptyMsg: { fontSize: "12px", color: "#a78bfa", margin: "0 0 4px 0", fontStyle: "italic" },
+  catIcon: { fontSize: "16px" },
+  catName: { fontWeight: 700, fontSize: "13px", color: "#1e1b4b" },
+  emptyMsg: { fontSize: "13px", color: "#a78bfa", margin: "0 0 4px 0", fontStyle: "italic" },
   itemRow: { display: "flex", alignItems: "center", gap: "6px", paddingLeft: "2px" },
   bullet: { color: "#7c3aed", fontWeight: 700, fontSize: "16px", lineHeight: 1 },
-  itemLabel: { flex: 1, fontSize: "13.5px", color: "#374151", fontWeight: 500 },
+  itemLabel: { flex: 1, fontSize: "13px", color: "#374151", fontWeight: 500 },
   deleteCatBtn: { marginLeft: "auto", background: "none", border: "none", color: "#f87171", fontSize: "13px", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, padding: "0 2px", lineHeight: 1, flexShrink: 0 },
-  retireBtn: { background: "none", border: "none", color: "#a78bfa", fontSize: "12px", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline", padding: 0, flexShrink: 0 },
+  retireBtn: { background: "none", border: "none", color: "#a78bfa", fontSize: "13px", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline", padding: 0, flexShrink: 0 },
   inputRow: { display: "flex", gap: "8px", marginTop: "4px" },
-  input: { flex: 1, padding: "7px 12px", border: "1.5px dashed #ddd6fe", borderRadius: "8px", fontSize: "12.5px", fontFamily: "inherit", color: "#374151", outline: "none", background: "#faf5ff" },
+  input: { flex: 1, padding: "7px 12px", border: "1.5px dashed #ddd6fe", borderRadius: "8px", fontSize: "13px", fontFamily: "inherit", color: "#374151", outline: "none", background: "#faf5ff" },
   okBtn: { padding: "7px 16px", background: "#7c3aed", color: "var(--color-Blanc-Violet)", border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "13px", cursor: "pointer", fontFamily: "inherit", flexShrink: 0 },
   addHobbySection: { display: "flex", flexDirection: "column", gap: "8px", background: "#faf5ff", border: "1.5px dashed #ddd6fe", borderRadius: "10px", padding: "14px 16px" },
   addHobbyLabel: { fontSize: "13px", fontWeight: 600, color: "#6d28d9" },

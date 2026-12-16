@@ -867,7 +867,7 @@ export default function WheelSpinnerSport({ mode = "default", onOpenPayment, onT
 
 
 return (
-    <div className="w-full flex justify-center items-center relative pt-4 pb-0 gap-[100px]" style={{ fontFamily: "'Inter', sans-serif", opacity: themeCharge ? 1 : 0, transition: 'opacity 150ms ease' }}>
+    <div className="w-full flex justify-center items-center relative pt-4 pb-0 gap-[100px]" style={{ fontFamily: "'Satoshi', sans-serif", opacity: themeCharge ? 1 : 0, transition: 'opacity 150ms ease' }}>
 
       {/* Sans compte : « Connecte-toi pour continuer » (la même fenêtre que sur /Wheel-Spinner), posée sur la page
           elle-même : la roue est dans un bloc réduit (scale), qui déformerait une fenêtre placée ici */}
@@ -948,7 +948,7 @@ return (
           >
             <div className="absolute inset-0 bg-gradient-to-b from-black/25 to-transparent pointer-events-none"></div>
             <span
-              className="text-[24px] font-[600] tracking-[10px] indent-[6px] drop-shadow-[0px_4px_4px_rgba(0,0,0,0.25)] transition-colors duration-500"
+              className="text-[28px] font-[600] tracking-[10px] indent-[6px] drop-shadow-[0px_4px_4px_rgba(0,0,0,0.25)] transition-colors duration-500"
               style={{ color: theme.socleText, WebkitTextStroke: '2px var(--color-SOREA-B1)', paintOrder: 'stroke fill' }}
             >
               SOREA
@@ -1107,7 +1107,7 @@ return (
                   setChoixUtilisateur('oui');
                   pousserWS("choix", { roue: "sport" }); // roue bloquée jusqu'à minuit sur le compte
                 }}
-                className="p-[16px] text-white rounded-[8px] text-[15px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
+                className="p-[16px] text-white rounded-[8px] text-[16px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
                 style={{ backgroundColor: theme.btnPrimary }}
                 onMouseOver={(e) => e.currentTarget.style.backgroundColor = theme.btnPrimaryHover}
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = theme.btnPrimary}
@@ -1116,7 +1116,7 @@ return (
               </button>
               <button
                 onClick={ouvrirFormulaireRefus}
-                className="p-[16px] bg-[#B9B2B9] text-[#333] rounded-[8px] text-[15px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] hover:bg-[#a59fa5] hover:-translate-y-[2px] transition-all border-none cursor-pointer w-full text-center"
+                className="p-[16px] bg-[#B9B2B9] text-[#333] rounded-[8px] text-[16px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] hover:bg-[#a59fa5] hover:-translate-y-[2px] transition-all border-none cursor-pointer w-full text-center"
               >
                 Je ne peux pas le faire
               </button>
@@ -1126,7 +1126,7 @@ return (
           {choixUtilisateur === 'oui' && (
             <button
               onClick={() => onOpenPayment?.()} // fenêtre de paiement de la page (Rejouer)
-              className="p-[16px] text-white rounded-[8px] text-[15px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
+              className="p-[16px] text-white rounded-[8px] text-[16px] font-[600] shadow-[0px_4px_10px_rgba(0,0,0,0.05)] transition-all border-none cursor-pointer w-full text-center"
               style={{ backgroundColor: theme.btnPrimary }}
               onMouseOver={(e) => e.currentTarget.style.backgroundColor = theme.btnPrimaryHover}
               onMouseOut={(e) => e.currentTarget.style.backgroundColor = theme.btnPrimary}
@@ -1176,7 +1176,7 @@ return (
               <div className="flex gap-2 mt-2">
                 <button
                   onClick={() => { setRaisonPersonnalisee(""); setModePasEnParler(false); setChoixUtilisateur('attente'); }}
-                  className="flex-1 bg-gray-200 text-[#333] border-none rounded-full p-2 text-[14px] font-bold cursor-pointer hover:bg-gray-300 transition-colors text-center"
+                  className="flex-1 bg-gray-200 text-[#333] border-none rounded-full p-2 text-[13px] font-bold cursor-pointer hover:bg-gray-300 transition-colors text-center"
                 >
                   Annuler
                 </button>
@@ -1231,7 +1231,7 @@ return (
                     pousserWS("choix", { roue: "sport" }); // roue bloquée jusqu'à minuit sur le compte
                   }}
                   disabled={!modePasEnParler && raisonPersonnalisee.trim() === ""}
-                  className={`flex-1 border-none rounded-full p-2 text-[14px] font-bold text-center transition-colors ${
+                  className={`flex-1 border-none rounded-full p-2 text-[13px] font-bold text-center transition-colors ${
                     !modePasEnParler && raisonPersonnalisee.trim() === ""
                       ? "bg-gray-300 text-gray-500 cursor-default opacity-60"
                       : "bg-[#4b3b5c] text-white cursor-pointer hover:bg-[#32273e]"

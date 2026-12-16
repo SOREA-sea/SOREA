@@ -159,7 +159,7 @@ export default function MesVisualisations({
                             }
                           />
                         ) : (
-                          <div className="w-full h-full bg-purple-100/60 flex items-center justify-center text-[10px] text-purple-400 font-semibold">
+                          <div className="w-full h-full bg-purple-100/60 flex items-center justify-center text-[13px] text-purple-400 font-semibold">
                             Vide
                           </div>
                         )}

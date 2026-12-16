@@ -25,7 +25,7 @@ interface VisualisationPaymentProps {
 const px = (n: number) => `${(n / 10.16).toFixed(3)}cqw`;
 const L = (x: number) => `${((x / 1016) * 100).toFixed(3)}%`;
 const T = (y: number) => `${((y / 1547) * 100).toFixed(3)}%`;
-const POLICE = "Inter, ui-sans-serif, system-ui, sans-serif";
+const POLICE = "'Satoshi', sans-serif";
 
 // ✏️ RÉGLAGES DES 3 IMAGES SUR LA PELLICULE
 // Les valeurs sont en unités du SVG : le bloc de la pellicule fait 706 de large sur 350 de haut.

@@ -92,7 +92,7 @@ export default function Chatbot() {
                   <img src="/image_Design-SOREA/meduse_bulle.png" alt="Meduse" className="w-full h-full object-cover" />
                 </div>
               </div>
-              <span className="font-semibold text-lg font-['Inria_Sans']">Assistant SOREA</span>
+              <span className="font-semibold text-lg">Assistant SOREA</span>
             </div>
             <button 
               onClick={() => setIsOpen(false)}
@@ -185,7 +185,7 @@ export default function Chatbot() {
                   <img src="/image_Design-SOREA/meduse.png" alt="Meduse" className="w-full h-full object-cover" />
                 </div>
               </div>
-              <h3 className="text-lg font-semibold text-[#2b2540] mb-2 font-['Inria_Sans']">Connexion requise</h3>
+              <h3 className="text-lg font-semibold text-[#2b2540] mb-2">Connexion requise</h3>
               <p className="text-sm text-[#4d4d57] mb-6">
                 Connectez-vous pour parler avec l&apos;assistant SOREA ou pour découvrir nos coachings personnalisés.
               </p>

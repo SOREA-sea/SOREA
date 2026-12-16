@@ -242,7 +242,7 @@ export default function MonJournal({
                 ) : (
                     notesAffichees.map((note) => (
                         <div key={note.id} className="p-4 bg-gray-50/40 rounded-2xl border border-gray-100/70 space-y-3">
-                            <div className="flex justify-between items-center text-[11px]">
+                            <div className="flex justify-between items-center text-[13px]">
                                 <div className="flex items-center gap-1.5 font-medium text-[#7b2fbf]">
                                     <span>{note.humeurEmoji}</span>
                                     <span className="underline decoration-dotted">{note.humeurLabel}</span>
@@ -260,7 +260,7 @@ export default function MonJournal({
                             </p>
                             {note.tag && (
                                 <div className="pt-1">
-                                    <span className="text-[10px] px-2 py-0.5 bg-[#fef3c7] text-[#d97706] rounded font-medium">
+                                    <span className="text-[13px] px-2 py-0.5 bg-[#fef3c7] text-[#d97706] rounded font-medium">
                                         📌 {note.tag}
                                     </span>
                                 </div>

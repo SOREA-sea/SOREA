@@ -8,7 +8,7 @@ export default function BadgeAchete({ grand = false }: { grand?: boolean }) {
     <span
       title="Déjà achetée : elle est dans ta collection"
       className={`inline-flex items-center gap-0.5 rounded-full bg-SOREA-V1 text-white font-bold leading-none whitespace-nowrap ${
-        grand ? "text-[11px] px-2 py-1" : "text-[9px] px-1.5 py-0.5"
+        grand ? "text-[13px] px-2 py-1" : "text-[13px] px-1.5 py-0.5"
       }`}
     >
       <Check className={grand ? "w-3 h-3" : "w-2.5 h-2.5"} strokeWidth={3} />

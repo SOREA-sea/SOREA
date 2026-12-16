@@ -201,16 +201,16 @@ const confirm2FALogin = async () => {
     }
 };
     return (
-        <div className="min-h-screen flex flex-col [background:linear-gradient(270deg,_#FBF7F2_0%,_#E2DBEF_100%)] font-['Inria_Sans']">
+        <div className="min-h-screen flex flex-col [background:linear-gradient(270deg,_#FBF7F2_0%,_#E2DBEF_100%)]">
             <Navbar isLoggedIn={false} />
             <main className="flex-1 flex flex-col items-center justify-center px-6 py-20 gap-10">
 
                 {/* Titre */}
                 <div className="flex flex-col items-center gap-3">
-                    <h1 className="text-5xl font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)] text-center font-['Inria_Sans']">
+                    <h1 className="text-[40px] font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)] text-center">
                         Compte SOREA
                     </h1>
-                    <p className="text-[var(--text-Ecriture)] text-2xl tracking-[0.1em] text-center font-['Inria_Sans'] font-normal">
+                    <p className="text-[var(--text-Ecriture)] text-[19px] tracking-[0.1em] text-center font-normal">
                         Connecte toi ou créer ton compte
                     </p>
                 </div>
@@ -231,13 +231,13 @@ const confirm2FALogin = async () => {
                             />
                             <button
                                 onClick={() => handleTabChange("connexion")}
-                                className="relative z-10 flex-1 text-center text-[var(--text-Ecriture)] text-xl tracking-[0.1em] font-['Inria_Sans'] font-normal"
+                                className="relative z-10 flex-1 text-center text-[var(--text-Ecriture)] text-base tracking-[0.1em] font-normal"
                             >
                                 Connexion
                             </button>
                             <button
                                 onClick={() => handleTabChange("inscription")}
-                                className="relative z-10 flex-1 text-center text-[var(--text-Ecriture)] text-xl tracking-[0.1em] font-['Inria_Sans'] font-normal"
+                                className="relative z-10 flex-1 text-center text-[var(--text-Ecriture)] text-base tracking-[0.1em] font-normal"
                             >
                                 Inscription
                             </button>
@@ -260,48 +260,48 @@ const confirm2FALogin = async () => {
                                     {show2FALogin ? (
                                         <>
                                             <div className="flex flex-col gap-4">
-                                                <h2 className="text-2xl font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)] font-['Inria_Sans']">Vérification 2FA</h2>
-                                                <p className="text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans']">Entrez le code 6 chiffres de votre authenticateur.</p>
+                                                <h2 className="text-[28px] font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)]">Vérification 2FA</h2>
+                                                <p className="text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)]">Entrez le code 6 chiffres de votre authenticateur.</p>
                                             </div>
 
                                             <form onSubmit={(e) => { e.preventDefault(); confirm2FALogin(); }} className="flex flex-col gap-5">
-                                                {loginError && <div className="p-3 text-sm text-[var(--color-SOREA-Red)] bg-red-50/50 border border-red-200 rounded-[15px] text-center">{loginError}</div>}
+                                                {loginError && <div className="p-3 text-[13px] text-[var(--color-SOREA-Red)] bg-red-50/50 border border-red-200 rounded-[15px] text-center">{loginError}</div>}
 
                                                 <div className="flex flex-col gap-4">
-                                                    <label className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Code 2FA</label>
-                                                    <input type="text" required maxLength={6} value={twoFactorCode} onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, ''))} placeholder="000000" className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors text-center text-2xl tracking-widest" style={{ background: "rgba(255, 250, 240, 0.2)" }} />
+                                                    <label className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Code 2FA</label>
+                                                    <input type="text" required maxLength={6} value={twoFactorCode} onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, ''))} placeholder="000000" className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors text-center text-[19px] tracking-widest" style={{ background: "rgba(255, 250, 240, 0.2)" }} />
                                                 </div>
 
-                                                <button type="submit" disabled={loginLoading} className="w-full h-[50px] btn-connexion bg-white rounded-[10px] text-xl font-black tracking-[0.1em] text-[#6A18A4] font-['Roboto'] hover:opacity-80 transition-opacity disabled:opacity-50 cursor-pointer" style={{ boxShadow: "0px 3px 3.1px #BA98F4" }}>{loginLoading ? <svg className="animate-spin mx-auto h-5 w-5 text-[#6A18A4]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg> : "Vérifier"}</button>
+                                                <button type="submit" disabled={loginLoading} className="w-full h-[50px] btn-connexion bg-white rounded-[10px] text-base font-black tracking-[0.1em] text-[#6A18A4] hover:opacity-80 transition-opacity disabled:opacity-50 cursor-pointer" style={{ boxShadow: "0px 3px 3.1px #BA98F4" }}>{loginLoading ? <svg className="animate-spin mx-auto h-5 w-5 text-[#6A18A4]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg> : "Vérifier"}</button>
 
-                                                <button type="button" onClick={() => { setShow2FALogin(false); setTwoFactorCode(""); setLoginError(null); }} className="w-full h-[50px] bg-gray-200 rounded-[10px] text-xl font-black tracking-[0.1em] text-[var(--text-Ecriture)] font-['Roboto'] hover:opacity-80 transition-opacity cursor-pointer">Annuler</button>
+                                                <button type="button" onClick={() => { setShow2FALogin(false); setTwoFactorCode(""); setLoginError(null); }} className="w-full h-[50px] bg-gray-200 rounded-[10px] text-base font-black tracking-[0.1em] text-[var(--text-Ecriture)] hover:opacity-80 transition-opacity cursor-pointer">Annuler</button>
                                             </form>
                                         </>
                                     ) : (
                                         <>
                                             <div className="flex flex-col gap-4">
-                                                <h2 className="text-2xl font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)] font-['Inria_Sans']">Connectez-vous</h2>
-                                                <p className="text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans']">Entrez vos identifiants pour accéder à votre compte.</p>
+                                                <h2 className="text-[28px] font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)]">Connectez-vous</h2>
+                                                <p className="text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)]">Entrez vos identifiants pour accéder à votre compte.</p>
                                             </div>
 
                                             <form onSubmit={handleLogin} className="flex flex-col gap-5">
-                                                {loginError && <div className="p-3 text-sm text-[var(--color-SOREA-Red)] bg-red-50/50 border border-red-200 rounded-[15px] text-center">{loginError}</div>}
+                                                {loginError && <div className="p-3 text-[13px] text-[var(--color-SOREA-Red)] bg-red-50/50 border border-red-200 rounded-[15px] text-center">{loginError}</div>}
 
                                                 <div className="flex flex-col gap-4">
-                                                    <label className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Adresse e-mail</label>
-                                                    <input type="email" required value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="exemple@domaine.com" className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors" style={{ background: "rgba(255, 250, 240, 0.2)" }} />
+                                                    <label className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Adresse e-mail</label>
+                                                    <input type="email" required value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="exemple@domaine.com" className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors" style={{ background: "rgba(255, 250, 240, 0.2)" }} />
                                                 </div>
 
                                                 <div className="flex flex-col gap-4">
-                                                    <label className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Mot de passe</label>
-                                                    <ChampMotDePasse required value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder="••••••••••••••••••" className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors" style={{ background: "rgba(255, 250, 240, 0.2)" }} />
+                                                    <label className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Mot de passe</label>
+                                                    <ChampMotDePasse required value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder="••••••••••••••••••" className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors" style={{ background: "rgba(255, 250, 240, 0.2)" }} />
                                                 </div>
 
                                                 <div className="flex justify-end">
-                                                    <a href="/mot-de-passe-oublie" className="text-xl font-bold tracking-[0.1em] text-[#6A18A4] font-['Inria_Sans'] hover:opacity-70 transition-opacity">Mot de passe oublié ?</a>
+                                                    <a href="/mot-de-passe-oublie" className="text-base font-bold tracking-[0.1em] text-[#6A18A4] hover:opacity-70 transition-opacity">Mot de passe oublié ?</a>
                                                 </div>
 
-                                                <button type="submit" disabled={loginLoading} className=" btn-connexion w-full h-[50px] bg-white rounded-[10px] text-xl font-black tracking-[0.1em] text-[#6A18A4] font-['Roboto'] hover:opacity-80 transition-opacity disabled:opacity-50 cursor-pointer" style={{ boxShadow: "0px 3px 3.1px #BA98F4" }}>{loginLoading ? <svg className="animate-spin mx-auto h-5 w-5 text-[#6A18A4]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg> : "Se connecter"}</button>
+                                                <button type="submit" disabled={loginLoading} className=" btn-connexion w-full h-[50px] bg-white rounded-[10px] text-base font-black tracking-[0.1em] text-[#6A18A4] hover:opacity-80 transition-opacity disabled:opacity-50 cursor-pointer" style={{ boxShadow: "0px 3px 3.1px #BA98F4" }}>{loginLoading ? <svg className="animate-spin mx-auto h-5 w-5 text-[#6A18A4]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg> : "Se connecter"}</button>
                                             </form>
                                         </>
                                     )}
@@ -310,17 +310,17 @@ const confirm2FALogin = async () => {
                                 <>
                                     {/* Header inscription */}
                                     <div className="flex flex-col gap-4">
-                                        <h2 className="text-2xl font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)] font-['Inria_Sans']">
+                                        <h2 className="text-[28px] font-bold tracking-[0.13em] underline text-[var(--text-Ecriture)]">
                                             Créer un compte
                                         </h2>
-                                        <p className="text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans']">
+                                        <p className="text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)]">
                                             Remplissez les informations pour vous inscrire.
                                         </p>
                                     </div>
 
                                     <form onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-5">
                                         {registerError && (
-                                            <div className="p-3 text-sm text-[var(--color-SOREA-Red)] bg-red-50/50 border border-red-200 rounded-[15px] text-center">
+                                            <div className="p-3 text-[13px] text-[var(--color-SOREA-Red)] bg-red-50/50 border border-red-200 rounded-[15px] text-center">
                                                 {registerError}
                                             </div>
                                         )}
@@ -328,7 +328,7 @@ const confirm2FALogin = async () => {
                                         {/* Prénom et nom : deux champs séparés pour éviter toute inversion */}
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                             <div className="flex flex-col gap-3">
-                                                <label htmlFor="inscription-prenom" className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Prénom</label>
+                                                <label htmlFor="inscription-prenom" className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Prénom</label>
                                                 <input
                                                     id="inscription-prenom"
                                                     type="text"
@@ -338,12 +338,12 @@ const confirm2FALogin = async () => {
                                                     value={formData.firstName}
                                                     onChange={(e) => setFormData((p) => ({ ...p, firstName: e.target.value }))}
                                                     placeholder="Prénom"
-                                                    className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors"
+                                                    className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors"
                                                     style={{ background: "rgba(255, 250, 240, 0.2)" }}
                                                 />
                                             </div>
                                             <div className="flex flex-col gap-3">
-                                                <label htmlFor="inscription-nom" className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Nom</label>
+                                                <label htmlFor="inscription-nom" className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Nom</label>
                                                 <input
                                                     id="inscription-nom"
                                                     type="text"
@@ -353,7 +353,7 @@ const confirm2FALogin = async () => {
                                                     value={formData.lastName}
                                                     onChange={(e) => setFormData((p) => ({ ...p, lastName: e.target.value }))}
                                                     placeholder="Nom de famille"
-                                                    className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors"
+                                                    className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors"
                                                     style={{ background: "rgba(255, 250, 240, 0.2)" }}
                                                 />
                                             </div>
@@ -361,7 +361,7 @@ const confirm2FALogin = async () => {
 
                                         {/* Date d'anniversaire (gâteau et feu d'artifice ce jour-là dans le calendrier) */}
                                         <div className="flex flex-col gap-3">
-                                            <label htmlFor="inscription-anniversaire" className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Date d&apos;anniversaire</label>
+                                            <label htmlFor="inscription-anniversaire" className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Date d&apos;anniversaire</label>
                                             <input
                                                 id="inscription-anniversaire"
                                                 type="date"
@@ -373,14 +373,14 @@ const confirm2FALogin = async () => {
                                                 max={new Date().toISOString().slice(0, 10)}
                                                 value={formData.birthDate}
                                                 onChange={(e) => setFormData((p) => ({ ...p, birthDate: e.target.value }))}
-                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors"
+                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors"
                                                 style={{ background: "rgba(255, 250, 240, 0.2)" }}
                                             />
                                         </div>
 
                                         {/* Plus grand rêve (30 caractères) : il devient le titre de « Mon parcours » */}
                                         <div className="flex flex-col gap-3">
-                                            <label htmlFor="inscription-reve" className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Quel est ton plus grand rêve ?</label>
+                                            <label htmlFor="inscription-reve" className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Quel est ton plus grand rêve ?</label>
                                             <input
                                                 id="inscription-reve"
                                                 type="text"
@@ -391,17 +391,17 @@ const confirm2FALogin = async () => {
                                                 onChange={(e) => setFormData((p) => ({ ...p, plusGrandReve: e.target.value.slice(0, 30) }))}
                                                 placeholder="Mon plus grand rêve…"
                                                 aria-describedby="inscription-reve-compteur"
-                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors"
+                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors"
                                                 style={{ background: "rgba(255, 250, 240, 0.2)" }}
                                             />
-                                            <span id="inscription-reve-compteur" className="self-end text-sm text-[var(--color-Gris1-SOREA)] font-['Inria_Sans']">
+                                            <span id="inscription-reve-compteur" className="self-end text-[13px] text-[var(--color-Gris1-SOREA)]">
                                                 {formData.plusGrandReve.length}/30
                                             </span>
                                         </div>
 
                                         {/* Email */}
                                         <div className="flex flex-col gap-3">
-                                            <label className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Adresse e-mail</label>
+                                            <label className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Adresse e-mail</label>
                                             <input
                                                 type="email"
                                                 name="email"
@@ -409,14 +409,14 @@ const confirm2FALogin = async () => {
                                                 value={formData.email}
                                                 onChange={(e) => setFormData(p => ({ ...p, email: e.target.value }))}
                                                 placeholder="exemple@domaine.com"
-                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors"
+                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors"
                                                 style={{ background: "rgba(255, 250, 240, 0.2)" }}
                                             />
                                         </div>
 
                                         {/* Mot de passe */}
                                         <div className="flex flex-col gap-3">
-                                            <label className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Mot de passe</label>
+                                            <label className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Mot de passe</label>
                                             <ChampMotDePasse
                                                 name="password"
                                                 required
@@ -424,14 +424,14 @@ const confirm2FALogin = async () => {
                                                 value={formData.password}
                                                 onChange={(e) => setFormData(p => ({ ...p, password: e.target.value }))}
                                                 placeholder="••••••••••••••••••"
-                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors"
+                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors"
                                                 style={{ background: "rgba(255, 250, 240, 0.2)" }}
                                             />
                                         </div>
 
                                         {/* Confirmer le mot de passe */}
                                         <div className="flex flex-col gap-3">
-                                            <label className="text-xl font-bold tracking-[0.1em] text-[var(--text-Ecriture)] font-['Inria_Sans']">Confirmer le mot de passe</label>
+                                            <label className="text-base font-bold tracking-[0.1em] text-[var(--text-Ecriture)]">Confirmer le mot de passe</label>
                                             <ChampMotDePasse
                                                 name="confirmPassword"
                                                 required
@@ -439,18 +439,18 @@ const confirm2FALogin = async () => {
                                                 value={formData.confirmPassword}
                                                 onChange={(e) => setFormData((p) => ({ ...p, confirmPassword: e.target.value }))}
                                                 placeholder="••••••••••••••••••"
-                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-xl tracking-[0.1em] text-[var(--color-Gris1-SOREA)] font-['Inria_Sans'] outline-none focus:border-[#6A18A4] transition-colors"
+                                                className="w-full h-[55px] px-4 rounded-[15px] border border-[rgba(127,102,116,0.7)] text-base tracking-[0.1em] text-[var(--color-Gris1-SOREA)] outline-none focus:border-[#6A18A4] transition-colors"
                                                 style={{ background: "rgba(255, 250, 240, 0.2)" }}
                                             />
                                         </div>
 
                                         <div className="flex justify-end">
-                                            <a href="/mot-de-passe-oublie" className="text-xl font-bold tracking-[0.1em] text-[#6A18A4] font-['Inria_Sans'] hover:opacity-70 transition-opacity">
+                                            <a href="/mot-de-passe-oublie" className="text-base font-bold tracking-[0.1em] text-[#6A18A4] hover:opacity-70 transition-opacity">
                                                 Mot de passe oublié ?
                                             </a>
                                         </div>
 
-                                        <label className="flex w-full items-start gap-3 pl-1 text-sm text-[#3D3D3D] font-['Inria_Sans'] cursor-pointer">
+                                        <label className="flex w-full items-start gap-3 pl-1 text-[13px] text-[#3D3D3D] cursor-pointer">
                                             <input
                                                 type="checkbox"
                                                 checked={checkboxAccepted}
@@ -466,7 +466,7 @@ const confirm2FALogin = async () => {
                                         </label>
 
                                         {/* Consentement explicite aux données de santé : séparé des CGU et facultatif (RGPD, article 9) */}
-                                        <label className="flex w-full items-start gap-3 pl-1 text-sm text-[#3D3D3D] font-['Inria_Sans'] cursor-pointer">
+                                        <label className="flex w-full items-start gap-3 pl-1 text-[13px] text-[#3D3D3D] cursor-pointer">
                                             <input
                                                 type="checkbox"
                                                 checked={consentementSante}
@@ -484,7 +484,7 @@ const confirm2FALogin = async () => {
                                             type="button"
                                             disabled={registerLoading}
                                             onClick={() => submitRegister(false)}
-                                            className="w-full h-[50px] btn-connexion bg-white rounded-[10px] text-xl font-black tracking-[0.1em] font-['Roboto'] hover:opacity-80 transition-opacity disabled:opacity-50 cursor-pointer"
+                                            className="w-full h-[50px] btn-connexion bg-white rounded-[10px] text-base font-black tracking-[0.1em] hover:opacity-80 transition-opacity disabled:opacity-50 cursor-pointer"
                                         >
                                             {registerLoading && registerLoadingType === "member" ? (
                                                 <svg className="animate-spin mx-auto h-5 w-5 text-[#6A18A4]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

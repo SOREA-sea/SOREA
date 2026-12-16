@@ -252,7 +252,7 @@ export default function FilRougeDiscoverPage() {
       <main className="flex-1 mx-auto w-full max-w-[1200px] px-4 xl:px-[240px] pb-10" style={{ paddingTop: 110 }} /* sous la navbar fixe (78 px) */>
       {/* Titre et icône d'aide (explication du Fil Rouge) à sa droite */}
       <div className="flex items-center justify-center mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold" style={{ color: "var(--text-Ecriture)" }}>Ta Routine, ton Fil Rouge</h1>
+        <h1 className="text-[40px] font-bold" style={{ color: "var(--text-Ecriture)" }}>Ta Routine, ton Fil Rouge</h1>
         <AideFilRouge />
       </div>
 

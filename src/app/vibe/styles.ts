@@ -11,6 +11,6 @@ export const C = {
 };
 
 export const labelStyle: React.CSSProperties = {
-  color: C.textGray, fontSize: 12, fontWeight: 700, marginBottom: 14,
-  textTransform: "uppercase", letterSpacing: 1.2, fontFamily: "'DM Sans', sans-serif",
+  color: C.textGray, fontSize: 13, fontWeight: 700, marginBottom: 14,
+  textTransform: "uppercase", letterSpacing: 1.2, fontFamily: "'Satoshi', sans-serif",
 };

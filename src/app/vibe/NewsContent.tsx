@@ -30,23 +30,23 @@ function ArticleCard({ article, tall = false, onClick }: { article: NewsArticle;
         <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10 }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: C.purpleLight, color: "#7B3FE4", fontSize: 10, fontWeight: 800,
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: C.purpleLight, color: "#7B3FE4", fontSize: 13, fontWeight: 800,
                   padding: "4px 10px", borderRadius: 999, fontFamily: "var(--font-satoshi)", letterSpacing: 0.3 }}>
                 {article.catLabel}
               </span>
-              <span style={{ fontSize: 10, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>{article.date}</span>
+              <span style={{ fontSize: 13, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>{article.date}</span>
             </div>
             <h4 style={{ fontWeight: 900, fontSize: tall ? 16 : 15, color: C.textDark, lineHeight: 1.3,
                 margin: "0 0 8px", fontFamily: "var(--font-satoshi)" }}>{article.title}</h4>
-            <p style={{ fontSize: 12, color: C.textGray, margin: 0, lineHeight: 1.55,
+            <p style={{ fontSize: 13, color: C.textGray, margin: 0, lineHeight: 1.55,
                 fontFamily: "var(--font-satoshi)", display: "-webkit-box",
                 WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
               {article.desc}
             </p>
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-            <span style={{ fontSize: 11, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>{article.readMin} min</span>
-            <span style={{ fontSize: 11, color: "#E879A0", fontFamily: "var(--font-satoshi)", display: "flex", alignItems: "center", gap: 3 }}>
+            <span style={{ fontSize: 13, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>{article.readMin} min</span>
+            <span style={{ fontSize: 13, color: "#E879A0", fontFamily: "var(--font-satoshi)", display: "flex", alignItems: "center", gap: 3 }}>
               {article.likes > 0 ? `♥ ${article.likes}` : "♡"}
             </span>
           </div>
@@ -111,7 +111,7 @@ function ArticleView({ article, similar, onBack, onOpenSimilar }:
           e.currentTarget.style.boxShadow = "0 2px 10px rgba(0,0,0,0.05)";
         }}
       >
-        <span style={{ fontSize: 18, lineHeight: 1 }}>‹</span>
+        <span style={{ fontSize: 19, lineHeight: 1 }}>‹</span>
         Retour aux articles
       </button>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(240px, 320px) 1fr", gap: 24, alignItems: "start", marginBottom: 24 }}>
@@ -123,14 +123,14 @@ function ArticleView({ article, similar, onBack, onOpenSimilar }:
         </div>
         <div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 12, flexWrap: "wrap" }}>
-            <span style={{ background: C.purpleLight, color: "#7B3FE4", fontSize: 11, fontWeight: 800,
+            <span style={{ background: C.purpleLight, color: "#7B3FE4", fontSize: 13, fontWeight: 800,
                 padding: "4px 12px", borderRadius: 99, fontFamily: "var(--font-satoshi)" }}>
               {article.catLabel}
             </span>
-            <span style={{ fontSize: 12, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>{article.date}</span>
-            <span style={{ fontSize: 12, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>· {article.readMin} min de lecture</span>
+            <span style={{ fontSize: 13, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>{article.date}</span>
+            <span style={{ fontSize: 13, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>· {article.readMin} min de lecture</span>
           </div>
-          <h2 style={{ fontWeight: 950, fontSize: 30, color: C.textDark, lineHeight: 1.2,
+          <h2 style={{ fontWeight: 950, fontSize: 28, color: C.textDark, lineHeight: 1.2,
               margin: "0 0 16px", fontFamily: "var(--font-satoshi)" }}>{article.title}</h2>
           <p style={{ fontSize: 16, color: C.textGray, lineHeight: 1.8, margin: 0, fontFamily: "var(--font-satoshi)" }}>{article.desc}</p>
         </div>
@@ -139,7 +139,7 @@ function ArticleView({ article, similar, onBack, onOpenSimilar }:
       <div style={{ display: "grid", gap: 14, maxWidth: 780 }}>
         {article.paragraphs.map((p, i) => (
           <div key={i} style={{ background: i === 0 ? "rgba(237,230,255,0.36)" : "rgba(255,255,255,0.76)", borderRadius: 18, padding: i === 0 ? "18px 20px" : "14px 18px", borderLeft: i === 0 ? "4px solid #A87AFF" : `1px solid ${C.border}` }}>
-            <p style={{ fontSize: 15, color: "#444", lineHeight: 1.85, margin: 0,
+            <p style={{ fontSize: 16, color: "#444", lineHeight: 1.85, margin: 0,
                 fontFamily: "var(--font-satoshi)" }}>
               {p.text}
             </p>
@@ -148,7 +148,7 @@ function ArticleView({ article, similar, onBack, onOpenSimilar }:
                   height: 150, display: "flex", flexDirection: "column", alignItems: "center",
                   justifyContent: "center", border: "1px dashed #C9A8FF" }}>
                 <span style={{ fontSize: 44 }}>{p.imgEmoji}</span>
-                <span style={{ fontSize: 11, color: C.textGray, marginTop: 8, fontFamily: "var(--font-satoshi)" }}>
+                <span style={{ fontSize: 13, color: C.textGray, marginTop: 8, fontFamily: "var(--font-satoshi)" }}>
                   {p.imgLabel ?? "Photo d'illustration - insérer image ici"}
                 </span>
               </div>
@@ -158,7 +158,7 @@ function ArticleView({ article, similar, onBack, onOpenSimilar }:
       </div>
 
       <div style={{ marginTop: 44, borderTop: `1.5px solid ${C.border}`, paddingTop: 28 }}>
-        <h3 style={{ fontWeight: 900, fontSize: 17, color: C.textDark, marginBottom: 18,
+        <h3 style={{ fontWeight: 900, fontSize: 16, color: C.textDark, marginBottom: 18,
             fontFamily: "var(--font-satoshi)" }}>
           Articles similaires
         </h3>
@@ -259,13 +259,13 @@ export default function NewsContent({ weatherData, onOpenWeather }: { weatherDat
             <input type="text" placeholder="Rechercher un article…" value={search}
               onChange={e => setSearch(e.target.value)}
               style={{ border: "none", outline: "none", background: "transparent",
-                fontSize: 14, color: C.textDark, width: "100%", fontFamily: "var(--font-satoshi)" }} />
+                fontSize: 13, color: C.textDark, width: "100%", fontFamily: "var(--font-satoshi)" }} />
           </div>
           <WeatherBadge data={weatherData} onClick={onOpenWeather} />
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 12, fontWeight: 800, color: C.textGray, textTransform: "uppercase", letterSpacing: 1 }}>Filtrer</span>
+          <span style={{ fontSize: 13, fontWeight: 800, color: C.textGray, textTransform: "uppercase", letterSpacing: 1 }}>Filtrer</span>
           {cats.map(c => (
             <button key={c.key} onClick={() => setCatFilter(c.key)}
               style={pillStyle(catFilter === c.key)}>
@@ -297,7 +297,7 @@ export default function NewsContent({ weatherData, onOpenWeather }: { weatherDat
           </select>
         </div>
 
-        <div style={{ fontSize: 12, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>
+        <div style={{ fontSize: 13, color: C.textGray, fontFamily: "var(--font-satoshi)" }}>
           {filtered.length} article{filtered.length > 1 ? "s" : ""} trouvé{filtered.length > 1 ? "s" : ""}
           {catFilter !== "all" ? ` · catégorie ${cats.find(c => c.key === catFilter)?.label}` : ""}
           {search ? ` · recherche “${search}”` : ""}
@@ -306,7 +306,7 @@ export default function NewsContent({ weatherData, onOpenWeather }: { weatherDat
 
       {filtered.length === 0 ? (
         <div style={{ textAlign: "center", padding: "48px 24px", background: C.purpleLight,
-            borderRadius: 18, color: C.textGray, fontFamily: "var(--font-satoshi)", fontSize: 15 }}>
+            borderRadius: 18, color: C.textGray, fontFamily: "var(--font-satoshi)", fontSize: 16 }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>📭</div>
           Aucun article ne correspond à votre recherche.
         </div>

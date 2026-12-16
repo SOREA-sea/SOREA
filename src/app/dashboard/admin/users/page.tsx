@@ -96,7 +96,7 @@ function RoleSelector({ currentRoles, onSave, disabled, openUpwards }: { current
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)}></div>
           <div className={`absolute z-50 w-full bg-white border border-purple-100 rounded-xl shadow-lg p-2 flex flex-col gap-1 left-0 ${openUpwards ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
-            <div className="text-[10px] uppercase font-bold text-gray-400 px-2 pb-1">Membre ou Coach, + Ambassadrice</div>
+            <div className="text-[13px] uppercase font-bold text-gray-400 px-2 pb-1">Membre ou Coach, + Ambassadrice</div>
             
             {(['user', 'coach', 'ambassador'] as const).map(roleOption => {
               const isSelected = rolesArray.includes(roleOption);
@@ -261,7 +261,7 @@ export default function AdminUsersPage() {
     <div className="space-y-6">
       <header>
         <div className="flex items-center gap-3 mb-1">
-          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">
+          <span className="px-3 py-1 rounded-full text-[13px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">
             Admin
           </span>
         </div>

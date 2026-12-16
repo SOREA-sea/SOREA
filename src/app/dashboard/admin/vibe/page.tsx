@@ -84,7 +84,7 @@ export default function AdminVibePage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">Admin</span>
+          <span className="px-3 py-1 rounded-full text-[13px] font-bold uppercase tracking-wider bg-red-100 text-[var(--color-SOREA-Red)]">Admin</span>
           <h1 className="text-3xl md:text-4xl font-black section-title mt-3">Actualités Vibe</h1>
           <p className="text-foreground/60 mt-2">Rédigez un texte qui apparaîtra dans la partie News de Vibe.</p>
         </div>

@@ -133,7 +133,6 @@ export default function FilRougeClaire({
           titre={item.title}
           objectif={item.objectif}
           imagePour={t.pour}
-          taille={38}
           couleurTitre={t.titre}
           couleurObjectif={t.texte}
         />

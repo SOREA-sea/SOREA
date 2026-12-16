@@ -140,7 +140,7 @@ export default function CartDropdown() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
         </svg>
         {count > 0 && (
-          <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-purple-600 to-pink-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-md animate-[scale-in_0.2s_ease-out]">
+          <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-purple-600 to-pink-500 text-white text-[13px] font-bold rounded-full flex items-center justify-center shadow-md animate-[scale-in_0.2s_ease-out]">
             {count > 99 ? "99+" : count}
           </span>
         )}

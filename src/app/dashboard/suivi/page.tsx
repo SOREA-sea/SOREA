@@ -1410,7 +1410,7 @@ function SuiviContenu() {
                 </div>
               );
             })}
-            <div className="text-[11px] text-gray-500 italic text-center">{AVERTISSEMENT}</div>
+            <div className="text-[13px] text-gray-500 italic text-center">{AVERTISSEMENT}</div>
           </div>
         )
       ) : (
@@ -1501,7 +1501,7 @@ function SuiviContenu() {
                 )}
               </div>
 
-              <div className="text-[11px] text-gray-500 italic text-center">{AVERTISSEMENT}</div>
+              <div className="text-[13px] text-gray-500 italic text-center">{AVERTISSEMENT}</div>
             </div>
           );
         })()

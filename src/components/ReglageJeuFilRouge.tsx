@@ -124,7 +124,7 @@ export default function ReglageJeuFilRouge({
         onClick={() => setOuvert(true)}
         title={`Choisir comment s'ouvre « ${nom} »`}
         aria-label={`Point de départ de ${nom} : ${libelleReglage(cle, reglage, cartes)}. Modifier`}
-        className="max-w-full px-2 py-0.5 rounded-full border border-[var(--color-SOREA-V1)]/30 bg-white/80 text-[11px] leading-tight text-[var(--color-SOREA-V1)] hover:border-[var(--color-SOREA-V1)] hover:bg-white transition-colors cursor-pointer truncate"
+        className="max-w-full px-2 py-0.5 rounded-full border border-[var(--color-SOREA-V1)]/30 bg-white/80 text-[13px] leading-tight text-[var(--color-SOREA-V1)] hover:border-[var(--color-SOREA-V1)] hover:bg-white transition-colors cursor-pointer truncate"
       >
         {libelleReglage(cle, reglage, cartes)}
       </button>

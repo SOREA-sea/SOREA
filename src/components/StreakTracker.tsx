@@ -86,7 +86,7 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
           WebkitBackdropFilter: "blur(8px)",
         }}
       >
-        <p className="font-bold" style={{ color: "#1E1E1E", fontSize: 15, margin: 0 }}>Série actuelle</p>
+        <p className="font-bold" style={{ color: "#1E1E1E", fontSize: 16, margin: 0 }}>Série actuelle</p>
         <div className="flex items-center gap-2" style={{ marginTop: 12 }}>
           <span className="flex items-center justify-center shrink-0 rounded-full" style={{ width: 34, height: 34, backgroundColor: CERCLE }}>
             <img src="/image_Design-SOREA/Sakura.svg" alt="" style={{ width: 22, height: 22 }} className="object-contain" />
@@ -135,11 +135,11 @@ export default function StreakTracker({ datesValides = [], debutSerie }: StreakT
         </div>
 
         <div className="text-right">
-          <p className="font-bold" style={{ color: "var(--color-SOREA-V1)", fontSize: 15, margin: 0 }}>Magnifique !</p>
-          <p style={{ color: "#1E1E1E", fontSize: 12, margin: "10px 0 0", lineHeight: 1.5 }}>
+          <p className="font-bold" style={{ color: "var(--color-SOREA-V1)", margin: 0 }}>Magnifique !</p>
+          <p style={{ color: "var(--color-Ecriture)", margin: "10px 0 0", lineHeight: 1.5 }}>
             Continue tes efforts,
             <br />
-            <span style={{ color: "#8B5CF6" }}>tu rayonnes de plus en plus</span>
+            <span style={{ color: "var(--color-SOREA-V1)" }}>tu rayonnes de plus en plus</span>
           </p>
         </div>
       </div>
