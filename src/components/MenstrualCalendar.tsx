@@ -14,7 +14,7 @@ import {
   retardEnCours,
   type DonneesPhases,
 } from "@/lib/phasesCalendrier"; // anciens noms d'humeur relus sous leur nouvelle forme
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, Trash2, MoreHorizontal, Pencil, ListPlus, CalendarRange, Layers, LayoutGrid } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, Trash2, MoreHorizontal, Pencil, ListPlus, CalendarRange, Copy, Layers, LayoutGrid } from "lucide-react";
 import MenstrualFlux from "./MenstrualFlux";
 import MesAffirmations from "./MesAffirmations";
 import { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "./AffirmationGallery";
@@ -419,8 +419,11 @@ export default function MenstrualCalendar() {
   const [logEnregistre, setLogEnregistre] = useState<SymptomLog>({ flow: null, mood: null, physicalSymptoms: null, note: null });
 
   const [symptomTab, setSymptomTab] = useState<'humeur' | 'symptome' | 'rectifier' | 'flux' | 'resultat'>('humeur');
-  // Point 3 : vue par défaut « empilée » (cartes superposées) ; la grille classique reste disponible en option
-  const [vueEmpilee, setVueEmpilee] = useState(true);
+  // Vue du calendrier : la grille classique par défaut ; la vue empilée reste disponible, et le choix est mémorisé par compte
+  const [vueEmpilee, setVueEmpilee] = useState(false);
+  const [copieFaite, setCopieFaite] = useState(false); // petit retour visuel « Tâche copiée »
+  // Dernière tâche copiée : « Copier » reste désactivé pour elle jusqu'à ce qu'on copie une autre tâche
+  const [tacheCopieeId, setTacheCopieeId] = useState<string | null>(null);
   // Vue empilée : index de la semaine affichée (null = auto, semaine du jour sur le mois courant)
   const [semaineEmpilee, setSemaineEmpilee] = useState<number | null>(null);
   const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
@@ -1307,6 +1310,11 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         } catch {
           // valeur illisible : tout reste déplié
         }
+        // Vue du calendrier et dernier onglet utilisés, mémorisés par compte
+        const vueSauvee = localStorage.getItem(`sorea_vue_empilee_${user.id}`);
+        if (vueSauvee !== null) setVueEmpilee(vueSauvee === "1");
+        const ongletSauve = localStorage.getItem(`sorea_onglet_calendrier_${user.id}`);
+        if (ongletSauve === "calendar" || ongletSauve === "todo") setActiveTab(ongletSauve);
         // Défis de roue : au bout de 7 jours, ils ne sont plus visibles dans le Quotidien (visibleAuQuotidien)
         // et leur période s'arrête (estActifLe) ; les jours passés de la Todo-List gardent leur historique
       }
@@ -1335,8 +1343,9 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         modeDiscretChargeRef.current = true;
         setIsSnowflakeMode(lireModeDiscret(data.profile.discreetMode));
       }
-      // Si le suivi de cycle est désactivé, basculer par défaut sur l'Agenda Todo-List (sauf grossesse / ménopause)
-      if (!data.profile.isActive && situationSauvee !== 'enceinte' && situationSauvee !== 'menopausee' && situationSauvee !== 'postpartum') {
+      // Suivi désactivé : on bascule sur l'Agenda Todo-List, SAUF si l'utilisatrice a déjà un onglet mémorisé
+      const ongletMemorise = compteRef.current ? localStorage.getItem(`sorea_onglet_calendrier_${compteRef.current}`) : null;
+      if (!ongletMemorise && !data.profile.isActive && situationSauvee !== 'enceinte' && situationSauvee !== 'menopausee' && situationSauvee !== 'postpartum') {
         setActiveTab('todo');
       }
       setCycleLengthForm(data.profile.cycleLength);
@@ -2300,17 +2309,19 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       const grossesseJour = infosGrossesse(dateKey);
       const phaseOuTrimestre = grossesseJour ? `T${grossesseJour.trimestre}` : phase;
       const phaseVisible = !phaseFilters.length || (phaseOuTrimestre && phaseFilters.includes(phaseOuTrimestre));
-      if (!phaseVisible) continue; // en vue empilée on n'affiche que les jours filtrés visibles
+      // Filtre de phase : on garde la carte, mais un jour non retenu perd son icône et sa couleur passe en gris
 
       const suiviActif = profile?.isActive && activeTab === "calendar";
-      // Couleur de la phase : la même que les filtres (couleurStrokeFiltre), qui respecte déjà le mode Phase/Saison
-      const accent = grossesseJour
+      // Couleur de la phase : la même que les filtres (couleurStrokeFiltre), qui respecte déjà le mode Phase/Saison ; grise si filtré
+      const accent = !phaseVisible
+        ? "var(--color-Gris2-SOREA)"
+        : grossesseJour
         ? "var(--color-SOREA-R1)"
         : suiviActif && phase
         ? couleurStrokeFiltre(phase)
         : "var(--color-Gris2-SOREA)";
-      const icone = suiviActif && phase ? (phase === "Hiver" && isSnowflakeMode ? "/image_icone/Flocon.svg" : phaseIcons[phase]) : null;
-      const fert = suiviActif ? getFertiliteForDay(dateKey) : null;
+      const icone = phaseVisible && suiviActif && phase ? (phase === "Hiver" && isSnowflakeMode ? "/image_icone/Flocon.svg" : phaseIcons[phase]) : null;
+      const fert = phaseVisible && suiviActif ? getFertiliteForDay(dateKey) : null;
 
       // Tâches du jour (onglet Agenda Todo-List) : coche si tout est fait, pastille s'il reste des tâches normales
       let todoDot = false;
@@ -2362,7 +2373,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
                 className={`rounded-full ${fert === "pic" ? "w-3 h-3 bg-[#00B8B3] ring-2 ring-[var(--color-Bleu-UX)]" : "w-2.5 h-2.5 bg-[var(--color-Bleu-UX)]"}`}
               />
             )}
-            {grossesseJour && <span className="text-[13px] font-bold text-[var(--color-SOREA-R1)]">T{grossesseJour.trimestre}</span>}
+            {phaseVisible && grossesseJour && <span className="text-[13px] font-bold text-[var(--color-SOREA-R1)]">T{grossesseJour.trimestre}</span>}
             {icone && <img src={icone} alt="" className="w-6 h-6 object-contain" />}
           </span>
         </button>
@@ -2615,6 +2626,40 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     next.setMonth(next.getMonth() + offset);
     setCurrentMonth(next);
     setSemaineEmpilee(null); // en changeant de mois, revenir à la semaine du jour (ou la 1re)
+  };
+
+  // Vue grille/empilée : on retient le dernier choix de l'utilisatrice (par compte)
+  const choisirVue = (empilee: boolean) => {
+    setVueEmpilee(empilee);
+    if (loggedUser) localStorage.setItem(`sorea_vue_empilee_${loggedUser.id}`, empilee ? "1" : "0");
+  };
+  // Onglet Calendrier / Agenda : on retient le dernier onglet utilisé (par compte)
+  const choisirOnglet = (onglet: 'calendar' | 'todo') => {
+    setActiveTab(onglet);
+    if (loggedUser) localStorage.setItem(`sorea_onglet_calendrier_${loggedUser.id}`, onglet);
+  };
+  // Copier le texte d'une tâche dans le presse-papiers (les tâches ne sont pas sélectionnables à la main)
+  const copierTexteTache = async (texte: string) => {
+    if (!texte) return;
+    try {
+      await navigator.clipboard.writeText(texte);
+    } catch {
+      // Repli pour les navigateurs sans API Clipboard
+      try {
+        const zone = document.createElement("textarea");
+        zone.value = texte;
+        zone.style.position = "fixed";
+        zone.style.opacity = "0";
+        document.body.appendChild(zone);
+        zone.select();
+        document.execCommand("copy");
+        document.body.removeChild(zone);
+      } catch {
+        return;
+      }
+    }
+    setCopieFaite(true);
+    window.setTimeout(() => setCopieFaite(false), 1500);
   };
 
   // Couleur du halo autour du calendrier : rose (R1) sur l'onglet Calendrier, cyan (B1) sur l'onglet Agenda Todo-List
@@ -3086,7 +3131,7 @@ return (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-2">
         <button
           type="button"
-          onClick={() => setActiveTab('calendar')}
+          onClick={() => choisirOnglet('calendar')}
           className={`w-full h-[42px] px-6 rounded-[5px] border border-[var(--color-SOREA-R1)] font-semibold text-base transition-all duration-200 cursor-pointer ${
             activeTab === 'calendar'
               ? 'bg-[var(--color-SOREA-R2)] text-[var(--text-Ecriture)] shadow-sm'
@@ -3100,7 +3145,7 @@ return (
           type="button"
           onClick={() => {
             // Le clic sert uniquement à basculer sur l'onglet sans effacer le badge
-            setActiveTab('todo');
+            choisirOnglet('todo');
           }}
           className={`w-full h-[42px] px-6 rounded-[5px] border border-[var(--color-SOREA-B1)] font-semibold text-base transition-all duration-200 cursor-pointer relative ${
             activeTab === 'todo'
@@ -3123,25 +3168,25 @@ return (
             {currentMonth.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
           </span>
           <div className="flex items-center gap-3">
-            {/* Point 3 : bascule entre la vue empilée (par défaut) et la grille classique */}
+            {/* Bascule entre la grille classique (par défaut, à gauche) et la vue empilée ; le choix est mémorisé */}
             <div className="flex items-center rounded-full border border-gray-200 bg-white p-0.5 text-gray-400">
               <button
                 type="button"
-                onClick={() => setVueEmpilee(true)}
-                aria-pressed={vueEmpilee}
-                title="Vue empilée"
-                className={`p-1.5 rounded-full transition-colors cursor-pointer ${vueEmpilee ? "bg-SOREA-V1 text-white" : "hover:text-[var(--text-Ecriture)]"}`}
-              >
-                <Layers className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setVueEmpilee(false)}
+                onClick={() => choisirVue(false)}
                 aria-pressed={!vueEmpilee}
                 title="Vue grille"
                 className={`p-1.5 rounded-full transition-colors cursor-pointer ${!vueEmpilee ? "bg-SOREA-V1 text-white" : "hover:text-[var(--text-Ecriture)]"}`}
               >
                 <LayoutGrid className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => choisirVue(true)}
+                aria-pressed={vueEmpilee}
+                title="Vue empilée"
+                className={`p-1.5 rounded-full transition-colors cursor-pointer ${vueEmpilee ? "bg-SOREA-V1 text-white" : "hover:text-[var(--text-Ecriture)]"}`}
+              >
+                <Layers className="w-4 h-4" />
               </button>
             </div>
             <div className="flex gap-4 text-gray-400">
@@ -4123,16 +4168,22 @@ return (
               : (selectedTodoDate ? todosByDate[selectedTodoDate] || [] : []).find((t) => t.id === menuTache.id);
           if (!tache) return null;
           const fermer = () => setMenuTache(null);
-          const choix = (libelle: string, icone: React.ReactNode, action: () => void, danger = false) => (
+          const choix = (libelle: string, icone: React.ReactNode, action: () => void, danger = false, disabled = false) => (
             <button
               type="button"
               role="menuitem"
+              disabled={disabled}
               onClick={() => {
+                if (disabled) return;
                 fermer();
                 action();
               }}
-              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition cursor-pointer ${
-                danger ? "text-[var(--color-SOREA-Red)] hover:bg-red-50" : "text-gray-700 hover:bg-purple-50 hover:text-SOREA-V1"
+              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
+                disabled
+                  ? "text-gray-300 cursor-not-allowed"
+                  : danger
+                  ? "text-[var(--color-SOREA-Red)] hover:bg-red-50 cursor-pointer"
+                  : "text-gray-700 hover:bg-purple-50 hover:text-SOREA-V1 cursor-pointer"
               }`}
             >
               {icone}
@@ -4174,6 +4225,21 @@ return (
                     setAjoutSousTache({ id: tache.id, texte: "" });
                     basculerRepli(tache.id, false); // on voit la liste où s'ajoute la sous-tâche
                   })}
+                {tache.text && (() => {
+                  // Une tâche du Quotidien ne se copie pas depuis la rubrique Todo-List ; et « Copier » se désactive une fois la tâche copiée
+                  const quotidienEnTodo = todoModalTab === 'todo' && tache.id.startsWith('q-');
+                  const dejaCopiee = tacheCopieeId === tache.id;
+                  return choix(
+                    "Copier",
+                    <Copy className="h-4 w-4" />,
+                    () => {
+                      copierTexteTache(tache.text);
+                      setTacheCopieeId(tache.id);
+                    },
+                    false,
+                    quotidienEnTodo || dejaCopiee
+                  );
+                })()}
                 {choix("Supprimer", <Trash2 className="h-4 w-4" />, () => deleteTodo(tache.id), true)}
               </div>
             </div>,
@@ -4182,6 +4248,13 @@ return (
         })()}
       {carteDefi && <CarteDefiRoue tache={carteDefi} onFermer={() => setCarteDefi(null)} />}
       <MessageSorea message={messageCalendrier} onFermer={() => setMessageCalendrier(null)} />
+      {copieFaite &&
+        createPortal(
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] rounded-full bg-SOREA-V1 text-white text-sm font-semibold px-4 py-2 shadow-lg animate-scale-up">
+            Tâche copiée
+          </div>,
+          document.body
+        )}
       {roueDefis && selectedTodoDate && (
         <MesDefisRoue
           couleurQuotidien={teinteQuotidien.chiffre}
