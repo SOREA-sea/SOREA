@@ -912,7 +912,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
                     alt="Favori" 
                     className="w-7 h-7 object-contain" 
                   />
-                  <span className="text-sm font-bold text-[#592592]">
+                  <span className="text-sm font-bold text-[var(--color-SOREA-V1)]">
                     {isFavori ? "Roue Favorite" : "Mettre en favori"}
                   </span>
                 </button>
@@ -929,7 +929,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
                     alt="Palette de style" 
                     className="w-7 h-7 object-contain" 
                   />
-                  <span className="text-sm font-bold text-[#592592]">
+                  <span className="text-sm font-bold text-[var(--color-SOREA-V1)]">
                     {themeActif === 'pop' ? 'Pastel' : 'Pop'}
                   </span>
                 </button>
@@ -1142,7 +1142,7 @@ export default function WheelSpinnerBienEtre({ mode = "default", onOpenPayment, 
           )}
 
           {choixUtilisateur === 'oui' && rappelCocherDefi && (
-            <p className="text-sm text-center text-[#592592] bg-purple-50 border border-purple-200 rounded-[8px] p-3 leading-relaxed">
+            <p className="text-sm text-center text-[var(--color-SOREA-V1)] bg-purple-50 border border-purple-200 rounded-[8px] p-3 leading-relaxed">
               Ton défi est dans ta Todo-List. Coche-le une fois réalisé : ton jeu du Fil Rouge sera alors accompli.
             </p>
           )}

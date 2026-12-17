@@ -41,16 +41,14 @@ export function TitreFilRouge({
     overflowWrap: "anywhere",
   };
   return (
-    <>
-      {/* Bloc à la largeur du titre : « pour » centré par rapport à lui */}
-      <div className="flex flex-col self-start max-w-full">
-        <h2 className="uppercase" style={{ ...styleTitre, color: couleurTitre }}>
-          {titre || "Sans titre"}
-        </h2>
-        <img src={imagePour} alt="pour" className="self-center object-contain" style={{ width: 88, height: 31, marginTop: 12 }} />
-      </div>
-      <p style={{ ...styleObjectif, color: couleurObjectif, marginTop: 12 }}>{objectif || "—"}</p>
-    </>
+    <div className="flex flex-col items-center text-center self-stretch max-w-full">
+      {/* Titre, image « pour » et objectif centrés les uns sous les autres, avec un peu d'air entre eux */}
+      <h2 className="uppercase" style={{ ...styleTitre, color: couleurTitre }}>
+        {titre || "Sans titre"}
+      </h2>
+      <img src={imagePour} alt="pour" className="object-contain" style={{ width: 88, height: 31, marginTop: 16 }} />
+      <p style={{ ...styleObjectif, color: couleurObjectif, marginTop: 16 }}>{objectif || "—"}</p>
+    </div>
   );
 }
 

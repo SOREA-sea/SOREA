@@ -4,7 +4,34 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 const VIOLET = "var(--color-SOREA-V1)";
-const VIOLET_FONCE = "#592592";
+const VIOLET_FONCE = "var(--color-SOREA-V1)";
+
+// Un bloc « menu déroulant » : titre violet centré et cliquable ; son texte s'ouvre et se ferme au clic
+function Bloc({ titre, children }: { titre: string; children: React.ReactNode }) {
+  const [ouvert, setOuvert] = useState(false);
+  return (
+    <section className="border-t border-purple-100">
+      <button
+        type="button"
+        onClick={() => setOuvert((v) => !v)}
+        aria-expanded={ouvert}
+        className="w-full flex items-center justify-center gap-2 py-3 cursor-pointer"
+      >
+        <h3 className="text-lg font-bold text-center" style={{ color: VIOLET }}>
+          {titre}
+        </h3>
+        <span
+          aria-hidden
+          className="text-xs transition-transform duration-200"
+          style={{ color: VIOLET, transform: ouvert ? "rotate(180deg)" : "none" }}
+        >
+          ▼
+        </span>
+      </button>
+      {ouvert && <div className="text-sm text-gray-700 leading-relaxed pb-4">{children}</div>}
+    </section>
+  );
+}
 
 // Icône d'aide à droite du titre de /fil_rouge : explique ce qu'est un Fil Rouge, son lien avec SOREA,
 // ce qui le différencie d'une to-do list, pourquoi l'utiliser et les règles de la série (streak).
@@ -23,12 +50,7 @@ export default function AideFilRouge() {
   }, [ouvert]);
 
   const section = (titre: string, contenu: React.ReactNode) => (
-    <section className="mt-6">
-      <h3 className="text-lg font-bold" style={{ color: VIOLET }}>
-        {titre}
-      </h3>
-      <div className="text-sm text-gray-700 leading-relaxed mt-2">{contenu}</div>
-    </section>
+    <Bloc titre={titre}>{contenu}</Bloc>
   );
 
   return (
@@ -55,8 +77,8 @@ export default function AideFilRouge() {
             aria-labelledby="aide-fil-rouge-titre"
           >
             <div
-              className="bg-white w-full max-w-2xl rounded-3xl border border-purple-100 shadow-2xl relative overflow-y-auto text-left"
-              style={{ maxHeight: "88vh", padding: "36px 40px" }}
+              className="bg-white w-full max-w-2xl rounded-3xl border border-purple-100 shadow-2xl relative flex flex-col text-left"
+              style={{ maxHeight: "88vh" }}
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -68,12 +90,21 @@ export default function AideFilRouge() {
                 ×
               </button>
 
+              <div className="overflow-y-auto" style={{ padding: "36px 40px 22px" }}>
               <div className="flex items-center gap-3">
                 <img src="/image_icone/FilRouge123Bold.svg" alt="" className="object-contain" style={{ width: 58, height: 38 }} />
                 <h2 id="aide-fil-rouge-titre" className="text-3xl font-black" style={{ color: VIOLET_FONCE }}>
                   C&apos;est quoi, un Fil Rouge ?
                 </h2>
               </div>
+
+              <p className="mt-5 text-sm text-gray-700 leading-relaxed">
+                À l&apos;origine, un fil rouge, c&apos;est ce lien invisible qui traverse toute une histoire et la tient
+                d&apos;un bout à l&apos;autre, sans jamais se rompre. Ici, c&apos;est le tien : le fil que tu déroules
+                jour après jour, celui qui relie tes petits rituels et te ramène, chaque matin, à l&apos;essentiel. Chaque
+                jeu que tu enfiles est une perle de plus sur ce fil, et au bout du chemin, c&apos;est une évidence :{" "}
+                <strong style={{ color: VIOLET }}>tu es la perle de ton fil rouge.</strong>
+              </p>
 
               {section(
                 "Ton parcours SOREA",
@@ -173,12 +204,16 @@ export default function AideFilRouge() {
                 </p>
               )}
 
-              <p
-                className="mt-8 text-center text-lg font-bold rounded-2xl py-4 px-5"
-                style={{ color: VIOLET_FONCE, backgroundColor: "rgba(127,77,197,0.1)" }}
-              >
-                Engage-toi dès que tu te sens prête 🤗💜
-              </p>
+              </div>
+
+              <div className="shrink-0 border-t border-purple-100" style={{ padding: "14px 24px" }}>
+                <p
+                  className="text-center text-base font-bold rounded-2xl py-3 px-5"
+                  style={{ color: VIOLET, backgroundColor: "rgba(127,77,197,0.1)" }}
+                >
+                  Engage-toi dès que tu te sens prête 🤗💜
+                </p>
+              </div>
             </div>
           </div>,
           document.body

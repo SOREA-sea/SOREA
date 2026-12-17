@@ -448,7 +448,7 @@ export default function ProfilePage() {
             onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
             className="w-full p-4 rounded-full border border-white/80 bg-white/75 outline-none focus:ring-2 focus:ring-purple-300 transition-all" />
           {profile?.emailEnAttente ? (
-            <div className="mt-2 p-4 rounded-2xl text-sm bg-purple-50/80 border border-purple-200 text-[#592592] space-y-2" role="status">
+            <div className="mt-2 p-4 rounded-2xl text-sm bg-purple-50/80 border border-purple-200 text-[var(--color-SOREA-V1)] space-y-2" role="status">
               <p>
                 En attente de confirmation : <strong className="break-words">{profile.emailEnAttente}</strong>. Clique sur le lien
                 envoyé à cette adresse (valable 24 heures). D&apos;ici là, ton adresse actuelle reste celle de ton compte.
@@ -546,7 +546,7 @@ export default function ProfilePage() {
               className="bg-white w-full max-w-md rounded-3xl border border-purple-100 shadow-2xl p-8 text-center relative"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 className="text-2xl font-bold text-[#592592]">Changer de pays ?</h2>
+              <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Changer de pays ?</h2>
               <p className="text-sm text-gray-700 mt-4 leading-relaxed">
                 {`Ta journée suivra l'heure de « ${nomPays(formData.timezone)} » : la roue et ton Fil Rouge changeront à minuit dans ce pays.`}
               </p>
@@ -701,7 +701,7 @@ export default function ProfilePage() {
                   </div>
                 ) : profile && !soumisAbonnement(profile.role) ? (
                   // Admin, coach et ambassadrice : tout SOREA sans abonnement
-                  <p className="text-sm font-semibold text-[#592592] bg-purple-50/80 border border-purple-200 rounded-2xl px-4 py-3">
+                  <p className="text-sm font-semibold text-[var(--color-SOREA-V1)] bg-purple-50/80 border border-purple-200 rounded-2xl px-4 py-3">
                     Ton statut ({libelleRoles(profile.role)}) te donne accès à tout SOREA sans abonnement 💜
                   </p>
                 ) : (

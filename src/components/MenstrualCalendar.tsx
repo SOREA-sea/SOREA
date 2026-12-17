@@ -14,7 +14,7 @@ import {
   retardEnCours,
   type DonneesPhases,
 } from "@/lib/phasesCalendrier"; // anciens noms d'humeur relus sous leur nouvelle forme
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, Trash2, MoreHorizontal, Pencil, ListPlus, CalendarRange } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, Trash2, MoreHorizontal, Pencil, ListPlus, CalendarRange, Layers, LayoutGrid } from "lucide-react";
 import MenstrualFlux from "./MenstrualFlux";
 import MesAffirmations from "./MesAffirmations";
 import { AFFIRMATIONS_PAR_DEFAUT, type AffirmationCard } from "./AffirmationGallery";
@@ -419,6 +419,10 @@ export default function MenstrualCalendar() {
   const [logEnregistre, setLogEnregistre] = useState<SymptomLog>({ flow: null, mood: null, physicalSymptoms: null, note: null });
 
   const [symptomTab, setSymptomTab] = useState<'humeur' | 'symptome' | 'rectifier' | 'flux' | 'resultat'>('humeur');
+  // Point 3 : vue par défaut « empilée » (cartes superposées) ; la grille classique reste disponible en option
+  const [vueEmpilee, setVueEmpilee] = useState(true);
+  // Vue empilée : index de la semaine affichée (null = auto, semaine du jour sur le mois courant)
+  const [semaineEmpilee, setSemaineEmpilee] = useState<number | null>(null);
   const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
   const [tempSelectedMoods, setTempSelectedMoods] = useState<string[]>([]);
   const [isMoodValidated, setIsMoodValidated] = useState(false); // État visuel Valider Humeur
@@ -1659,7 +1663,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       case "Printemps": return "var(--color-SOREA-R2)";
       case "Été":       return "var(--color-SOREA-J1)";
       case "Automne":   return "var(--color-Or)";
-      case "Hiver":     return isSnowflakeMode ? "var(--color-SOREA-B1)" : "var(--color-SOREA-Red)";
+      case "Hiver":     return isSnowflakeMode ? "var(--color-SOREA-B1)" : "var(--color-SOREA-R1)";
       default:          return "var(--color-SOREA-V1)";
     }
   };
@@ -2268,6 +2272,149 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     return null;
   };
 
+  // Point 3 : vue « empilée ». Les jours du mois en cartes superposées (un léger chevauchement), au lieu de la grille
+  // de cases. Mêmes données que la grille (phase, fertilité, grossesse, tâches) ; au survol la carte se détache.
+  const renderCalendarEmpile = () => {
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const nomsJours = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+    // Semaines calees sur le calendrier (lundi = debut), comme la vue grille
+    const firstDay = new Date(year, month, 1).getDay();
+    const adjustedFirstDay = firstDay === 0 ? 6 : firstDay - 1; // lundi = 0
+    const nbSemaines = Math.floor((adjustedFirstDay + daysInMonth - 1) / 7) + 1;
+    const indexSemaine = (jour: number) => Math.floor((adjustedFirstDay + jour - 1) / 7);
+    // Semaine affichee : celle du jour sur le mois courant, sinon la 1re ; l'utilisatrice navigue ensuite
+    const maintenant = new Date();
+    const semaineDefaut = maintenant.getFullYear() === year && maintenant.getMonth() === month ? indexSemaine(maintenant.getDate()) : 0;
+    const semaineCourante = Math.min(Math.max(semaineEmpilee ?? semaineDefaut, 0), nbSemaines - 1);
+    const cartes: React.ReactNode[] = [];
+    for (let day = 1; day <= daysInMonth; day++) {
+      if (indexSemaine(day) !== semaineCourante) continue; // on n'affiche qu'une semaine a la fois
+      const date = new Date(year, month, day);
+      const phase = getPhaseForDate(date);
+      const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      const dateKey = localDate.toISOString().split("T")[0];
+      const isToday = new Date().toDateString() === date.toDateString();
+      const isSelected = selectedDate?.toDateString() === date.toDateString();
+      const grossesseJour = infosGrossesse(dateKey);
+      const phaseOuTrimestre = grossesseJour ? `T${grossesseJour.trimestre}` : phase;
+      const phaseVisible = !phaseFilters.length || (phaseOuTrimestre && phaseFilters.includes(phaseOuTrimestre));
+      if (!phaseVisible) continue; // en vue empilée on n'affiche que les jours filtrés visibles
+
+      const suiviActif = profile?.isActive && activeTab === "calendar";
+      // Couleur de la phase : la même que les filtres (couleurStrokeFiltre), qui respecte déjà le mode Phase/Saison
+      const accent = grossesseJour
+        ? "var(--color-SOREA-R1)"
+        : suiviActif && phase
+        ? couleurStrokeFiltre(phase)
+        : "var(--color-Gris2-SOREA)";
+      const icone = suiviActif && phase ? (phase === "Hiver" && isSnowflakeMode ? "/image_icone/Flocon.svg" : phaseIcons[phase]) : null;
+      const fert = suiviActif ? getFertiliteForDay(dateKey) : null;
+
+      // Tâches du jour (onglet Agenda Todo-List) : coche si tout est fait, pastille s'il reste des tâches normales
+      let todoDot = false;
+      let todoDone = false;
+      if (activeTab === "todo") {
+        const quot = quotidiensActifs(dateKey);
+        const liste = todosByDate[dateKey] || [];
+        const dayTodos = [
+          ...liste.filter((t) => tacheDuJourVisible(t, dateKey, quot)),
+          ...quot.filter((id) => !liste.some((t) => t.id === id)).map((id) => ({ id, text: "", completed: false }) as TodoItem),
+        ].filter((t) => !estDefiImpossible(t));
+        const normaux = dayTodos.filter((t) => !t.id.startsWith("q-"));
+        todoDone = dayTodos.length > 0 && dayTodos.every((t) => t.completed);
+        todoDot = normaux.length > 0 && !normaux.every((t) => t.completed);
+      }
+
+      const libelle = grossesseJour
+        ? `Grossesse · Trimestre ${grossesseJour.trimestre}`
+        : "";
+
+      const premiereDeLaSemaine = cartes.length === 0; // 1re carte rendue : pas de chevauchement vers le haut
+      cartes.push(
+        <button
+          key={day}
+          type="button"
+          onClick={() => handleDayClick(day)}
+          className={`group relative w-full flex items-center gap-4 rounded-2xl px-4 py-3 text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg hover:z-20 cursor-pointer ${
+            isToday ? "bg-[var(--color-SOREA-V3)]" : "bg-white"
+          } ${isSelected ? "ring-2 ring-SOREA-V1 z-10" : "border border-gray-100"}`}
+          style={{ marginTop: premiereDeLaSemaine ? 0 : -8, borderLeft: `4px solid ${accent}` }}
+        >
+          <span className="flex flex-col items-center justify-center w-11 shrink-0">
+            <span className={`text-xl leading-none text-SOREA-V1 ${isToday ? "font-bold" : "font-semibold"}`}>{day}</span>
+            <span className="text-[10px] uppercase tracking-wide text-gray-400">{nomsJours[date.getDay()]}</span>
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-sm font-semibold text-[var(--text-Ecriture)] truncate">{libelle || " "}</span>
+          </span>
+          <span className="flex items-center gap-2 shrink-0">
+            {activeTab === "todo" && todoDone && (
+              <img src="/image_icone/Okey-Calendar.svg" alt="Toutes les tâches terminées" className="w-5 h-5 object-contain" />
+            )}
+            {activeTab === "todo" && todoDot && (
+              <span className="w-2.5 h-2.5 rounded-full bg-SOREA-V1" title="Des tâches restent à faire" />
+            )}
+            {fert && (
+              <span
+                title={fert === "pic" ? "Pic de fertilité" : "Fenêtre fertile"}
+                className={`rounded-full ${fert === "pic" ? "w-3 h-3 bg-[#00B8B3] ring-2 ring-[var(--color-Bleu-UX)]" : "w-2.5 h-2.5 bg-[var(--color-Bleu-UX)]"}`}
+              />
+            )}
+            {grossesseJour && <span className="text-[13px] font-bold text-[var(--color-SOREA-R1)]">T{grossesseJour.trimestre}</span>}
+            {icone && <img src={icone} alt="" className="w-6 h-6 object-contain" />}
+          </span>
+        </button>
+      );
+    }
+
+    return (
+      <>
+        {/* Navigation par semaine : l'utilisatrice avance dans les semaines du mois */}
+        <div className="flex items-center justify-between mb-3 px-1">
+          <button
+            type="button"
+            onClick={() => setSemaineEmpilee(Math.max(semaineCourante - 1, 0))}
+            disabled={semaineCourante === 0}
+            aria-label="Semaine precedente"
+            className="p-1.5 rounded-full text-SOREA-V1 transition-colors hover:bg-[var(--color-SOREA-V3)] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-semibold text-[var(--text-Ecriture)]">Semaine {semaineCourante + 1} sur {nbSemaines}</span>
+            <span className="flex items-center gap-1.5">
+              {Array.from({ length: nbSemaines }).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setSemaineEmpilee(i)}
+                  aria-label={`Semaine ${i + 1}`}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${i === semaineCourante ? "w-5 bg-SOREA-V1" : "w-2 bg-[var(--color-SOREA-V2)] hover:bg-SOREA-V1"}`}
+                />
+              ))}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSemaineEmpilee(Math.min(semaineCourante + 1, nbSemaines - 1))}
+            disabled={semaineCourante === nbSemaines - 1}
+            aria-label="Semaine suivante"
+            className="p-1.5 rounded-full text-SOREA-V1 transition-colors hover:bg-[var(--color-SOREA-V3)] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="relative flex flex-col pt-1 pb-1">
+          {cartes.length ? cartes : (
+            <p className="text-center text-sm text-gray-400 py-6">Aucun jour a afficher pour cette semaine.</p>
+          )}
+        </div>
+      </>
+    );
+  };
+
   const renderCalendar = () => {
     const year = currentMonth.getFullYear();
     const month = currentMonth.getMonth();
@@ -2286,7 +2433,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
       let phaseColor = "bg-white text-gray-800 hover:bg-gray-50";
       let icon: React.ReactNode = null;
       if (phase === "Hiver") {
-        phaseColor = "text-SOREA-V1 hover:bg-[#E8D9FF]";
+        phaseColor = "text-SOREA-V1 hover:bg-[var(--color-SOREA-V3)]";
         icon = (
           <img 
             src={isSnowflakeMode ? "/image_icone/Flocon.svg" : phaseIcons[phase]} 
@@ -2295,13 +2442,13 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
           />
         );
       } else if (phase === "Printemps") {
-        phaseColor = "text-SOREA-V1 hover:bg-[#E8D9FF]";
+        phaseColor = "text-SOREA-V1 hover:bg-[var(--color-SOREA-V3)]";
         icon = <img src={phaseIcons[phase]} alt="Icône Printemps" className="w-6 h-6 absolute bottom-1 right-1" />;
       } else if (phase === "Été") {
-        phaseColor = "text-SOREA-V1 hover:bg-[#E8D9FF]";
+        phaseColor = "text-SOREA-V1 hover:bg-[var(--color-SOREA-V3)]";
         icon = <img src={phaseIcons[phase]} alt="Icône Été" className="w-6 h-6 absolute bottom-1 right-1" />;
       } else if (phase === "Automne") {
-        phaseColor = "text-SOREA-V1 hover:bg-[#E8D9FF]";
+        phaseColor = "text-SOREA-V1 hover:bg-[var(--color-SOREA-V3)]";
         icon = <img src={phaseIcons[phase]} alt="Icône Automne" className="w-6 h-6 absolute bottom-1 right-1" />;
       }
       const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -2343,7 +2490,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         (day === anniversaire.jour || (anniversaire.mois === 1 && anniversaire.jour === 29 && day === 28 && daysInMonth === 28));
 
       if (isToday) {
-        phaseColor = "bg-[#E8D9FF] text-SOREA-V1";
+        phaseColor = "bg-[var(--color-SOREA-V3)] text-SOREA-V1";
       }
       if (isSelected) {
         phaseColor = "ring-2 ring-SOREA-V1 z-10";
@@ -2467,6 +2614,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
     const next = new Date(currentMonth);
     next.setMonth(next.getMonth() + offset);
     setCurrentMonth(next);
+    setSemaineEmpilee(null); // en changeant de mois, revenir à la semaine du jour (ou la 1re)
   };
 
   // Couleur du halo autour du calendrier : rose (R1) sur l'onglet Calendrier, cyan (B1) sur l'onglet Agenda Todo-List
@@ -2498,7 +2646,7 @@ return (
               onClick={(e) => e.stopPropagation()}
             >
               <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-3 object-contain" style={{ width: 62, height: 40 }} />
-              <h2 className="text-xl font-bold text-[#592592]">
+              <h2 className="text-xl font-bold text-[var(--color-SOREA-V1)]">
                 {avertissementFR === 'doublon'
                   ? 'Déjà dans ton Quotidien 💜'
                   : avertissementFR === 'incomplet'
@@ -2974,27 +3122,57 @@ return (
           <span className="font-bold text-2xl text-[var(--text-Ecriture)]">
             {currentMonth.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
           </span>
-          <div className="flex gap-4 text-gray-400">
-            <button onClick={() => changeMonth(-1)} className="hover:text-[var(--text-Ecriture)] transition-colors">
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-            <button onClick={() => changeMonth(1)} className="hover:text-[var(--text-Ecriture)] transition-colors">
-              <ChevronRight className="w-6 h-6" />
-            </button>
+          <div className="flex items-center gap-3">
+            {/* Point 3 : bascule entre la vue empilée (par défaut) et la grille classique */}
+            <div className="flex items-center rounded-full border border-gray-200 bg-white p-0.5 text-gray-400">
+              <button
+                type="button"
+                onClick={() => setVueEmpilee(true)}
+                aria-pressed={vueEmpilee}
+                title="Vue empilée"
+                className={`p-1.5 rounded-full transition-colors cursor-pointer ${vueEmpilee ? "bg-SOREA-V1 text-white" : "hover:text-[var(--text-Ecriture)]"}`}
+              >
+                <Layers className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setVueEmpilee(false)}
+                aria-pressed={!vueEmpilee}
+                title="Vue grille"
+                className={`p-1.5 rounded-full transition-colors cursor-pointer ${!vueEmpilee ? "bg-SOREA-V1 text-white" : "hover:text-[var(--text-Ecriture)]"}`}
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex gap-4 text-gray-400">
+              <button onClick={() => changeMonth(-1)} className="hover:text-[var(--text-Ecriture)] transition-colors cursor-pointer">
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button onClick={() => changeMonth(1)} className="hover:text-[var(--text-Ecriture)] transition-colors cursor-pointer">
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-7 text-center text-xs font-semibold text-gray-500 mb-4">
-          <div>Lun</div>
-          <div>Mar</div>
-          <div>Mer</div>
-          <div>Jeu</div>
-          <div>Ven</div>
-          <div>Sam</div>
-          <div>Dim</div>
-        </div>
+        {vueEmpilee ? (
+          /* Point 3 : vue par défaut, les jours en cartes superposées */
+          <div className="pt-1 pb-1">{renderCalendarEmpile()}</div>
+        ) : (
+          <>
+            <div className="grid grid-cols-7 text-center text-xs font-semibold text-gray-500 mb-4">
+              <div>Lun</div>
+              <div>Mar</div>
+              <div>Mer</div>
+              <div>Jeu</div>
+              <div>Ven</div>
+              <div>Sam</div>
+              <div>Dim</div>
+            </div>
 
-        <div className="grid grid-cols-7 border-l border-t border-gray-200 bg-white relative">{renderCalendar()}</div>
+            <div className="grid grid-cols-7 border-l border-t border-gray-200 bg-white relative">{renderCalendar()}</div>
+          </>
+        )}
       </div>
 
       {!loggedUser && (
@@ -4314,8 +4492,8 @@ return (
                     </button>
                   </div>
 
-                  {/* Bouton Valider pour enregistrer les choix dans le Résultat sans changer d'onglet */}
-                  <div className="flex justify-center pt-4">
+                  {/* Bouton Valider : reste collé en bas de la fenêtre même quand on fait défiler le contenu */}
+                  <div className="sticky bottom-0 flex justify-center pt-4 pb-2 bg-white border-t border-purple-100">
                     <button
                       type="button"
                       disabled={isMoodValidated}
@@ -4514,8 +4692,8 @@ return (
                       </button>
                     </div>
 
-                    {/* Bouton Valider pour enregistrer les sélections sans changer d'onglet */}
-                    <div className="flex justify-center pt-4 pb-2">
+                    {/* Bouton Valider : reste collé en bas de la fenêtre même quand on fait défiler le contenu */}
+                    <div className="sticky bottom-0 flex justify-center pt-4 pb-2 bg-white border-t border-purple-100">
                       <button
                         type="button"
                         disabled={isPhysicalValidated}

@@ -66,7 +66,7 @@ export default function OffreSeptJours({ onClose }: { onClose: () => void }) {
             height: HAUTEUR,
             transform: `scale(${echelle})`,
             transformOrigin: "top left",
-            background: "#FAF5FF",
+            background: "var(--color-FondApaisant)",
             borderRadius: 64,
             boxShadow: "inset -8px -10px 12px rgba(60, 60, 60, 0.35)",
             fontFamily: "var(--font-inria-sans), sans-serif",

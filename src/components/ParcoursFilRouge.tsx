@@ -331,7 +331,7 @@ export default function ParcoursFilRouge() {
                 style={{ width: 290 }}
               >
                 <div className="px-4 pt-3 pb-2 border-b border-purple-50">
-                  <p className="text-sm font-bold" style={{ color: "#592592" }}>{titre}</p>
+                  <p className="text-sm font-bold" style={{ color: "var(--color-SOREA-V1)" }}>{titre}</p>
                   <p className="text-xs font-semibold mt-0.5" style={{ color: "var(--color-SOREA-R1)" }}>
                     {`Jour ${engage.jour}/${JOURS_ENGAGEMENT} de ton engagement`}
                   </p>
@@ -381,7 +381,7 @@ export default function ParcoursFilRouge() {
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-            <h2 className="text-2xl font-bold text-[#592592]">Abandonner ton Fil Rouge ?</h2>
+            <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Abandonner ton Fil Rouge ?</h2>
             {/* Espaces insécables autour du titre : les guillemets restent collés au titre, sans espace perdue */}
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
               {jourValide
@@ -391,7 +391,7 @@ export default function ParcoursFilRouge() {
             {/* Fil Rouge du jour déjà terminé : la journée est validée et le reste (elle compte si elle se réengage
                 aujourd'hui) ; sinon, la journée ne sera pas validée */}
             {jourValide ? (
-              <p className="text-sm font-semibold mt-3 leading-relaxed text-[#592592]">
+              <p className="text-sm font-semibold mt-3 leading-relaxed text-[var(--color-SOREA-V1)]">
                 ✓ Ta journée d&apos;aujourd&apos;hui est déjà validée : elle reste acquise, même si tu abandonnes.
               </p>
             ) : (
@@ -409,7 +409,7 @@ export default function ParcoursFilRouge() {
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-            <h2 className="text-2xl font-bold text-[#592592]">Ton Fil Rouge t&apos;accompagne 💜</h2>
+            <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Ton Fil Rouge t&apos;accompagne 💜</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
               {`Pendant ton engagement de ${JOURS_ENGAGEMENT} jours, ton favori reste « ${etoile} » : c'est le Fil Rouge que tu suis en ce moment.`}
             </p>
@@ -433,7 +433,7 @@ export default function ParcoursFilRouge() {
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-            <h2 className="text-2xl font-bold text-[#592592]">Ta série s&apos;est arrêtée 💜</h2>
+            <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Ta série s&apos;est arrêtée 💜</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
               {`Ton Fil Rouge « ${serieRompue.titre} » n'a pas été terminé le ${jourLisible(serieRompue.jour)} : ton engagement s'arrête et ta série repart de zéro.`}
             </p>
@@ -456,7 +456,7 @@ export default function ParcoursFilRouge() {
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-            <h2 className="text-2xl font-bold text-[#592592]">Modifier ton Fil Rouge ?</h2>
+            <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Modifier ton Fil Rouge ?</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
               {`« ${protege.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours. Si tu enregistres une modification, tout est annulé : ton engagement et ton Fil Rouge du jour s'arrêtent, et ta série repart de zéro.`}
             </p>
@@ -483,7 +483,7 @@ export default function ParcoursFilRouge() {
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-            <h2 className="text-2xl font-bold text-[#592592]">Ton Fil Rouge t&apos;accompagne 💜</h2>
+            <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Ton Fil Rouge t&apos;accompagne 💜</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
               {`« ${protege.titre} » fait partie de ton engagement de ${JOURS_ENGAGEMENT} jours : il ne se supprime pas pendant ton engagement.`}
             </p>
@@ -506,7 +506,7 @@ export default function ParcoursFilRouge() {
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-            <h2 className="text-2xl font-bold text-[#592592]">Jeu accompli ✨</h2>
+            <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Jeu accompli ✨</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
               <strong style={{ color: VIOLET }}>{nomJeu(message.jeu)}</strong>
               {` : ${message.termines} jeu${message.termines > 1 ? "x" : ""} sur ${message.total} de ton Fil Rouge.`}
@@ -541,7 +541,7 @@ export default function ParcoursFilRouge() {
         fenetre(
           <>
             <div className="text-5xl mb-3" aria-hidden="true">🎉</div>
-            <h2 className="text-2xl font-bold text-[#592592]">Fil Rouge terminé !</h2>
+            <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Fil Rouge terminé !</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
               {message.libre
                 ? `Tu as terminé tous les jeux de « ${message.titre} ». Bravo 💜`
@@ -568,7 +568,7 @@ export default function ParcoursFilRouge() {
           choixSerie === "question" ? (
             <>
               <img src="/image_icone/MedalYes.svg" alt="" className="mx-auto mb-3 object-contain" style={{ width: 64, height: 64 }} />
-              <h2 className="text-2xl font-bold text-[#592592]">Série de 7 jours réussie !</h2>
+              <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Série de 7 jours réussie !</h2>
               <p className="text-sm text-gray-700 mt-4 leading-relaxed">
                 {`Tu as suivi « ${engagement.titre} » ${JOURS_ENGAGEMENT} jours d'affilée : ta médaille est gagnée, bravo pour ta discipline 💜`}
               </p>
@@ -595,7 +595,7 @@ export default function ParcoursFilRouge() {
           ) : choixSerie === "oui" ? (
             <>
               <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-              <h2 className="text-2xl font-bold text-[#592592]">C&apos;est reparti ! ✨</h2>
+              <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">C&apos;est reparti ! ✨</h2>
               <p className="text-sm text-gray-700 mt-4 leading-relaxed">
                 {`Ta nouvelle série de ${JOURS_ENGAGEMENT} jours avec « ${engagement.titre} » commence ${
                   debutNouvelleSerie && debutNouvelleSerie > aujourdhuiTexte() ? "demain" : "aujourd'hui"
@@ -612,7 +612,7 @@ export default function ParcoursFilRouge() {
           ) : (
             <>
               <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-              <h2 className="text-2xl font-bold text-[#592592]">Choisir un autre Fil Rouge ?</h2>
+              <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Choisir un autre Fil Rouge ?</h2>
               <p className="text-sm text-gray-700 mt-4 leading-relaxed">
                 Ta médaille reste dans ton agenda. Tu peux choisir un nouveau Fil Rouge maintenant, ou plus tard, quand tu te
                 sentiras prête 🤗💜
@@ -642,7 +642,7 @@ export default function ParcoursFilRouge() {
         fenetre(
           <>
             <img src="/image_icone/FilRouge123Bold.svg" alt="" className="mx-auto mb-4 object-contain" style={{ width: 70, height: 46 }} />
-            <h2 className="text-2xl font-bold text-[#592592]">Tu quittes ton jeu en cours</h2>
+            <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Tu quittes ton jeu en cours</h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
               Le jeu <strong style={{ color: VIOLET }}>{nomJeu(parcours.etapes[parcours.termines])}</strong>{" "}n&apos;est pas encore
               terminé. Pas d&apos;inquiétude : les jeux déjà faits sont gardés et tu pourras reprendre ici quand tu veux.

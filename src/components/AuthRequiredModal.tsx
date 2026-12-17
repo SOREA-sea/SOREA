@@ -31,7 +31,7 @@ export default function AuthRequiredModal({ isOpen, onClose }: AuthRequiredModal
       aria-labelledby="auth-required-title"
     >
       <div
-        className="relative w-full max-w-md rounded-3xl bg-[#FAF5FF] border border-purple-200 shadow-2xl p-8 flex flex-col items-center text-center gap-5"
+        className="relative w-full max-w-md rounded-3xl bg-[var(--color-FondApaisant)] border border-purple-200 shadow-2xl p-8 flex flex-col items-center text-center gap-5"
         onClick={(e) => e.stopPropagation()}
       >
         <button

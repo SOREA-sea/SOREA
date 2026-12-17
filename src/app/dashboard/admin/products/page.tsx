@@ -1025,7 +1025,7 @@ export default function AdminProductsPage() {
 
                   <button 
                     onClick={() => { setIsAddingAffirmation(true); setEditingAffirmationId(null); setCurrentAffirmationText(""); setCurrentAffirmationTitle(""); setCurrentAffirmationDescription(""); setAffirmationErrors({ title: false, text: false, description: false }); }}
-                    className="w-48 h-48 mx-auto rounded-2xl border-2 border-dashed border-purple-300 bg-[#FAF5FF] hover:bg-purple-50 transition-colors flex flex-col items-center justify-center text-purple-400 gap-2 cursor-pointer shadow-sm"
+                    className="w-48 h-48 mx-auto rounded-2xl border-2 border-dashed border-purple-300 bg-[var(--color-FondApaisant)] hover:bg-purple-50 transition-colors flex flex-col items-center justify-center text-purple-400 gap-2 cursor-pointer shadow-sm"
                   >
                     <span className="text-3xl">+</span>
                     <span className="text-xs font-bold">Ajouter</span>
@@ -1522,7 +1522,7 @@ export default function AdminProductsPage() {
 
                   <button 
                     onClick={() => { setIsAddingVisualisation(true); setEditingVisId(null); setCurrentVisTitle(""); setCurrentVisDescription(""); setCurrentVisImages([]); setVisErrors({ title: false, description: false, images: false }); setCurrentVisPrice("0.95"); }}
-                    className="w-48 h-48 mx-auto rounded-2xl border-2 border-dashed border-purple-300 bg-[#FAF5FF] hover:bg-purple-50 transition-colors flex flex-col items-center justify-center text-purple-400 gap-2 cursor-pointer shadow-sm"
+                    className="w-48 h-48 mx-auto rounded-2xl border-2 border-dashed border-purple-300 bg-[var(--color-FondApaisant)] hover:bg-purple-50 transition-colors flex flex-col items-center justify-center text-purple-400 gap-2 cursor-pointer shadow-sm"
                   >
                     <span className="text-3xl">+</span>
                     <span className="text-xs font-bold">Ajouter</span>

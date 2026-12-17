@@ -195,7 +195,7 @@ export default function FilRougeDiscoverPage() {
               <X size={20} />
             </button>
             <img src="/image_Design-SOREA/Sakura.svg" alt="" className="w-14 h-14 mx-auto mb-4 object-contain" />
-            <h2 id="engagement-titre" className="text-2xl font-bold text-[#592592]">
+            <h2 id="engagement-titre" className="text-2xl font-bold text-[var(--color-SOREA-V1)]">
               {`Faire de « ${engagement.title || "Sans titre"} » ton favori ?`}
             </h2>
             <p className="text-sm text-gray-700 mt-4 leading-relaxed">
@@ -372,7 +372,7 @@ export default function FilRougeDiscoverPage() {
                 height: 150,
                 borderRadius: 24,
                 borderColor: "#D8B4FE",
-                backgroundColor: "#FAF5FF",
+                backgroundColor: "var(--color-FondApaisant)",
                 color: "#C084FC",
                 boxShadow: "0 10px 30px rgba(127,77,197,0.18)",
                 // Arrivé entre le dernier Fil Rouge et le footer : il disparaît, le long bouton prend le relais
@@ -555,7 +555,7 @@ function FilRougeEditor({
           borderRadius: "20px 0 0 20px",
         }}
       >
-        <h3 className="text-2xl font-bold text-[#592592]" style={{ fontFamily: "Boska, serif" }}>
+        <h3 className="text-2xl font-bold text-[var(--color-SOREA-V1)]" style={{ fontFamily: "Boska, serif" }}>
           {initial.title ? "Modifier le Fil Rouge" : "Nouveau Fil Rouge"}
         </h3>
         <div className="flex flex-col gap-1">
@@ -593,7 +593,7 @@ function FilRougeEditor({
         </div>
 
         <div>
-          <p className="text-sm font-semibold text-[#592592] mb-2">Choisis tes étapes</p>
+          <p className="text-sm font-semibold text-[var(--color-SOREA-V1)] mb-2">Choisis tes étapes</p>
           <div className="flex gap-3 flex-wrap" style={{ minHeight: 64 }}>
             {disponibles.map((f) => (
               <button
@@ -639,7 +639,7 @@ function FilRougeEditor({
         <div className="flex-1 flex flex-col items-center justify-center">
           {steps.length > 0 && (
             <div className="w-full flex flex-col items-center" style={{ maxWidth: 500 }}>
-              {numeros && <img src={numeros} alt="" className="object-contain" style={{ width: "82%", maxHeight: 64 }} />}
+              {numeros && <img src={numeros} alt="" className="object-contain" style={{ width: "82%", maxHeight: 44 }} />}
               <div
                 className="w-full grid items-start gap-x-2 mt-2"
                 style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
@@ -682,7 +682,7 @@ function FilRougeEditor({
                           onClick={() => moveStep(index, -1)}
                           disabled={index === 0}
                           aria-label={`Avancer « ${nom} » d'une place`}
-                          className="text-SOREA-V1 hover:text-[#592592] disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                          className="text-SOREA-V1 hover:text-[var(--color-SOREA-V1)] disabled:opacity-25 cursor-pointer disabled:cursor-default"
                         >
                           ◁
                         </button>
@@ -691,7 +691,7 @@ function FilRougeEditor({
                           onClick={() => moveStep(index, 1)}
                           disabled={index === steps.length - 1}
                           aria-label={`Reculer « ${nom} » d'une place`}
-                          className="text-SOREA-V1 hover:text-[#592592] disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                          className="text-SOREA-V1 hover:text-[var(--color-SOREA-V1)] disabled:opacity-25 cursor-pointer disabled:cursor-default"
                         >
                           ▷
                         </button>

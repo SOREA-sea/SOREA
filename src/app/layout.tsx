@@ -5,6 +5,7 @@ import { AmbianceProvider } from "@/components/AmbianceProvider";
 import GardeAbonnementGlobal from "@/components/GardeAbonnementGlobal";
 import ParcoursFilRouge from "@/components/ParcoursFilRouge";
 import ExtensionAmbiance from "@/components/ExtensionAmbiance";
+import MiseAJourNouveauJour from "@/components/MiseAJourNouveauJour";
 
 export const metadata: Metadata = {
   title: "SOREA - Votre bulle de sérénité",
@@ -54,6 +55,7 @@ export default function RootLayout({
                 <GardeAbonnementGlobal />
                 <ParcoursFilRouge />
                 <ExtensionAmbiance />
+                <MiseAJourNouveauJour />
               </AmbianceProvider>
               {/*<Chatbot />*/}
             </body>

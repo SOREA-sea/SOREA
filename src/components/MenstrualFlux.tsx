@@ -161,7 +161,7 @@ export default function MenstrualFlux({
               onGlobalValidate(fluxText, getCurrentTime());
             }
           }}
-          className={`w-full py-3 text-sm font-bold rounded-2xl shadow-lg transition-all ${
+          className={`px-8 py-2 text-sm font-bold rounded-2xl shadow-lg transition-all ${
             isGlobalValidated ? 'bg-[#C4B5FD] text-white cursor' : 'bg-SOREA-V1 text-white hover:bg-[#7535e6] cursor-pointer'
           }`}
         >

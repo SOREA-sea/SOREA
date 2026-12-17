@@ -31,7 +31,7 @@ export default function BulleBoucle({ quoi, filRouge, onFermer, className = "" }
       role="status"
       className={`bg-white rounded-2xl border border-purple-200 shadow-xl p-4 text-left ${className}`}
     >
-      <p className="text-sm font-bold text-[#592592]">Boucle activée</p>
+      <p className="text-sm font-bold text-[var(--color-SOREA-V1)]">Boucle activée</p>
       <p className="text-xs text-gray-700 mt-1 leading-relaxed">
         {`${quoi.charAt(0).toUpperCase() + quoi.slice(1)} continuent sans fin. Reclique sur l'icône de la boucle pour l'arrêter.`}
       </p>

@@ -33,7 +33,7 @@ export default function MessageSorea({ message, onFermer }: { message: Message |
       onMouseDown={(e) => e.target === e.currentTarget && onFermer()}
     >
       <div className="bg-white w-full max-w-md rounded-3xl border border-purple-100 shadow-2xl p-6 sm:p-8 text-center animate-scale-up">
-        <h2 id="message-sorea-titre" className="text-2xl font-bold text-[#592592]">
+        <h2 id="message-sorea-titre" className="text-2xl font-bold text-[var(--color-SOREA-V1)]">
           {message.titre}
         </h2>
         <p id="message-sorea-texte" className="text-gray-700 mt-3 leading-relaxed">

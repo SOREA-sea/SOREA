@@ -404,7 +404,7 @@ export default function AffirmationGallery({
 
                   <button 
                     onClick={() => setIsOpen(true)}
-                    className="aspect-square bg-[#FAF5FF] border-2 border-dashed border-purple-200 rounded-2xl flex items-center justify-center text-purple-300 hover:bg-purple-50 hover:border-SOREA-V1 hover:text-SOREA-V1 transition-colors cursor-pointer group"
+                    className="aspect-square bg-[var(--color-FondApaisant)] border-2 border-dashed border-purple-200 rounded-2xl flex items-center justify-center text-purple-300 hover:bg-purple-50 hover:border-SOREA-V1 hover:text-SOREA-V1 transition-colors cursor-pointer group"
                   >
                     <span className="text-4xl font-light group-hover:text-SOREA-V1">+</span>
                   </button>
@@ -681,7 +681,7 @@ export default function AffirmationGallery({
 
                   <button 
                     onClick={() => { setIsAdding(true); setEditingId(null); setCurrentText(""); }}
-                    className="w-48 h-48 rounded-2xl border-2 border-dashed border-purple-300 bg-[#FAF5FF] hover:bg-purple-50 transition-colors flex flex-col items-center justify-center text-purple-400 gap-2 cursor-pointer shadow-sm"
+                    className="w-48 h-48 rounded-2xl border-2 border-dashed border-purple-300 bg-[var(--color-FondApaisant)] hover:bg-purple-50 transition-colors flex flex-col items-center justify-center text-purple-400 gap-2 cursor-pointer shadow-sm"
                   >
                     <Plus size={32} />
                     <span className="text-xs font-bold">Ajouter</span>

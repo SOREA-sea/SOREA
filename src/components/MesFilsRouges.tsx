@@ -230,7 +230,7 @@ export default function MesFilsRouges({
               onClick={(e) => e.stopPropagation()}
             >
               <img src="/image_Design-SOREA/Sakura.svg" alt="" className="w-14 h-14 mx-auto mb-4 object-contain" />
-              <h3 id="engagement-suivi-titre" className="text-2xl font-bold text-[#592592]">
+              <h3 id="engagement-suivi-titre" className="text-2xl font-bold text-[var(--color-SOREA-V1)]">
                 {`Faire de « ${engagement.title || "Sans titre"} » ton favori ?`}
               </h3>
               <p className="text-sm text-gray-700 mt-4 leading-relaxed">

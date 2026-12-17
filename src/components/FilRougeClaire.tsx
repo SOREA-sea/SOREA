@@ -158,7 +158,7 @@ export default function FilRougeClaire({
         </span>
 
         <div className="w-full flex flex-col items-center" style={{ maxWidth: 500 }}>
-          {numeros && <img src={numeros} alt="" className="object-contain" style={{ width: "82%", maxHeight: 64 }} />}
+          {numeros && <img src={numeros} alt="" className="object-contain" style={{ width: "82%", maxHeight: 44 }} />}
 
           <div
             className="w-full grid items-end gap-x-2 mt-2"

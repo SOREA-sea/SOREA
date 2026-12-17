@@ -116,7 +116,7 @@ export default function EcrirePourMonFuturMoi() {
                 </div>
             </main>
 
-            <div className="w-[1440px] pr-[96px] pl-[96px] mx-auto pb-[24px]">
+            <div className="w-[1440px] pr-[96px] pl-[96px] mx-auto">
                 <Footer />
             </div>
         </div>

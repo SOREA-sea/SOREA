@@ -131,7 +131,7 @@ export default function RognagePhoto({ fichier, onAnnuler, onValider }: Props) {
       aria-label="Rogner ta photo"
     >
       <div className="bg-white w-full max-w-md rounded-3xl border border-purple-100 shadow-2xl p-6 sm:p-8 text-center">
-        <h2 className="text-2xl font-bold text-[#592592]">Rogne ta photo</h2>
+        <h2 className="text-2xl font-bold text-[var(--color-SOREA-V1)]">Rogne ta photo</h2>
         <p className="text-sm text-gray-600 mt-2">Déplace ta photo et zoome pour la placer dans le cercle.</p>
 
         {erreur ? (

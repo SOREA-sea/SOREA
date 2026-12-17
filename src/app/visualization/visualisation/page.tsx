@@ -746,7 +746,7 @@ return (
           aria-labelledby="visualisation-fin-titre"
         >
           <div className="bg-white w-full max-w-md rounded-3xl border border-purple-100 shadow-2xl p-6 sm:p-8 text-center">
-            <h2 id="visualisation-fin-titre" className="text-2xl font-bold text-[#592592]">
+            <h2 id="visualisation-fin-titre" className="text-2xl font-bold text-[var(--color-SOREA-V1)]">
               Pellicule complétée
             </h2>
             <p className="text-gray-700 mt-3">

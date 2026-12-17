@@ -24,7 +24,7 @@ export default function ConfirmerSortieAjustement({ onRester, onQuitter }: { onR
       onMouseDown={(e) => e.target === e.currentTarget && onRester()}
     >
       <div className="bg-white w-full max-w-sm rounded-3xl border border-purple-100 shadow-2xl p-6 text-center animate-scale-up">
-        <h2 id="sortie-ajustement-titre" className="text-xl font-bold text-[#592592]">
+        <h2 id="sortie-ajustement-titre" className="text-xl font-bold text-[var(--color-SOREA-V1)]">
           Quitter sans enregistrer ?
         </h2>
         <p id="sortie-ajustement-texte" className="text-sm text-gray-600 mt-3 leading-relaxed">

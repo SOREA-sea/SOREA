@@ -906,7 +906,7 @@ return (
                     alt="Favori" 
                     className="w-7 h-7 object-contain" 
                   />
-                  <span className="text-sm font-bold text-[#592592]">
+                  <span className="text-sm font-bold text-[var(--color-SOREA-V1)]">
                     {isFavori ? "Roue Favorite" : "Mettre en favori"}
                   </span>
                 </button>
@@ -923,7 +923,7 @@ return (
                     alt="Palette de style" 
                     className="w-7 h-7 object-contain" 
                   />
-                  <span className="text-sm font-bold text-[#592592]">
+                  <span className="text-sm font-bold text-[var(--color-SOREA-V1)]">
                     {themeActif === 'pop' ? 'Pastel' : 'Pop'}
                   </span>
                 </button>

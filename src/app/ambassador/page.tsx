@@ -221,7 +221,7 @@ export default function Ambassador() {
       </section>
 
       {/* Note : Le footer n'est pas inclus ici car vous l'avez déjà importé ailleurs. */}
-      <div className="w-full max-w-[1440px] px-6 lg:px-[96px] mx-auto pb-[24px]">
+      <div className="w-full max-w-[1440px] px-6 lg:px-[96px] mx-auto">
         <Footer />
       </div>
     </div>

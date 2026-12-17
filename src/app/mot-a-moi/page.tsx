@@ -224,7 +224,7 @@ export default function MotAMoiPage() {
         </section>
       </main>
 
-      <div className="mx-auto w-full max-w-[1440px] px-4 pb-6 md:px-12 lg:px-[96px]">
+      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-12 lg:px-[96px]">
         <Footer />
       </div>
     </div>

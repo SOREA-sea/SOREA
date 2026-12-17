@@ -11,10 +11,10 @@ import ZoneReservee from "./ZoneReservee";
 // Nom affiché sous chaque jeu du Fil Rouge (aussi utilisé par les cartes de « Mon fil rouge » dans /suivi)
 export const NOM_JEU: Record<string, string> = {
   /*fleure: "Wim Hof",*/
-  miroire: "Miroir",
-  appareil: "Visualise-toi",
+  miroire: "Affirmation",
+  appareil: "Visualisation",
   /*enveloppe: "Mot à moi",*/
-  roue: "Spinner",
+  roue: "Défis",
 };
 
 // Numéros manuscrits affichés au-dessus des jeux, selon le nombre de jeux du Fil Rouge
@@ -237,7 +237,7 @@ export default function FilRougeVedette({ item, onEdit, onDelete }: Props) {
 
         <div className="w-full flex flex-col items-center" style={{ maxWidth: 520 }}>
           {IMAGE_NUMEROS[item.steps.length] && (
-            <img src={IMAGE_NUMEROS[item.steps.length]} alt="" className="object-contain" style={{ width: "82%", maxHeight: 70 }} />
+            <img src={IMAGE_NUMEROS[item.steps.length]} alt="" className="object-contain" style={{ width: "82%", maxHeight: 44 }} />
           )} {/* largeur des numéros manuscrits */}
 
           <div

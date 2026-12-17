@@ -101,7 +101,7 @@ export default function VisualisationPayment({
           containerType: "inline-size",
         }}
       >
-      <div className="absolute inset-0 shadow-2xl overflow-hidden" style={{ background: "#FAF5FF", borderRadius: px(64), fontFamily: POLICE }}>
+      <div className="absolute inset-0 shadow-2xl overflow-hidden" style={{ background: "var(--color-FondApaisant)", borderRadius: px(64), fontFamily: POLICE }}>
         {/* En-tête : Marque SOREA & Bouton Fermer */}
         {[0, 1, 2].map((i) => (
           <img
