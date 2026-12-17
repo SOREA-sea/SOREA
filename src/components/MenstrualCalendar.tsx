@@ -1313,6 +1313,7 @@ const active = localStorage.getItem('sorea_has_notification') === 'true' || loca
         // Vue du calendrier et dernier onglet utilisés, mémorisés par compte
         const vueSauvee = localStorage.getItem(`sorea_vue_empilee_${user.id}`);
         if (vueSauvee !== null) setVueEmpilee(vueSauvee === "1");
+        else setVueEmpilee(window.innerWidth < 768); // pas encore de choix : empilée par défaut sur mobile, grille sur ordinateur
         const ongletSauve = localStorage.getItem(`sorea_onglet_calendrier_${user.id}`);
         if (ongletSauve === "calendar" || ongletSauve === "todo") setActiveTab(ongletSauve);
         // Défis de roue : au bout de 7 jours, ils ne sont plus visibles dans le Quotidien (visibleAuQuotidien)
